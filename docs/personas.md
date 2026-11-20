@@ -11,7 +11,7 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1`
 **Answers:** female, 27 years, 163 cm, 74 kg · goal loseFat (steady) · beginner, 3 days × 45 min at homeDumbbells · 3 meals/day, 30 min cooking · dislikes: okra, liver · allergies: none · fasting: none · health flags: none · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 18 of 56 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 14 of 21 rules from your books · 22 of 63 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -172,7 +172,7 @@ Spices & sauces
 **Answers:** male, 29 years, 180 cm, 88 kg · goal loseFat (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: liver, eggplant · allergies: none · fasting: ramadan · health flags: none · injuries: shoulderL (active, painful: overheadPress, benchPress, dips, restrictions: noOverhead) · day outside training: onFeet · waist: 96 cm
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 14 of 20 rules from your books · 27 of 69 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 15 of 21 rules from your books · 32 of 78 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -358,7 +358,7 @@ Spices & sauces
 **Answers:** male, 34 years, 178 cm, 85 kg · goal strength (steady) · advanced, 5 days × 90 min at gym · 5 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: none · health flags: none · injuries: kneeR (recovering) · day outside training: onFeet · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 21 rules from your books · 42 of 109 decisions · 2 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 14 of 22 rules from your books · 48 of 120 decisions · 2 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -564,7 +564,7 @@ Spices & sauces
 **Answers:** male, 52 years, 172 cm, 101 kg · goal loseFat (faster) · beginner, 3 days × 45 min at gym · 3 meals/day, 30 min cooking · dislikes: none · allergies: lactose · fasting: none · health flags: diabetes, exercise_medication · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 20 of 63 decisions · 1 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 14 of 21 rules from your books · 24 of 70 decisions · 1 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -725,7 +725,7 @@ Spices & sauces
 **Answers:** female, 36 years, 160 cm, 68 kg · goal recomp (steady) · intermediate, 4 days × 60 min at gym · 2 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: ramadan · health flags: none · injuries: none · day outside training: onFeet · waist: not given
 **Plan week:** 2027-02-13 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 20 of 60 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 14 of 21 rules from your books · 25 of 69 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 

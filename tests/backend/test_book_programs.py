@@ -132,7 +132,7 @@ def test_program_exercises_have_the_book_video_or_a_search_link():
 
 # The Free Exercise DB has no photo for these (data/REVIEW.md, Part B2); the app shows its placeholder.
 NO_PHOTO = {"ex_cable_kickback", "ex_single_leg_lying_curl", "ex_lat_pull_in", "ex_machine_lateral_raise", "ex_single_leg_press",
-            "ex_smith_reverse_lunge", "ex_cable_hip_abduction", "ex_sliding_leg_curl", "ex_band_pulldown", "ex_db_leg_curl"}
+            "ex_smith_reverse_lunge", "ex_cable_hip_abduction", "ex_sliding_leg_curl", "ex_band_pulldown", "ex_db_leg_curl", "ex_foam_roll"}
 
 
 def test_exercises_without_a_photo_are_the_listed_ones():

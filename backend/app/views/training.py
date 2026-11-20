@@ -253,6 +253,8 @@ def warmup_out(day: ProgramDay, ramp_from: tuple[str, float, float] | None, done
         out["general"] = {"exerciseId": general["id"], "minutes": general["minutes"]}
     if ramp:
         out["rampUp"] = ramp
+    if (w.get("foamRoll") or {}).get("id"):
+        out["foamRoll"] = {"exerciseId": w["foamRoll"]["id"], "minutes": w["foamRoll"]["minutes"]}
     return out
 
 
@@ -262,6 +264,8 @@ def cooldown_out(day: ProgramDay, done: bool) -> dict:
            "stretches": [{"exerciseId": x["id"], "seconds": x["seconds"], "eachSide": x["eachSide"]} for x in c.get("stretches", [])]}
     if (c.get("breathing") or {}).get("id"):
         out["breathing"] = {"exerciseId": c["breathing"]["id"], "minutes": c["breathing"]["minutes"]}
+    if (c.get("foamRoll") or {}).get("id"):
+        out["foamRoll"] = {"exerciseId": c["foamRoll"]["id"], "minutes": c["foamRoll"]["minutes"]}
     return out
 
 

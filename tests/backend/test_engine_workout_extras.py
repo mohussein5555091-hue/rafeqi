@@ -93,6 +93,24 @@ def test_ramp_up_sets_are_lighter_and_rounded():
     assert ramp_up(8, 2) == []  # too light to need lighter sets
 
 
+# ── Optional foam rolling (Fundamentals FAQ p. 22) ──
+
+@pytest.mark.parametrize("p", ALL_PEOPLE[::9])
+def test_foam_rolling_is_an_optional_extra_in_every_warm_up_and_cool_down(p):
+    assert CAT["ex_foam_roll"].type == "mobility"
+    for d in build_program(p, CAT).days:
+        assert d.warmup["foamRoll"] == {"id": "ex_foam_roll", "minutes": [2, 3]}
+        assert d.cooldown["foamRoll"] == {"id": "ex_foam_roll", "minutes": [3, 5]}
+        # optional: not part of the planned warm-up / cool-down minutes, and no move of the warm-up
+        assert "ex_foam_roll" not in [m["id"] for m in d.warmup["moves"]]
+        assert "ex_foam_roll" not in [m["id"] for m in d.cooldown["stretches"]]
+        rules_ = {r.rule: r for r in d.reasons}
+        for rule in ("training.warmup.foam_roll", "training.cooldown.foam_roll"):
+            r = rules_[rule]
+            assert "foam roller" in r.en and r.ar and r.source and "{" not in r.en + r.ar
+            assert "optional" in r.en.lower()
+
+
 # ── Cool-down ──
 
 def test_cool_down_stretches_the_muscles_trained():

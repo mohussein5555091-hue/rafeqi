@@ -308,11 +308,11 @@ warmup:
   # lighter sets before the first main lift (Upper/Lower p. 30: bar ×15, then about 40%, 65%, 80% and 90% of the working
   # weight for 5, 4, 3 and 2 reps). The drills themselves come with the real programs (Phase B2).
   placeholder: false
-  source: "Fundamentals Hypertrophy Program, Warm up, pp. 25–26; Upper Lower Strength and Size Program, Warm up, pp. 29–31"
+  source: "Fundamentals Hypertrophy Program, Warm up, pp. 25–26 (optional foam rolling, 2–3 min); Upper Lower Strength and Size Program, Warm up, pp. 29–31"
   uses: [location, injuries, health]
   summary:
-    en: 'Before every session: 5 minutes of easy cardio, a few dynamic moves for the day''s muscles, then lighter "pyramid" sets building up to the first main lift. Anything that hurts an injury is left out.'
-    ar: 'قبل كل تمرينة: ٥ دقايق كارديو خفيف، وكام حركة مرونة لعضلات اليوم، وبعدين مجموعات أخف متدرّجة لحد أول تمرين أساسي. وأي حاجة بتضر إصابة بتتشال.'
+    en: 'Before every session: 5 minutes of easy cardio, a few dynamic moves for the day''s muscles, then lighter "pyramid" sets building up to the first main lift. If you have a foam roller, 2–3 minutes of foam rolling is an optional extra. Anything that hurts an injury is left out.'
+    ar: 'قبل كل تمرينة: ٥ دقايق كارديو خفيف، وكام حركة مرونة لعضلات اليوم، وبعدين مجموعات أخف متدرّجة لحد أول تمرين أساسي. ولو عندك فوم رولر، ٢–٣ دقايق تدليك بيه إضافة اختيارية. وأي حاجة بتضر إصابة بتتشال.'
   ref:
     book: Upper Lower Strength and Size Program (Jeff Nippard)
     chapter: Warm up
@@ -326,6 +326,9 @@ warmup:
     homeDumbbells: [ex_march_in_place, ex_jump_rope, ex_brisk_walk]
     bodyweight: [ex_march_in_place, ex_jump_rope, ex_brisk_walk]
   conservative_avoid_patterns: [jump]   # health flag: no jumping in the warm-up
+  # Optional foam rolling, "if you have a foam roller": 2-3 minutes (the programs' warm-ups). Not counted in the
+  # warm-up minutes and never needed to tick the warm-up as done.
+  foam_roll: {id: ex_foam_roll, minutes: [2, 3]}
   moves: {min: 3, max: 4}
   move_minutes: 0.5
   moves_by_kind:
@@ -358,6 +361,9 @@ warmup:
   explain:
     en: "Warm-up {minutes} min: {general} min of {name}, {moves} mobility moves for today's muscles, then lighter sets of {first}."
     ar: "تسخين {minutes} دقيقة: {general} دقايق {name}، و{moves} حركات مرونة لعضلات النهارده، وبعدين مجموعات أخف من {first}."
+    foam_roll:
+      en: "Optional, if you have a foam roller: {low}–{high} minutes of foam rolling before you start. It isn't needed to finish your warm-up."
+      ar: "اختياري، لو عندك فوم رولر: من {low} لـ {high} دقايق تدليك بالفوم رولر قبل ما تبدأ. مش لازم عشان تخلّص التسخين."
     no_ramp:
       en: "Warm-up {minutes} min: {general} min of {name} and {moves} mobility moves for today's muscles."
       ar: "تسخين {minutes} دقيقة: {general} دقايق {name} و{moves} حركات مرونة لعضلات النهارده."
@@ -379,11 +385,11 @@ cooldown:
   placeholder: true
   # No book gives a stretching cool-down. The programs only suggest 3-5 minutes of foam rolling after workouts if
   # you're often sore (Fundamentals FAQ p. 22). See data/REVIEW.md.
-  source: "PLACEHOLDER: cool-down stretches (not in your books; they suggest optional foam rolling instead)"
+  source: "PLACEHOLDER: cool-down stretches (not in your books). The optional foam rolling after them is from Fundamentals Hypertrophy Program, FAQ, p. 22: 3–5 min if you're often sore"
   uses: [injuries]
   summary:
-    en: 'After every session: 4–5 static stretches for the muscles trained that day, 30–45 seconds each, then a minute of slow breathing.'
-    ar: 'بعد كل تمرينة: ٤–٥ إطالات ثابتة للعضلات اللي اتمرنت، ٣٠–٤٥ ثانية لكل واحدة، وبعدين دقيقة تنفس بطيء.'
+    en: 'After every session: 4–5 static stretches for the muscles trained that day, 30–45 seconds each, then a minute of slow breathing. If you have a foam roller and you''re often sore, 3–5 minutes of foam rolling is an optional extra.'
+    ar: 'بعد كل تمرينة: ٤–٥ إطالات ثابتة للعضلات اللي اتمرنت، ٣٠–٤٥ ثانية لكل واحدة، وبعدين دقيقة تنفس بطيء. ولو عندك فوم رولر وبتتعب كتير بعد التمرين، ٣–٥ دقايق تدليك بيه إضافة اختيارية.'
   stretches: {min: 4, max: 5}
   hold_sec: 30
   hold_sec_large: 45
@@ -394,9 +400,14 @@ cooldown:
                ex_quad_stretch, ex_hamstring_stretch, ex_hip_flexor_stretch, ex_glute_stretch, ex_calf_stretch, ex_childs_pose]
   fallback: [ex_childs_pose, ex_upper_back_stretch, ex_hamstring_stretch, ex_quad_stretch, ex_cross_shoulder_stretch]
   breathing: {id: ex_slow_breathing, minutes: 1}
+  # Optional, "if you have a foam roller": 3-5 minutes if you're often sore (Fundamentals FAQ p. 22). Not counted in the minutes.
+  foam_roll: {id: ex_foam_roll, minutes: [3, 5]}
   explain:
     en: "Cool-down {minutes} min: {stretches} stretches for the muscles you trained, held {hold} seconds each, then slow breathing."
     ar: "تهدئة {minutes} دقيقة: {stretches} إطالات للعضلات اللي اتمرنت، كل واحدة {hold} ثانية، وبعدين تنفّس بطيء."
+    foam_roll:
+      en: "Optional, if you have a foam roller: {low}–{high} minutes of foam rolling after your stretches, helpful if you're often sore. It isn't needed to finish your cool-down."
+      ar: "اختياري، لو عندك فوم رولر: من {low} لـ {high} دقايق تدليك بالفوم رولر بعد الإطالات، مفيد لو بتتعب كتير بعد التمرين. مش لازم عشان تخلّص التهدئة."
 
 # ── Cardio (the weekly plan) ─────────────────────────────────────────
 # Sessions and minutes by goal ([low, high]): beginners take the low end, advanced the high end (minutes: intermediate

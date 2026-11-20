@@ -207,6 +207,8 @@ export interface Warmup {
   rampUp?: { exerciseId: string; sets: { pct: number; reps: number; weightKg: number }[] };
   /** Moves left out because they'd hurt an injury, with why. */
   skipped: { exerciseId: string; why: LocalizedText }[];
+  /** Optional extra for people with a foam roller; never needed to tick the warm-up. `minutes` is [low, high]. */
+  foamRoll?: { exerciseId: string; minutes: [number, number] };
   done: boolean;
 }
 
@@ -215,6 +217,8 @@ export interface Cooldown {
   minutes: number;
   stretches: { exerciseId: string; seconds: number; eachSide: boolean }[];
   breathing?: { exerciseId: string; minutes: number };
+  /** Optional extra for people with a foam roller; never needed to tick the cool-down. `minutes` is [low, high]. */
+  foamRoll?: { exerciseId: string; minutes: [number, number] };
   done: boolean;
 }
 

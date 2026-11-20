@@ -27,11 +27,13 @@ class Warmup:
     ramp_exercise_id: str | None  # the first main exercise (its target sets the ramp-up weights)
     ramp_sets: int
     skipped: list[dict] = field(default_factory=list)  # [{id, why: {en, ar}}]
+    foam_roll: dict | None = None  # optional extra, not in `minutes`: {id, minutes: [low, high]}
     reasons: list[Reason] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {"minutes": self.minutes, "general": {"id": self.general_id, "minutes": self.general_minutes}, "moves": self.moves,
-                "ramp": {"id": self.ramp_exercise_id, "sets": self.ramp_sets}, "skipped": self.skipped}
+                "ramp": {"id": self.ramp_exercise_id, "sets": self.ramp_sets}, "skipped": self.skipped,
+                "foamRoll": self.foam_roll}
 
 
 @dataclass
@@ -39,10 +41,11 @@ class Cooldown:
     minutes: int
     stretches: list[dict]  # [{id, seconds, eachSide}]
     breathing: dict  # {id, minutes}
+    foam_roll: dict | None = None  # optional extra, not in `minutes`: {id, minutes: [low, high]}
     reasons: list[Reason] = field(default_factory=list)
 
     def as_dict(self) -> dict:
-        return {"minutes": self.minutes, "stretches": self.stretches, "breathing": self.breathing}
+        return {"minutes": self.minutes, "stretches": self.stretches, "breathing": self.breathing, "foamRoll": self.foam_roll}
 
 
 def _fits(ex: ExerciseInfo, p: Person) -> bool:
@@ -61,6 +64,18 @@ def _blocked(ex: ExerciseInfo, p: Person) -> tuple[str, str, dict] | None:
     if (inj := paused_by(ex, p.injuries)) is not None:
         return inj.region, "skipped_paused", {"en": "", "ar": ""}
     return None
+
+
+def _foam_roll(rule: str, section: dict, p: Person, catalogue: dict[str, ExerciseInfo]) -> tuple[dict | None, Reason | None]:
+    """The optional foam-rolling extra ("if you have a foam roller") with its reason line, unless an injury rules it out."""
+    f = section["foam_roll"]
+    ex = catalogue.get(f["id"])
+    if ex is None or _blocked(ex, p) is not None:
+        return None, None
+    low, high = f["minutes"]
+    t = section["explain"]["foam_roll"]
+    return ({"id": ex.id, "minutes": [low, high]},
+            Reason(rule, t["en"].format(low=low, high=high), t["ar"].format(low=low, high=high), section["source"]))
 
 
 def ramp_up(target_kg: float, step_kg: float) -> list[dict]:
@@ -109,7 +124,10 @@ def build_warmup(kind: str, p: Person, catalogue: dict[str, ExerciseInfo], first
     reasons = [Reason("training.warmup", t["en"].format(minutes=minutes, general=general_min, name=gname["en"].lower(), moves=len(moves), first=first_name["en"]),
                       t["ar"].format(minutes=minutes, general=general_min, name=gname["ar"], moves=len(moves), first=first_name["ar"]), w["source"])]
     reasons += [Reason("training.warmup.skipped", x["why"]["en"], x["why"]["ar"], w["source"]) for x in skipped]
-    return Warmup(minutes, general.id if general else None, general_min, moves, first_main, ramp_sets, skipped, reasons)
+    foam, foam_reason = _foam_roll("training.warmup.foam_roll", w, p, catalogue)
+    if foam_reason:
+        reasons.append(foam_reason)
+    return Warmup(minutes, general.id if general else None, general_min, moves, first_main, ramp_sets, skipped, foam, reasons)
 
 
 def build_cooldown(trained: dict[str, int], p: Person, catalogue: dict[str, ExerciseInfo]) -> Cooldown:
@@ -140,6 +158,7 @@ def build_cooldown(trained: dict[str, int], p: Person, catalogue: dict[str, Exer
     minutes = round(seconds / 60 + b["minutes"])
     hold = f"{c['hold_sec']}–{c['hold_sec_large']}"
     t = c["explain"]
-    return Cooldown(minutes, stretches, breathing,
+    foam, foam_reason = _foam_roll("training.cooldown.foam_roll", c, p, catalogue)
+    return Cooldown(minutes, stretches, breathing, foam,
                     [Reason("training.cooldown", t["en"].format(minutes=minutes, stretches=len(stretches), hold=hold),
-                            t["ar"].format(minutes=minutes, stretches=len(stretches), hold=hold), c["source"])])
+                            t["ar"].format(minutes=minutes, stretches=len(stretches), hold=hold), c["source"])] + ([foam_reason] if foam_reason else []))
