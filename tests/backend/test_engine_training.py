@@ -148,7 +148,11 @@ def test_recovering_injury_lightens_only_its_area():
 
 def test_health_flag_lowers_effort_and_load_and_adds_rest():
     normal, careful = build_program(person(), CAT), build_program(person(health=Health(heart_condition=True)), CAT)
-    for a, b in zip(all_exercises(normal), all_exercises(careful)):
+    # (the longer rests can make a session run over its length, which drops a different last exercise: match by day and id)
+    plain = {(d.key, e.exercise_id): e for d in normal.days for e in d.exercises}
+    pairs = [(plain[(d.key, e.exercise_id)], e) for d in careful.days for e in d.exercises if (d.key, e.exercise_id) in plain]
+    assert len(pairs) >= len(plain) - len(normal.days)
+    for a, b in pairs:
         assert b.target_rpe == a.target_rpe - 1 and b.rest_sec == a.rest_sec + 30 and b.load_factor == 0.85
         assert b.start_weight_kg <= a.start_weight_kg
 

@@ -11,7 +11,7 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1`
 **Answers:** female, 27 years, 163 cm, 74 kg · goal loseFat (steady) · beginner, 3 days × 45 min at homeDumbbells · 3 meals/day, 30 min cooking · dislikes: okra, liver · allergies: none · fasting: none · health flags: none · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 18 of 56 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 14 of 21 rules from your books · 22 of 60 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -29,43 +29,40 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1`
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Full body 1** (full, 63 min)
+**Sat · Full body 1** (full, 52 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Goblet squat: none (bodyweight)
-- Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 63 min: warm-up 7 min, 4 exercises with their sets and rests (48 min), cool-down 8 min.
+- Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
+- About 52 min: warm-up 7 min, 3 exercises with their sets and rests (38 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Goblet squat | 3 × 6 | 4 kg | 210 s | 7 | Barbell back squat → Goblet squat: Goblet squat works the same movement with the equipment you have. |
 | Dumbbell bench press | 3 × 8 | 4 kg | 210 s | 7 | Barbell bench press → Dumbbell bench press: Dumbbell bench press works the same movement with the equipment you have. |
-| Dumbbell pullover | 3 × 10 | 2 kg | 150 s | 8 | Wide-grip lat pulldown → Dumbbell pullover: Dumbbell pullover works the same movement with the equipment you have. |
 | Dumbbell Romanian deadlift | 3 × 10 | 4 kg | 150 s | 7 | Barbell Romanian deadlift → Dumbbell Romanian deadlift: Dumbbell Romanian deadlift works the same movement with the equipment you have. |
 
-**Mon · Full body 2** (full, 60 min)
+**Mon · Full body 2** (full, 50 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell Romanian deadlift: none (bodyweight)
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Cross-body shoulder stretch 30 s each side, Kneeling hip flexor stretch 45 s each side; 1 min slow breathing
-- About 60 min: warm-up 7 min, 4 exercises with their sets and rests (45 min), cool-down 8 min.
+- About 50 min: warm-up 7 min, 3 exercises with their sets and rests (34 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell Romanian deadlift | 3 × 5 | 4 kg | 210 s | 7 | Barbell deadlift → Dumbbell Romanian deadlift: Dumbbell Romanian deadlift works the same movement with the equipment you have. |
 | Seated dumbbell shoulder press | 3 × 8 | 2 kg | 210 s | 8 | Standing barbell overhead press → Seated dumbbell shoulder press: Seated dumbbell shoulder press works the same movement with the equipment you have. |
-| Chest-supported dumbbell row | 3 × 12 | 4 kg | 150 s | 8 | Chest-supported T-bar row → Chest-supported dumbbell row: Chest-supported dumbbell row works the same movement with the equipment you have. |
 | Sissy squat | 3 × 12 | bodyweight | 90 s | 8 | Leg extension → Sissy squat: Sissy squat works the same movement with the equipment you have. |
 
-**Wed · Full body 3** (full, 57 min)
+**Wed · Full body 3** (full, 46 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell walking lunge: none (bodyweight)
-- Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side; 1 min slow breathing
-- About 57 min: warm-up 7 min, 4 exercises with their sets and rests (42 min), cool-down 8 min.
+- Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
+- About 46 min: warm-up 7 min, 3 exercises with their sets and rests (32 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 150 s | 8 |  |
 | Incline dumbbell press | 3 × 8 | 2 kg | 150 s | 7 |  |
-| Dumbbell pullover | 3 × 10 | 2 kg | 150 s | 8 | Reverse-grip pulldown → Dumbbell pullover: Dumbbell pullover works the same movement with the equipment you have. |
 | Single-leg hip thrust | 3 × 12 | bodyweight | 150 s | 8 | Barbell hip thrust → Single-leg hip thrust: Single-leg hip thrust works the same movement with the equipment you have. |
 
 ### Cardio
@@ -159,7 +156,7 @@ Spices & sauces
 - ✅ Every exercise is safe for the injuries
 - ✅ Every exercise fits the equipment
 - ✅ Every full-body day trains the legs
-- ❌ Session time within the chosen length (+15 min at most)
+- ✅ Session time within the chosen length (+15 min at most)
 - ✅ Starting weights within the beginner caps
 - ✅ No cardio the day before a leg day
 - ✅ Every warm-up move and stretch is safe for the injuries
@@ -172,7 +169,7 @@ Spices & sauces
 **Answers:** male, 29 years, 180 cm, 88 kg · goal loseFat (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: liver, eggplant · allergies: none · fasting: ramadan · health flags: none · injuries: shoulderL (active, painful: overheadPress, benchPress, dips, restrictions: noOverhead) · day outside training: onFeet · waist: 96 cm
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 14 of 20 rules from your books · 27 of 69 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 15 of 21 rules from your books · 31 of 77 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -191,11 +188,11 @@ Spices & sauces
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2.5 kg cable machine, 2.5 kg landmine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Lower body 1** (lower, 66 min)
+**Sat · Lower body 1** (lower, 59 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 20 kg, 65% × 4 @ 35 kg, 80% × 3 @ 42.5 kg
 - Cool-down (7 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 66 min: warm-up 10 min, 5 exercises with their sets and rests (50 min), cool-down 7 min.
+- About 59 min: warm-up 10 min, 4 exercises with their sets and rests (42 min), cool-down 7 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -203,13 +200,12 @@ Spices & sauces
 | Barbell Romanian deadlift | 3 × 10 | 35 kg | 150 s | 7 |  |
 | Barbell hip thrust | 3 × 12 | 35 kg | 150 s | 8 |  |
 | Leg extension | 3 × 12 | 20 kg | 90 s | 9 |  |
-| Lying leg curl | 3 × 12 | 15 kg | 90 s | 9 |  |
 
-**Mon · Upper body 1** (upper, 70 min)
+**Mon · Upper body 1** (upper, 62 min)
 
 - Warm-up (10 min): 5 min stationary bike; Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps), Inchworm (5 reps); ramp-up of Barbell floor press: 40% × 5 @ 12.5 kg, 65% × 4 @ 20 kg, 80% × 3 @ 25 kg<br>  Not in your warm-up: Arm circles. It goes against the "No overhead lifting" restriction for your left shoulder.
 - Cool-down (4 min): Doorway chest stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side, Seated biceps stretch 30 s; 1 min slow breathing
-- About 70 min: warm-up 10 min, 5 exercises with their sets and rests (56 min), cool-down 4 min.
+- About 62 min: warm-up 10 min, 4 exercises with their sets and rests (48 min), cool-down 4 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -217,13 +213,12 @@ Spices & sauces
 | Wide-grip lat pulldown | 3 × 10 | 32.5 kg | 150 s | 8 |  |
 | Half-kneeling landmine press | 3 × 10 | 10 kg | 210 s | 7 | Standing barbell overhead press → Half-kneeling landmine press: Half-kneeling landmine press avoids pressing overhead, which hurts your left shoulder. |
 | Chest-supported T-bar row | 3 × 12 | 20 kg | 150 s | 8 |  |
-| Neutral-grip dumbbell floor press | 3 × 12 | 14 kg | 90 s | 8 | Cable fly → Neutral-grip dumbbell floor press: Neutral-grip dumbbell floor press avoids bench pressing, which hurts your left shoulder. |
 
-**Wed · Lower body 2** (lower, 66 min)
+**Wed · Lower body 2** (lower, 58 min)
 
 - Warm-up (11 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 25 kg, 65% × 4 @ 42.5 kg, 80% × 3 @ 52.5 kg, 90% × 2 @ 60 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Child's pose 30 s; 1 min slow breathing
-- About 66 min: warm-up 11 min, 5 exercises with their sets and rests (46 min), cool-down 8 min.
+- About 58 min: warm-up 11 min, 4 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -231,7 +226,6 @@ Spices & sauces
 | Dumbbell walking lunge | 3 × 10 | 6 kg | 150 s | 8 |  |
 | Single-leg leg extension | 3 × 15 | 10 kg | 90 s | 8 |  |
 | Single-leg lying leg curl | 3 × 15 | 5 kg | 90 s | 8 |  |
-| Machine hip abduction | 3 × 15 | 20 kg | 90 s | 9 |  |
 
 **Thu · Upper body 2** (upper, 60 min)
 
@@ -358,16 +352,16 @@ Spices & sauces
 **Answers:** male, 34 years, 178 cm, 85 kg · goal strength (steady) · advanced, 5 days × 90 min at gym · 5 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: none · health flags: none · injuries: kneeR (recovering) · day outside training: onFeet · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 21 rules from your books · 42 of 109 decisions · 2 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 14 of 22 rules from your books · 48 of 120 decisions · 2 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
 | | Value | Why |
 |---|---|---|
-| Calories | **3360 kcal** (maintenance 3060, +0.27 kg/week) | Resting burn 1798 kcal (Mifflin-St Jeor: man, 34 years, 178 cm, 85 kg).<br>Maintenance about 3060 kcal: resting burn × 1.7 for lifting 5 days a week, on your feet part of the day.<br>Your 1 cardio sessions a week (15 min each) are already counted in the activity level (× 1.7); their calories aren't added again.<br>Target 3360 kcal: 10% over maintenance (+310 kcal), the surplus for advanced lifters, to recover from heavy training. |
+| Calories | **3060 kcal** (maintenance 3060, +0.00 kg/week) | Resting burn 1798 kcal (Mifflin-St Jeor: man, 34 years, 178 cm, 85 kg).<br>Maintenance about 3060 kcal: resting burn × 1.7 for lifting 5 days a week, on your feet part of the day.<br>Your 1 cardio sessions a week (15 min each) are already counted in the activity level (× 1.7); their calories aren't added again.<br>Target 3060 kcal: your maintenance, because your estimated body fat (about 24%) is above 18%; a surplus would mostly add fat, so you build muscle at maintenance. |
 | Protein | **186 g** | Body fat estimated at about 24% from your BMI (26.8), age and sex; protein and fat are set from it. Add your waist for a better estimate.<br>Protein 186 g: 1.3 g per pound of lean mass (64.8 kg lean at about 24% body fat). |
-| Fat | **127 g** | Fat 127 g: 34% of your calories at about 24% body fat (20–35%, never under 20%). |
-| Carbs | **368 g** | Carbs 368 g: the calories left after protein and fat, to fuel training. |
+| Fat | **116 g** | Fat 116 g: 34% of your calories at about 24% body fat (20–35%, never under 20%). |
+| Carbs | **318 g** | Carbs 318 g: the calories left after protein and fat, to fuel training. |
 
 ### Training
 
@@ -468,28 +462,28 @@ Spices & sauces
 
 ### Meals
 
-- Meals: 5 a day, each day within 5% of 3360 kcal with at least 186 g protein.
-- Ful medames, eggs & baladi bread: 4× this week (breakfast), 0.5–1 of the recipe each time (325–649 kcal, 21–41 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- White cheese & areesh sandwich with salad: 7× this week (after the gym), 0.5–2.5 of the recipe each time (217–1086 kcal, 14–71 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
-- Beef kofta, baladi bread & tahini salad: 3× this week (lunch, dinner), 2–2.5 of the recipe each time (1379–1724 kcal, 104–130 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- Zabadi, banana & oats: 7× this week (after the gym), 0.5–0.75 of the recipe each time (178–266 kcal, 7–10 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
-- Shakshuka & baladi bread: 4× this week (dinner, breakfast), 1.5–2.5 of the recipe each time (867–1445 kcal, 45–76 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Grilled fish, rice & salad: 2× this week (lunch, dinner), 1.5–2.5 of the recipe each time (877–1461 kcal, 89–148 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
-- Oven chicken & potatoes: 2× this week (dinner, lunch), 0.5–1.5 of the recipe each time (336–1007 kcal, 35–105 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 55 min to make.
-- Lentil soup, bread & grilled chicken: 2× this week (lunch, dinner), 0.5 of the recipe each time (298 kcal, 27 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
-- Grilled chicken, rice & molokhia: 2× this week (dinner, lunch), 0.5–2.25 of the recipe each time (305–1372 kcal, 36–161 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
-- Koshary, lighter plate: 2× this week (lunch), 0.5 of the recipe each time (272 kcal, 11 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
+- Meals: 5 a day, each day within 5% of 3060 kcal with at least 186 g protein.
+- Shakshuka & baladi bread: 4× this week (breakfast), 2–2.5 of the recipe each time (1156–1445 kcal, 61–76 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- White cheese & areesh sandwich with salad: 7× this week (after the gym), 0.5–1.25 of the recipe each time (217–543 kcal, 14–35 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
+- Beef kofta, baladi bread & tahini salad: 3× this week (lunch, dinner), 1.75–2.5 of the recipe each time (1207–1724 kcal, 91–130 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Zabadi, banana & oats: 7× this week (after the gym), 0.5 of the recipe each time (178 kcal, 7 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
+- Grilled chicken, rice & molokhia: 2× this week (dinner, lunch), 0.5–1 of the recipe each time (305–610 kcal, 36–72 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
+- Ful medames, eggs & baladi bread: 3× this week (breakfast), 0.5 of the recipe each time (325 kcal, 21 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
+- Grilled fish, rice & salad: 3× this week (lunch, dinner), 0.5–2.5 of the recipe each time (292–1461 kcal, 30–148 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
+- Oven chicken & potatoes: 2× this week (dinner), 0.75–1 of the recipe each time (504–671 kcal, 52–70 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 55 min to make.
+- Lentil soup, bread & grilled chicken: 2× this week (lunch), 0.5–1.25 of the recipe each time (298–744 kcal, 27–68 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
+- Koshary, lighter plate: 2× this week (dinner), 0.5 of the recipe each time (272 kcal, 11 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
 
 | Day | Meals (portion) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.75<br>snack 18:30: White cheese & areesh sandwich with salad ×0.5<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×2<br>snack 18:30: Zabadi, banana & oats ×0.75<br>dinner 21:00: Shakshuka & baladi bread ×1.75 | 3361 | 212 g | 370 g | 126 g |
-| Sun 2026-10-04 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Grilled fish, rice & salad ×1.5<br>snack 18:30: Zabadi, banana & oats ×0.75<br>dinner 21:00: Oven chicken & potatoes ×0.5 | 3358 | 238 g | 369 g | 114 g |
-| Mon 2026-10-05 | breakfast 08:30: Ful medames, eggs & baladi bread ×1<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Lentil soup, bread & grilled chicken ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2<br>dinner 21:00: Grilled chicken, rice & molokhia ×2.25 | 3365 | 293 g | 368 g | 84 g |
-| Tue 2026-10-06 | breakfast 08:30: Shakshuka & baladi bread ×1.5<br>snack 18:30: White cheese & areesh sandwich with salad ×0.75<br>lunch 14:30: Koshary, lighter plate ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3367 | 214 g | 366 g | 127 g |
-| Wed 2026-10-07 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled chicken, rice & molokhia ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2.5<br>dinner 21:00: Grilled fish, rice & salad ×2.5 | 3355 | 283 g | 367 g | 93 g |
-| Thu 2026-10-08 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Oven chicken & potatoes ×1.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Lentil soup, bread & grilled chicken ×0.5 | 3362 | 243 g | 374 g | 108 g |
-| Fri 2026-10-09 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Koshary, lighter plate ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3367 | 226 g | 385 g | 116 g |
-| **Target** | | **3360** (±5%) | **≥ 186 g** | 368 g | 127 g |
+| Sat 2026-10-03 | breakfast 08:30: Shakshuka & baladi bread ×2<br>snack 18:30: White cheese & areesh sandwich with salad ×0.5<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×1.75<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Grilled chicken, rice & molokhia ×0.5 | 3063 | 209 g | 315 g | 117 g |
+| Sun 2026-10-04 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Grilled fish, rice & salad ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Oven chicken & potatoes ×1 | 3069 | 274 g | 319 g | 84 g |
+| Mon 2026-10-05 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Lentil soup, bread & grilled chicken ×1.25<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Koshary, lighter plate ×0.5 | 3073 | 190 g | 385 g | 98 g |
+| Tue 2026-10-06 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1.25<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Grilled fish, rice & salad ×0.5 | 3062 | 223 g | 321 g | 110 g |
+| Wed 2026-10-07 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled chicken, rice & molokhia ×1<br>snack 18:30: White cheese & areesh sandwich with salad ×0.75<br>dinner 21:00: Oven chicken & potatoes ×0.75 | 3063 | 228 g | 324 g | 101 g |
+| Thu 2026-10-08 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Lentil soup, bread & grilled chicken ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1.25<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3068 | 220 g | 331 g | 107 g |
+| Fri 2026-10-09 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled fish, rice & salad ×1.25<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Koshary, lighter plate ×0.5 | 3060 | 196 g | 358 g | 105 g |
+| **Target** | | **3060** (±5%) | **≥ 186 g** | 318 g | 116 g |
 
 ### Grocery list
 
@@ -498,14 +492,14 @@ Rafeqi grocery list — this week
 
 Vegetables & fruit
 - Bananas · 1 kg
-- Bell peppers · 0.5 kg
+- Bell peppers · 1 kg
 - Carrots · 0.5 kg
 - Cucumbers · 1.5 kg
 - Garlic · 0.25 kg
 - Lemons · 0.25 kg
 - Onions · 1 kg
 - Parsley · 2
-- Potatoes · 1 kg
+- Potatoes · 0.5 kg
 - Tomatoes · 3 kg
 
 Meat, chicken & fish
@@ -514,10 +508,10 @@ Meat, chicken & fish
 - Lean beef mince · 1.5 kg
 
 Dairy & eggs
-- Cottage cheese (areesh) · 1 kg
+- Cottage cheese (areesh) · 0.75 kg
 - Eggs · 36
-- White cheese · 0.5 kg
-- Yogurt (zabadi) · 8 cups
+- White cheese · 0.25 kg
+- Yogurt (zabadi) · 7 cups
 
 Bread & bakery
 - Baladi bread · 30
@@ -526,11 +520,11 @@ Rafeqi grocery list — this month
 
 Pantry staples
 - Chickpeas · 0.5 kg
-- Fava beans (ful) · 2 kg
-- Frozen molokhia · 1.2 kg
+- Fava beans (ful) · 1 kg
+- Frozen molokhia · 0.8 kg
 - Honey · 1 jars
 - Lentils · 1 kg
-- Oats · 1 kg
+- Oats · 0.5 kg
 - Olive oil · 0.5 L
 - Pasta · 0.5 kg
 - Rice · 2 kg
@@ -564,7 +558,7 @@ Spices & sauces
 **Answers:** male, 52 years, 172 cm, 101 kg · goal loseFat (faster) · beginner, 3 days × 45 min at gym · 3 meals/day, 30 min cooking · dislikes: none · allergies: lactose · fasting: none · health flags: diabetes, exercise_medication · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 20 of 63 decisions · 1 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 14 of 21 rules from your books · 24 of 67 decisions · 1 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -579,46 +573,43 @@ Spices & sauces
 
 - Program: Fundamentals: Full body, chosen for beginner lifters training 3 days a week.
 - 3 training days a week (Sat, Mon, Wed), about 45 min each.
-- Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 2.5 kg cable machine, 5 kg machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
+- Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Full body 1** (full, 72 min)
+**Sat · Full body 1** (full, 60 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 10 kg, 65% × 4 @ 17.5 kg, 80% × 3 @ 22.5 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
-- About 72 min: warm-up 10 min, 4 exercises with their sets and rests (54 min), cool-down 8 min.
+- About 60 min: warm-up 10 min, 3 exercises with their sets and rests (42 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Barbell back squat | 3 × 6 | 30 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
 | Barbell bench press | 3 × 8 | 22.5 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
-| Wide-grip lat pulldown | 3 × 10 | 17.5 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Barbell Romanian deadlift | 3 × 10 | 20 kg | 180 s | 6 | Lighter (85% load), effort RPE 6 and 180 s rest because of your health answers. |
 
-**Mon · Full body 2** (full, 69 min)
+**Mon · Full body 2** (full, 57 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 15 kg, 65% × 4 @ 22.5 kg, 80% × 3 @ 30 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Cross-body shoulder stretch 30 s each side, Kneeling hip flexor stretch 45 s each side; 1 min slow breathing
-- About 69 min: warm-up 10 min, 4 exercises with their sets and rests (51 min), cool-down 8 min.
+- About 57 min: warm-up 10 min, 3 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Barbell deadlift | 3 × 5 | 37.5 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
 | Standing barbell overhead press | 3 × 8 | 15 kg | 240 s | 7 | Lighter (85% load), effort RPE 7 and 240 s rest because of your health answers. |
-| Chest-supported T-bar row | 3 × 12 | 10 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Leg extension | 3 × 12 | 10 kg | 120 s | 7 | Lighter (85% load), effort RPE 7 and 120 s rest because of your health answers. |
 
-**Wed · Full body 3** (full, 63 min)
+**Wed · Full body 3** (full, 51 min)
 
 - Warm-up (7 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell walking lunge: none (bodyweight)
 - Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
-- About 63 min: warm-up 7 min, 4 exercises with their sets and rests (48 min), cool-down 8 min.
+- About 51 min: warm-up 7 min, 3 exercises with their sets and rests (36 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Incline dumbbell press | 3 × 8 | 6 kg | 180 s | 6 | Lighter (85% load), effort RPE 6 and 180 s rest because of your health answers. |
-| Reverse-grip pulldown | 3 × 10 | 15 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Barbell hip thrust | 3 × 12 | 20 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 
 ### Cardio
@@ -712,7 +703,7 @@ Spices & sauces
 - ✅ Every exercise is safe for the injuries
 - ✅ Every exercise fits the equipment
 - ✅ Every full-body day trains the legs
-- ❌ Session time within the chosen length (+15 min at most)
+- ✅ Session time within the chosen length (+15 min at most)
 - ✅ Starting weights within the beginner caps
 - ✅ No cardio the day before a leg day
 - ✅ Every warm-up move and stretch is safe for the injuries
@@ -725,7 +716,7 @@ Spices & sauces
 **Answers:** female, 36 years, 160 cm, 68 kg · goal recomp (steady) · intermediate, 4 days × 60 min at gym · 2 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: ramadan · health flags: none · injuries: none · day outside training: onFeet · waist: not given
 **Plan week:** 2027-02-13 (Saturday)
 
-**Why this plan:** 13 of 20 rules from your books · 20 of 60 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 14 of 21 rules from your books · 25 of 69 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -743,11 +734,11 @@ Spices & sauces
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2.5 kg cable machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Lower body 1** (lower, 66 min)
+**Sat · Lower body 1** (lower, 59 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 10 kg, 65% × 4 @ 15 kg, 80% × 3 @ 20 kg
 - Cool-down (7 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 66 min: warm-up 10 min, 5 exercises with their sets and rests (50 min), cool-down 7 min.
+- About 59 min: warm-up 10 min, 4 exercises with their sets and rests (42 min), cool-down 7 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -755,13 +746,12 @@ Spices & sauces
 | Barbell Romanian deadlift | 3 × 10 | 15 kg | 150 s | 7 |  |
 | Barbell hip thrust | 3 × 12 | 15 kg | 150 s | 8 |  |
 | Leg extension | 3 × 12 | 10 kg | 90 s | 9 |  |
-| Lying leg curl | 3 × 12 | 5 kg | 90 s | 9 |  |
 
-**Mon · Upper body 1** (upper, 70 min)
+**Mon · Upper body 1** (upper, 62 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps); ramp-up of Barbell bench press: 40% × 5 @ 5 kg, 65% × 4 @ 10 kg, 80% × 3 @ 12.5 kg
 - Cool-down (4 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side; 1 min slow breathing
-- About 70 min: warm-up 10 min, 5 exercises with their sets and rests (56 min), cool-down 4 min.
+- About 62 min: warm-up 10 min, 4 exercises with their sets and rests (48 min), cool-down 4 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -769,13 +759,12 @@ Spices & sauces
 | Wide-grip lat pulldown | 3 × 10 | 15 kg | 150 s | 8 |  |
 | Standing barbell overhead press | 3 × 10 | 12.5 kg | 210 s | 7 |  |
 | Chest-supported T-bar row | 3 × 12 | 10 kg | 150 s | 8 |  |
-| Cable fly | 3 × 12 | 2.5 kg | 90 s | 8 |  |
 
-**Wed · Lower body 2** (lower, 64 min)
+**Wed · Lower body 2** (lower, 57 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 10 kg, 65% × 4 @ 17.5 kg, 80% × 3 @ 22.5 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Child's pose 30 s; 1 min slow breathing
-- About 64 min: warm-up 10 min, 5 exercises with their sets and rests (46 min), cool-down 8 min.
+- About 57 min: warm-up 10 min, 4 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -783,13 +772,12 @@ Spices & sauces
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 150 s | 8 |  |
 | Single-leg leg extension | 3 × 15 | 5 kg | 90 s | 8 |  |
 | Single-leg lying leg curl | 3 × 15 | 5 kg | 90 s | 8 |  |
-| Machine hip abduction | 3 × 15 | 10 kg | 90 s | 9 |  |
 
-**Thu · Upper body 2** (upper, 62 min)
+**Thu · Upper body 2** (upper, 54 min)
 
 - Warm-up (7 min): 5 min stationary bike; Arm circles (10 each way), Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps); ramp-up of Incline dumbbell press: none (bodyweight)
-- Cool-down (6 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side, Overhead triceps stretch 30 s each side; 1 min slow breathing
-- About 62 min: warm-up 7 min, 5 exercises with their sets and rests (50 min), cool-down 6 min.
+- Cool-down (5 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Overhead triceps stretch 30 s each side, Seated biceps stretch 30 s; 1 min slow breathing
+- About 54 min: warm-up 7 min, 4 exercises with their sets and rests (42 min), cool-down 5 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -797,7 +785,6 @@ Spices & sauces
 | Reverse-grip pulldown | 3 × 8 | 12.5 kg | 150 s | 8 |  |
 | Assisted dip | 3 × 10 | bodyweight | 150 s | 7 |  |
 | Barbell bent-over row | 3 × 12 | 12.5 kg | 150 s | 7 |  |
-| Dumbbell lateral raise | 3 × 15 | 2 kg | 90 s | 8 |  |
 
 ### Cardio
 

@@ -2263,6 +2263,50 @@ exercises:
       en: 'Closest match: front leg raises'
       ar: 'أقرب صورة: رفع الرجل لقدام'
   source: The programs' warm-up (Fundamentals Hypertrophy Program pp. 25–26; Upper Lower Strength and Size Program pp. 29–31) asks for dynamic drills; this drill is Rafeqi's pick. How-to written for Rafeqi.
+- id: ex_foam_roll
+  type: mobility
+  name:
+    en: Foam rolling
+    ar: تدليك بالفوم رولر
+  description:
+    en: Optional, if you have a foam roller. Slowly rolling the muscles you are about to train, or have just trained, to ease tightness and soreness.
+    ar: اختياري لو عندك فوم رولر. بتمرّر الرول ببطء على العضلات اللي هتتمرنها أو لسه متمرنها عشان تخفف الشد والتعب.
+  movement_pattern: mobility
+  joints_loaded: []
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  difficulty: beginner
+  primary_muscles:
+  - thighL
+  - thighR
+  - upperBack
+  secondary_muscles:
+  - lowerBack
+  muscle_names:
+    en: Thighs · upper back
+    ar: الفخد · أعلى الضهر
+  instructions:
+  - en: Place the roller under the muscle you want to loosen, for example your thigh or upper back, and rest some of your weight on it.
+    ar: حط الرول تحت العضلة اللي عايز تريّحها، زي الفخد أو أعلى الضهر، وسيب جزء من وزنك عليه.
+  - en: Roll slowly, about a hand's length each way, and pause for a few seconds on any tender spot.
+    ar: مرّر الرول ببطء، حوالي طول كف إيدك في كل اتجاه، ووقّف كام ثانية عند أي مكان بيوجع شوية.
+  - en: Keep breathing and spend about 30 seconds per muscle, then move to the next one.
+    ar: كمّل تنفّس وإدّي حوالي 30 ثانية لكل عضلة، وبعدين روح للي بعدها.
+  cues:
+  - en: Slow and steady
+    ar: ببطء وثبات
+  - en: A firm but bearable pressure
+    ar: ضغط قوي بس تقدر تتحمله
+  - en: Keep breathing
+    ar: كمّل تنفّس
+  mistakes:
+  - en: Rolling fast over the muscle
+    ar: تمرّر الرول بسرعة
+  - en: Rolling directly over a joint, your lower back or a sharp pain
+    ar: تمرّر الرول على مفصل أو أسفل الضهر أو مكان بيوجع جامد
+  video_url: https://www.youtube.com/results?search_query=Foam+rolling+proper+form
+  source: Fundamentals Hypertrophy Program (Jeff Nippard), FAQ, p. 22, and the programs' warm-ups suggest optional foam rolling; Rafeqi's pick of what to roll. How-to written for Rafeqi.
 - id: ex_hip_circles
   type: mobility
   name:

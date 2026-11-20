@@ -75,6 +75,7 @@ export function WarmupSection({ w, exMap }: { w: Workout; exMap: Map<string, Exe
       </div>
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
         {wu.general && <MoveRow id={wu.general.exerciseId} ex={exMap.get(wu.general.exerciseId)} detail={t('warmup.general', { min: wu.general.minutes })} />}
+        {wu.foamRoll && <MoveRow id={wu.foamRoll.exerciseId} ex={exMap.get(wu.foamRoll.exerciseId)} detail={t('warmup.foamRoll', { min: `${num(wu.foamRoll.minutes[0])}–${num(wu.foamRoll.minutes[1])}` })} />}
       </ol>
       <Kicker>{t('warmup.moves')}</Kicker>
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
@@ -105,7 +106,7 @@ export function WarmupSection({ w, exMap }: { w: Workout; exMap: Map<string, Exe
 
 /** After the exercises: stretches for the muscles trained, then slow breathing, with a "Done" tick. */
 export function CooldownSection({ w, exMap }: { w: Workout; exMap: Map<string, Exercise> }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const cd = w.cooldown;
   if (!cd) return null;
   return (
@@ -119,6 +120,7 @@ export function CooldownSection({ w, exMap }: { w: Workout; exMap: Map<string, E
           <MoveRow key={s.exerciseId} id={s.exerciseId} ex={exMap.get(s.exerciseId)} detail={t(s.eachSide ? 'cooldown.eachSide' : 'cooldown.hold', { s: s.seconds })} />
         ))}
         {cd.breathing && <MoveRow id={cd.breathing.exerciseId} ex={exMap.get(cd.breathing.exerciseId)} detail={t('cooldown.breathing', { min: cd.breathing.minutes })} />}
+        {cd.foamRoll && <MoveRow id={cd.foamRoll.exerciseId} ex={exMap.get(cd.foamRoll.exerciseId)} detail={t('cooldown.foamRoll', { min: `${num(cd.foamRoll.minutes[0])}–${num(cd.foamRoll.minutes[1])}` })} />}
       </ol>
       <SectionTick w={w} section="cooldown" done={cd.done} label={t('cooldown.done')} />
     </Card>

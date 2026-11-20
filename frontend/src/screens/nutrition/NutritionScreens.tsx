@@ -144,6 +144,7 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
             </div>
           ))}
         </div>
+        <p className="m-0 text-center text-[12.5px] text-neutral-700" data-testid="water-guide">{t('nutrition.waterGuide', { n: num(plan.waterL, 2) })}</p>
         <LinkButton to="/groceries" variant="secondary" icon={ShoppingBasket}>{t('nav.groceries')}</LinkButton>
       </Card>
       <Disclaimer className="order-3 lg:col-span-2" />

@@ -16,8 +16,10 @@ programs:
     locations: [gym, homeDumbbells, bodyweight]
     total_weeks: 8
     deload_weeks: []
-    # The book's 3 days; on 2 days a week the first two are used (the book has no 2-day version: data/REVIEW.md).
+    # The book's 3 days. It has no 2-day version, so on 2 days a week the three days take turns over the weeks:
+    # week 1 days 1-2, week 2 days 3-1, week 3 days 2-3, then again (decided 2026-11-21, data/REVIEW.md P1).
     rotation: {"2": ["1", "2"], "3": ["1", "2", "3"]}
+    rotate_over_weeks: {"2": ["1", "2", "3"]}
     days:
       - {key: "1", kind: full, name: {en: "Full body 1", ar: "الجسم كله ١"}}
       - {key: "2", kind: full, name: {en: "Full body 2", ar: "الجسم كله ٢"}}

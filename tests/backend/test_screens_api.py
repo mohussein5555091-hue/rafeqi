@@ -50,6 +50,16 @@ def test_screens_need_a_plan_first(onboarded):  # noqa: F811
         assert onboarded.client.get(url).status_code == 404, url
 
 
+def test_the_session_shows_optional_foam_rolling_in_warm_up_and_cool_down(planned):  # noqa: F811
+    s = today_session(planned.client)
+    assert s["warmup"]["foamRoll"] == {"exerciseId": "ex_foam_roll", "minutes": [2, 3]}
+    assert s["cooldown"]["foamRoll"] == {"exerciseId": "ex_foam_roll", "minutes": [3, 5]}
+    one = planned.client.get("/api/exercises/ex_foam_roll").json()
+    assert one["name"]["ar"] and len(one["instructions"]) >= 3
+    # never required: ticking the warm-up and cool-down is allowed without it (there is nothing to tick for it)
+    assert planned.client.put(f"/api/workouts/{s['id']}/warmup", json={"done": True}).status_code == 204
+
+
 # ── Exercises ──
 
 def test_exercise_catalogue(planned):
