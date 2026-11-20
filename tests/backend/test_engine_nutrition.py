@@ -74,10 +74,37 @@ def test_the_faster_pace_goes_to_25_percent_only_with_high_body_fat():
 
 
 def test_build_muscle_and_strength_are_a_percentage_over_maintenance_by_experience():
+    # 70 kg at 180 cm, 29 years: about 16% body fat, inside the moderate range for a man (12-18%).
     for goal in ("buildMuscle", "strength"):
         for exp, pct in (("beginner", 25), ("intermediate", 15), ("advanced", 10)):
-            t = compute_targets(person(goal=goal, experience=exp))
+            t = compute_targets(person(goal=goal, experience=exp, weight_kg=70))
             assert t.calories == pytest.approx(t.maintenance * (1 + pct / 100), abs=10), (goal, exp)
+            assert t.reasons["calories"][-1].rule == f"nutrition.goal.{goal}"
+            assert "over maintenance" in t.reasons["calories"][-1].en
+
+
+@pytest.mark.parametrize("sex, weight, bf_above", [("male", 80, 18), ("female", 70, 28)])
+@pytest.mark.parametrize("goal", ["buildMuscle", "strength"])
+def test_above_the_moderate_body_fat_range_muscle_goals_eat_at_maintenance(goal, sex, weight, bf_above):
+    # Book 2 p. 59: a surplus is for lean and moderate people; above 18% (men) / 28% (women) stay near maintenance.
+    p = person(goal=goal, sex=sex, weight_kg=weight, height_cm=180 if sex == "male" else 165, experience="beginner")
+    assert body_fat_pct(p.sex, p.weight_kg, p.height_cm, p.age) > bf_above
+    t = compute_targets(p)
+    assert abs(t.calories - t.maintenance) <= 10
+    line = t.reasons["calories"][-1]
+    assert line.rule == f"nutrition.goal.{goal}" and "maintenance" in line.en and "body fat" in line.en
+    assert "سعرات الثبات" in line.ar and "دهون" in line.ar and "{" not in line.en + line.ar
+
+
+def test_the_body_fat_limit_for_a_surplus_comes_from_the_rule_file():
+    g = rules("nutrition")["goal"]
+    assert g["surplus_max_body_fat_pct"] == {"male": 18, "female": 28}
+    # right at the limit still gets the surplus, just above does not (waist 18% via Relative Fat Mass: 64 - 20 * h / w)
+    h, w_at = 180, 20 * 180 / (64 - 18)
+    at = compute_targets(person(goal="buildMuscle", experience="beginner", weight_kg=70, waist_cm=w_at))
+    assert at.calories > at.maintenance + 100
+    above = compute_targets(person(goal="buildMuscle", experience="beginner", weight_kg=70, waist_cm=w_at + 2))
+    assert abs(above.calories - above.maintenance) <= 10
 
 
 def test_recomp_is_maintenance():
@@ -111,7 +138,7 @@ def test_health_flag_keeps_the_deficit_small():
     t = compute_targets(person(pace="faster", weight_kg=100, health=Health(diabetes=True)))
     assert t.calories >= t.maintenance * (1 - rules("safety")["conservative"]["max_deficit_pct"] / 100) - 10
     assert any(r.rule == "safety.conservative" for r in t.reasons["calories"])
-    surplus = compute_targets(person(goal="buildMuscle", experience="beginner", health=Health(heart_condition=True)))
+    surplus = compute_targets(person(goal="buildMuscle", experience="beginner", weight_kg=70, health=Health(heart_condition=True)))
     assert surplus.calories - surplus.maintenance <= rules("safety")["conservative"]["max_surplus_kcal"] + 10
 
 

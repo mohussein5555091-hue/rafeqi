@@ -105,29 +105,30 @@ activity:
 goal:
   # Table 5A: calories as a percentage of maintenance. Lose fat ~20% under; obese (men above ~25% body fat, women above
   # ~35%) 20-30% under (p. 67); build muscle 25% / 15-20% / 10-15% over for beginner / intermediate / advanced (the
-  # lower end is used); both goals equally: maintenance. The book has no separate strength goal, so strength uses the
-  # build-muscle surplus. The gentle pace uses the book's small deficit (5-10%, p. 66). See data/REVIEW.md.
+  # lower end is used); both goals equally: maintenance. Above the "moderate" body fat range (men 12-18%, women 22-28%,
+  # p. 59) a surplus is not advised: maintenance instead (`surplus_max_body_fat_pct`). The book has no separate
+  # strength goal, so strength uses the build-muscle surplus, with the same body fat limit. The gentle pace uses the book's small deficit (5-10%, p. 66). See data/REVIEW.md.
   placeholder: false
-  source: "The Ultimate Guide to Body Recomposition, ch. 5, pp. 60–67 (Table 5A); 3,500 kcal per pound of fat: Encyclopedia of Foods, p. 64"
+  source: "The Ultimate Guide to Body Recomposition, ch. 5, pp. 59–67 (Table 5A; body fat ranges p. 59); 3,500 kcal per pound of fat: Encyclopedia of Foods, p. 64"
   uses:
     loseFat: [goal, pace, sex, age, weight_kg, height_cm]
-    buildMuscle: [goal, experience]
+    buildMuscle: [goal, experience, sex, age, weight_kg, height_cm, waist_cm]
     recomp: [goal]
-    strength: [goal, experience]
+    strength: [goal, experience, sex, age, weight_kg, height_cm, waist_cm]
     final: [goal]
   summary:
     loseFat:
       en: To lose fat, eat about 20% under maintenance (10% at the gentle pace). The faster pace goes to 25% only when your estimated body fat is high, as the book allows for people carrying a lot of fat.
       ar: عشان تخس دهون، كُل حوالي ٢٠٪ أقل من سعرات الثبات (١٠٪ لو اخترت السرعة الهادية). السرعة الأسرع بتوصل لـ ٢٥٪ بس لو نسبة الدهون المتقدّرة عالية، زي ما الكتاب بيسمح للي عندهم دهون كتير.
     buildMuscle:
-      en: To build muscle, eat over maintenance by 25% as a beginner, 15% as an intermediate and 10% when advanced, because the more experienced you are the more of a surplus turns into fat.
-      ar: عشان تبني عضل، كُل فوق سعرات الثبات بـ ٢٥٪ لو مبتدئ، و١٥٪ لو متوسط، و١٠٪ لو متقدّم، لأن كل ما خبرتك تزيد جزء أكبر من الزيادة بيبقى دهون.
+      en: To build muscle, eat over maintenance by 25% as a beginner, 15% as an intermediate and 10% when advanced, because the more experienced you are the more of a surplus turns into fat. If your estimated body fat is above the moderate range (18% for men, 28% for women), you eat at maintenance instead, because a surplus would mostly add fat.
+      ar: عشان تبني عضل، كُل فوق سعرات الثبات بـ ٢٥٪ لو مبتدئ، و١٥٪ لو متوسط، و١٠٪ لو متقدّم، لأن كل ما خبرتك تزيد جزء أكبر من الزيادة بيبقى دهون. ولو نسبة الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدل الزيادة، لأن الزيادة وقتها أغلبها هيبقى دهون.
     recomp:
       en: For recomposition (losing fat and building muscle equally), eat at maintenance. Training and high protein build muscle while fat comes off slowly.
       ar: لإعادة تشكيل الجسم (خسارة دهون وبناء عضل بنفس الأهمية)، كُل على سعرات الثبات. التمرين والبروتين العالي بيبنوا عضل والدهون بتنزل ببطء.
     strength:
-      en: To get stronger, eat the same surplus as for building muscle (25%, 15% or 10% over maintenance by experience), so you recover from heavy training.
-      ar: عشان تبقى أقوى، كُل نفس زيادة بناء العضل (٢٥٪ أو ١٥٪ أو ١٠٪ فوق الثبات حسب خبرتك)، عشان تتعافى من التمرين التقيل.
+      en: To get stronger, eat the same surplus as for building muscle (25%, 15% or 10% over maintenance by experience), so you recover from heavy training. Above the moderate body fat range (18% men, 28% women) you eat at maintenance instead.
+      ar: عشان تبقى أقوى، كُل نفس زيادة بناء العضل (٢٥٪ أو ١٥٪ أو ١٠٪ فوق الثبات حسب خبرتك)، عشان تتعافى من التمرين التقيل. ولو الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدلها.
     final:
       en: The calorie target after every safety limit has been applied.
       ar: هدف السعرات بعد ما كل حدود الأمان اتطبقت.
@@ -136,6 +137,7 @@ goal:
     deficit_pct: {gentle: 10, steady: 20, faster: 20}
     faster_high_body_fat_pct: 25   # "faster" with a high estimated body fat (Table 5A, exception 2: 20-30%)
     high_body_fat: {male: 25, female: 35}
+  surplus_max_body_fat_pct: {male: 18, female: 28}   # top of the book's "moderate body fat" range (p. 59): above it, maintenance
   buildMuscle: {surplus_pct: {beginner: 25, intermediate: 15, advanced: 10}}
   recomp: {deficit_pct: 0}
   strength: {surplus_pct: {beginner: 25, intermediate: 15, advanced: 10}}
@@ -146,10 +148,10 @@ goal:
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 5: Setting up the diet: calorie intake"
-    page: 65–67
+    page: 59, 65–67
     quote:
-      en: Calories are set as a percentage of maintenance, about 20% under it to lose fat and 25%, 15–20% or 10–15% over it to build muscle for beginners, intermediates and advanced lifters. When both goals matter equally, eat at maintenance.
-      ar: السعرات بتتحدد كنسبة من سعرات الثبات، حوالي ٢٠٪ أقل منها لخسارة الدهون و٢٥٪ أو ١٥–٢٠٪ أو ١٠–١٥٪ فوقها لبناء العضل للمبتدئ والمتوسط والمتقدّم. ولو الهدفين بنفس الأهمية، كُل على سعرات الثبات.
+      en: Calories are set as a percentage of maintenance, about 20% under it to lose fat and 25%, 15–20% or 10–15% over it to build muscle (beginner, intermediate, advanced), or at maintenance when both goals matter equally. People above the moderate body fat range (about 18% men, 28% women) should not eat a surplus.
+      ar: السعرات بتتحدد كنسبة من سعرات الثبات، حوالي ٢٠٪ أقل منها لخسارة الدهون و٢٥٪ أو ١٥–٢٠٪ أو ١٠–١٥٪ فوقها لبناء العضل (مبتدئ، متوسط، متقدّم)، أو على سعرات الثبات لو الهدفين بنفس الأهمية. اللي نسبة دهونهم فوق المعدل المتوسط (حوالي ١٨٪ للرجالة و٢٨٪ للستات) ميزيدوش سعراتهم.
   explain:
     loseFat:
       en: "Target {calories} kcal: {pct}% under maintenance (about {deficit} kcal), to lose about {rate} kg a week ({pace} pace)."
@@ -163,6 +165,9 @@ goal:
     strength:
       en: "Target {calories} kcal: {pct}% over maintenance (+{surplus} kcal), the surplus for {level} lifters, to recover from heavy training."
       ar: "الهدف {calories} سعرة: {pct}% فوق الثبات (+{surplus} سعرة)، الزيادة المناسبة لـ{level}، عشان تتعافى من التمرين التقيل."
+    surplus_skipped:
+      en: "Target {calories} kcal: your maintenance, because your estimated body fat (about {bf}%) is above {limit}%; a surplus would mostly add fat, so you build muscle at maintenance."
+      ar: "الهدف {calories} سعرة: سعرات الثبات بتاعتك، لأن نسبة الدهون المتقدّرة عندك (حوالي {bf}%) فوق {limit}%؛ الزيادة وقتها أغلبها هيبقى دهون، فهتبني العضل على سعرات الثبات."
     final:
       en: "Daily target after the safety limits: {calories} kcal."
       ar: "الهدف اليومي بعد حدود الأمان: {calories} سعرة."

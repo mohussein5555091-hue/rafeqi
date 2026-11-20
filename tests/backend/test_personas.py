@@ -108,7 +108,9 @@ def test_shoulder_man_has_no_overhead_or_full_range_pressing():
 
 def test_advanced_lifter_trains_5_days_with_a_lighter_knee():
     r = plan("advanced_lifter")
-    assert r.program.days_per_week == 5 and r.targets.calories > r.targets.maintenance
+    # About 24% body fat (above 18%, the top of the moderate range for a man): maintenance, not a surplus (book 2 p. 59).
+    assert r.program.days_per_week == 5 and r.targets.calories == r.targets.maintenance
+    assert "above 18%" in r.targets.reasons["calories"][-1].en
     knee = [e for d in r.program.days for e in d.exercises if "knee" in CAT[e.exercise_id].joints]
     assert knee and all(e.load_factor == 0.8 for e in knee)
 

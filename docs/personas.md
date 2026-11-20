@@ -364,10 +364,10 @@ Spices & sauces
 
 | | Value | Why |
 |---|---|---|
-| Calories | **3360 kcal** (maintenance 3060, +0.27 kg/week) | Resting burn 1798 kcal (Mifflin-St Jeor: man, 34 years, 178 cm, 85 kg).<br>Maintenance about 3060 kcal: resting burn × 1.7 for lifting 5 days a week, on your feet part of the day.<br>Your 1 cardio sessions a week (15 min each) are already counted in the activity level (× 1.7); their calories aren't added again.<br>Target 3360 kcal: 10% over maintenance (+310 kcal), the surplus for advanced lifters, to recover from heavy training. |
+| Calories | **3060 kcal** (maintenance 3060, +0.00 kg/week) | Resting burn 1798 kcal (Mifflin-St Jeor: man, 34 years, 178 cm, 85 kg).<br>Maintenance about 3060 kcal: resting burn × 1.7 for lifting 5 days a week, on your feet part of the day.<br>Your 1 cardio sessions a week (15 min each) are already counted in the activity level (× 1.7); their calories aren't added again.<br>Target 3060 kcal: your maintenance, because your estimated body fat (about 24%) is above 18%; a surplus would mostly add fat, so you build muscle at maintenance. |
 | Protein | **186 g** | Body fat estimated at about 24% from your BMI (26.8), age and sex; protein and fat are set from it. Add your waist for a better estimate.<br>Protein 186 g: 1.3 g per pound of lean mass (64.8 kg lean at about 24% body fat). |
-| Fat | **127 g** | Fat 127 g: 34% of your calories at about 24% body fat (20–35%, never under 20%). |
-| Carbs | **368 g** | Carbs 368 g: the calories left after protein and fat, to fuel training. |
+| Fat | **116 g** | Fat 116 g: 34% of your calories at about 24% body fat (20–35%, never under 20%). |
+| Carbs | **318 g** | Carbs 318 g: the calories left after protein and fat, to fuel training. |
 
 ### Training
 
@@ -468,28 +468,28 @@ Spices & sauces
 
 ### Meals
 
-- Meals: 5 a day, each day within 5% of 3360 kcal with at least 186 g protein.
-- Ful medames, eggs & baladi bread: 4× this week (breakfast), 0.5–1 of the recipe each time (325–649 kcal, 21–41 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- White cheese & areesh sandwich with salad: 7× this week (after the gym), 0.5–2.5 of the recipe each time (217–1086 kcal, 14–71 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
-- Beef kofta, baladi bread & tahini salad: 3× this week (lunch, dinner), 2–2.5 of the recipe each time (1379–1724 kcal, 104–130 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- Zabadi, banana & oats: 7× this week (after the gym), 0.5–0.75 of the recipe each time (178–266 kcal, 7–10 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
-- Shakshuka & baladi bread: 4× this week (dinner, breakfast), 1.5–2.5 of the recipe each time (867–1445 kcal, 45–76 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Grilled fish, rice & salad: 2× this week (lunch, dinner), 1.5–2.5 of the recipe each time (877–1461 kcal, 89–148 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
-- Oven chicken & potatoes: 2× this week (dinner, lunch), 0.5–1.5 of the recipe each time (336–1007 kcal, 35–105 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 55 min to make.
-- Lentil soup, bread & grilled chicken: 2× this week (lunch, dinner), 0.5 of the recipe each time (298 kcal, 27 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
-- Grilled chicken, rice & molokhia: 2× this week (dinner, lunch), 0.5–2.25 of the recipe each time (305–1372 kcal, 36–161 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
-- Koshary, lighter plate: 2× this week (lunch), 0.5 of the recipe each time (272 kcal, 11 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
+- Meals: 5 a day, each day within 5% of 3060 kcal with at least 186 g protein.
+- Shakshuka & baladi bread: 4× this week (breakfast), 2–2.5 of the recipe each time (1156–1445 kcal, 61–76 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- White cheese & areesh sandwich with salad: 7× this week (after the gym), 0.5–1.25 of the recipe each time (217–543 kcal, 14–35 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
+- Beef kofta, baladi bread & tahini salad: 3× this week (lunch, dinner), 1.75–2.5 of the recipe each time (1207–1724 kcal, 91–130 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Zabadi, banana & oats: 7× this week (after the gym), 0.5 of the recipe each time (178 kcal, 7 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
+- Grilled chicken, rice & molokhia: 2× this week (dinner, lunch), 0.5–1 of the recipe each time (305–610 kcal, 36–72 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
+- Ful medames, eggs & baladi bread: 3× this week (breakfast), 0.5 of the recipe each time (325 kcal, 21 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
+- Grilled fish, rice & salad: 3× this week (lunch, dinner), 0.5–2.5 of the recipe each time (292–1461 kcal, 30–148 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
+- Oven chicken & potatoes: 2× this week (dinner), 0.75–1 of the recipe each time (504–671 kcal, 52–70 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 55 min to make.
+- Lentil soup, bread & grilled chicken: 2× this week (lunch), 0.5–1.25 of the recipe each time (298–744 kcal, 27–68 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
+- Koshary, lighter plate: 2× this week (dinner), 0.5 of the recipe each time (272 kcal, 11 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
 
 | Day | Meals (portion) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.75<br>snack 18:30: White cheese & areesh sandwich with salad ×0.5<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×2<br>snack 18:30: Zabadi, banana & oats ×0.75<br>dinner 21:00: Shakshuka & baladi bread ×1.75 | 3361 | 212 g | 370 g | 126 g |
-| Sun 2026-10-04 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Grilled fish, rice & salad ×1.5<br>snack 18:30: Zabadi, banana & oats ×0.75<br>dinner 21:00: Oven chicken & potatoes ×0.5 | 3358 | 238 g | 369 g | 114 g |
-| Mon 2026-10-05 | breakfast 08:30: Ful medames, eggs & baladi bread ×1<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Lentil soup, bread & grilled chicken ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2<br>dinner 21:00: Grilled chicken, rice & molokhia ×2.25 | 3365 | 293 g | 368 g | 84 g |
-| Tue 2026-10-06 | breakfast 08:30: Shakshuka & baladi bread ×1.5<br>snack 18:30: White cheese & areesh sandwich with salad ×0.75<br>lunch 14:30: Koshary, lighter plate ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3367 | 214 g | 366 g | 127 g |
-| Wed 2026-10-07 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled chicken, rice & molokhia ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2.5<br>dinner 21:00: Grilled fish, rice & salad ×2.5 | 3355 | 283 g | 367 g | 93 g |
-| Thu 2026-10-08 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Oven chicken & potatoes ×1.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Lentil soup, bread & grilled chicken ×0.5 | 3362 | 243 g | 374 g | 108 g |
-| Fri 2026-10-09 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Koshary, lighter plate ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×2<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3367 | 226 g | 385 g | 116 g |
-| **Target** | | **3360** (±5%) | **≥ 186 g** | 368 g | 127 g |
+| Sat 2026-10-03 | breakfast 08:30: Shakshuka & baladi bread ×2<br>snack 18:30: White cheese & areesh sandwich with salad ×0.5<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×1.75<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Grilled chicken, rice & molokhia ×0.5 | 3063 | 209 g | 315 g | 117 g |
+| Sun 2026-10-04 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Grilled fish, rice & salad ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Oven chicken & potatoes ×1 | 3069 | 274 g | 319 g | 84 g |
+| Mon 2026-10-05 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Lentil soup, bread & grilled chicken ×1.25<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Koshary, lighter plate ×0.5 | 3073 | 190 g | 385 g | 98 g |
+| Tue 2026-10-06 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1.25<br>lunch 14:30: Beef kofta, baladi bread & tahini salad ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Grilled fish, rice & salad ×0.5 | 3062 | 223 g | 321 g | 110 g |
+| Wed 2026-10-07 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled chicken, rice & molokhia ×1<br>snack 18:30: White cheese & areesh sandwich with salad ×0.75<br>dinner 21:00: Oven chicken & potatoes ×0.75 | 3063 | 228 g | 324 g | 101 g |
+| Thu 2026-10-08 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Lentil soup, bread & grilled chicken ×0.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1.25<br>dinner 21:00: Beef kofta, baladi bread & tahini salad ×2.5 | 3068 | 220 g | 331 g | 107 g |
+| Fri 2026-10-09 | breakfast 08:30: Shakshuka & baladi bread ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Grilled fish, rice & salad ×1.25<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Koshary, lighter plate ×0.5 | 3060 | 196 g | 358 g | 105 g |
+| **Target** | | **3060** (±5%) | **≥ 186 g** | 318 g | 116 g |
 
 ### Grocery list
 
@@ -498,14 +498,14 @@ Rafeqi grocery list — this week
 
 Vegetables & fruit
 - Bananas · 1 kg
-- Bell peppers · 0.5 kg
+- Bell peppers · 1 kg
 - Carrots · 0.5 kg
 - Cucumbers · 1.5 kg
 - Garlic · 0.25 kg
 - Lemons · 0.25 kg
 - Onions · 1 kg
 - Parsley · 2
-- Potatoes · 1 kg
+- Potatoes · 0.5 kg
 - Tomatoes · 3 kg
 
 Meat, chicken & fish
@@ -514,10 +514,10 @@ Meat, chicken & fish
 - Lean beef mince · 1.5 kg
 
 Dairy & eggs
-- Cottage cheese (areesh) · 1 kg
+- Cottage cheese (areesh) · 0.75 kg
 - Eggs · 36
-- White cheese · 0.5 kg
-- Yogurt (zabadi) · 8 cups
+- White cheese · 0.25 kg
+- Yogurt (zabadi) · 7 cups
 
 Bread & bakery
 - Baladi bread · 30
@@ -526,11 +526,11 @@ Rafeqi grocery list — this month
 
 Pantry staples
 - Chickpeas · 0.5 kg
-- Fava beans (ful) · 2 kg
-- Frozen molokhia · 1.2 kg
+- Fava beans (ful) · 1 kg
+- Frozen molokhia · 0.8 kg
 - Honey · 1 jars
 - Lentils · 1 kg
-- Oats · 1 kg
+- Oats · 0.5 kg
 - Olive oil · 0.5 L
 - Pasta · 0.5 kg
 - Rice · 2 kg

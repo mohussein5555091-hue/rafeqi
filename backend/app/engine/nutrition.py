@@ -120,11 +120,18 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
         calories = tdee * (1 - pct / 100)
         cal_lines.append(explain(goal, "nutrition.goal.recomp", goal["explain"]["recomp"], calories=round_to(calories, 10), pct=pct))
     else:
-        pct = goal[p.goal]["surplus_pct"][p.experience]
-        surplus = tdee * pct / 100
-        calories = tdee + surplus
-        cal_lines.append(_reason(goal, f"nutrition.goal.{p.goal}", goal["explain"][p.goal], calories=round_to(calories, 10),
-                                 pct=pct, surplus=round_to(surplus, 10), level=goal["experience_names"][p.experience]))
+        limit = goal["surplus_max_body_fat_pct"][p.sex]
+        if bf > limit:
+            # Above the book's "moderate" body fat range a surplus only adds fat: stay at maintenance (p. 59).
+            calories = tdee
+            cal_lines.append(_reason(goal, f"nutrition.goal.{p.goal}", goal["explain"]["surplus_skipped"],
+                                     calories=round_to(calories, 10), bf=round(bf), limit=limit))
+        else:
+            pct = goal[p.goal]["surplus_pct"][p.experience]
+            surplus = tdee * pct / 100
+            calories = tdee + surplus
+            cal_lines.append(_reason(goal, f"nutrition.goal.{p.goal}", goal["explain"][p.goal], calories=round_to(calories, 10),
+                                     pct=pct, surplus=round_to(surplus, 10), level=goal["experience_names"][p.experience]))
 
     # Health flag: smaller deficit or surplus.
     if p.conservative:
