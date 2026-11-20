@@ -2,6 +2,7 @@
 program templates only use exercises from the catalogue."""
 
 import json
+from pathlib import Path
 
 import pytest
 import yaml
@@ -74,6 +75,21 @@ def test_a_template_with_a_broken_rotation_is_refused(tmp_path, monkeypatch):
             load_templates()
     finally:
         load_templates.cache_clear()
+
+
+def test_a_template_that_rotates_over_weeks_must_name_real_days(tmp_path, monkeypatch):
+    base = json.loads((Path(__file__).resolve().parents[2] / "data" / "programs" / "fundamentals_full_body.json").read_text(encoding="utf-8"))
+    assert base["rotate_over_weeks"] == {"2": ["1", "2", "3"]}
+    for bad in ({"2": ["1", "2", "9"]}, {"3": ["1", "2", "3"]}, {"2": ["1", "2"]}):
+        doc = dict(base, rotate_over_weeks=bad)
+        (tmp_path / "bad.json").write_text(json.dumps(doc), encoding="utf-8")
+        monkeypatch.setattr(get_settings(), "programs_dir", tmp_path)
+        load_templates.cache_clear()
+        try:
+            with pytest.raises(RulesError, match="rotate_over_weeks"):
+                load_templates()
+        finally:
+            load_templates.cache_clear()
 
 
 def test_schedules_cover_every_answerable_number_of_days():

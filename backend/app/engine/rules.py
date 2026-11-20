@@ -149,6 +149,9 @@ def load_templates() -> tuple[dict, ...]:
         for n, rotation in t["rotation"].items():
             if int(n) not in t["days_per_week"] or not set(rotation) <= keys or len(rotation) != int(n):
                 raise RulesError(f"{path.name}: rotation for {n} days doesn't match its days")
+        for n, cycle in (t.get("rotate_over_weeks") or {}).items():
+            if int(n) not in t["days_per_week"] or not set(cycle) <= keys or len(cycle) <= int(n) or len(set(cycle)) != len(cycle):
+                raise RulesError(f"{path.name}: rotate_over_weeks for {n} days must list more of the program's own days than {n}")
         if bad := [d["key"] for d in t["days"] if d.get("kind", "full") not in ("upper", "lower", "full")]:
             raise RulesError(f"{path.name}: day kind must be upper, lower or full ({bad})")
         if not t.get("source"):

@@ -277,7 +277,14 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
         label = vocab.data["equipment"][missing[0]] if missing else {"en": "equipment", "ar": "الأداة"}
         return {"en": t["en"].format(equipment=label["en"].lower()), "ar": t["ar"].format(equipment=label["ar"])}
 
-    for index, (weekday, key) in enumerate(zip(weekdays, template["rotation"][str(days)])):
+    order = list(template["rotation"][str(days)])
+    cycle = (template.get("rotate_over_weeks") or {}).get(str(days))
+    if cycle:  # fewer days a week than the program has: its days take turns over the weeks (week 1: 1-2, week 2: 3-1, …)
+        order = [cycle[(days * weeks_done + i) % len(cycle)] for i in range(days)]
+        sc = tr["schedule"]["explain"]["rotation"]
+        names = {lang: SEP[lang].join(by_key[k]["name"][lang] for k in order) for lang in ("en", "ar")}
+        plan_reasons.append(_reason("training.schedule.rotation", tr["schedule"]["source"], sc, days=days, count=len(cycle), names=names))
+    for index, (weekday, key) in enumerate(zip(weekdays, order)):
         tday = by_key[key]
         kind = tday.get("kind", "full")
         taken: set[str] = set()

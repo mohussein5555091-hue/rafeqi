@@ -191,6 +191,19 @@ def test_each_week_follows_that_weeks_table(real_programs):
     assert build_program(person(), CAT, weeks_done=8).days[0].exercises[0].reps == build_program(person(), CAT).days[0].exercises[0].reps
 
 
+def test_full_body_on_two_days_rotates_through_all_three_days(real_programs):
+    # Decided 2026-11-21 (REVIEW.md P1): week 1 days 1-2, week 2 days 3-1, week 3 days 2-3, then again.
+    keys = lambda w, n=2: [d.key for d in build_program(person(days_per_week=n), CAT, weeks_done=w).days]  # noqa: E731
+    assert [keys(w) for w in range(7)] == [["1", "2"], ["3", "1"], ["2", "3"], ["1", "2"], ["3", "1"], ["2", "3"], ["1", "2"]]
+    assert all(keys(w, 3) == ["1", "2", "3"] for w in range(4))  # 3 days a week already trains all three
+    plan = build_program(person(days_per_week=2), CAT, weeks_done=1)
+    [line] = [r for r in plan.reasons if r.rule == "training.schedule.rotation"]
+    assert "Full body 3" in line.en and "Full body 1" in line.en and "all three" in line.en and line.ar and "{" not in line.en + line.ar
+    assert [d.name["en"] for d in plan.days] == ["Full body 3", "Full body 1"]
+    # the other programs have no such rotation
+    assert not any(r.rule == "training.schedule.rotation" for r in build_program(person(days_per_week=4), CAT, weeks_done=1).reasons)
+
+
 def test_technique_and_reasons_are_explained(real_programs):
     plan = build_program(person(experience="beginner", days_per_week=4), CAT)
     reasons = [r for d in plan.days for e in d.exercises for r in e.reasons]

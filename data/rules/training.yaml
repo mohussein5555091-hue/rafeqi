@@ -510,6 +510,9 @@ schedule:
   explain:
     en: "{days} training days a week ({names}), about {minutes} min each."
     ar: "{days} أيام تمرين في الأسبوع ({names})، حوالي {minutes} دقيقة كل مرة."
+    rotation:
+      en: "This program has {count} full-body days but you train {days} days a week, so its days take turns week by week and you get all three over time. This week: {names}."
+      ar: "البرنامج ده فيه {count} أيام جسم كامل وأنت بتتمرن {days} أيام في الأسبوع، فالأيام بتتبدّل أسبوع بأسبوع وبتاخد التلاتة مع الوقت. الأسبوع ده: {names}."
   day_names:
     sat: {en: Sat, ar: السبت}
     sun: {en: Sun, ar: الأحد}
