@@ -27,6 +27,11 @@ class NutritionTargets:
     reasons: dict[str, list[Reason]] = field(default_factory=dict)
 
     @property
+    def water_l(self) -> float:
+        """The daily water guide in litres (advice only)."""
+        return water_litres(self.calories)
+
+    @property
     def expected_weekly_change_kg(self) -> float:
         """Weight change a week at these calories (negative = loss)."""
         return round((self.calories - self.maintenance) * 7 / load_rules()["nutrition"]["goal"]["kcal_per_kg"], 2)
@@ -46,6 +51,13 @@ def body_fat_pct(sex: str, weight_kg: float, height_cm: float, age: int, waist_c
         bmi = weight_kg / (height_cm / 100) ** 2
         bf = 1.20 * bmi + 0.23 * age - 10.8 * (1 if sex == "male" else 0) - 5.4
     return min(max(bf, r["min_pct"]), r["max_pct"])
+
+
+def water_litres(calories: int) -> float:
+    """About 1 ml of water per kcal of the day's target (book 2 p. 162), rounded to the nearest 0.25 L. Advice only."""
+    w = load_rules()["nutrition"]["water"]
+    step = w["round_to_l"]
+    return round(round(calories * w["ml_per_kcal"] / 1000 / step) * step, 2)
 
 
 def activity_level(p: Person) -> str:
@@ -202,6 +214,7 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
                                          bf=round(bf))],
             "fat": [explain(fr, "nutrition.fat", fat=fat, pct=fat_pct, bf=round(bf))],
             "carbs": carb_lines,
+            "water": [explain(n["water"], "nutrition.water", litres=f"{water_litres(calories_i):g}", calories=calories_i)],
         },
     )
 

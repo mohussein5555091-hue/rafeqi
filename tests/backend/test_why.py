@@ -98,11 +98,11 @@ def test_every_kind_of_decision_is_covered(planned):  # noqa: F811
     why = planned.client.get("/api/plan/why").json()
     groups = [g["id"] for g in why["groups"]]
     assert groups == [g for g in GROUPS if g in groups]  # in page order
-    assert {"calories", "protein", "carbsFat", "program", "schedule", "volume", "startWeights", "progression", "deload",
+    assert {"calories", "protein", "carbsFat", "water", "program", "schedule", "volume", "startWeights", "progression", "deload",
             "warmup", "cooldown", "cardio", "exercises", "meals"} <= set(groups)
     rules = {d["rule"] for g in why["groups"] for d in g["decisions"]}
     assert {"nutrition.activity", "nutrition.goal.loseFat", "nutrition.protein", "nutrition.fat", "nutrition.carbs",
-            "training.template_choice", "training.schedule", "training.session", "training.volume", "training.start_load",
+            "nutrition.water", "training.template_choice", "training.schedule", "training.session", "training.volume", "training.start_load",
             "progression", "training.deload", "training.warmup", "training.cooldown", "training.cardio.plan",
             "training.injuries", "nutrition.meals", "nutrition.meals.portions"} <= rules
 

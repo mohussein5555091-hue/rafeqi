@@ -46,7 +46,8 @@ def test_no_plan_before_onboarding(make_user, catalogue):
 def test_plan_after_onboarding(onboarded):
     plan = onboarded.client.post("/api/plan").json()
     assert plan["version"] == 1 and plan["trigger"] == "onboarding"
-    assert {"calories", "protein", "fat", "carbs", "training", "meals"} <= set(plan["reasons"])
+    assert {"calories", "protein", "fat", "carbs", "water", "training", "meals"} <= set(plan["reasons"])
+    assert plan["waterL"] == round(plan["calories"] / 1000 * 4) / 4 and plan["reasons"]["water"][0]["rule"] == "nutrition.water"
     assert len(plan["program"]["days"]) == ALL["training"]["daysPerWeek"]
     assert len(plan["meals"]) == 7 * ALL["food"]["mealsPerDay"]
     assert {g["period"] for g in plan["grocery"]} == {"week", "month"}

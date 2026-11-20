@@ -97,6 +97,8 @@ export interface Plan {
   proteinG: number;
   carbsG: number;
   fatG: number;
+  /** Daily water guide in litres (about 1 ml per kcal, advice only). */
+  waterL: number;
   rationale: { calories: LocalizedText; protein: LocalizedText; carbs: LocalizedText; fat: LocalizedText };
   program: {
     name: LocalizedText;
@@ -513,7 +515,7 @@ export interface Dashboard {
 }
 
 // ── "Why this plan" (GET /api/plan/why): every decision, built from the engine's stored reasons and the rule files ──
-export type WhyGroupId = 'calories' | 'protein' | 'carbsFat' | 'program' | 'schedule' | 'volume' | 'startWeights' | 'progression'
+export type WhyGroupId = 'calories' | 'protein' | 'carbsFat' | 'water' | 'program' | 'schedule' | 'volume' | 'startWeights' | 'progression'
   | 'deload' | 'warmup' | 'cooldown' | 'cardio' | 'exercises' | 'meals' | 'review';
 /** One questionnaire answer a rule used. `key` is the answer's name (sex, weight_kg, injuries, checkin, …). */
 export interface WhyAnswer { key: string; value: unknown }

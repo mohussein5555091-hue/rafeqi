@@ -56,7 +56,7 @@ interface OnboardingOut {
 }
 interface ReasonOut { rule: string; en: string; ar: string; source: string }
 interface PlanOut {
-  id: string; createdAt: string; calories: number; maintenanceCalories: number; proteinG: number; carbsG: number; fatG: number;
+  id: string; createdAt: string; calories: number; maintenanceCalories: number; proteinG: number; carbsG: number; fatG: number; waterL: number;
   conservative: boolean; reasons: Record<string, ReasonOut[]>;
   program: null | {
     name: LocalizedText; daysPerWeek: number; totalWeeks: number; currentWeek: number;
@@ -118,7 +118,7 @@ function toPlan(p: PlanOut): Plan {
   }
   return {
     id: p.id, createdAt: p.createdAt.slice(0, 10), calories: p.calories, maintenanceCalories: p.maintenanceCalories,
-    proteinG: p.proteinG, carbsG: p.carbsG, fatG: p.fatG, conservative: p.conservative,
+    proteinG: p.proteinG, carbsG: p.carbsG, fatG: p.fatG, waterL: p.waterL, conservative: p.conservative,
     rationale: { calories: both(p.reasons.calories), protein: both(p.reasons.protein), carbs: both(p.reasons.carbs), fat: both(p.reasons.fat) },
     program: {
       name: p.program?.name ?? { en: '', ar: '' }, daysPerWeek: p.program?.daysPerWeek ?? 0, totalWeeks: p.program?.totalWeeks ?? 0,

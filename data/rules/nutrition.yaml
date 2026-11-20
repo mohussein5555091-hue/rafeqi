@@ -239,6 +239,29 @@ carbs:
     en: "Carbs {carbs} g: the calories left after protein and fat, to fuel training."
     ar: "كربوهيدرات {carbs} جم: السعرات اللي باقية بعد البروتين والدهون، عشان طاقة التمرين."
 
+water:
+  # A daily water guide: about 1 ml of fluid per kcal of the day's calorie target (book 2 p. 162: someone eating 2,500
+  # kcal should drink at least 2,500 ml), rounded to the nearest quarter litre. Shown as advice only; nothing in the
+  # plan changes with it, and it isn't tracked.
+  placeholder: false
+  source: "The Ultimate Guide to Body Recomposition, ch. 11, p. 162 (The importance of hydration: general guideline)"
+  uses: [goal, pace, experience, sex, age, height_cm, weight_kg, days_per_week, daily_activity, waist_cm]
+  summary:
+    en: A daily water guide of about 1 ml per calorie of your daily target (for example 2,500 kcal means about 2.5 L), rounded to a quarter litre. It's advice only, so you can drink more when it's hot or you sweat.
+    ar: دليل مية يومي حوالي ١ مل لكل سعرة من هدفك اليومي (مثلًا ٢٥٠٠ سعرة يعني حوالي ٢٫٥ لتر)، مقرّب لربع لتر. ده نصيحة بس، وممكن تشرب أكتر لو الجو حر أو بتعرق.
+  ml_per_kcal: 1
+  round_to_l: 0.25
+  ref:
+    book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
+    chapter: "Chapter 11: The nutrition-workout link"
+    page: "162"
+    quote:
+      en: Drink about 1 ml of fluid for every calorie you need in a day, so 2,500 kcal means at least 2,500 ml.
+      ar: اشرب حوالي ١ مل سوائل لكل سعرة محتاجها في اليوم، يعني ٢٥٠٠ سعرة معناها ٢٥٠٠ مل على الأقل.
+  explain:
+    en: "Water guide: about {litres} L a day, 1 ml for each of your {calories} kcal. It's advice only; drink more when it's hot or you sweat."
+    ar: "دليل المية: حوالي {litres} لتر في اليوم، ١ مل لكل سعرة من الـ{calories} سعرة بتاعتك. ده نصيحة بس؛ اشرب أكتر لو الجو حر أو بتعرق."
+
 meals:
   placeholder: true
   # App settings for the meal optimizer: no book gives these numbers. Neither Arabic book covers Ramadan; the

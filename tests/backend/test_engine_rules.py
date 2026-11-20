@@ -31,7 +31,7 @@ def test_placeholders_are_clearly_marked():
               if isinstance(s, dict) and s.get("kind") == "safety"}
     assert safety == {"safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load"}
     assert all(rules[k.split(".")[0]][k.split(".")[1]]["source"].startswith("Rafeqi safety rule") for k in safety)
-    from_books = {"nutrition.activity", "nutrition.goal", "nutrition.protein", "nutrition.fat", "nutrition.carbs",
+    from_books = {"nutrition.activity", "nutrition.goal", "nutrition.protein", "nutrition.fat", "nutrition.carbs", "nutrition.water",
                   "safety.calorie_floor", "safety.max_weekly_loss", "training.cardio", "training.warmup", "training.deload"}
     assert not from_books & set(marked)
     for key in from_books:

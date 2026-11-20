@@ -16,9 +16,9 @@ from app.vocab import get_vocab
 
 # Page sections, in order, and the rules that belong to each. Nutrition reasons are grouped by where the engine
 # stored them (calories, protein, fat, carbs, meals, cardio, review); the training ones by their rule.
-GROUPS = ("calories", "protein", "carbsFat", "program", "schedule", "volume", "startWeights", "progression", "deload",
+GROUPS = ("calories", "protein", "carbsFat", "water", "program", "schedule", "volume", "startWeights", "progression", "deload",
           "warmup", "cooldown", "cardio", "exercises", "meals", "review")
-BY_BUCKET = {"calories": "calories", "protein": "protein", "fat": "carbsFat", "carbs": "carbsFat", "meals": "meals",
+BY_BUCKET = {"calories": "calories", "protein": "protein", "fat": "carbsFat", "carbs": "carbsFat", "water": "water", "meals": "meals",
              "cardio": "cardio", "review": "review"}
 BY_RULE = (  # first match wins
     ("training.template_choice", "program"), ("training.schedule", "schedule"), ("training.session", "schedule"),

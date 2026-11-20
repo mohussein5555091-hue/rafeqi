@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.engine.nutrition import activity_factor, bmr_mifflin, body_fat_pct, compute_targets, slide
+from app.engine.nutrition import activity_factor, bmr_mifflin, body_fat_pct, compute_targets, slide, water_litres
 from app.engine.rules import load_rules
 from app.engine.types import Health, Person
 
@@ -191,3 +191,20 @@ def test_review_calories_still_go_through_the_safety_bounds():
     assert t.expected_weekly_change_kg >= -0.9 - 0.01
     assert {"safety.max_weekly_loss", "safety.calorie_floor"} & {r.rule for r in t.reasons["calories"]}
     assert t.reasons["calories"][-1].rule == "nutrition.goal.final"
+
+
+# ── Water guide (book 2 p. 162: about 1 ml per kcal; advice only) ──
+
+@pytest.mark.parametrize("kcal, litres", [(2500, 2.5), (2130, 2.25), (2000, 2.0), (1400, 1.5), (1380, 1.5), (3060, 3.0), (2990, 3.0)])
+def test_water_guide_is_one_ml_per_kcal_rounded_to_a_quarter_litre(kcal, litres):
+    assert water_litres(kcal) == litres
+
+
+def test_water_guide_has_a_reason_in_both_languages():
+    t = compute_targets(person(goal="buildMuscle", weight_kg=70))
+    assert t.water_l == water_litres(t.calories)
+    [line] = t.reasons["water"]
+    assert line.rule == "nutrition.water" and line.source
+    assert f"{t.water_l:g} L" in line.en and f"{t.calories} kcal" in line.en and "advice" in line.en.lower()
+    assert "لتر" in line.ar and str(t.calories) in line.ar and "{" not in line.en + line.ar
+    assert rules("nutrition")["water"]["ref"]["page"] == "162"
