@@ -460,7 +460,29 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
         lift = lifting_minutes(kept)
         est = round(warm.minutes + lift + cool.minutes)
         s = tr["session"]
+        dropped_reason: Reason | None = None
+        if s.get("drop_when_over") and est > p.session_minutes and len(kept) > 1:
+            # Over the chosen length: drop one exercise, once. Never the first main lift, a full-body day's leg exercise
+            # or the day's first exercise (data/REVIEW.md P8).
+            keep = {kept[0].exercise_id}
+            if first_main is not None:
+                keep.add(first_main.exercise_id)
+            if kind == "full":
+                keep |= {e.exercise_id for e in kept if catalogue[e.exercise_id].pattern in leg_patterns}
+            gone = next((e for e in reversed(kept) if e.exercise_id not in keep), None)
+            if gone is not None:
+                over = est - p.session_minutes
+                kept = [e for e in kept if e is not gone]
+                for n, e in enumerate(kept, start=1):
+                    e.position = n
+                cool = build_cooldown(_trained(kept, catalogue), p, catalogue)
+                lift = lifting_minutes(kept)
+                est = round(warm.minutes + lift + cool.minutes)
+                dropped_reason = _reason("training.session.dropped", s["source"], s["explain_dropped"], name=name(gone.exercise_id),
+                                         day=tday["name"], over=over, chosen=p.session_minutes)
         day_reasons += warm.reasons + cool.reasons
+        if dropped_reason:
+            day_reasons.append(dropped_reason)
         day_reasons.append(Reason("training.session", s["explain"]["en"].format(minutes=est, warmup=warm.minutes, exercises=len(kept), lifting=round(lift),
                                                                                 cooldown=cool.minutes),
                                   s["explain"]["ar"].format(minutes=est, warmup=warm.minutes, exercises=len(kept), lifting=round(lift), cooldown=cool.minutes),

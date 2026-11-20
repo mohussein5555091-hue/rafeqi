@@ -11,7 +11,7 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1`
 **Answers:** female, 27 years, 163 cm, 74 kg · goal loseFat (steady) · beginner, 3 days × 45 min at homeDumbbells · 3 meals/day, 30 min cooking · dislikes: okra, liver · allergies: none · fasting: none · health flags: none · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 14 of 21 rules from your books · 22 of 63 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 14 of 21 rules from your books · 22 of 60 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -29,43 +29,40 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1`
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Full body 1** (full, 63 min)
+**Sat · Full body 1** (full, 52 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Goblet squat: none (bodyweight)
-- Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 63 min: warm-up 7 min, 4 exercises with their sets and rests (48 min), cool-down 8 min.
+- Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
+- About 52 min: warm-up 7 min, 3 exercises with their sets and rests (38 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Goblet squat | 3 × 6 | 4 kg | 210 s | 7 | Barbell back squat → Goblet squat: Goblet squat works the same movement with the equipment you have. |
 | Dumbbell bench press | 3 × 8 | 4 kg | 210 s | 7 | Barbell bench press → Dumbbell bench press: Dumbbell bench press works the same movement with the equipment you have. |
-| Dumbbell pullover | 3 × 10 | 2 kg | 150 s | 8 | Wide-grip lat pulldown → Dumbbell pullover: Dumbbell pullover works the same movement with the equipment you have. |
 | Dumbbell Romanian deadlift | 3 × 10 | 4 kg | 150 s | 7 | Barbell Romanian deadlift → Dumbbell Romanian deadlift: Dumbbell Romanian deadlift works the same movement with the equipment you have. |
 
-**Mon · Full body 2** (full, 60 min)
+**Mon · Full body 2** (full, 50 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell Romanian deadlift: none (bodyweight)
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Cross-body shoulder stretch 30 s each side, Kneeling hip flexor stretch 45 s each side; 1 min slow breathing
-- About 60 min: warm-up 7 min, 4 exercises with their sets and rests (45 min), cool-down 8 min.
+- About 50 min: warm-up 7 min, 3 exercises with their sets and rests (34 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell Romanian deadlift | 3 × 5 | 4 kg | 210 s | 7 | Barbell deadlift → Dumbbell Romanian deadlift: Dumbbell Romanian deadlift works the same movement with the equipment you have. |
 | Seated dumbbell shoulder press | 3 × 8 | 2 kg | 210 s | 8 | Standing barbell overhead press → Seated dumbbell shoulder press: Seated dumbbell shoulder press works the same movement with the equipment you have. |
-| Chest-supported dumbbell row | 3 × 12 | 4 kg | 150 s | 8 | Chest-supported T-bar row → Chest-supported dumbbell row: Chest-supported dumbbell row works the same movement with the equipment you have. |
 | Sissy squat | 3 × 12 | bodyweight | 90 s | 8 | Leg extension → Sissy squat: Sissy squat works the same movement with the equipment you have. |
 
-**Wed · Full body 3** (full, 57 min)
+**Wed · Full body 3** (full, 46 min)
 
 - Warm-up (7 min): 5 min marching in place; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell walking lunge: none (bodyweight)
-- Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side; 1 min slow breathing
-- About 57 min: warm-up 7 min, 4 exercises with their sets and rests (42 min), cool-down 8 min.
+- Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
+- About 46 min: warm-up 7 min, 3 exercises with their sets and rests (32 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 150 s | 8 |  |
 | Incline dumbbell press | 3 × 8 | 2 kg | 150 s | 7 |  |
-| Dumbbell pullover | 3 × 10 | 2 kg | 150 s | 8 | Reverse-grip pulldown → Dumbbell pullover: Dumbbell pullover works the same movement with the equipment you have. |
 | Single-leg hip thrust | 3 × 12 | bodyweight | 150 s | 8 | Barbell hip thrust → Single-leg hip thrust: Single-leg hip thrust works the same movement with the equipment you have. |
 
 ### Cardio
@@ -159,7 +156,7 @@ Spices & sauces
 - ✅ Every exercise is safe for the injuries
 - ✅ Every exercise fits the equipment
 - ✅ Every full-body day trains the legs
-- ❌ Session time within the chosen length (+15 min at most)
+- ✅ Session time within the chosen length (+15 min at most)
 - ✅ Starting weights within the beginner caps
 - ✅ No cardio the day before a leg day
 - ✅ Every warm-up move and stretch is safe for the injuries
@@ -172,7 +169,7 @@ Spices & sauces
 **Answers:** male, 29 years, 180 cm, 88 kg · goal loseFat (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: liver, eggplant · allergies: none · fasting: ramadan · health flags: none · injuries: shoulderL (active, painful: overheadPress, benchPress, dips, restrictions: noOverhead) · day outside training: onFeet · waist: 96 cm
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 15 of 21 rules from your books · 32 of 78 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 15 of 21 rules from your books · 31 of 77 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -191,11 +188,11 @@ Spices & sauces
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2.5 kg cable machine, 2.5 kg landmine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Lower body 1** (lower, 66 min)
+**Sat · Lower body 1** (lower, 59 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 20 kg, 65% × 4 @ 35 kg, 80% × 3 @ 42.5 kg
 - Cool-down (7 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 66 min: warm-up 10 min, 5 exercises with their sets and rests (50 min), cool-down 7 min.
+- About 59 min: warm-up 10 min, 4 exercises with their sets and rests (42 min), cool-down 7 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -203,13 +200,12 @@ Spices & sauces
 | Barbell Romanian deadlift | 3 × 10 | 35 kg | 150 s | 7 |  |
 | Barbell hip thrust | 3 × 12 | 35 kg | 150 s | 8 |  |
 | Leg extension | 3 × 12 | 20 kg | 90 s | 9 |  |
-| Lying leg curl | 3 × 12 | 15 kg | 90 s | 9 |  |
 
-**Mon · Upper body 1** (upper, 70 min)
+**Mon · Upper body 1** (upper, 62 min)
 
 - Warm-up (10 min): 5 min stationary bike; Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps), Inchworm (5 reps); ramp-up of Barbell floor press: 40% × 5 @ 12.5 kg, 65% × 4 @ 20 kg, 80% × 3 @ 25 kg<br>  Not in your warm-up: Arm circles. It goes against the "No overhead lifting" restriction for your left shoulder.
 - Cool-down (4 min): Doorway chest stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side, Seated biceps stretch 30 s; 1 min slow breathing
-- About 70 min: warm-up 10 min, 5 exercises with their sets and rests (56 min), cool-down 4 min.
+- About 62 min: warm-up 10 min, 4 exercises with their sets and rests (48 min), cool-down 4 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -217,13 +213,12 @@ Spices & sauces
 | Wide-grip lat pulldown | 3 × 10 | 32.5 kg | 150 s | 8 |  |
 | Half-kneeling landmine press | 3 × 10 | 10 kg | 210 s | 7 | Standing barbell overhead press → Half-kneeling landmine press: Half-kneeling landmine press avoids pressing overhead, which hurts your left shoulder. |
 | Chest-supported T-bar row | 3 × 12 | 20 kg | 150 s | 8 |  |
-| Neutral-grip dumbbell floor press | 3 × 12 | 14 kg | 90 s | 8 | Cable fly → Neutral-grip dumbbell floor press: Neutral-grip dumbbell floor press avoids bench pressing, which hurts your left shoulder. |
 
-**Wed · Lower body 2** (lower, 66 min)
+**Wed · Lower body 2** (lower, 58 min)
 
 - Warm-up (11 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 25 kg, 65% × 4 @ 42.5 kg, 80% × 3 @ 52.5 kg, 90% × 2 @ 60 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Child's pose 30 s; 1 min slow breathing
-- About 66 min: warm-up 11 min, 5 exercises with their sets and rests (46 min), cool-down 8 min.
+- About 58 min: warm-up 11 min, 4 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -231,7 +226,6 @@ Spices & sauces
 | Dumbbell walking lunge | 3 × 10 | 6 kg | 150 s | 8 |  |
 | Single-leg leg extension | 3 × 15 | 10 kg | 90 s | 8 |  |
 | Single-leg lying leg curl | 3 × 15 | 5 kg | 90 s | 8 |  |
-| Machine hip abduction | 3 × 15 | 20 kg | 90 s | 9 |  |
 
 **Thu · Upper body 2** (upper, 60 min)
 
@@ -564,7 +558,7 @@ Spices & sauces
 **Answers:** male, 52 years, 172 cm, 101 kg · goal loseFat (faster) · beginner, 3 days × 45 min at gym · 3 meals/day, 30 min cooking · dislikes: none · allergies: lactose · fasting: none · health flags: diabetes, exercise_medication · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 14 of 21 rules from your books · 24 of 70 decisions · 1 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 14 of 21 rules from your books · 24 of 67 decisions · 1 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -579,46 +573,43 @@ Spices & sauces
 
 - Program: Fundamentals: Full body, chosen for beginner lifters training 3 days a week.
 - 3 training days a week (Sat, Mon, Wed), about 45 min each.
-- Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 2.5 kg cable machine, 5 kg machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
+- Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Full body 1** (full, 72 min)
+**Sat · Full body 1** (full, 60 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 10 kg, 65% × 4 @ 17.5 kg, 80% × 3 @ 22.5 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
-- About 72 min: warm-up 10 min, 4 exercises with their sets and rests (54 min), cool-down 8 min.
+- About 60 min: warm-up 10 min, 3 exercises with their sets and rests (42 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Barbell back squat | 3 × 6 | 30 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
 | Barbell bench press | 3 × 8 | 22.5 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
-| Wide-grip lat pulldown | 3 × 10 | 17.5 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Barbell Romanian deadlift | 3 × 10 | 20 kg | 180 s | 6 | Lighter (85% load), effort RPE 6 and 180 s rest because of your health answers. |
 
-**Mon · Full body 2** (full, 69 min)
+**Mon · Full body 2** (full, 57 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 15 kg, 65% × 4 @ 22.5 kg, 80% × 3 @ 30 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side, Cross-body shoulder stretch 30 s each side, Kneeling hip flexor stretch 45 s each side; 1 min slow breathing
-- About 69 min: warm-up 10 min, 4 exercises with their sets and rests (51 min), cool-down 8 min.
+- About 57 min: warm-up 10 min, 3 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Barbell deadlift | 3 × 5 | 37.5 kg | 240 s | 6 | Lighter (85% load), effort RPE 6 and 240 s rest because of your health answers. |
 | Standing barbell overhead press | 3 × 8 | 15 kg | 240 s | 7 | Lighter (85% load), effort RPE 7 and 240 s rest because of your health answers. |
-| Chest-supported T-bar row | 3 × 12 | 10 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Leg extension | 3 × 12 | 10 kg | 120 s | 7 | Lighter (85% load), effort RPE 7 and 120 s rest because of your health answers. |
 
-**Wed · Full body 3** (full, 63 min)
+**Wed · Full body 3** (full, 51 min)
 
 - Warm-up (7 min): 5 min stationary bike; Arm circles (10 each way), Leg swings (2 × 12 each leg), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Dumbbell walking lunge: none (bodyweight)
 - Cool-down (8 min): Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Doorway chest stretch 30 s each side; 1 min slow breathing
-- About 63 min: warm-up 7 min, 4 exercises with their sets and rests (48 min), cool-down 8 min.
+- About 51 min: warm-up 7 min, 3 exercises with their sets and rests (36 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Incline dumbbell press | 3 × 8 | 6 kg | 180 s | 6 | Lighter (85% load), effort RPE 6 and 180 s rest because of your health answers. |
-| Reverse-grip pulldown | 3 × 10 | 15 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 | Barbell hip thrust | 3 × 12 | 20 kg | 180 s | 7 | Lighter (85% load), effort RPE 7 and 180 s rest because of your health answers. |
 
 ### Cardio
@@ -712,7 +703,7 @@ Spices & sauces
 - ✅ Every exercise is safe for the injuries
 - ✅ Every exercise fits the equipment
 - ✅ Every full-body day trains the legs
-- ❌ Session time within the chosen length (+15 min at most)
+- ✅ Session time within the chosen length (+15 min at most)
 - ✅ Starting weights within the beginner caps
 - ✅ No cardio the day before a leg day
 - ✅ Every warm-up move and stretch is safe for the injuries
@@ -743,11 +734,11 @@ Spices & sauces
 - Every exercise starts at the bottom of its rep range. When all sets reach the top and the last one wasn't a struggle, the weight goes up one step (2.5 kg barbell, 5 kg machine, 2.5 kg cable machine, 2 kg dumbbells); otherwise add 1 rep a session. A hard session repeats or drops a step.
 - A check-in that says sessions felt very hard (difficulty 5/5, soreness 4/5 or effort RPE 9+) makes the next week lighter.
 
-**Sat · Lower body 1** (lower, 66 min)
+**Sat · Lower body 1** (lower, 59 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell back squat: 40% × 5 @ 10 kg, 65% × 4 @ 15 kg, 80% × 3 @ 20 kg
 - Cool-down (7 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side; 1 min slow breathing
-- About 66 min: warm-up 10 min, 5 exercises with their sets and rests (50 min), cool-down 7 min.
+- About 59 min: warm-up 10 min, 4 exercises with their sets and rests (42 min), cool-down 7 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -755,13 +746,12 @@ Spices & sauces
 | Barbell Romanian deadlift | 3 × 10 | 15 kg | 150 s | 7 |  |
 | Barbell hip thrust | 3 × 12 | 15 kg | 150 s | 8 |  |
 | Leg extension | 3 × 12 | 10 kg | 90 s | 9 |  |
-| Lying leg curl | 3 × 12 | 5 kg | 90 s | 9 |  |
 
-**Mon · Upper body 1** (upper, 70 min)
+**Mon · Upper body 1** (upper, 62 min)
 
 - Warm-up (10 min): 5 min stationary bike; Arm circles (10 each way), Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps); ramp-up of Barbell bench press: 40% × 5 @ 5 kg, 65% × 4 @ 10 kg, 80% × 3 @ 12.5 kg
 - Cool-down (4 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side; 1 min slow breathing
-- About 70 min: warm-up 10 min, 5 exercises with their sets and rests (56 min), cool-down 4 min.
+- About 62 min: warm-up 10 min, 4 exercises with their sets and rests (48 min), cool-down 4 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -769,13 +759,12 @@ Spices & sauces
 | Wide-grip lat pulldown | 3 × 10 | 15 kg | 150 s | 8 |  |
 | Standing barbell overhead press | 3 × 10 | 12.5 kg | 210 s | 7 |  |
 | Chest-supported T-bar row | 3 × 12 | 10 kg | 150 s | 8 |  |
-| Cable fly | 3 × 12 | 2.5 kg | 90 s | 8 |  |
 
-**Wed · Lower body 2** (lower, 64 min)
+**Wed · Lower body 2** (lower, 57 min)
 
 - Warm-up (10 min): 5 min stationary bike; Leg swings (2 × 12 each leg), Hip circles (10 each way), Bodyweight squat (10 reps), Glute bridge (12 reps); ramp-up of Barbell deadlift: 40% × 5 @ 10 kg, 65% × 4 @ 17.5 kg, 80% × 3 @ 22.5 kg
 - Cool-down (8 min): Standing quad stretch 45 s each side, Hamstring stretch 45 s each side, Kneeling hip flexor stretch 45 s each side, Seated glute stretch 45 s each side, Child's pose 30 s; 1 min slow breathing
-- About 64 min: warm-up 10 min, 5 exercises with their sets and rests (46 min), cool-down 8 min.
+- About 57 min: warm-up 10 min, 4 exercises with their sets and rests (39 min), cool-down 8 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -783,13 +772,12 @@ Spices & sauces
 | Dumbbell walking lunge | 3 × 10 | 2 kg | 150 s | 8 |  |
 | Single-leg leg extension | 3 × 15 | 5 kg | 90 s | 8 |  |
 | Single-leg lying leg curl | 3 × 15 | 5 kg | 90 s | 8 |  |
-| Machine hip abduction | 3 × 15 | 10 kg | 90 s | 9 |  |
 
-**Thu · Upper body 2** (upper, 62 min)
+**Thu · Upper body 2** (upper, 54 min)
 
 - Warm-up (7 min): 5 min stationary bike; Arm circles (10 each way), Band pull-apart (15 reps), Dynamic chest opener (10 reps), Cat–cow (8 slow reps); ramp-up of Incline dumbbell press: none (bodyweight)
-- Cool-down (6 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Cross-body shoulder stretch 30 s each side, Overhead triceps stretch 30 s each side; 1 min slow breathing
-- About 62 min: warm-up 7 min, 5 exercises with their sets and rests (50 min), cool-down 6 min.
+- Cool-down (5 min): Doorway chest stretch 30 s each side, Overhead lat stretch 30 s each side, Upper back stretch 30 s, Overhead triceps stretch 30 s each side, Seated biceps stretch 30 s; 1 min slow breathing
+- About 54 min: warm-up 7 min, 4 exercises with their sets and rests (42 min), cool-down 5 min.
 
 | Exercise | Sets × reps | Start weight | Rest | RPE | Notes |
 |---|---|---|---|---|---|
@@ -797,7 +785,6 @@ Spices & sauces
 | Reverse-grip pulldown | 3 × 8 | 12.5 kg | 150 s | 8 |  |
 | Assisted dip | 3 × 10 | bodyweight | 150 s | 7 |  |
 | Barbell bent-over row | 3 × 12 | 12.5 kg | 150 s | 7 |  |
-| Dumbbell lateral raise | 3 × 15 | 2 kg | 90 s | 8 |  |
 
 ### Cardio
 

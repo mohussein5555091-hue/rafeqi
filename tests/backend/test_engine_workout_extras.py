@@ -133,10 +133,58 @@ def test_exercise_count_fits_the_session_length(p):
     for d in build_program(p, CAT).days:
         assert len(d.exercises) <= rng["max"], d.name
         if p.location == "gym" and not p.injuries:
-            assert len(d.exercises) >= rng["min"], (d.name, p.session_minutes)
+            assert len(d.exercises) >= rng["min"] - 1, (d.name, p.session_minutes)  # one fewer when the time is over (P8)
         expected = round(d.warmup["minutes"] + lifting_minutes(d.exercises) + d.cooldown["minutes"])
         assert d.est_minutes == expected  # worked out from the sets, rests, warm-up and cool-down
         assert d.est_minutes <= p.session_minutes + 15
+
+
+def _without_the_drop(p):
+    """The same plan with the time rule switched off, to compare against."""
+    TR["session"]["drop_when_over"] = False
+    try:
+        return build_program(p, CAT)
+    finally:
+        TR["session"]["drop_when_over"] = True
+
+
+@pytest.mark.parametrize("p", [person(session_minutes=mins, location=loc, experience=exp, days_per_week=days)
+                               for mins in (45, 60) for loc in ("gym", "homeDumbbells") for exp in ("beginner", "advanced")
+                               for days in (2, 4)])
+def test_a_session_over_the_chosen_length_drops_one_last_accessory_once(p):
+    """Decided 2026-11-21 (REVIEW.md P8): over the chosen length → one exercise fewer, once, never the main lift or a
+    full-body day's leg exercise, and the reason line says so."""
+    base = {d.key: d for d in _without_the_drop(p).days}
+    for d in build_program(p, CAT).days:
+        before = base[d.key]
+        lines = [r for r in d.reasons if r.rule == "training.session.dropped"]
+        if before.est_minutes <= p.session_minutes or len(before.exercises) < 2:
+            assert not lines and [e.exercise_id for e in d.exercises] == [e.exercise_id for e in before.exercises]
+            continue
+        ids = [e.exercise_id for e in before.exercises]
+        if not lines:  # nothing left that may be dropped (only the main lift and the leg exercise)
+            assert [e.exercise_id for e in d.exercises] == ids
+            continue
+        assert len(lines) == 1  # once
+        left = [e.exercise_id for e in d.exercises]
+        [gone] = set(ids) - set(left)
+        assert len(left) == len(ids) - 1 and left == [i for i in ids if i != gone]
+        assert gone != d.warmup["ramp"]["id"] and gone != ids[0]  # not the main lift
+        if d.kind == "full":
+            assert any(CAT[i].pattern in TR["full_body_legs"]["patterns"] for i in left), d.name
+        assert d.est_minutes == round(d.warmup["minutes"] + lifting_minutes(d.exercises) + d.cooldown["minutes"])
+        assert d.est_minutes < before.est_minutes
+        assert CAT[gone].name["en"] in lines[0].en and CAT[gone].name["ar"] in lines[0].ar and "{" not in lines[0].en + lines[0].ar
+        assert [e.position for e in d.exercises] == list(range(1, len(left) + 1))
+
+
+def test_the_real_programs_at_45_minutes_drop_an_exercise_on_long_days(real_programs):
+    p = person(session_minutes=45, experience="beginner", days_per_week=3)
+    days = build_program(p, CAT).days
+    assert any(r.rule == "training.session.dropped" for d in days for r in d.reasons)
+    assert all(len(d.exercises) >= exercise_range(45)["min"] - 1 for d in days)
+    # a long session length leaves everything in
+    assert not any(r.rule == "training.session.dropped" for d in build_program(person(session_minutes=90), CAT).days for r in d.reasons)
 
 
 def test_longer_sessions_get_more_exercises():

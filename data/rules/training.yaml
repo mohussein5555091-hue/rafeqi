@@ -272,12 +272,18 @@ session:
     en: As many exercises as fit the session length you chose; the time is worked out from the warm-up, every set's work and rest, changing exercise, and the cool-down.
     ar: عدد التمارين اللي يناسب مدة التمرينة اللي اخترتها؛ والوقت بيتحسب من التسخين وكل مجموعة بشغلها وراحتها وتغيير التمرين والتهدئة.
   work_sec_per_set: 40
+  # When the estimate still runs over the session length the person chose (the books' long rests), one exercise is
+  # dropped, once: the last one that isn't the day's first main lift or a full-body day's leg exercise.
+  drop_when_over: true
   change_exercise_sec: 60
   exercises_by_minutes:
     45: {min: 4, max: 5}
     60: {min: 5, max: 6}
     75: {min: 6, max: 7}
     90: {min: 6, max: 8}
+  explain_dropped:
+    en: "{name} was left out of {day}: with its rests the session would run about {over} min over your {chosen} min, so the last accessory exercise is dropped. Your main lifts stay."
+    ar: "{name} اتشال من {day}: بالراحات كانت التمرينة هتعدّي {chosen} دقيقة اللي اخترتها بحوالي {over} دقيقة، فآخر تمرين مساعد اتشال. التمارين الأساسية فاضلة."
   explain:
     en: "About {minutes} min: warm-up {warmup} min, {exercises} exercises with their sets and rests ({lifting} min), cool-down {cooldown} min."
     ar: "حوالي {minutes} دقيقة: تسخين {warmup} دقيقة، {exercises} تمارين بمجموعاتها وراحتها ({lifting} دقيقة)، وتهدئة {cooldown} دقيقة."
