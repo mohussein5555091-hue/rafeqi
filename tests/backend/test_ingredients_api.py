@@ -124,7 +124,9 @@ def test_a_replacement_is_added_to_the_grocery_list(planned, db):  # noqa: F811
     opts = c.get(f"/api/meals/{sandwich['id']}/ingredients/white_cheese/replacements").json()
     assert not opts["essential"] and 1 <= len(opts["options"]) <= 3
     pick = opts["options"][0]
-    item_of = {"yogurt": "gi_yogurt", "egg": "gi_eggs"}  # the eggs/dairy foods the sandwich doesn't have
+    item_of = {"yogurt": "gi_yogurt", "egg": "gi_eggs", "mozzarella": "gi_mozzarella", "light_cheese": "gi_light_cheese",
+               "cottage_cheese": "gi_cottage_cheese", "milk": "gi_milk", "skim_milk": "gi_skim_milk",
+               "yogurt_low_fat": "gi_low_fat_yogurt", "greek_yogurt": "gi_greek_yogurt"}  # the eggs/dairy foods the sandwich doesn't have
     assert pick["foodId"] in item_of
     cheese, extra = grocery_grams(db, planned.id, "gi_white_cheese"), grocery_grams(db, planned.id, item_of[pick["foodId"]])
     after = remove(c, sandwich, "white_cheese", replacement=pick["foodId"])

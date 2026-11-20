@@ -193,6 +193,38 @@ def test_grocery_catalogue_has_no_brands_and_no_prices():
     assert any("no prices or brands" in p for p in validate_food_catalogue(data["foods"], [bad_item, *data["grocery_items"][1:]], data["recipes"]))
 
 
+def test_every_food_has_a_source_and_every_food_maps_to_a_generic_grocery_item():
+    from app.food_catalogue import food_source_text, validate_food_catalogue
+    data = food_catalogue()
+    assert validate_food_catalogue(data["foods"], data["grocery_items"], data["recipes"]) == []
+    item_ids = {i["id"] for i in data["grocery_items"]}
+    for f in data["foods"]:
+        s = f["source"]
+        assert (s.get("db") and s.get("id") and s.get("name")) or (s.get("book") and s.get("page")), f["id"]
+        assert f["grocery"]["item"] in item_ids and food_source_text(s), f["id"]
+
+
+def test_a_food_without_a_source_is_rejected():
+    from app.food_catalogue import validate_food_catalogue
+    data = food_catalogue()
+    foods = [dict(data["foods"][0]), *data["foods"][1:]]
+    del foods[0]["source"]
+    assert any("needs a source" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"]))
+    for bad in ({"db": "USDA FDC", "id": 1}, {"book": "Encyclopedia of Foods"}, "somewhere"):
+        foods[0]["source"] = bad
+        assert any("source" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"])), bad
+    foods[0]["source"] = {"book": "Encyclopedia of Foods", "page": "168"}
+    assert validate_food_catalogue(foods, data["grocery_items"], data["recipes"]) == []
+
+
+def test_a_food_with_a_price_or_brand_is_rejected():
+    from app.food_catalogue import validate_food_catalogue
+    data = food_catalogue()
+    for key in ("price_egp", "brand"):
+        foods = [dict(data["foods"][0], **{key: "x"}), *data["foods"][1:]]
+        assert any("no prices or brands" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"])), key
+
+
 # ── Swapping one meal (engine/meals.py swap_options) ──
 
 def test_swap_options_keep_the_day_within_limits():

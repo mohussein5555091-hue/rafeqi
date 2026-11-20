@@ -36,3 +36,66 @@ grocery_items:
 - {id: gi_tomato_paste, en: Tomato paste, ar: صلصة, category: spices, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 360}
 - {id: gi_tahini, en: Tahini, ar: طحينة, category: spices, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 300}
 - {id: gi_cumin, en: Cumin, ar: كمون, category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_brown_bread, en: "Brown toast bread", ar: "عيش توست أسمر", category: bakery, shelf_life: weekly, buying_unit: pcs, pack_size: 10, grams_per_unit: 30}
+- {id: gi_green_onions, en: "Spring onions", ar: "بصل أخضر", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_ginger, en: "Ginger", ar: "زنجبيل", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_sweet_potatoes, en: "Sweet potatoes", ar: "بطاطا", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_apples, en: "Apples", ar: "تفاح", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_oranges, en: "Oranges", ar: "برتقال", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_dates, en: "Dates", ar: "بلح", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_strawberries, en: "Strawberries", ar: "فراولة", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_watermelon, en: "Watermelon", ar: "بطيخ", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_grapes, en: "Grapes", ar: "عنب", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_mangoes, en: "Mangoes", ar: "مانجو", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_guavas, en: "Guavas", ar: "جوافة", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_pomegranates, en: "Pomegranates", ar: "رمان", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_green_peppers, en: "Green peppers", ar: "فلفل أخضر", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_zucchini, en: "Zucchini", ar: "كوسة", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_eggplants, en: "Eggplants", ar: "باذنجان", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_okra, en: "Okra", ar: "بامية", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_spinach, en: "Spinach", ar: "سبانخ", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_lettuce, en: "Lettuce", ar: "خس", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_arugula, en: "Arugula (rocket)", ar: "جرجير", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 100}
+- {id: gi_cabbage, en: "Cabbage", ar: "كرنب", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_cauliflower, en: "Cauliflower", ar: "قرنبيط", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_broccoli, en: "Broccoli", ar: "بروكلي", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_green_beans, en: "Green beans", ar: "فاصوليا خضرا", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_mushrooms, en: "Mushrooms", ar: "مشروم", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_beets, en: "Beetroot", ar: "بنجر", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_mint, en: "Mint", ar: "نعناع", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 50}
+- {id: gi_coriander_fresh, en: "Fresh coriander", ar: "كزبرة خضرا", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 60}
+- {id: gi_dill, en: "Dill", ar: "شبت", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 60}
+- {id: gi_shrimp, en: "Shrimp", ar: "جمبري", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_beef_lean, en: "Lean beef", ar: "لحمة قطع قليلة الدهن", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_beef_liver, en: "Beef liver", ar: "كبدة بقري", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_low_fat_yogurt, en: "Low-fat yogurt", ar: "زبادي قليل الدسم", category: dairy, shelf_life: weekly, buying_unit: cups, pack_size: 1, grams_per_unit: 105}
+- {id: gi_greek_yogurt, en: "Greek yogurt", ar: "زبادي يوناني", category: dairy, shelf_life: weekly, buying_unit: cups, pack_size: 1, grams_per_unit: 150}
+- {id: gi_skim_milk, en: "Skimmed milk", ar: "لبن خالي الدسم", category: dairy, shelf_life: weekly, buying_unit: L, pack_size: 1, grams_per_unit: 1030}
+- {id: gi_light_cheese, en: "Light cheese spread", ar: "جبنة لايت", category: dairy, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_mozzarella, en: "Mozzarella", ar: "جبنة موتزاريلا", category: dairy, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_brown_rice, en: "Brown rice", ar: "رز بني", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_bulgur, en: "Bulgur", ar: "برغل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_whole_wheat_pasta, en: "Whole-wheat pasta", ar: "مكرونة بالقمح الكامل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_white_beans, en: "White beans", ar: "فاصوليا بيضا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_kidney_beans, en: "Red kidney beans", ar: "فاصوليا حمرا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_green_peas, en: "Green peas (frozen)", ar: "بسلة مجمدة", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.4, grams_per_unit: 1000}
+- {id: gi_corn, en: "Sweet corn (canned)", ar: "درة معلبة", category: pantry, shelf_life: monthly, buying_unit: pcs, pack_size: 1, grams_per_unit: 200}
+- {id: gi_flour, en: "White flour", ar: "دقيق أبيض", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_whole_wheat_flour, en: "Whole-wheat flour", ar: "دقيق قمح كامل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_tuna, en: "Tuna in water (canned)", ar: "تونة معلبة بالمياه", category: pantry, shelf_life: monthly, buying_unit: pcs, pack_size: 1, grams_per_unit: 120}
+- {id: gi_sardines, en: "Sardines (canned)", ar: "سردين معلب", category: pantry, shelf_life: monthly, buying_unit: pcs, pack_size: 1, grams_per_unit: 90}
+- {id: gi_sugar, en: "Sugar", ar: "سكر", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_peanut_butter, en: "Peanut butter", ar: "زبدة فول سوداني", category: pantry, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 340}
+- {id: gi_almonds, en: "Almonds", ar: "لوز", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_walnuts, en: "Walnuts", ar: "عين جمل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_peanuts, en: "Peanuts", ar: "فول سوداني", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_olives, en: "Olives", ar: "زيتون", category: pantry, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 300}
+- {id: gi_flaxseed, en: "Flaxseed", ar: "بذور كتان", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_chia, en: "Chia seeds", ar: "بذور شيا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_cinnamon, en: "Cinnamon", ar: "قرفة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_black_pepper, en: "Black pepper", ar: "فلفل أسود", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_coriander_ground, en: "Ground coriander", ar: "كزبرة ناشفة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_paprika, en: "Paprika", ar: "بابريكا", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_turmeric, en: "Turmeric", ar: "كركم", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_cocoa, en: "Cocoa powder", ar: "كاكاو", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_vinegar, en: "Vinegar", ar: "خل", category: spices, shelf_life: monthly, buying_unit: L, pack_size: 0.5, grams_per_unit: 1010}

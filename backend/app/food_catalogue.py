@@ -1,7 +1,8 @@
 """Foods, generic grocery items and recipes (data/catalogue/foods.yaml, grocery_items.yaml, recipes.yaml).
 
-Checked before loading: every link points at something that exists, names are in both languages, tags come
-from the questionnaire's dislike/allergy lists, and nothing has a price or a brand. If anything is wrong,
+Checked before loading: every link points at something that exists, names are in both languages, every food
+has a source (a USDA FoodData Central entry, or a book and page), tags come from the questionnaire's
+dislike/allergy lists, and nothing has a price or a brand. If anything is wrong,
 nothing is written and every problem is listed. Recipe calories and macros are worked out from the ingredients.
 """
 
@@ -25,6 +26,29 @@ ROLES = {"protein", "eggsDairy", "legume", "carb", "fat", "vegetable", "fruit", 
 FORBIDDEN_KEYS = {"price", "cost", "brand", "budget"}
 
 
+def food_source_text(source: object) -> str:
+    """One line for the foods table's `source` column, e.g. "USDA FDC 172421: Lentils, mature seeds, cooked…"."""
+    if not isinstance(source, dict):
+        return str(source or "")
+    if source.get("db"):
+        text = f"{source['db']} {source.get('id', '')}: {source.get('name', '')}".strip()
+    else:
+        text = f"{source.get('book', '')}, p. {source.get('page', '')}"
+    return text[:200]
+
+
+def _source_problems(where: str, source: object) -> list[str]:
+    """A food's source must say where the numbers came from: {db, id, name} or {book, page}."""
+    if not isinstance(source, dict) or not source:
+        return [f"{where}: needs a source ({{db, id, name}} for a database entry, or {{book, page}})"]
+    if source.get("db"):
+        if not (str(source.get("id", "")).strip() and str(source.get("name", "")).strip()):
+            return [f"{where}: a database source needs id and name"]
+    elif not (str(source.get("book", "")).strip() and str(source.get("page", "")).strip()):
+        return [f"{where}: a book source needs book and page"]
+    return []
+
+
 def _load(path: Path, key: str) -> tuple[list[dict], str]:
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
@@ -32,13 +56,13 @@ def _load(path: Path, key: str) -> tuple[list[dict], str]:
 
 
 def read_food_catalogue(folder: Path) -> dict:
-    foods, food_source = _load(folder / "foods.yaml", "foods")
+    foods, _ = _load(folder / "foods.yaml", "foods")
     items, _ = _load(folder / "grocery_items.yaml", "grocery_items")
     recipes, recipe_source = _load(folder / "recipes.yaml", "recipes")
     problems = validate_food_catalogue(foods, items, recipes)
     if problems:
         raise CatalogueError(problems)
-    return {"foods": foods, "grocery_items": items, "recipes": recipes, "food_source": food_source, "recipe_source": recipe_source}
+    return {"foods": foods, "grocery_items": items, "recipes": recipes, "recipe_source": recipe_source}
 
 
 def _forbidden(where: str, obj: object, problems: list[str]) -> None:
@@ -81,10 +105,14 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
         for n in NUTRIENTS:
             if not isinstance(f.get(n), (int, float)) or f[n] < 0:
                 problems.append(f"{where}: {n} per 100 g must be a number ≥ 0")
+        problems += _source_problems(where, f.get("source"))
         if all(isinstance(f.get(n), (int, float)) for n in ("kcal", "protein", "carbs", "fat")):
-            energy = 4 * f["protein"] + 4 * f["carbs"] + 9 * f["fat"]
-            if abs(energy - f["kcal"]) > max(25, 0.2 * f["kcal"]):
-                problems.append(f"{where}: kcal {f['kcal']} doesn't match its macros (~{energy:.0f})")
+            # Carbs include fibre, which gives little energy: allow anything between "fibre counts" and "fibre counts for nothing".
+            high = 4 * f["protein"] + 4 * f["carbs"] + 9 * f["fat"]
+            low = high - 4 * min(f.get("fiber") or 0, f["carbs"]) if isinstance(f.get("fiber"), (int, float)) else high
+            slack = max(25, (0.3 if (f.get("fiber") or 0) >= 15 else 0.2) * f["kcal"])
+            if not low - slack <= f["kcal"] <= high + slack:
+                problems.append(f"{where}: kcal {f['kcal']} doesn't match its macros (~{low:.0f}–{high:.0f})")
         if f.get("role") not in ROLES:
             problems.append(f"{where}: role must be one of {sorted(ROLES)}")
         if bad := set(f.get("tags") or []) - FOOD_TAGS:
@@ -133,7 +161,7 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
     for f in data["foods"]:
         db.merge(Food(id=f["id"], name_en=f["en"], name_ar=f["ar"], kcal_100g=f["kcal"], protein_100g=f["protein"],
                       carbs_100g=f["carbs"], fat_100g=f["fat"], fiber_100g=f["fiber"], units=f.get("units") or [],
-                      tags=f.get("tags") or [], role=f["role"], source=data["food_source"]))
+                      tags=f.get("tags") or [], role=f["role"], source=food_source_text(f["source"])))
     db.flush()
     db.execute(delete(FoodGroceryItem).where(FoodGroceryItem.food_id.in_([f["id"] for f in data["foods"]])))
     for f in data["foods"]:

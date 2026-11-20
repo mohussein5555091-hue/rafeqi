@@ -27,7 +27,9 @@ def test_eggs_are_replaced_by_cheese_or_yogurt_never_meat_or_bread():
     opts = replacements("egg", 100, {f for f, _ in RECIPES["r_ful_eggs"].ingredients}, FOODS, set(), set())
     assert 1 <= len(opts) <= 3
     assert all(FOODS[i].role == "eggsDairy" for i in ids(opts))
-    assert set(ids(opts)) <= {"white_cheese", "cottage_cheese", "yogurt"}  # egg white is already in the recipe
+    # Any dairy food of the bigger foods table is fine, but never another egg (egg white is already in the recipe).
+    assert set(ids(opts)) <= {"white_cheese", "cottage_cheese", "yogurt", "yogurt_low_fat", "greek_yogurt", "milk", "skim_milk",
+                              "light_cheese", "mozzarella"}
 
 
 def test_a_replacement_gives_about_the_same_protein_carbs_or_fat():
@@ -48,10 +50,11 @@ def test_flavours_have_no_replacement():
 def test_replacements_respect_allergies_dislikes_and_whats_already_there():
     opts = replacements("egg", 100, {"egg", "egg_white"}, FOODS, {"lactose", "dairy"}, set())
     assert opts == []  # every other eggs/dairy food has lactose
-    opts = replacements("chicken_breast", 150, {"chicken_breast"}, FOODS, {"fish"}, {"beef_mince"})
-    assert ids(opts) == []  # fish is an allergy tag here and beef was removed for good: nothing else has this role
-    opts = replacements("chicken_breast", 150, {"chicken_breast", "fish_fillet"}, FOODS, set(), set())
-    assert ids(opts) == ["beef_mince"]
+    beef = {f for f in FOODS if f.startswith("beef_")}  # beef_mince, beef_lean, beef_liver
+    opts = replacements("chicken_breast", 150, {"chicken_breast"}, FOODS, {"fish", "shellfish"}, beef)
+    assert ids(opts) == []  # fish and shellfish are allergy tags here and beef was removed for good: nothing else has this role
+    opts = replacements("chicken_breast", 150, {"chicken_breast", "fish_fillet"}, FOODS, {"shellfish"}, set())
+    assert 1 <= len(opts) <= 3 and all(FOODS[i].role == "protein" and i not in ("chicken_breast", "fish_fillet", "shrimp") for i in ids(opts))
 
 
 def test_effective_ingredients_and_their_macros():
