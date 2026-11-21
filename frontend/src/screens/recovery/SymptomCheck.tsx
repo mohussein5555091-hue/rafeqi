@@ -3,14 +3,18 @@ import { Link } from 'react-router-dom';
 import { OctagonAlert, Phone, ShieldAlert, Check } from 'lucide-react';
 import { Button, Card, Checkbox, Icon, PageControls, QueryView, useToast } from '@/components';
 import { useI18n } from '@/i18n';
-import { api, ApiError } from '@/data/api';
+import { api, ApiError, NotFoundError } from '@/data/api';
+import { useSession } from '@/data/session';
 import { useQuery } from '@/data/useQuery';
 import type { Recovery, RecoveryHold } from '@/types';
 import { todayIso as today } from '@/screens/workouts/SessionExtras';
 
 /** "Today's date" key part for remembering that today's check was answered (a per-viewer convenience only). */
-const remember = (key: string) => { try { sessionStorage.setItem(key, today()); } catch { /* private window: asked again */ } };
-const remembered = (key: string) => { try { return sessionStorage.getItem(key) === today(); } catch { return false; } };
+export const remember = (key: string) => { try { sessionStorage.setItem(key, today()); } catch { /* private window: asked again */ } };
+export const remembered = (key: string) => { try { return sessionStorage.getItem(key) === today(); } catch { return false; } };
+
+/** The recovery, or null when there is none. Any other failure throws: a safety gate must not open on an error. */
+export const loadRecovery = () => api.getRecovery().catch((e) => { if (e instanceof NotFoundError) return null; throw e; });
 
 /** The emergency number shown in the app (Egypt ambulance). */
 export const EMERGENCY_NUMBER = '123';
@@ -115,7 +119,7 @@ export function SymptomCheck({ recovery, source, onOk, onChange }: { recovery: R
       if (fresh) onChange(fresh);
       setOutcome(r.result);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) { onOk(); return; } // not started yet: nothing to check
+      if (e instanceof ApiError && e.status === 409 && e.detail === 'recovery_not_started') { onOk(); return; } // not started yet: nothing to check
       toast({ message: t('common.saveFailed'), tone: 'error' });
     } finally { setBusy(false); }
   };
@@ -154,8 +158,9 @@ export function SymptomCheck({ recovery, source, onOk, onChange }: { recovery: R
  * With no active recovery it just renders the children.
  */
 export function RecoveryGate({ id, needCheck, children }: { id: string; needCheck: boolean; children: ReactNode }) {
-  const q = useQuery(() => api.getRecovery().catch(() => null), [id]);
-  const key = `rafeqi.symptoms.ok.${id}`;
+  const { user } = useSession();
+  const q = useQuery(loadRecovery, [id]);
+  const key = `rafeqi.symptoms.ok.${user?.id ?? ''}.${id}`; // per person, per session, stamped with today's date
   const [done, setDone] = useState(() => remembered(key));
   const [override, setOverride] = useState<Recovery | null>();
   return (
