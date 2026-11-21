@@ -16,7 +16,9 @@ Every change has a reason. The engine decides; the LLM (next session) only write
 
 from dataclasses import dataclass, field
 
+from app import clock
 from app.engine.checkin import red_flags
+from app.engine.recovery import maintenance_hold
 from app.engine.rules import load_rules
 from app.engine.types import ExerciseInfo, Person, Reason
 
@@ -104,7 +106,14 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
     adherence = a.get("adherence_pct", 0)
     now, before = _mean(inp.weights_this_week), _mean(inp.weights_last_week)
     expected = inp.expected_weekly_change_kg
-    if now is not None and before is not None and abs(expected) > 0.01:
+    if maintenance_hold(inp.person, clock.today()):
+        # Healing after surgery: calories stay at maintenance (recovery.yaml nutrition), whatever the weight does.
+        rec = rules["recovery"]["nutrition"]
+        t = rec["explain_review_held"]
+        res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),
+                                  _bi(t["en"].format(calories=inp.calories), t["ar"].format(calories=inp.calories)),
+                                  "recovery.nutrition.review", rec["source"]))
+    elif now is not None and before is not None and abs(expected) > 0.01:
         actual = round(now - before, 2)
         direction = 1 if expected > 0 else -1  # +1 gaining, −1 losing
         too_fast = direction * actual > direction * expected * nut["too_fast_factor"] + nut["slack_kg"]

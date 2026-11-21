@@ -340,3 +340,51 @@ def test_swap_options_respect_dislikes_and_bans():
         if options:
             banned = frozenset(o.recipe_id for o in options)
             assert not {o.recipe_id for o in swap_options(day, i, targets, p, RECIPES, banned)} & banned
+
+
+# ── Recovery: the fibre minimum ──────────────────────────────────────────────
+def day_fibre(week, d):
+    return sum(BY_ID[m.recipe_id].fiber * m.portion for m in week.day(d))
+
+
+def test_recipe_fibre_comes_from_its_foods():
+    foods = {f["id"]: f for f in food_catalogue()["foods"]}
+    r = BY_ID["r_koshary"] if "r_koshary" in BY_ID else RECIPES[0]
+    assert r.fiber == pytest.approx(sum(foods[f]["fiber"] * g / 100 for f, g in r.ingredients))
+    assert any(x.fiber > 0 for x in RECIPES)
+
+
+def test_fibre_minimum_met_when_feasible_and_relaxed_with_reason_when_not():
+    p = person()
+    t = compute_targets(p)
+    plain = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES)
+    wanted = 30
+    ok = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=wanted), RECIPES)
+    assert all(day_fibre(ok, d) >= wanted - 0.5 for d in {m.date for m in ok.meals})
+    assert not any(r.rule == "recovery.nutrition.fibre_relaxed" for r in ok.reasons)
+    assert not any(BY_ID[m.recipe_id].kind == "treat" for m in ok.meals)
+    # nobody can eat 400 g of fibre: the minimum is dropped for the days that cannot meet it, and the plan says so
+    hard = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=400), RECIPES)
+    lines = [r for r in hard.reasons if r.rule == "recovery.nutrition.fibre_relaxed"]
+    assert len(lines) == 1 and lines[0].en and lines[0].ar and lines[0].source and "400" in lines[0].en
+    assert len(hard.meals) == len(plain.meals)
+
+
+@pytest.mark.parametrize("key,fibre", [("beginner_woman", 30), ("advanced_lifter", 30), ("health_flag", 30), ("beginner_woman", 400)])
+def test_a_fibre_constrained_week_still_solves_to_the_gap(key, fibre, monkeypatch):
+    """The fibre minimum (even an impossible one) must not bring back solves that stop at the time limit."""
+    import app.engine.meals as meals
+    from personas import PERSONAS
+
+    statuses = []
+    real = meals.milp
+
+    def spy(*a, **k):
+        res = real(*a, **k)
+        statuses.append(res.status)
+        return res
+    monkeypatch.setattr(meals, "milp", spy)
+    _, p, start = PERSONAS[key]
+    t = compute_targets(p)
+    plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=fibre), RECIPES)
+    assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit

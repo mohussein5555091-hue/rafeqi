@@ -124,6 +124,8 @@ class RecipeInfo:
     ingredients: tuple[tuple[str, float], ...]  # (food_id, grams per serving)
     essential: frozenset[str] = frozenset()  # food ids that make the dish (removing one means swapping the meal)
     per100: tuple[tuple[float, float, float, float], ...] = ()  # each ingredient's kcal, protein, carbs, fat per 100 g
+    fiber100: tuple[float, ...] = ()  # each ingredient's fibre per 100 g
+    fiber: float = 0  # grams per serving, from the foods' fibre per 100 g
     kind: str = "meal"  # meal | treat: a treat (the book's cheat desserts) is never put on a plan
 
 

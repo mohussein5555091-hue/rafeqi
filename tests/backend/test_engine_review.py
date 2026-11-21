@@ -21,9 +21,9 @@ def ask(**answers):
 
 
 def review(answers=None, *, this=(87.5, 87.4), last=(88.0, 88.0), expected=-0.5, effort=7.0, previous_pain=None, recipes=(),
-           days_since=30):
+           days_since=30, person_recovery=None):
     p = Person(sex="male", age=29, height_cm=180, weight_kg=88, goal="loseFat", pace="steady", experience="intermediate",
-               days_per_week=4, session_minutes=60, location="gym", meals_per_day=4, cooking_minutes=30, injuries=(SHOULDER,))
+               days_per_week=4, session_minutes=60, location="gym", meals_per_day=4, cooking_minutes=30, injuries=(SHOULDER,), recovery=person_recovery)
     return review_week(ReviewInput(person=p, calories=2250, maintenance=2800, expected_weekly_change_kg=expected,
                                    weights_this_week=this, weights_last_week=last, answers=answers or GOOD, avg_effort=effort,
                                    program_exercise_ids=PROGRAM, previous_pain=previous_pain or {}, plan_recipe_ids=frozenset(recipes),
@@ -170,3 +170,21 @@ def test_a_new_version_applies_its_changes_once():
     assert session_target(3, "8–10", 2.5, 30, logged, last_in_this_program=False, weight_offset_kg=2.5).weight_kg == 40.0
     # Nothing changed in the new version: plain progression.
     assert session_target(3, "8–10", 2.5, 30, logged, last_in_this_program=False).weight_kg == 37.5
+
+
+def test_review_never_moves_calories_in_r0_r1():
+    import datetime as dt
+
+    from app.engine.types import RecoveryInfo
+
+    # weight is falling far faster than planned: outside recovery that moves the calories up
+    fast = dict(this=(86.0, 86.0), last=(88.0, 88.0), expected=-0.5)
+    assert review(**fast).calories is not None
+    for stage in ("R0", "R1"):
+        rec = RecoveryInfo(id="r1", injury_id="inj1", protocol="lumbar_microdiscectomy", path="A", stage=stage,
+                           stage_since=dt.date(2020, 1, 1), start_date=dt.date(2020, 1, 1))
+        res = review(person_recovery=rec, **fast)
+        assert res.calories is None
+        line = [c for c in res.changes if c.rule == "recovery.nutrition.review"]
+        assert len(line) == 1 and "2250" in line[0].what["en"] and line[0].why["en"] and line[0].why["ar"] and line[0].source
+        assert not any(c.kind == "calories" and c.rule == "nutrition.review" for c in res.changes)

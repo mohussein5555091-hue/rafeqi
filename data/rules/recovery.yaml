@@ -165,6 +165,15 @@ nutrition:
   explain:
     en: "Kept at maintenance ({calories} kcal) while you recover: no diet after surgery, protein at least {protein_g} g, and fibre and water emphasised."
     ar: "على سعرات الثبات ({calories} سعرة) وانت بتتعافى: مفيش دايت بعد العملية، وبروتين مش أقل من {protein_g} جم، وتركيز على الألياف والمية."
+  explain_protein:
+    en: "Protein kept at {protein_g} g ({per_kg} g per kg of your weight) while you heal: eating too little protein slows recovery after surgery."
+    ar: "البروتين {protein_g} جم ({per_kg} جم لكل كيلو من وزنك) وانت بتتعافى: البروتين القليل بيبطّأ التعافي بعد العملية."
+  explain_review_held:
+    en: "Calories stay at {calories} kcal: no diet while you recover from surgery, so the calorie review waits until your surgeon clears you for stage R2."
+    ar: "السعرات تفضل {calories} سعرة: مفيش دايت وانت بتتعافى من العملية، فمراجعة السعرات بتستنى لحد ما الجرّاح يسمحلك بمرحلة R2."
+  explain_fibre_relaxed:
+    en: "A fibre minimum of {fibre_g} g a day was not possible with your other answers and the recipes available, so on some days it is lower. Add vegetables, fruit, lentils, ful or baladi bread when you can."
+    ar: "مقدرناش نوصّل لحد أدنى {fibre_g} جم ألياف في اليوم مع باقي إجاباتك والوصفات المتاحة، فبعض الأيام أقل. زوّد خضار وفاكهة وعدس وفول وعيش بلدي لو تقدر."
   ref:
     org: "ESPEN (European Society for Clinical Nutrition and Metabolism)"
     title: "ESPEN guideline on clinical nutrition in surgery, Update 2025"

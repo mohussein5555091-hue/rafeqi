@@ -60,6 +60,15 @@ def is_active(r: RecoveryInfo | None, today: dt.date) -> bool:
     return r is not None and r.status != "finished" and r.start_date <= today
 
 
+def maintenance_hold(p: Person, today: dt.date) -> bool:
+    """True while the person is healing in a stage that keeps calories at maintenance (recovery.yaml nutrition
+    maintenance_stages), or while a warning sign is open (hold) in any stage."""
+    rec = p.recovery
+    if not is_active(rec, today):
+        return False
+    return bool(rec.hold) or stage_for(rec, today) in _rules()["nutrition"]["maintenance_stages"]
+
+
 def effective_limits(r: RecoveryInfo) -> dict:
     """The stage's numbers with the clinician's numbers on top, in both directions (5 kg in R2 → 5; 10 kg in R1 → 10).
     Fields the clinician left empty keep the stage's number; other clinician fields (dates, …) are passed through."""

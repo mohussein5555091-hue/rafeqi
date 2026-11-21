@@ -3,6 +3,8 @@
 Hard limits (data/rules/nutrition.yaml `meals`):
 - every day within ±calorie_tolerance_pct of the calorie target, and at least the protein target;
 - no recipe containing a disliked food or an allergen; only recipes that suit the slot (breakfast, iftar…);
+- while healing (Targets.fiber_min_g, recovery.yaml): at least that much fibre a day, kept as a heavily penalised shortfall so
+  a day that cannot reach it comes as close as it can and the plan says so (recovery.nutrition.fibre_relaxed);
 - never a treat (kind: treat, the recipe book's cheat desserts), in any pass, even when meal times are eased;
 - each day's cooking time within the cooking minutes answered (a batch-cooked recipe counts its time once per batch);
 - a recipe at most max_uses_per_week times a week (snacks: max_uses_per_week_snack) and once a day; portions in quarter steps.
@@ -23,7 +25,10 @@ from app.engine.types import Person, Reason, RecipeInfo, week_dates
 
 
 OBJECTIVE_OFFSET = 10.0  # see _solve_day: makes the solver's relative gap an absolute one
+FIBRE_OBJECTIVE_OFFSET = 50.0
 MIP_REL_GAP = 0.02
+FIBRE_TOLERANCE_G = 0.5
+FIBRE_SHORTFALL_COST = 5.0  # per gram of fibre under the day's minimum: far above any calorie or macro deviation
 
 
 class NoMealPlan(Exception):
@@ -63,6 +68,7 @@ class Targets:
     protein: int
     carbs: int
     fat: int
+    fiber_min_g: float | None = None  # recovery (recovery.yaml nutrition): at least this much fibre on every day, if possible
 
 
 def is_ramadan(d: dt.date) -> bool:
@@ -95,11 +101,14 @@ def without_foods(r: RecipeInfo, drop: frozenset[str]) -> RecipeInfo:
     """The recipe minus some (non-essential) foods, with its calories and macros worked out again."""
     keep = [(ing, n) for ing, n in zip(r.ingredients, r.per100) if ing[0] not in drop]
     mac = {k: sum(n[j] * g / 100 for (_, g), n in keep) for j, k in enumerate(("kcal", "protein", "carbs", "fat"))}
-    return replace(r, ingredients=tuple(i for i, _ in keep), per100=tuple(n for _, n in keep), **mac)
+    fibre = sum(f * g / 100 for ((fid, g), f) in zip(r.ingredients, r.fiber100) if fid not in drop) if r.fiber100 else r.fiber
+    return replace(r, ingredients=tuple(i for i, _ in keep), per100=tuple(n for _, n in keep), fiber=fibre,
+                   fiber100=tuple(f for (fid, _), f in zip(r.ingredients, r.fiber100) if fid not in drop), **mac)
 
 
 def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targets, p: Person, used: dict[str, int], *,
-               tol: float, protein_pct: float, cooking: bool, max_uses: int, any_slot: bool = False) -> list[tuple[int, RecipeInfo, float]] | None:
+               tol: float, protein_pct: float, cooking: bool, max_uses: int, any_slot: bool = False,
+               fibre: bool = True) -> list[tuple[int, RecipeInfo, float]] | None:
     """One day: [(slot index, recipe, portion)], or None if nothing fits these limits."""
     m = load_rules()["nutrition"]["meals"]
     q = round(1 / m["portion_step"])
@@ -110,7 +119,8 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
              if (any_slot or slot in r.slots) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
     nc = len(cells)
     # Variables: x (choose) | k (quarter portions) | deviations kcal± carbs± fat± | a constant 1 (see below)
-    n = 2 * nc + 7
+    soft = bool(fibre and t.fiber_min_g)  # one more variable: the grams of fibre short of the day's minimum
+    n = 2 * nc + 7 + soft
     rows, lo, hi = [], [], []
 
     def add(coefs: dict[int, float], low: float, high: float) -> None:
@@ -140,6 +150,9 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
         same = [c for c, (_, rr) in enumerate(cells) if rr.id == r.id]
         if len(same) > 1:
             add({c: 1 for c in same}, -np.inf, 1)  # once a day
+    if fibre and t.fiber_min_g:
+        # Fibre + shortfall ≥ minimum. The shortfall costs a lot, so the day meets the minimum whenever it can.
+        add({**{nc + c: r.fiber / q for c, (_, r) in enumerate(cells)}, n - 2: 1}, t.fiber_min_g, np.inf)
     if cooking:
         add({c: (r.prep_min + r.cook_min) / r.batch for c, (_, r) in enumerate(cells)}, -np.inf, p.cooking_minutes)
 
@@ -152,7 +165,11 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     # (mip_rel_gap), and a near-perfect day has a cost close to 0, where a relative gap never closes: it then searched
     # until its time limit (10 s for one day, and a result that depends on the machine's speed). With the offset the gap
     # works as an absolute tolerance of about MIP_REL_GAP × OBJECTIVE_OFFSET (a few kcal), so every day ends quickly.
-    cost[n - 1] = OBJECTIVE_OFFSET
+    # With a fibre minimum the day is much harder to prove optimal (one day took 10 s at the usual offset), so the
+    # offset is larger: the gap then allows a deviation of about 1 cost unit (a few tens of kcal), and every day still ends fast.
+    cost[n - 1] = FIBRE_OBJECTIVE_OFFSET if soft else OBJECTIVE_OFFSET
+    if soft:
+        cost[n - 2] = FIBRE_SHORTFALL_COST
     integrality = np.zeros(n)
     integrality[: 2 * nc] = 1
     upper = np.full(n, np.inf)
@@ -186,6 +203,7 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     relaxed: list[str] = []
     used: dict[str, int] = {}
     meals = []
+    fibre_relaxed = False
     for d, slots in zip(dates, slots_by_day):
         for step, kwargs in ladder:
             chosen = _solve_day(slots, pool, t, p, used, **kwargs)
@@ -193,6 +211,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
                 break
         else:
             raise NoMealPlan(f"no combination of the available recipes fits these targets on {d}")
+        if t.fiber_min_g and sum(r.fiber * portion for _, r, portion in chosen) < t.fiber_min_g - FIBRE_TOLERANCE_G:
+            fibre_relaxed = True  # the day could not reach the minimum (the solver got as close as it could)
         for name, _ in ladder[1: [s for s, _ in ladder].index(step) + 1]:
             if name not in relaxed:
                 relaxed.append(name)
@@ -210,6 +230,11 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         rr = load_rules()["nutrition"]["ramadan"]
         v = {"days": len(ramadan_days), "suhoor": m["ramadan_times"]["suhoor"], "iftar": m["ramadan_times"]["iftar"]}
         reasons.append(Reason("nutrition.ramadan", rr["explain"]["en"].format(**v), rr["explain"]["ar"].format(**v), rr["source"]))
+    if fibre_relaxed:
+        rec = load_rules()["recovery"]["nutrition"]
+        v = {"fibre_g": f"{t.fiber_min_g:g}"}
+        reasons.append(Reason("recovery.nutrition.fibre_relaxed", rec["explain_fibre_relaxed"]["en"].format(**v),
+                              rec["explain_fibre_relaxed"]["ar"].format(**v), rec["source"]))
     vals = {"pct": m["relax_protein_pct"]}
     for step in relaxed:
         text = m["relaxed"][step]
