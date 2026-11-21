@@ -218,6 +218,16 @@ def test_planned_recovery_starts_at_r0_on_the_surgery_date():
     assert plan_for(planned, SURGERY).template_id == "recovery_R0"
 
 
+def test_an_open_hold_keeps_the_recovery_active_whatever_its_date_or_status():
+    """Defence in depth: a recovery with a warning-sign hold always decides the plan (the hold plan), even if its date
+    were moved ahead or its status changed."""
+    for hold in ("urgent", "emergency"):
+        early = recovery("R0", status="planned", hold=hold)
+        assert is_active(early, SURGERY - dt.timedelta(days=30))
+        assert is_active(recovery("R1", status="finished", hold=hold), SURGERY)
+    assert plan_for(recovery("R0", status="planned", hold="emergency"), SURGERY - dt.timedelta(days=30)).days == []
+
+
 # ── Reasons ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 ARABIC = re.compile(r"[؀-ۿ]")
 

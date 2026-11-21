@@ -315,6 +315,53 @@ def test_deleting_the_injury_ends_the_recovery(planned, db):  # noqa: F811
     week(c)  # and nothing rebuilds it again
 
 
+@pytest.mark.parametrize("sign, hold", [("bladder_bowel", "emergency"), ("fever_or_wound", "urgent")])
+def test_deleting_the_injury_is_refused_while_a_hold_is_open(planned, db, sign, hold):  # noqa: F811
+    c = planned.client
+    out = start(c)
+    c.post(f"/api/recovery/{out['id']}/symptoms", json=none_of_these(**{sign: True}))
+    version = plan(c)["version"]
+    r = c.delete(f"/api/injuries/{out['injuryId']}")
+    assert r.status_code == 409 and r.json()["detail"] == "recovery_locked"
+    db.expire_all()
+    assert db.scalar(select(Recovery).where(Recovery.id == out["id"])).hold == hold  # nothing deleted
+    assert len(db.scalars(select(SymptomCheck).where(SymptomCheck.recovery_id == out["id"])).all()) == 1
+    assert recovery(c)["hold"] == hold and plan(c)["version"] == version
+    assert plan(c)["program"]["days"] == []
+    # once resolved, the injury can go (and the recovery with it)
+    c.post(f"/api/recovery/{out['id']}/hold/resolve", json={"tick": "seenDoctor"})
+    assert c.delete(f"/api/injuries/{out['injuryId']}").status_code == 204
+    assert recovery(c) is None
+
+
+@pytest.mark.parametrize("sign", ["bladder_bowel", "fever_or_wound"])
+def test_editing_the_recovery_is_refused_while_a_hold_is_open(planned, sign):  # noqa: F811
+    c = planned.client
+    out = start(c)
+    c.post(f"/api/recovery/{out['id']}/symptoms", json=none_of_these(**{sign: True}))
+    later = (TODAY + dt.timedelta(days=30)).isoformat()
+    r = c.put(f"/api/recovery/{out['id']}", json={"limits": {}, "startDate": later})
+    assert r.status_code == 409 and r.json()["detail"] == "recovery_locked"
+    got = recovery(c)
+    assert (got["status"], got["startDate"]) == ("active", TODAY.isoformat())
+    assert plan(c)["program"]["days"] == []
+
+
+def test_a_hold_keeps_the_hold_plan_even_if_the_date_moves_ahead(planned, db):  # noqa: F811
+    """Defence in depth: should a held recovery ever end up planned with a future date, the plan is still the hold plan."""
+    c = planned.client
+    out = start(c)
+    c.post(f"/api/recovery/{out['id']}/symptoms", json=none_of_these(fever_or_wound=True))
+    row = db.scalar(select(Recovery).where(Recovery.id == out["id"]))
+    row.start_date, row.status = TODAY + dt.timedelta(days=30), "planned"
+    db.commit()
+    c.post("/api/plan")  # a full rebuild from the answers
+    p = plan(c)
+    assert p["program"]["days"] == [] and {s["exerciseId"] for s in p["program"]["cardio"]["sessions"]} == {"ex_brisk_walk"}
+    assert p["calories"] == p["maintenanceCalories"]
+    assert c.put("/api/cardio/mon", json={"minutes": 10}).status_code == 204  # walking only
+
+
 # ── What slice 1 refuses ──
 
 def test_path_b_generic_exclusions_refused_in_slice_1(planned):  # noqa: F811

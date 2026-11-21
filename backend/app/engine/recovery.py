@@ -56,8 +56,12 @@ def stage_for(r: RecoveryInfo, today: dt.date) -> str:
 
 
 def is_active(r: RecoveryInfo | None, today: dt.date) -> bool:
-    """A recovery decides the plan from the surgery date until it is finished."""
-    return r is not None and r.status != "finished" and r.start_date <= today
+    """A recovery decides the plan from the surgery date until it is finished. A recovery with an open warning-sign
+    hold always does, whatever its date or status, so the plan stays the hold plan (defence in depth: the API also
+    refuses to edit or delete a held recovery)."""
+    if r is None:
+        return False
+    return bool(r.hold) or (r.status != "finished" and r.start_date <= today)
 
 
 def maintenance_hold(p: Person, today: dt.date) -> bool:
