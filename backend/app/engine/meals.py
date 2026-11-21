@@ -27,8 +27,6 @@ from app.engine.types import Person, Reason, RecipeInfo, week_dates
 OBJECTIVE_OFFSET = 10.0  # see _solve_day: makes the solver's relative gap an absolute one
 FIBRE_OBJECTIVE_OFFSET = 50.0
 MIP_REL_GAP = 0.02
-FIBRE_TOLERANCE_G = 0.5
-FIBRE_SHORTFALL_COST = 5.0  # per gram of fibre under the day's minimum: far above any calorie or macro deviation
 
 
 class NoMealPlan(Exception):
@@ -119,8 +117,8 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
              if (any_slot or slot in r.slots) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
     nc = len(cells)
     # Variables: x (choose) | k (quarter portions) | deviations kcal± carbs± fat± | a constant 1 (see below)
-    soft = bool(fibre and t.fiber_min_g)  # one more variable: the grams of fibre short of the day's minimum
-    n = 2 * nc + 7 + soft
+    hard = bool(fibre and t.fiber_min_g)
+    n = 2 * nc + 7
     rows, lo, hi = [], [], []
 
     def add(coefs: dict[int, float], low: float, high: float) -> None:
@@ -151,8 +149,7 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
         if len(same) > 1:
             add({c: 1 for c in same}, -np.inf, 1)  # once a day
     if fibre and t.fiber_min_g:
-        # Fibre + shortfall ≥ minimum. The shortfall costs a lot, so the day meets the minimum whenever it can.
-        add({**{nc + c: r.fiber / q for c, (_, r) in enumerate(cells)}, n - 2: 1}, t.fiber_min_g, np.inf)
+        add({nc + c: r.fiber / q for c, (_, r) in enumerate(cells)}, t.fiber_min_g, np.inf)  # at least the day's fibre minimum
     if cooking:
         add({c: (r.prep_min + r.cook_min) / r.batch for c, (_, r) in enumerate(cells)}, -np.inf, p.cooking_minutes)
 
@@ -167,9 +164,7 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     # works as an absolute tolerance of about MIP_REL_GAP × OBJECTIVE_OFFSET (a few kcal), so every day ends quickly.
     # With a fibre minimum the day is much harder to prove optimal (one day took 10 s at the usual offset), so the
     # offset is larger: the gap then allows a deviation of about 1 cost unit (a few tens of kcal), and every day still ends fast.
-    cost[n - 1] = FIBRE_OBJECTIVE_OFFSET if soft else OBJECTIVE_OFFSET
-    if soft:
-        cost[n - 2] = FIBRE_SHORTFALL_COST
+    cost[n - 1] = FIBRE_OBJECTIVE_OFFSET if hard else OBJECTIVE_OFFSET
     integrality = np.zeros(n)
     integrality[: 2 * nc] = 1
     upper = np.full(n, np.inf)
@@ -204,15 +199,24 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     used: dict[str, int] = {}
     meals = []
     fibre_relaxed = False
+    # No day can hold more fibre than the densest recipe has per kcal times the day's most calories: a minimum above that
+    # is impossible, so it is dropped at once instead of running every step of the ladder to find that out.
+    densest = max((r.fiber / r.kcal for r in pool if r.kcal > 0), default=0)
+    possible = bool(t.fiber_min_g) and densest * t.calories * (1 + m["relax_calorie_pct"] / 100) >= t.fiber_min_g
     for d, slots in zip(dates, slots_by_day):
-        for step, kwargs in ladder:
-            chosen = _solve_day(slots, pool, t, p, used, **kwargs)
-            if chosen is not None:
-                break
+        # The fibre minimum is a hard limit through every step of the ladder; only when no step fits with it is it dropped.
+        for with_fibre in ([True, False] if possible else [False]):
+            for step, kwargs in ladder:
+                chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre)
+                if chosen is not None:
+                    break
+            else:
+                continue
+            break
         else:
             raise NoMealPlan(f"no combination of the available recipes fits these targets on {d}")
-        if t.fiber_min_g and sum(r.fiber * portion for _, r, portion in chosen) < t.fiber_min_g - FIBRE_TOLERANCE_G:
-            fibre_relaxed = True  # the day could not reach the minimum (the solver got as close as it could)
+        if t.fiber_min_g and not with_fibre:
+            fibre_relaxed = True
         for name, _ in ladder[1: [s for s, _ in ladder].index(step) + 1]:
             if name not in relaxed:
                 relaxed.append(name)

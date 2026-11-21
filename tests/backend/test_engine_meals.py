@@ -349,7 +349,7 @@ def day_fibre(week, d):
 
 def test_recipe_fibre_comes_from_its_foods():
     foods = {f["id"]: f for f in food_catalogue()["foods"]}
-    r = BY_ID["r_koshary"] if "r_koshary" in BY_ID else RECIPES[0]
+    r = BY_ID["r_koshary"]
     assert r.fiber == pytest.approx(sum(foods[f]["fiber"] * g / 100 for f, g in r.ingredients))
     assert any(x.fiber > 0 for x in RECIPES)
 
@@ -370,21 +370,53 @@ def test_fibre_minimum_met_when_feasible_and_relaxed_with_reason_when_not():
     assert len(hard.meals) == len(plain.meals)
 
 
-@pytest.mark.parametrize("key,fibre", [("beginner_woman", 30), ("advanced_lifter", 30), ("health_flag", 30), ("beginner_woman", 400)])
-def test_a_fibre_constrained_week_still_solves_to_the_gap(key, fibre, monkeypatch):
-    """The fibre minimum (even an impossible one) must not bring back solves that stop at the time limit."""
-    import app.engine.meals as meals
-    from personas import PERSONAS
+PERSONA_KEYS = ["beginner_woman", "shoulder_man", "advanced_lifter", "health_flag", "ramadan_two_meals"]
 
-    statuses = []
-    real = meals.milp
+
+def _spy_statuses(monkeypatch):
+    import app.engine.meals as meals
+
+    statuses, real = [], meals.milp
 
     def spy(*a, **k):
         res = real(*a, **k)
         statuses.append(res.status)
         return res
     monkeypatch.setattr(meals, "milp", spy)
+    return statuses
+
+
+@pytest.mark.parametrize("key", PERSONA_KEYS)
+def test_every_persona_meets_a_30_g_fibre_minimum_every_day(key):
+    from personas import PERSONAS
+
     _, p, start = PERSONAS[key]
     t = compute_targets(p)
+    w = plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=30), RECIPES)
+    days = sorted({m.date for m in w.meals})
+    assert len(days) == 7
+    assert all(day_fibre(w, d) >= 30 - 1e-6 for d in days), [round(day_fibre(w, d), 1) for d in days]
+    assert not any(r.rule == "recovery.nutrition.fibre_relaxed" for r in w.reasons)
+
+
+@pytest.mark.parametrize("key,fibre", [("beginner_woman", 30), ("advanced_lifter", 30), ("health_flag", 30), ("beginner_woman", 400)])
+def test_a_fibre_constrained_week_still_solves_to_the_gap_and_as_fast(key, fibre, monkeypatch):
+    """The fibre minimum (even an impossible one) must not bring back solves that stop at the time limit, and a week
+    takes about as long as one without it: measured 1.3-2.7x here (fibre solves are a little heavier), so the bound is
+    3x plus 1.5 s of slack for a slow or busy machine."""
+    import time
+
+    from personas import PERSONAS
+
+    _, p, start = PERSONAS[key]
+    t = compute_targets(p)
+    plain = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+    t0 = time.perf_counter()
+    plan_week(start, p, plain, RECIPES)
+    base = time.perf_counter() - t0
+    statuses = _spy_statuses(monkeypatch)
+    t0 = time.perf_counter()
     plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=fibre), RECIPES)
+    took = time.perf_counter() - t0
     assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
+    assert took <= 3 * base + 1.5, (took, base)
