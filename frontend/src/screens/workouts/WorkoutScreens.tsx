@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import type { BodyRegion, Exercise, ExerciseResult, Injury, MoveOption, SessionExercise, Workout, WorkoutWeek } from '@/types';
+import { RecoveryGate } from '@/screens/recovery/SymptomCheck';
 import { CardioCard, CooldownSection, InfoLink, SwapSheet, WarmupSection, todayIso, useSwapLabel } from './SessionExtras';
 
 type T = (k: string, v?: Record<string, string | number>) => string;
@@ -124,7 +125,7 @@ function ExerciseRow({ e, i, ex, result, onSwap }: { e: SessionExercise; i: numb
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-neutral-800">
               <span><strong>{e.target.sets}</strong> × <strong>{e.target.reps}</strong>{e.target.weightKg ? <> @ <strong>{num(e.target.weightKg, 1)}</strong> {t('units.kg')}</> : null}</span>
               <span>{t('workouts.range', { reps: e.reps })}</span>
-              <span>{t('workouts.rest', { t: fmtRest(e.restSec, t) })}</span><span>{t('workouts.rpe', { n: e.rpe })}</span>
+              <span>{t('workouts.rest', { t: fmtRest(e.restSec, t) })}</span>{e.rpe > 0 && <span>{t('workouts.rpe', { n: e.rpe })}</span>}
             </div>
             {result === undefined && <span className="mt-1.5 inline-block rounded-pill bg-accent-100 px-2.5 py-0.5 text-xs font-semibold text-accent-800">{fmt.reason(e)}</span>}
           </div>
@@ -176,7 +177,7 @@ function SessionBody({ s, exMap, injuries, twoCols, onChanged }: { s: Workout; e
           onSwap={canSwap ? () => setSwapping(e) : undefined} />)}
       </ol>
       {!canSwap && <p data-testid="past-locked" className="m-0 text-[13px] text-neutral-800">{t('workouts.pastLocked')}</p>}
-      <p className="m-0 text-[12.5px] text-neutral-700">{t('workouts.rpeHelp')}</p>
+      {s.exercises.some((e) => e.rpe > 0) && <p className="m-0 text-[12.5px] text-neutral-700">{t('workouts.rpeHelp')}</p>}
       <CooldownSection w={s} exMap={exMap} />
       {s.cardio && <CardioCard w={s} c={s.cardio} exMap={exMap} />}
       {swapping && <SwapSheet w={s} e={swapping} exMap={exMap} injuries={injuries ?? []} onClose={() => setSwapping(undefined)}
@@ -216,7 +217,7 @@ export function Session() {
     <AppShell back title={s ? l(s.name) : t('nav.workouts')} sub={s ? `${t(`enums.weekday.${s.day}`)} ${date(s.date)} · ${t('workouts.about', { min: s.estMinutes })}` : undefined}>
       <QueryView query={view}>
         {([s, week, injuries]) => (
-          <>
+          <RecoveryGate key={s.id} id={s.id} needCheck={s.status === 'today'}>
             <DayNav s={s} week={week} />
             {s.movedFrom && <p data-testid="moved-from" className="m-0 text-[13px] font-semibold text-neutral-800">{t('workouts.movedFrom', { day: t(`enums.weekday.${s.movedFrom}`) })}</p>}
             {s.kind === 'strength' && (
@@ -232,7 +233,7 @@ export function Session() {
             {s.status === 'planned' && s.kind === 'strength' && <p className="m-0 text-[13px] text-neutral-800">{t('workouts.startOnDay', { day: t(`enums.weekday.${s.day}`) })}</p>}
             {s.status === 'planned' && s.kind === 'strength' && <MoveControls s={s} onMoved={q.reload} />}
             {s.status === 'missed' && <p className="m-0 text-[13px] text-neutral-800">{t('workouts.missed')}</p>}
-          </>
+          </RecoveryGate>
         )}
       </QueryView>
     </AppShell>
@@ -433,6 +434,7 @@ export function WorkoutLogger() {
 
   return (
     <AppShell back hideTabs title={q.data ? l(q.data[0].name) : ''}>
+      <RecoveryGate id={id} needCheck={!finished}>
       <QueryView query={q}>
         {([w, exs, injuries]) => {
           const active = injuries.filter((i) => i.status !== 'resolved');
@@ -537,6 +539,7 @@ export function WorkoutLogger() {
           );
         }}
       </QueryView>
+      </RecoveryGate>
     </AppShell>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Repeat, ChefHat, Image, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale } from 'lucide-react';
+import { Repeat, ChefHat, Image, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse } from 'lucide-react';
 import {
   AppShell, Button, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
 } from '@/components';
@@ -18,10 +18,17 @@ export function NutritionPlan() {
   const view = (params.get('view') as 'day' | 'week') ?? 'day';
   const dayQ = useQuery(() => Promise.all([api.getMealDay(), api.getPlan()]));
   const weekQ = useQuery(() => api.getMealWeek());
+  const recQ = useQuery(() => api.getRecovery().catch(() => null)); // R0–R1: the healing-nutrition tip
 
   return (
     <AppShell title={t('nav.nutrition')} sub={dayQ.data ? t('nutrition.sub', { date: date(dayQ.data[0].date, { weekday: 'long', day: 'numeric', month: 'short' }), kind: t(dayQ.data[0].isTrainingDay ? 'nutrition.trainingDay' : 'nutrition.restDay') }) : undefined}>
       <div className="lg:max-w-sm"><Tabs label={t('nutrition.view')} value={view} onChange={(v) => setParams({ view: v })} tabs={[{ id: 'day', label: t('nutrition.day') }, { id: 'week', label: t('nutrition.week') }]} /></div>
+      {recQ.data?.nutritionTip && (
+        <Card tone="sage" data-testid="recovery-nutrition-tip" className="gap-1.5">
+          <strong className="flex items-center gap-2"><Icon as={HeartPulse} size={18} />{t('recovery.nutritionTipTitle')}</strong>
+          <p className="m-0 text-[14px]">{l(recQ.data.nutritionTip)}</p>
+        </Card>
+      )}
       {view === 'day' ? (
         <QueryView query={dayQ}>
           {([day, plan]) => <MealDayView day={day} plan={plan} onChange={(d) => dayQ.setData([d, plan])} />}

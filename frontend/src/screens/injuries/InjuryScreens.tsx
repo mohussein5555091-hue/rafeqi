@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ChevronRight, Plus, Ban, Stethoscope, Check, OctagonAlert, Pause, Footprints, Bell, CircleAlert, TriangleAlert, CircleCheck } from 'lucide-react';
+import { ChevronRight, Plus, Ban, Stethoscope, HeartPulse, Check, OctagonAlert, Pause, Footprints, Bell, CircleAlert, TriangleAlert, CircleCheck } from 'lucide-react';
 import { AppShell, BodyMap, Button, Card, Field, Icon, LineChart, PageControls, QueryView, StatusBadge, cn, useToast, type RegionState } from '@/components';
 import { useI18n } from '@/i18n';
-import { api } from '@/data/api';
+import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { InjuryDetailsForm } from '@/screens/onboarding/Onboarding';
 import { REGION_LIST, sideOf } from '@/constants';
@@ -54,6 +54,7 @@ export function InjuryDetail() {
   const nav = useNavigate();
   const toast = useToast();
   const q = useQuery(() => api.getInjury(id), [id]);
+  const rq = useQuery(() => api.getRecovery().catch(() => null), [id]);
   return (
     <AppShell back title={q.data ? t(`body.${q.data.region}`) : t('nav.injuries')} sub={q.data ? t('injuries.detailSub', { type: t(`enums.injuryType.${q.data.type}`), date: date(q.data.since) }) : undefined}>
       <QueryView query={q}>
@@ -85,6 +86,9 @@ export function InjuryDetail() {
                 </section>
               )}
               <div className="flex items-start gap-3 rounded-lg bg-surface px-4 py-4 text-[13.5px]"><Icon as={Stethoscope} className="text-warn-600" /><span>{t('injuries.stopRule')}</span></div>
+              {i.status !== 'resolved' && (rq.data?.injuryId === i.id
+                ? <Link to="/" data-testid="recovery-link" className="flex min-h-14 items-center gap-3 rounded-lg bg-sage-100 px-4 py-2 text-sage-900 no-underline hover:text-sage-900"><Icon as={HeartPulse} /><span className="flex-1 text-[14.5px] font-semibold">{t('recovery.seeCard')}</span><Icon as={ChevronRight} flip size={18} /></Link>
+                : !rq.data && <Button variant="secondary" icon={HeartPulse} onClick={() => nav(`/injuries/${i.id}/recovery`)} data-testid="start-recovery">{t('recovery.serious')}</Button>)}
               <div className="flex gap-2.5">
                 <Button variant="secondary" className="flex-1" onClick={() => nav(`/injuries/${i.id}/edit`)}>{t('common.edit')}</Button>
                 {i.status !== 'resolved' && <Button variant="secondary" icon={Check} className="flex-1" onClick={() => api.saveInjury({ ...i, status: 'resolved' }).then(q.setData, () => toast({ message: t('common.saveFailed'), tone: 'error' }))}>{t('injuries.markResolved')}</Button>}
@@ -105,6 +109,8 @@ export function InjuryEdit() {
   const q = useQuery(() => (id ? api.getInjury(id) : Promise.resolve(null)), [id]);
   const toast = useToast();
   const failed = () => toast({ message: t('common.saveFailed'), tone: 'error' });
+  // 409 recovery_locked: the injury's recovery has a warning-sign hold open, so it can't be deleted yet
+  const deleteFailed = (e: unknown) => (e instanceof ApiError && e.status === 409 ? toast({ message: t('recovery.lockedDelete'), tone: 'error' }) : failed());
   const [draft, setDraft] = useState<(InjuryInput & { status: InjuryStatus }) | null>(null);
   return (
     <AppShell back hideTabs title={id ? t('injuries.editTitle') : t('injuries.add')}>
@@ -134,7 +140,7 @@ export function InjuryEdit() {
               <InjuryDetailsForm value={v} onChange={(x) => set(x)} />
               <p className="m-0 text-[12.5px] text-neutral-700">{t('injuries.saveNote')}</p>
               <div className="flex gap-2.5">
-                {existing && <Button variant="danger" onClick={() => api.deleteInjury(existing.id).then(() => nav('/injuries', { replace: true }), failed)}>{t('common.delete')}</Button>}
+                {existing && <Button variant="danger" onClick={() => api.deleteInjury(existing.id).then(() => nav('/injuries', { replace: true }), deleteFailed)}>{t('common.delete')}</Button>}
                 <Button className="flex-1" size="lg" onClick={() => api.saveInjury({ ...v, id: existing?.id }).then((saved) => nav(`/injuries/${saved.id}`, { replace: true }), failed)}>{t('common.save')}</Button>
               </div>
             </div>

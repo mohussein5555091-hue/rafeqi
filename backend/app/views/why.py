@@ -88,6 +88,8 @@ def source_out(section: dict) -> dict:
         out = {"placeholder": False, "kind": "safety", "text": section["source"]}
         if ref := section.get("ref"):  # a public guideline (recovery rules): still labelled "Rafeqi safety rule"
             out["guideline"] = {k: ref.get(k) for k in ("org", "title", "url", "date", "quote")}
+        if fields := section.get("placeholder_fields"):  # numbers in this rule that no source gives yet (shown as such)
+            out["placeholderFields"] = list(fields)
         return out
     placeholder = section.get("placeholder") is not False or not section.get("ref")
     kind = "placeholder" if placeholder else section.get("kind", "book")

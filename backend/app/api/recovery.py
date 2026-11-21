@@ -60,6 +60,14 @@ def _region(db: Session, r: Recovery) -> str:
     return inj.region if inj else REGION_OF.get(r.protocol, "lowerBack")
 
 
+def symptom_questions(protocol: str, region: str) -> list[dict]:
+    """The warning-sign questions that apply to this recovery, in order (the same filter as check_symptoms): the screen
+    asks exactly these, and the answers must name every one."""
+    spine = protocol in SPINE_PROTOCOLS or region in SPINE_REGIONS
+    return [{"id": q["id"], "text": {"en": q["en"], "ar": q["ar"]}} for q in _rules()["symptoms"]
+            if "all" in q["applies"] or (spine and "spine" in q["applies"])]
+
+
 def recovery_out(db: Session, r: Recovery, today: dt.date) -> dict:
     """The recovery card (frontend Recovery type): the stage, its typical timing, today's walking, what's allowed and
     not yet, what the next stage waits for, the history of stage changes and the fixed wording."""
@@ -80,6 +88,9 @@ def recovery_out(db: Session, r: Recovery, today: dt.date) -> dict:
         "history": [{"from": h.from_stage, "to": h.to_stage, "why": h.why, "clearedBy": h.cleared_by, "at": h.at.isoformat()}
                     for h in history],
         "messages": rules["messages"],
+        "symptomQuestions": symptom_questions(r.protocol, _region(db, r)),
+        # R0–R1: the healing-nutrition tip for the Nutrition screen (data/rules/recovery.yaml nutrition.tip)
+        "nutritionTip": rules["nutrition"]["tip"] if r.status == "active" and r.stage in ("R0", "R1") else None,
     }
 
 
@@ -179,9 +190,7 @@ def check_symptoms(recovery_id: str, body: SymptomsIn, auth: CurrentAuth, db: Db
     if r.status != "active":
         raise HTTPException(409, "recovery_not_started")
     region = _region(db, r)
-    questions = _rules()["symptoms"]
-    spine = r.protocol in SPINE_PROTOCOLS or region in SPINE_REGIONS  # as engine/recovery.classify_symptoms
-    needed = {q["id"] for q in questions if "all" in q["applies"] or (spine and "spine" in q["applies"])}
+    needed = {q["id"] for q in symptom_questions(r.protocol, region)}
     unknown, missing = set(body.answers) - needed, needed - set(body.answers)
     if unknown or missing:
         raise HTTPException(422, {"error": "invalid_answers", "unknown": sorted(unknown), "missing": sorted(missing)})

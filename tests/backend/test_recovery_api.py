@@ -453,3 +453,16 @@ def test_another_users_recovery_is_not_found(planned, make_user):  # noqa: F811
         assert r.status_code == 404, (path, r.text)
     out = recovery(planned.client)
     assert out["hold"] is None and out["stage"] == "R0"
+
+
+def test_recovery_lists_its_questions_and_the_healing_nutrition_tip(planned):  # noqa: F811
+    c = planned.client
+    out = start(c)
+    ids = [q["id"] for q in out["symptomQuestions"]]
+    assert ids == SYMPTOMS  # a lumbar recovery: every question applies, in the file's order
+    assert all(q["text"]["en"] and q["text"]["ar"] for q in out["symptomQuestions"])
+    assert "urgency" not in out["symptomQuestions"][0]  # the screen never prejudges the answer
+    assert out["nutritionTip"] == REC["nutrition"]["tip"]  # R0
+    assert c.post("/api/recovery/%s/symptoms" % out["id"], json={"source": "session", "answers": {i: False for i in ids}}).status_code == 200
+    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] == REC["nutrition"]["tip"]  # R1
+    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] is None  # R2

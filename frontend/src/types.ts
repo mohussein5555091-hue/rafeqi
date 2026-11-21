@@ -532,7 +532,11 @@ export interface WhyAnswer { key: string; value: unknown }
 /** kind: "book" = from the person's books; "formula" = a standard published formula (book… is its original source);
  *  "safety" = a Rafeqi safety rule (deliberately conservative, not from a book; `text` says what it protects);
  *  "placeholder" = not yet from a book. */
-export interface WhySource { placeholder: boolean; kind: 'book' | 'formula' | 'safety' | 'placeholder'; text: string; book?: string; chapter?: string | null; page?: string; quote?: LocalizedText }
+export interface WhySource { placeholder: boolean; kind: 'book' | 'formula' | 'safety' | 'placeholder'; text: string; book?: string; chapter?: string | null; page?: string; quote?: LocalizedText;
+  /** A recovery rule's public guideline (organisation and title, with a quote in our own words): still a Rafeqi safety rule. */
+  guideline?: { org: string; title: string; url: string; date: string; quote: LocalizedText };
+  /** Numbers in this rule that no source gives yet (rule file keys such as "walking"): shown as "not yet from a source". */
+  placeholderFields?: string[] }
 export interface WhyDecision {
   rule: string; group: WhyGroupId; context: LocalizedText | null; answers: WhyAnswer[];
   /** The rule file section it comes from ("training.start_load"): repeated decisions are grouped under it. */
@@ -554,3 +558,36 @@ export interface CheckInQuestion {
   min?: number; max?: number; maxFrom?: string; stepSize?: number; options?: string[]; maxLength?: number; trendOptions?: string[];
 }
 export interface CheckInQuestions { steps: string[]; questions: CheckInQuestion[] }
+
+// ── Recovery mode (slice 1: path A, lumbar microdiscectomy, stages R0–R2) — mirrors backend/app/schemas/recovery.py ──
+export type RecoveryStage = 'R0' | 'R1' | 'R2' | 'R3' | 'R4';
+export type RecoveryHold = 'urgent' | 'emergency';
+export type RecoveryClearedBy = 'surgeon' | 'physio' | 'doctor';
+export type RecoveryExclusion = 'fusion' | 'multi_level' | 'revision' | 'csf_leak' | 'infection' | 'prior_weakness';
+/** The surgeon's limits form; every field optional (dates are YYYY-MM-DD). */
+export interface RecoveryLimits {
+  maxLiftKg?: number; noBendingUntil?: string; noTwistingUntil?: string; maxSittingMin?: number; noDrivingUntil?: string;
+  noSwimmingUntil?: string; walkingMinPerDay?: number; physioExercisesGiven?: boolean;
+}
+export interface RecoveryStageChange { from: RecoveryStage; to: RecoveryStage; why: string; clearedBy: RecoveryClearedBy | null; at: string }
+export interface Recovery {
+  id: string; injuryId: string; protocol: 'lumbar_microdiscectomy' | 'generic'; path: 'A' | 'B'; kind: 'surgery' | 'injury';
+  startDate: ISODate; stage: RecoveryStage; stageSince: ISODate; status: 'planned' | 'active' | 'finished';
+  limits: RecoveryLimits; hold: RecoveryHold | null;
+  stageName: LocalizedText; /** "Days 0–14": always shown with `messages.typical_label` */ typical: LocalizedText;
+  /** 0 while an emergency hold is set. */
+  walkingMinutes: number; allowed: LocalizedText[]; notYet: LocalizedText[];
+  next: { stage: RecoveryStage | null; waitingFor: 'clearance' | 'hold' | 'coming_soon' | string };
+  history: RecoveryStageChange[];
+  /** The fixed wording (data/rules/recovery.yaml): shown exactly as given. */
+  messages: { emergency: LocalizedText; urgent: LocalizedText; typical_label: LocalizedText; coming_soon: LocalizedText; exclusions: LocalizedText };
+  /** The warning-sign questions that apply to this recovery, in order. */
+  symptomQuestions: { id: string; text: LocalizedText }[];
+  /** R0–R1 only: the healing-nutrition tip for the Nutrition screen. */
+  nutritionTip: LocalizedText | null;
+}
+export interface RecoveryStartInput {
+  injuryId: string; protocol: 'lumbar_microdiscectomy'; path: 'A'; kind: 'surgery'; startDate: ISODate; stage: RecoveryStage;
+  limits: RecoveryLimits; exclusions: RecoveryExclusion[];
+}
+export interface SymptomResult { result: 'ok' | 'urgent' | 'emergency'; message: LocalizedText | null; hold: RecoveryHold | null }
