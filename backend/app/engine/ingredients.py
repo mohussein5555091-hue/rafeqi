@@ -4,7 +4,8 @@ Rules: data/rules/nutrition.yaml `ingredients` (portion limits from `meals`). Ev
 engine's inputs, so it's tested without a database (tests/backend/test_engine_ingredients.py).
 
 1. `replacements()`: 1–3 foods with the same role (eggs → cheese or yogurt), none the person avoids (dislike/allergy
-   tags or foods they removed before), none already in the recipe, closest first. Each is sized to give about what the
+   tags or foods they removed before), none already in the recipe, never the same food in another form (foods sharing
+   a `base`: oat flour and oats), closest first. Each is sized to give about what the
    removed food gave (`replacement_grams()`): its protein for a protein, carbs for a carb, fat for a fat, the same grams
    for vegetables and fruit. Flavours (garlic, cumin, lemon…) have no replacement.
 2. `effective()`: a recipe's ingredients after the person's changes; `per_serving()`: their calories and macros.
@@ -61,7 +62,8 @@ def replacements(food_id: str, grams: float, recipe_foods: set[str], foods: dict
         return []
     out = []
     for c in foods.values():
-        if c.role != removed.role or c.id == food_id or c.id in recipe_foods or c.id in disliked or c.tags & avoid_tags:
+        if (c.role != removed.role or c.base_food == removed.base_food or c.id in recipe_foods or c.id in disliked
+                or c.tags & avoid_tags):
             continue
         g = replacement_grams(removed, grams, c)
         out.append((_distance(removed, grams, c, g), c.id, c, g))

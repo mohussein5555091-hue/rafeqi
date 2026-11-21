@@ -3,7 +3,8 @@ rebalanced, the grocery list, essential ingredients, Undo, and later plans (rege
 a removed food back.
 
 Each test works on the first day from today (Monday 2026-09-28 on the test clock) that has the recipes it needs, so the
-tests don't depend on which day the optimizer puts a meal on. Parsley is only in kofta, which is on several days.
+tests don't depend on which day the optimizer puts a meal on. Worcestershire sauce is only in the Worcestershire chicken
+strips, which are on several days.
 """
 
 from sqlalchemy import select
@@ -58,9 +59,9 @@ def grocery_grams(db, user_id, item):
 
 
 def test_every_meal_lists_its_ingredients_with_the_essential_ones_marked(planned):  # noqa: F811
-    soup = meal(planned.client, "r_lentil_soup_chicken")
-    assert ingredient(soup, "lentils")["essential"] and not ingredient(soup, "chicken_breast")["essential"]
-    assert all(i["status"] == "kept" and i["name"]["en"] and i["name"]["ar"] for i in soup["ingredients"])
+    kofta = meal(planned.client, "r_chicken_kofta_oats")
+    assert ingredient(kofta, "chicken_breast")["essential"] and not ingredient(kofta, "onion")["essential"]
+    assert all(i["status"] == "kept" and i["name"]["en"] and i["name"]["ar"] for i in kofta["ingredients"])
 
 
 def test_removing_protein_rebalances_the_day_and_keeps_protein_at_or_above_target(planned):  # noqa: F811
@@ -95,27 +96,27 @@ def test_removing_protein_rebalances_the_day_and_keeps_protein_at_or_above_targe
 
 def test_just_this_meal_changes_only_that_meal(planned, db):  # noqa: F811
     c = planned.client
-    kofta = meal(c, "r_kofta_tahini")
-    remove(c, kofta, "parsley")
+    strips = meal(c, "r_chicken_strips_worcestershire_mustard")
+    remove(c, strips, "worcestershire")
     week = all_week(c)
-    changed = [m for m in week if any(i["foodId"] == "parsley" and i["status"] != "kept" for i in m["ingredients"])]
-    assert [m["id"] for m in changed] == [kofta["id"]]
+    changed = [m for m in week if any(i["foodId"] == "worcestershire" and i["status"] != "kept" for i in m["ingredients"])]
+    assert [m["id"] for m in changed] == [strips["id"]]
     assert db.get(Profile, planned.id).disliked_foods == []  # "Not available" + "Just this meal": not a dislike
-    assert grocery_grams(db, planned.id, "gi_parsley") > 0  # the other kofta meals still need it
+    assert grocery_grams(db, planned.id, "gi_worcestershire") > 0  # the other meals with these strips still need it
 
 
 def test_always_changes_every_meal_and_the_grocery_list(planned, db):  # noqa: F811
     c = planned.client
-    before = grocery_grams(db, planned.id, "gi_parsley")
+    before = grocery_grams(db, planned.id, "gi_worcestershire")
     assert before > 0
-    remove(c, meal(c, "r_kofta_tahini"), "parsley", reason="dislike", scope="always")
+    remove(c, meal(c, "r_chicken_strips_worcestershire_mustard"), "worcestershire", reason="dislike", scope="always")
     week = all_week(c)
-    assert all(i["status"] == "removed" for m in week for i in m["ingredients"] if i["foodId"] == "parsley")
-    assert db.get(Profile, planned.id).disliked_foods == ["parsley"]
-    assert grocery_grams(db, planned.id, "gi_parsley") == 0  # no other meal needs it: off this week's list
+    assert all(i["status"] == "removed" for m in week for i in m["ingredients"] if i["foodId"] == "worcestershire")
+    assert db.get(Profile, planned.id).disliked_foods == ["worcestershire"]
+    assert grocery_grams(db, planned.id, "gi_worcestershire") == 0  # no other meal needs it: off this week's list
     names = [i["name"]["en"] for i in c.get("/api/groceries").json()["items"]]
-    assert db.get(GroceryItem, "gi_parsley").name_en not in names
-    assert c.get("/api/groceries").json()["changeNote"]["en"] == "Updated: Parsley removed from your meals."
+    assert db.get(GroceryItem, "gi_worcestershire").name_en not in names
+    assert c.get("/api/groceries").json()["changeNote"]["en"] == "Updated: Worcestershire sauce removed from your meals."
 
 
 def test_a_replacement_is_added_to_the_grocery_list(planned, db):  # noqa: F811
@@ -140,10 +141,10 @@ def test_a_replacement_is_added_to_the_grocery_list(planned, db):  # noqa: F811
 
 def test_an_essential_ingredient_suggests_swapping_the_meal(planned):  # noqa: F811
     c = planned.client
-    soup = meal(c, "r_lentil_soup_chicken")
-    opts = c.get(f"/api/meals/{soup['id']}/ingredients/lentils/replacements").json()
+    soup = meal(c, "r_chicken_kofta_oats")
+    opts = c.get(f"/api/meals/{soup['id']}/ingredients/chicken_breast/replacements").json()
     assert opts["essential"] is True and opts["options"] == []
-    r = c.post(f"/api/meals/{soup['id']}/ingredients/lentils/remove", json={"reason": "dislike", "scope": "meal"})
+    r = c.post(f"/api/meals/{soup['id']}/ingredients/chicken_breast/remove", json={"reason": "dislike", "scope": "meal"})
     assert r.status_code == 409 and r.json()["detail"] == "essential_ingredient"
     assert c.get(f"/api/meals/{soup['id']}/swap-options").json()  # what the screen offers instead
     assert c.get(f"/api/meals/{soup['id']}/ingredients/not_in_it/replacements").status_code == 404
@@ -151,19 +152,19 @@ def test_an_essential_ingredient_suggests_swapping_the_meal(planned):  # noqa: F
 
 def test_undo_puts_everything_back(planned, db):  # noqa: F811
     c = planned.client
-    d = first_day(c, "r_ful_eggs", "r_kofta_tahini")
-    start, grams = day(c, d), grocery_grams(db, planned.id, "gi_parsley")
-    kofta = meal(c, "r_kofta_tahini", d)
+    d = first_day(c, "r_ful_eggs", "r_chicken_strips_worcestershire_mustard")
+    start, grams = day(c, d), grocery_grams(db, planned.id, "gi_worcestershire")
+    strips = meal(c, "r_chicken_strips_worcestershire_mustard", d)
     remove(c, meal(c, "r_ful_eggs", d), "egg")
-    remove(c, kofta, "parsley", reason="dislike", scope="always")
+    remove(c, strips, "worcestershire", reason="dislike", scope="always")
     c.delete(f"/api/meals/{meal(c, 'r_ful_eggs', d)['id']}/ingredients/egg")
-    after = c.delete(f"/api/meals/{kofta['id']}/ingredients/parsley").json()
+    after = c.delete(f"/api/meals/{strips['id']}/ingredients/worcestershire").json()
     assert [(m["id"], m["kcal"], m["proteinG"]) for m in after["meals"]] == [(m["id"], m["kcal"], m["proteinG"]) for m in start["meals"]]
     assert "note" not in after and all(i["status"] == "kept" for m in all_week(c) for i in m["ingredients"])
     assert db.get(Profile, planned.id).disliked_foods == []
-    assert grocery_grams(db, planned.id, "gi_parsley") == grams
+    assert grocery_grams(db, planned.id, "gi_worcestershire") == grams
     assert db.scalars(select(MealIngredientChange).where(MealIngredientChange.user_id == planned.id)).first() is None
-    assert c.delete(f"/api/meals/{kofta['id']}/ingredients/parsley").status_code == 404  # nothing left to undo
+    assert c.delete(f"/api/meals/{strips['id']}/ingredients/worcestershire").status_code == 404  # nothing left to undo
 
 
 def test_always_never_comes_back_in_a_regenerated_plan(planned, db):  # noqa: F811
@@ -182,13 +183,13 @@ def test_always_never_comes_back_in_a_regenerated_plan(planned, db):  # noqa: F8
 
 def test_the_weekly_review_keeps_disliked_foods_out(planned, clock):  # noqa: F811
     c = planned.client
-    remove(c, meal(c, "r_kofta_tahini"), "tahini", reason="dislike", scope="meal")  # "I don't like it": for good
+    remove(c, meal(c, "r_chicken_strips_worcestershire_mustard"), "mustard", reason="dislike", scope="meal")  # "I don't like it": for good
     clock.advance(days=3)
     _, body = checkin_body(c)
     assert c.post("/api/checkins", json=body).status_code == 201
     assert c.get("/api/plan").json()["version"] == 2
     week = all_week(c)
-    assert not any(i["foodId"] == "tahini" and i["status"] == "kept" for m in week for i in m["ingredients"])
+    assert not any(i["foodId"] == "mustard" and i["status"] == "kept" for m in week for i in m["ingredients"])
 
 
 def test_ingredient_changes_survive_a_rebuild_that_keeps_the_meals(planned):  # noqa: F811

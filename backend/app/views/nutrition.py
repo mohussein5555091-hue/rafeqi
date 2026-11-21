@@ -244,6 +244,10 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
     }
     if r.photo_url:
         out["photoUrl"] = r.photo_url
+    if r.video_url:
+        out["videoUrl"] = r.video_url
+    if r.kind == "treat":
+        out["kind"] = "treat"  # the book's cheat desserts: never on a plan, only here
     if item is not None:
         out["mealId"] = item.id
         out["mealDate"] = next(d for d in week.dates if week.meal_date(d) == item.date).isoformat()

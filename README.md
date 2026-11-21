@@ -273,4 +273,7 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
       safety), with book and page; open questions in `data/REVIEW.md`
 - [x] Books plan Phase B2: the three Nippard programs (five programs, every week) and the full exercise catalogue
       (photos, the books' video links and substitutions, home versions); open questions in `data/REVIEW.md` Part B2
-- [ ] Next: Phase B3 (Diet & Cheat recipes and the foods table)
+- [x] Books plan Phase B3: the foods table from USDA FoodData Central (150 foods, a source on every row) and the
+      Diet & Cheat recipes (49 from the book, 7 of them treats the planner never picks, plus 6 Rafeqi staples);
+      open questions in `data/REVIEW.md` Part B3
+- [ ] Next: Phase C (book search, RAG)

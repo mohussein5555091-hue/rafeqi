@@ -3,6 +3,7 @@
 Hard limits (data/rules/nutrition.yaml `meals`):
 - every day within ±calorie_tolerance_pct of the calorie target, and at least the protein target;
 - no recipe containing a disliked food or an allergen; only recipes that suit the slot (breakfast, iftar…);
+- never a treat (kind: treat, the recipe book's cheat desserts), in any pass, even when meal times are eased;
 - each day's cooking time within the cooking minutes answered (a batch-cooked recipe counts its time once per batch);
 - a recipe at most max_uses_per_week times a week (snacks: max_uses_per_week_snack) and once a day; portions in quarter steps.
 Minimised: distance from the carb and fat targets (and calories inside the band), plus recipes already eaten this week.
@@ -19,6 +20,10 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 from app.engine.rules import load_rules
 from app.engine.types import Person, Reason, RecipeInfo, week_dates
+
+
+OBJECTIVE_OFFSET = 10.0  # see _solve_day: makes the solver's relative gap an absolute one
+MIP_REL_GAP = 0.02
 
 
 class NoMealPlan(Exception):
@@ -74,12 +79,13 @@ def day_slots(d: dt.date, p: Person) -> list[tuple[str, str]]:
 
 
 def eligible_recipes(recipes: list[RecipeInfo], p: Person, banned: frozenset[str] = frozenset()) -> list[RecipeInfo]:
-    """Recipes without disliked or allergy foods. A food the person removed with "I don't like it" / "Always"
-    (p.disliked_foods) is left out of every recipe that has it, and a recipe it is essential to is left out entirely."""
+    """Recipes the planner may use: never a treat (the book's cheat desserts), and none with disliked or allergy foods.
+    A food the person removed with "I don't like it" / "Always" (p.disliked_foods) is left out of every recipe that has
+    it, and a recipe it is essential to is left out entirely. The plan, meal swaps and the rebalancing snack all use this."""
     avoid, drop = p.avoided_food_tags, frozenset(p.disliked_foods)
     out = []
     for r in sorted(recipes, key=lambda r: r.id):
-        if r.id in banned or r.tags & avoid or r.essential & drop:
+        if r.kind == "treat" or r.id in banned or r.tags & avoid or r.essential & drop:
             continue
         out.append(without_foods(r, drop) if drop & {f for f, _ in r.ingredients} else r)
     return out
@@ -103,8 +109,8 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     cells = [(j, r) for j, (slot, _) in enumerate(slots) for r in recipes
              if (any_slot or slot in r.slots) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
     nc = len(cells)
-    # Variables: x (choose) | k (quarter portions) | deviations kcal± carbs± fat±
-    n = 2 * nc + 6
+    # Variables: x (choose) | k (quarter portions) | deviations kcal± carbs± fat± | a constant 1 (see below)
+    n = 2 * nc + 7
     rows, lo, hi = [], [], []
 
     def add(coefs: dict[int, float], low: float, high: float) -> None:
@@ -142,13 +148,21 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
         cost[c] = w["variety"] * used.get(r.id, 0)  # prefer recipes not eaten yet this week
     for kind, target, weight in ((0, t.calories, w["kcal"]), (1, t.carbs, w["carbs"]), (2, t.fat, w["fat"])):
         cost[2 * nc + 2 * kind] = cost[2 * nc + 2 * kind + 1] = weight * 100 / max(target, 1)
+    # The constant: a variable fixed at 1 that adds OBJECTIVE_OFFSET to every plan's cost. HiGHS stops at a relative gap
+    # (mip_rel_gap), and a near-perfect day has a cost close to 0, where a relative gap never closes: it then searched
+    # until its time limit (10 s for one day, and a result that depends on the machine's speed). With the offset the gap
+    # works as an absolute tolerance of about MIP_REL_GAP × OBJECTIVE_OFFSET (a few kcal), so every day ends quickly.
+    cost[n - 1] = OBJECTIVE_OFFSET
     integrality = np.zeros(n)
     integrality[: 2 * nc] = 1
     upper = np.full(n, np.inf)
+    upper[n - 1] = 1
+    lower = np.zeros(n)
+    lower[n - 1] = 1
     upper[:nc] = 1
     upper[nc: 2 * nc] = kmax
     res = milp(cost, constraints=LinearConstraint(np.array(rows), lo, hi), integrality=integrality,
-               bounds=Bounds(np.zeros(n), upper), options={"time_limit": 10})
+               bounds=Bounds(lower, upper), options={"time_limit": 10, "mip_rel_gap": MIP_REL_GAP})
     if res.x is None:
         return None
     return [(j, r, round(res.x[nc + c]) / q) for c, (j, r) in enumerate(cells) if res.x[c] > 0.5]

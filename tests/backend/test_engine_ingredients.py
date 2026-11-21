@@ -29,7 +29,7 @@ def test_eggs_are_replaced_by_cheese_or_yogurt_never_meat_or_bread():
     assert all(FOODS[i].role == "eggsDairy" for i in ids(opts))
     # Any dairy food of the bigger foods table is fine, but never another egg (egg white is already in the recipe).
     assert set(ids(opts)) <= {"white_cheese", "cottage_cheese", "yogurt", "yogurt_low_fat", "greek_yogurt", "milk", "skim_milk",
-                              "light_cheese", "mozzarella"}
+                              "light_cheese", "light_cheese_slices", "mozzarella"}
 
 
 def test_a_replacement_gives_about_the_same_protein_carbs_or_fat():
@@ -50,11 +50,26 @@ def test_flavours_have_no_replacement():
 def test_replacements_respect_allergies_dislikes_and_whats_already_there():
     opts = replacements("egg", 100, {"egg", "egg_white"}, FOODS, {"lactose", "dairy"}, set())
     assert opts == []  # every other eggs/dairy food has lactose
-    beef = {f for f in FOODS if f.startswith("beef_")}  # beef_mince, beef_lean, beef_liver
-    opts = replacements("chicken_breast", 150, {"chicken_breast"}, FOODS, {"fish", "shellfish"}, beef)
-    assert ids(opts) == []  # fish and shellfish are allergy tags here and beef was removed for good: nothing else has this role
+    gone = {f for f in FOODS if f.startswith("beef_")} | {"pigeon", "turkey_breast"}  # beef_mince, beef_lean, beef_liver…
+    opts = replacements("chicken_breast", 150, {"chicken_breast"}, FOODS, {"fish", "shellfish"}, gone)
+    assert ids(opts) == []  # fish and shellfish are allergy tags here and the rest was removed for good: nothing else has this role
     opts = replacements("chicken_breast", 150, {"chicken_breast", "fish_fillet"}, FOODS, {"shellfish"}, set())
     assert 1 <= len(opts) <= 3 and all(FOODS[i].role == "protein" and i not in ("chicken_breast", "fish_fillet", "shrimp") for i in ids(opts))
+
+
+def test_the_same_food_in_another_form_is_never_its_replacement():
+    """Oat flour is oats ground (`base: oats`), chocolate peanut butter is peanut butter: neither replaces the other."""
+    assert FOODS["oat_flour"].base == "oats" and FOODS["chocolate_peanut_butter"].base == "peanut_butter"
+    assert "oats" not in ids(replacements("oat_flour", 50, {"oat_flour"}, FOODS, set(), set()))
+    assert "oat_flour" not in ids(replacements("oats", 50, {"oats"}, FOODS, set(), set()))
+    assert "peanut_butter" not in ids(replacements("chocolate_peanut_butter", 16, set(), FOODS, set(), set()))
+    assert "chocolate_peanut_butter" not in ids(replacements("peanut_butter", 16, set(), FOODS, set(), set()))
+    # Foods that only share a role are still offered (rice for oat flour, tahini for peanut butter).
+    assert replacements("oat_flour", 50, {"oat_flour"}, FOODS, set(), set())
+    # Supplements and milk substitutes are no swap in either direction (whey for eggs, almond milk for eggs).
+    for food in ("whey_protein", "almond_milk"):
+        assert replacements(food, 30, set(), FOODS, set(), set()) == []
+    assert not {"whey_protein", "almond_milk"} & set(ids(replacements("egg", 100, {"egg"}, FOODS, set(), set())))
 
 
 def test_effective_ingredients_and_their_macros():
@@ -73,7 +88,7 @@ def day_from(recipe_ids, portions):
 
 
 def test_removing_protein_triggers_a_rebalance_that_keeps_protein_at_or_above_target():
-    meals = day_from(["r_ful_eggs", "r_kofta_tahini", "r_cheese_sandwich", "r_lentil_soup_chicken"], [1, 0.75, 0.75, 1.25])
+    meals = day_from(["r_ful_eggs", "r_chicken_kofta_oats", "r_cheese_sandwich", "r_lentil_soup_chicken"], [1, 0.75, 0.75, 1.25])
     before = totals(meals, {m.id: m.planned for m in meals})
     calories, protein = round(before["kcal"]), round(before["protein"]) - 2  # the plan was on target
     # Take the eggs out of the ful (eggs aren't available today).
@@ -104,7 +119,7 @@ def test_eaten_meals_never_move_and_a_snack_is_suggested_when_portions_cant_clos
     meals = day_from(["r_ful_eggs", "r_koshary"], [1, 1])
     meals = [replace(m, locked=True) for m in meals]
     before = totals(meals, {m.id: 1 for m in meals})
-    snacks = [r for r in recipe_infos() if "snack" in r.slots]
+    snacks = [r for r in recipe_infos() if "snack" in r.slots and r.kind == "meal"]
     rb = rebalance_day(meals, round(before["kcal"]) + 300, round(before["protein"]) + 15, before | {"protein": before["protein"] + 15}, snacks)
     assert rb.portions == {"m0": 1, "m1": 1} and not rb.on_target
     assert rb.snack and rb.snack["protein"] >= 14 and rb.reasons[0].rule == "nutrition.ingredients.snack"

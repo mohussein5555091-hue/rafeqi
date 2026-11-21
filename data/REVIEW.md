@@ -296,4 +296,173 @@ The two sample programs moved to `tests/backend/fixtures/programs/` (the tests s
 
 ## Part B3: recipes and foods
 
-*(to come; every recipe amount will be checked against `data/private/books/07-diet-cheat-recipes/images/`)*
+The 49 recipes of (7) pp. 4–40 are in `data/catalogue/recipes.yaml` (42 meals and 7 treats), plus 6 Egyptian staples
+the book doesn't have (`source: Rafeqi`). Every amount was read **by eye** from the page images
+(`data/private/books/07-diet-cheat-recipes/images/`), never from the OCR, which misreads the book's Arabic digits
+(٥ as "O", ٠ as "."). Calories and macros are always worked out from the foods table, never typed in. Steps are in our
+own words (EN + Egyptian Arabic); the app never shows the book's text. Brand names printed in the book (oil spray,
+tomato paste, cheeses, bread, instant coffee, tuna, yogurt) are replaced by generic names everywhere.
+The foods table now has 150 foods (52 added for the recipes), all from USDA FoodData Central SR Legacy with their
+`fdc_id`; 14 of them are approximate (no USDA or book 5 entry, see F1). Book 5 had none of the missing foods.
+
+### Amounts read with low or medium confidence (the best reading is used)
+
+- [ ] **R1. "IO" = 15 min:** p. 5 (strips marinating), p. 25 (biscuit dough rest), p. 29 (qatayef batter rest), p. 33
+  (vegetables: covered, then uncovered), p. 39 (pizza kneading and sauce roasting). The OCR reads "10"; in this font
+  ١٥ and a Latin "10" look alike. **Now:** 15 min everywhere (p. 25 prints both kinds of number, and its oven time is
+  ٢٠). **Instead:** 10 min.
+- [ ] **R2. p. 4, oat bread: baking powder "½ spoon"** (size not printed). **Now:** ½ tbsp = 6 g. **Instead:** ½ tsp = 2 g
+  (more usual for 50 g oats). Either way it adds no calories.
+- [ ] **R3. p. 4, shawarma: Greek yogurt.** 1 spoon for the chicken, then "the rest of the yogurt" for the garlic sauce,
+  with no amount. **Now:** 60 g in all (Rafeqi's estimate). **Instead:** another amount.
+- [ ] **R4. p. 10, smoky beef: "a piece of pepper".** **Now:** half a pepper, 60 g. The tomato (no amount) is 1 medium,
+  120 g, and the eggplant 150 g (estimates).
+- [ ] **R5. p. 11, sausage and liver: section labels.** The label "liver" sits on the paragraph about the minced-beef
+  balls (the sausage); the liver is the second paragraph. **Now:** read that way, as one recipe with both and the pasta
+  sauce (80 g mince, 80 g liver, 120 g cooked pasta a serving). **Instead:** split it into sausage, liver and pasta.
+- [ ] **R6. p. 22, protein pancakes: the leavener is printed twice** ("1 spoon baking powder" and "1 tsp" spelled
+  "بيكنج بودر"). **Now:** 1 tsp baking powder (4 g) + 1 tsp baking soda (5 g). Both are a lot for 50 g flour.
+  **Instead:** one teaspoon of baking powder only.
+- [ ] **R7. p. 24, brownies: oil and baking powder.** Oil is added with no amount: **now** 1 tsp for the tray (1.25 g a
+  piece). Baking powder "½ spoon": **now** ½ tsp (2 g); ½ tbsp would be 6 g.
+- [ ] **R8. p. 26, cheesecake: the Greek yogurt.** The steps say "a cup" (about 240 g), the nutrition box "one large tub";
+  the tub size isn't printed. **Now:** 170 g (the printed 22 g protein fits 170 g yogurt + 2 egg whites). Vanilla
+  "1 spoon": **now** 1 tbsp (13 g); probably a teaspoon (4 g).
+- [ ] **R9. p. 27, milkshake: "a piece" of areesh cheese.** **Now:** 50 g. Sweetener "3 to 5 sachets": the middle, 4.
+- [ ] **R10. p. 28, cupcakes: the oat flour has no amount** (it's the main ingredient). **Now:** 40 g (estimate). Dark
+  chocolate "one square in each cup", number of cups not printed: **now** 3 squares (15 g). "One scoop of protein or
+  cocoa": **now** the whey (30 g).
+- [ ] **R11. p. 29, qatayef: baking powder "½ spoon"** → ½ tsp (2 g). Filling "dates or nuts", no amount: **now** 20 g
+  dates.
+- [ ] **R12. p. 30, tiramisu: "a tub" of Greek yogurt** → 170 g (tub size not printed).
+- [ ] **R13. p. 34, both rice recipes: water "covering the rice by two spoons"** (a depth, not a volume). Water has no
+  calories, so the app lists no water amount; the steps say "hot water to just above the rice".
+- [ ] **R14. p. 36, tuna salad: "a can of tuna"** → 120 g drained (a common 160 g can). Can size not printed.
+- [ ] **R15. p. 38, molokhia: "half a bag"** → 200 g (bags are commonly 400 g). Bag size not printed.
+- [ ] **R16. p. 39, pizza: yeast "½ spoon"** → ½ tsp (1.5 g); ½ tbsp would be 4.5 g.
+- [ ] **R17. p. 40, lentil soup: the lentils have no amount** (only the heading "lentils:"). **Now:** about 30 g dry
+  (75 g cooked), marked `base_amount: rafeqi`.
+- [ ] **R18. p. 20, pigeon: "two cloves" of mastic** → 0.2 g.
+- [ ] **R19. Smaller readings marked medium:** p. 4 sumac is printed "سماء" (a typo; read as sumac); p. 19 coriander is
+  printed "كزبرو"; p. 14 "an onion" = 1 medium (110 g); p. 7 and p. 16 "juice of 1 lemon" = 30 g (Egyptian lemons give
+  about 15 g); p. 31 "the greens" (الخضرة) = parsley (which herbs isn't printed); p. 36 sun-dried tomatoes: dry or in oil
+  isn't printed (**now** dry, 258 kcal/100 g; in oil would add fat).
+- [ ] **R20. Amounts the book leaves out entirely** (vegetables, spices, herbs) use Rafeqi's estimates: the draft's
+  suggestion where it made one (e.g. 80 g peppers in the quesadilla, 50 g mushrooms in the omelette, 250 g vegetables
+  for the mahshi, 60 g vine leaves), otherwise a default (1 g "pinch" of a spice, 5 g fresh herbs, 30 g onion, 60 g
+  tomato, 50 g pepper, 100 g "tomato juice" = blended tomato). They show on the recipe page as "about … g".
+
+### Spoon sizes (the book says "spoon" without saying which)
+
+- [ ] **S1.** A plain "spoon" (معلقة/ملعقة) is read as a **tablespoon** (15 ml: dried spice 7 g, dried herbs 4 g, tomato
+  paste 16 g, mustard and hot sauce 15 g, Worcestershire 17 g, balsamic 16 g) and "small spoon" as a teaspoon. For the
+  leaveners (pp. 4, 22, 24, 29, 39) a teaspoon is more likely (R2, R6, R7, R11, R16). Only the sauces and spices change
+  calories, and only by a few kcal.
+
+### Servings and amounts "from your diet plan"
+
+- [ ] **V1. Servings.** The book never prints servings. **Now:** every recipe is 1 serving (written as one person's
+  portion; p. 25's printed nutrition matches the whole batch), except the **brownies: 4 pieces** (4 eggs, one tray).
+  **Instead:** other servings per recipe.
+- [ ] **V2. Batch** (how many servings you cook at once; the cooking time counts once): Rafeqi's choice per recipe. 1 for
+  fresh dishes (eggs, salads, sandwiches, pancakes); 2–4 for stews, chicken marinades, rice, soups, lasagna, mahshi and
+  vine leaves, matching how long they keep.
+- [ ] **V3. "The amount in your diet plan".** (7) p. 62 says to follow your plan's portions, so many recipes print no
+  amount for the main protein or carb. Each has a Rafeqi base serving, marked `base_amount: rafeqi`, and the meal planner
+  scales the whole recipe in quarter portions anyway (½–2½). Base servings, as eaten: chicken breast 150 g cooked, lean
+  beef 120 g cooked, beef mince 120 g cooked (80 g next to the liver), liver 80 g, tilapia 150 g cooked, pigeon 150 g,
+  rice 150 g cooked, oat pasta 150 g cooked (lasagna sheets 120 g), pasta 120 g cooked, 2 eggs, 4 egg whites,
+  1 tortilla (45 g), 1 bun (60 g), 2 slices oat bread (60 g), oats 40 g, okra 150 g, "any vegetables" 100 g green beans +
+  100 g broccoli, lentils 75 g cooked. **Instead:** other base servings.
+- [ ] **V4. Raw and cooked.** Recipe grams are "as eaten", like the foods table (cooked meat, rice, pasta and legumes;
+  vegetables raw). Printed raw or dry amounts were converted: p. 12 beef 200 g raw → 145 g cooked; p. 19 oat pasta 50 g
+  dry → 125 g cooked; p. 40 chickpeas 25 g dry → 55 g cooked. Sautéed mushrooms, grilled eggplant and boiled cauliflower
+  use the raw vegetable's values (a few kcal difference).
+- [ ] **V5. Recipes that are mostly one food.** The four p. 7 marinades and the p. 8 chicken recipes are chicken and
+  spices only, and the p. 34 rice recipes are rice only: the book expects the rest of the plate from your diet plan. The
+  planner treats each as a whole meal (the day still meets its calories and protein, but a meal can be "Tandoori chicken
+  × 2"). The book gives no cooking method for the marinades (only the video); the app adds "grill, pan-cook or air-fry
+  until cooked through" (15 min timer). **Instead:** pair them with a side (rice, bread, salad) as one recipe, or add a
+  "side dish" kind.
+- [ ] **V6. Alternatives inside a recipe.** p. 21 sambousek "chicken or beef": the chicken version is in the recipe, beef
+  is in the steps. p. 14 mahshi "eggplant, zucchini or peppers": zucchini. p. 32 "sweet potato and potato": potato.
+  p. 9 "oat bread or baguette": oat bread.
+
+### Printed nutrition vs the app's numbers (worked out from the foods table)
+
+- [ ] **N1. p. 25, oat biscuits** (whole batch): printed 203 kcal, 34 g carbs, 3.5 g fat, 9 g protein. The app: 218 kcal,
+  38 g carbs, 3.5 g fat, 9.5 g protein (+7% kcal, from USDA oats at 389 kcal/100 g). Close: confirms the reading.
+- [ ] **N2. p. 26, cheesecake** (whole batch): printed 157 kcal, 14 g carbs, 0.3 g fat, 22 g protein. The app: 189 kcal,
+  20 g carbs, 1.1 g fat, 25 g protein (+20%). The difference is the 100 g strawberries and 13 g vanilla (the box may
+  leave them out) and USDA's fat-free Greek yogurt (59 kcal/100 g). With a teaspoon of vanilla (R8) it's about 185 kcal.
+- [ ] **N3. p. 21, sambousek** (printed **per piece**): chicken 84 kcal, 14.5 g carbs, 0.5 g fat, 5.5 g protein; beef
+  105 kcal, 14.5 g carbs, 2.6 g fat, 6 g protein. Pieces per tortilla aren't printed, so it can't be matched to a serving.
+  The app's serving (1 tortilla, 150 g chicken, 20 g cheddar) is 458 kcal, 28 g carbs, 13 g fat, 56 g protein: far more
+  filling than the book's pieces, which hold only about 15 g chicken each. **Instead:** a smaller base amount.
+
+### Foods: proxies and approximate foods
+
+- [ ] **F1. Approximate foods** (no USDA or book 5 entry; the closest generic USDA food, "approximate:" in the source):
+  cajun seasoning (chili powder), seven-spice and meat spice mixes (allspice), Italian seasoning and mixed dried herbs
+  (oregano), tandoori and biryani mixes (curry powder), fish spice mix (cumin), sumac (paprika), nigella (cumin seed),
+  smoked paprika (paprika), mastic (counted as zero), baking powder (counted as zero: the USDA baking-powder rows fail
+  the loader's kcal-vs-macros check), oat pasta and oat lasagna sheets (whole-wheat pasta, cooked), chocolate peanut
+  butter (peanut butter). All but the oat pasta are used by the gram, so they barely change a meal.
+- [ ] **F2. Proxies** (`data/private/b3/foods_notes.md`): baladi bread = whole-wheat pita; white cheese (gebna beida) =
+  feta; areesh = 1% cottage cheese (also for the book's 0% areesh); light cream cheese = low-fat cream cheese. New: light
+  cheese slices and light cheddar = low-fat cheddar; Egyptian rice and basmati = long-grain white rice, cooked; beef
+  fillet and beef cubes = the lean braised beef already in the table (fillet broiled is 194 kcal vs 190); "tomato juice"
+  (عصير طماطم) = blended fresh tomato; pigeon = USDA "Dove, cooked (includes squab)"; 0% plain yogurt = low-fat yogurt;
+  sweetener sachets = saccharin tabletop sweetener (3.6 kcal a sachet); vanilla = imitation vanilla extract without
+  alcohol (the real extract's alcohol calories fail the kcal check).
+- [ ] **F3. Fava beans grocery ratio** is 1.0 (canned, ready ful). If you buy dry beans it's about 0.4.
+- [ ] **F4. Whey protein and almond milk have no replacements** (role `flavour`): otherwise removing an egg offered
+  "16 g whey" or "300 g almond milk". Removing them from a recipe just leaves them out. Oat flour and oats, and chocolate
+  peanut butter and peanut butter, are the same food in another form (`base`), so one is never offered as the other's
+  replacement (tested).
+- [ ] **F5. Worcestershire sauce contains anchovies** but isn't tagged "fish" (17 g of sauce). **Instead:** tag it, which
+  drops the beef parcel and the Worcestershire strips for anyone who dislikes fish.
+- [ ] **F6. Salt and spices are now ingredients** (1 g, "a pinch"), so they're on the grocery list as monthly staples
+  (salt 250 g, cajun 50 g…). Water and broth are left out (no calories; the steps mention them).
+
+### Recipes and how the app uses them
+
+- [ ] **K1. Treats.** The 7 recipes of the book's desserts section (brownies, oat biscuits, cheesecake, strawberry
+  milkshake, cupcakes, qatayef, tiramisu) are `kind: treat`. The meal planner never picks a treat, in any pass (also
+  when it borrows recipes from other meal times), and neither do meal swaps or the rebalancing snack (tested).
+  **No screen lists treats yet**: a treat only shows on its own recipe page (`/api/recipes/<id>`), so nobody can reach
+  one from the app today. **Instead:** a "Treats" list, or one planned treat a week (C6, cheat meal).
+- [ ] **K2. Borderline kinds.** The two pancakes (pp. 22–23, in the book's pancakes section; the chocolate one has
+  chocolate peanut butter) and the pizza (p. 39, "other") are meals. **Instead:** make any of them treats.
+- [ ] **K3. Rafeqi recipes kept (not from the books):** ful medames with eggs & baladi bread, koshary, lentil soup with
+  bread & grilled chicken, shakshuka, gebna & baladi sandwich, zabadi with banana & oats. The book has no ful, koshary,
+  shakshuka, cheese sandwich or yogurt bowl; its own lentil soup (p. 40) is a small blended soup and is in the app too.
+  Without them there would be few quick breakfasts and snacks. The 4 other samples (chicken & molokhia, fish & rice,
+  kofta & tahini, chicken & potatoes) are gone: the book has its own versions.
+- [ ] **K4. Times.** The book's time when printed, else Rafeqi's estimate. Waiting time counts as prep: the pizza
+  (15 min kneading + 4 h rise = 255 min) and the hot chickpea cup (2 h soak) are almost never picked for someone with
+  30–60 min to cook. **Instead:** leave passive time out of the cooking limit.
+- [ ] **K5. The diabetes persona (lactose allergy, 30 min to cook) still has the cooking limit eased**, as before the
+  recipes: the only quick dairy-free breakfast is ful (at most 4× a week); the egg dishes take 20 min. The beginner woman
+  and the shoulder man, who needed it before, no longer do.
+- [ ] **K6. Videos.** Each book recipe keeps its YouTube link (`video_url`, sent as `videoUrl` with the recipe). The recipe
+  screen doesn't show it yet (the design has no video button on recipes).
+
+### Other book facts checked by eye
+
+- [ ] **W1. Water, (7) p. 60** (read by eye now): "drink at least **4 litres** of water a day". The app shows about 1 ml per
+  kcal ((2) p. 162, decision C7), e.g. 2.5 L for 2,500 kcal; (8) p. 5 says 4.5 L. **Now:** unchanged (C7). **Instead:**
+  a 4 L minimum, or mention the book's 4 L in the water tip.
+- [ ] **W2. Exchange table, (8) p. 2** (read by eye): carbs swap as 100 g rice = 100 g oat pasta = 100 g freekeh, brown,
+  basmati or jasmine rice or quinoa = 400 g sweet potato or potato = 8–9 rice cakes = 5–6 slices brown toast =
+  4 whole-wheat tortillas (35 g each). That only works with **dry** grain weights (100 g dry rice ≈ 360 kcal ≈ 400 g raw
+  potato). Protein: 100 g of fish, meat, chicken, turkey or liver = 4 eggs = 6–8 egg whites = 1 scoop protein.
+  **Now:** no change: the ingredient swap matches by the macro itself (carbs for a carb, protein for a protein; D13),
+  which gives the same result in cooked weights.
+
+### Found while working on B3 (not about the books)
+
+- [ ] **B1. The meal optimizer got slow with 55 recipes.** A near-perfect first day has a cost close to 0, where the
+  solver's relative gap never closes, so it searched until its 10 s limit (the 5-meal persona took 14 s a week, the
+  backend tests hours). **Fixed:** a constant added to the cost makes the 2% gap work as a small absolute tolerance
+  (a few kcal), so every day ends on the gap, in under a second, with the same result on any machine (tested).

@@ -209,6 +209,19 @@ def test_recipe_is_scaled_to_your_portion(planned):
     assert c.get("/api/recipes/r_nope").status_code == 404
 
 
+def test_a_treat_has_its_recipe_page_but_is_never_on_the_plan(planned):
+    """The book's cheat desserts are stored with kind "treat" (and their video): reachable by id only."""
+    c = planned.client
+    brownies = c.get("/api/recipes/r_diet_brownies").json()
+    assert brownies["kind"] == "treat" and brownies["videoUrl"].startswith("https://www.youtube.com/")
+    assert brownies["ingredients"] and brownies["steps"] and brownies["kcal"] > 0
+    meal = c.get("/api/recipes/r_chicken_marinade_tandoori").json()
+    assert "kind" not in meal and meal["videoUrl"]
+    treats = {"r_diet_brownies", "r_oat_biscuits", "r_diet_cheesecake", "r_strawberry_milkshake", "r_cupcake", "r_qatayef", "r_tiramisu"}
+    week = [m["recipeId"] for w in c.get("/api/meals/week").json() for m in c.get(f"/api/meals/day/{w['date']}").json()["meals"]]
+    assert week and not set(week) & treats
+
+
 def test_grocery_list_ticks_and_have_it(planned):
     c = planned.client
     g = c.get("/api/groceries").json()

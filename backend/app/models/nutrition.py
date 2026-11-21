@@ -26,6 +26,7 @@ class Food(Base):
     tags: Mapped[list] = mapped_column(default=list)  # matched against dislikes and allergies
     role: Mapped[str] = mapped_column(String(10), default="", server_default="")  # protein | eggsDairy | legume | carb | fat | vegetable | fruit | flavour
     source: Mapped[str] = mapped_column(String(200), default="")
+    base: Mapped[str | None] = mapped_column(String(60))  # the same food in another form (oat flour → oats): never offered as its replacement
 
 
 class GroceryItem(Base):
@@ -70,7 +71,9 @@ class Recipe(Base):
     reheating_ar: Mapped[str] = mapped_column(Text, default="")
     tags: Mapped[list] = mapped_column(default=list)
     photo_url: Mapped[str | None] = mapped_column(String(300))
-    source: Mapped[str] = mapped_column(String(200), default="")
+    source: Mapped[str] = mapped_column(String(200), default="")  # "Diet & Cheat Book 1, p. 12" or "Rafeqi"
+    kind: Mapped[str] = mapped_column(String(10), default="meal", server_default="meal")  # meal | treat (never put on a plan)
+    video_url: Mapped[str | None] = mapped_column(String(300))
 
 
 class RecipeIngredient(Base):
@@ -83,6 +86,7 @@ class RecipeIngredient(Base):
     amount_en: Mapped[str] = mapped_column(String(80), default="")  # "1 ladle"
     amount_ar: Mapped[str] = mapped_column(String(80), default="")
     essential: Mapped[bool] = mapped_column(default=False, server_default="0")  # what makes the dish: removing it means swapping the meal
+    base_amount: Mapped[str | None] = mapped_column(String(10))  # "rafeqi": the book leaves this amount to the diet plan
 
 
 class RecipeStep(Base):

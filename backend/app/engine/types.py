@@ -106,6 +106,7 @@ class RecipeInfo:
     ingredients: tuple[tuple[str, float], ...]  # (food_id, grams per serving)
     essential: frozenset[str] = frozenset()  # food ids that make the dish (removing one means swapping the meal)
     per100: tuple[tuple[float, float, float, float], ...] = ()  # each ingredient's kcal, protein, carbs, fat per 100 g
+    kind: str = "meal"  # meal | treat: a treat (the book's cheat desserts) is never put on a plan
 
 
 @dataclass(frozen=True)
@@ -121,6 +122,11 @@ class FoodInfo:
     protein: float
     carbs: float
     fat: float
+    base: str | None = None  # the same food in another form (oat flour → oats): never offered as its replacement
+
+    @property
+    def base_food(self) -> str:
+        return self.base or self.id
 
 
 @dataclass(frozen=True)

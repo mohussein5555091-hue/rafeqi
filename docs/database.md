@@ -298,7 +298,8 @@ erDiagram
     real fiber_100g
     json units "1 baladi loaf = 90 g"
     json tags "for dislikes and allergies"
-    text source
+    text source "USDA FDC id and name, or book and page"
+    text base "same food in another form"
   }
   grocery_items {
     text id PK "slug, e.g. milk"
@@ -330,7 +331,9 @@ erDiagram
     text reheating_ar
     json tags
     text photo_url
-    text source "book and page"
+    text source "Diet & Cheat Book 1, p. 12, or Rafeqi"
+    text kind "meal or treat (never on a plan)"
+    text video_url
   }
   recipe_ingredients {
     int id PK
@@ -339,6 +342,8 @@ erDiagram
     real grams "per serving"
     text amount_en "1 ladle"
     text amount_ar
+    bool essential
+    text base_amount "rafeqi: the book leaves it to the diet plan"
   }
   recipe_steps {
     int id PK
@@ -418,6 +423,10 @@ Added for removing ingredients: `foods.role` (protein, eggsDairy, legume, carb, 
 a replacement must match), `recipe_ingredients.essential`, `profiles.disliked_foods` (food ids every later plan leaves
 out), `meal_plan_items.planned_portion` (the optimizer's portion, kept while `portion` is rebalanced) and
 `meal_plans.day_notes` (what the engine changed on each day after an ingredient change).
+
+Added with the recipe book (PLAN-AI B3): `recipes.kind` (meal, or treat: the book's cheat desserts, never put on a
+plan), `recipes.video_url`, a per-recipe `recipes.source`, `recipe_ingredients.base_amount` and `foods.base` (the same
+food in another form, e.g. oat flour → oats, never offered as its replacement).
 
 ## Check-ins, reviews and the AI log
 

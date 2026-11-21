@@ -99,3 +99,53 @@ grocery_items:
 - {id: gi_turmeric, en: "Turmeric", ar: "كركم", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
 - {id: gi_cocoa, en: "Cocoa powder", ar: "كاكاو", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
 - {id: gi_vinegar, en: "Vinegar", ar: "خل", category: spices, shelf_life: monthly, buying_unit: L, pack_size: 0.5, grams_per_unit: 1010}
+# PLAN-AI B3 step 2: items for the Diet & Cheat recipes.
+- {id: gi_salt, en: "Salt", ar: "ملح", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 250, grams_per_unit: 1}
+- {id: gi_garlic_powder, en: "Garlic powder", ar: "توم بودرة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_onion_powder, en: "Onion powder", ar: "بصل بودرة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_thyme, en: "Dried thyme", ar: "زعتر ناشف", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_basil, en: "Dried basil", ar: "ريحان ناشف", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 25, grams_per_unit: 1}
+- {id: gi_rosemary, en: "Dried rosemary", ar: "روزماري ناشف", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 25, grams_per_unit: 1}
+- {id: gi_chilli_flakes, en: "Chilli flakes", ar: "شطة مجروشة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_cardamom, en: "Cardamom", ar: "حبهان", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 25, grams_per_unit: 1}
+- {id: gi_bay_leaves, en: "Bay leaves", ar: "ورق لورا", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 10, grams_per_unit: 1}
+- {id: gi_curry_powder, en: "Curry powder", ar: "كاري", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_saffron, en: "Saffron", ar: "زعفران", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 1, grams_per_unit: 1}
+- {id: gi_smoked_paprika, en: "Smoked paprika", ar: "بابريكا مدخنة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_cajun, en: "Cajun seasoning", ar: "بهارات كاجون", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_seven_spice, en: "Seven-spice mix", ar: "سبع بهارات", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_italian_seasoning, en: "Italian seasoning", ar: "توابل إيطالي", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 25, grams_per_unit: 1}
+- {id: gi_tandoori_spice, en: "Tandoori spice mix", ar: "بهارات تندوري", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_biryani_spice, en: "Biryani spice mix", ar: "بهارات برياني", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_fish_spice, en: "Fish spice mix", ar: "بهارات سمك", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_meat_spice, en: "Meat spice mix", ar: "بهارات لحمة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_sumac, en: "Sumac", ar: "سماق", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_nigella, en: "Nigella seeds", ar: "حبة البركة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_mastic, en: "Mastic", ar: "مستكة", category: spices, shelf_life: monthly, buying_unit: g, pack_size: 5, grams_per_unit: 1}
+- {id: gi_baking_powder, en: "Baking powder", ar: "بيكنج باودر", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_baking_soda, en: "Baking soda", ar: "بيكنج صودا", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_yeast, en: "Dry yeast", ar: "خميرة فورية", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 11, grams_per_unit: 1}
+- {id: gi_vanilla, en: "Vanilla", ar: "فانيليا", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_instant_coffee, en: "Instant coffee", ar: "قهوة سريعة الذوبان", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 50, grams_per_unit: 1}
+- {id: gi_mustard, en: "Mustard", ar: "مستردة", category: spices, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 250}
+- {id: gi_hot_sauce, en: "Hot sauce", ar: "صوص حار", category: spices, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 150}
+- {id: gi_worcestershire, en: "Worcestershire sauce", ar: "صوص ورشستر", category: spices, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 150}
+- {id: gi_balsamic, en: "Balsamic vinegar", ar: "خل بلسمي", category: spices, shelf_life: monthly, buying_unit: L, pack_size: 0.25, grams_per_unit: 1050}
+- {id: gi_sweetener, en: "Sweetener sachets", ar: "أكياس سكر دايت", category: pantry, shelf_life: monthly, buying_unit: pcs, pack_size: 50, grams_per_unit: 1}
+- {id: gi_green_chillies, en: "Green chillies", ar: "فلفل حامي أخضر", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_dark_chocolate, en: "Dark chocolate", ar: "شوكولاتة دارك", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 100, grams_per_unit: 1}
+- {id: gi_coconut, en: "Desiccated coconut", ar: "جوز هند مبشور", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 100, grams_per_unit: 1}
+- {id: gi_chocolate_peanut_butter, en: "Chocolate peanut butter", ar: "زبدة فول سوداني بالشوكولاتة", category: pantry, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 340}
+- {id: gi_pigeons, en: "Pigeons", ar: "حمام", category: meat, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 300}
+- {id: gi_turkey_slices, en: "Smoked turkey slices", ar: "رومي مدخن شرائح", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_whey_protein, en: "Whey protein powder", ar: "واي بروتين", category: pantry, shelf_life: monthly, buying_unit: g, pack_size: 1000, grams_per_unit: 1}
+- {id: gi_light_cheese_slices, en: "Light cheese slices", ar: "جبنة لايت شرائح", category: dairy, shelf_life: weekly, buying_unit: kg, pack_size: 0.2, grams_per_unit: 1000}
+- {id: gi_almond_milk, en: "Almond milk (unsweetened)", ar: "لبن لوز من غير سكر", category: dairy, shelf_life: weekly, buying_unit: L, pack_size: 1, grams_per_unit: 1000}
+- {id: gi_tortillas, en: "Tortilla bread", ar: "عيش تورتيلا", category: bakery, shelf_life: weekly, buying_unit: pcs, pack_size: 6, grams_per_unit: 45}
+- {id: gi_oat_bread, en: "Oat bread", ar: "عيش شوفان", category: bakery, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 450}
+- {id: gi_buns, en: "Whole-wheat sandwich buns", ar: "عيش برجر أسمر", category: bakery, shelf_life: weekly, buying_unit: pcs, pack_size: 4, grams_per_unit: 60}
+- {id: gi_oat_pasta, en: "Oat pasta", ar: "مكرونة شوفان", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.4, grams_per_unit: 1000}
+- {id: gi_rice_cakes, en: "Rice cakes", ar: "رايس كيك", category: pantry, shelf_life: monthly, buying_unit: pcs, pack_size: 14, grams_per_unit: 9}
+- {id: gi_celery, en: "Celery", ar: "كرفس", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 300}
+- {id: gi_vine_leaves, en: "Vine leaves", ar: "ورق عنب", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_sun_dried_tomatoes, en: "Sun-dried tomatoes", ar: "طماطم مجففة", category: pantry, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 200}

@@ -1,7 +1,8 @@
 """Foods, generic grocery items and recipes (data/catalogue/foods.yaml, grocery_items.yaml, recipes.yaml).
 
 Checked before loading: every link points at something that exists, names are in both languages, every food
-has a source (a USDA FoodData Central entry, or a book and page), tags come from the questionnaire's
+has a source (a USDA FoodData Central entry, or a book and page), every recipe a source (a book and page, or Rafeqi)
+and a kind (meal, or treat: never put on a plan), tags come from the questionnaire's
 dislike/allergy lists, and nothing has a price or a brand. If anything is wrong,
 nothing is written and every problem is listed. Recipe calories and macros are worked out from the ingredients.
 """
@@ -24,6 +25,23 @@ SLOTS = {"breakfast", "lunch", "snack", "dinner", "suhoor", "iftar"}
 NUTRIENTS = ("kcal", "protein", "carbs", "fat", "fiber")
 ROLES = {"protein", "eggsDairy", "legume", "carb", "fat", "vegetable", "fruit", "flavour"}
 FORBIDDEN_KEYS = {"price", "cost", "brand", "budget"}
+RECIPE_KINDS = {"meal", "treat"}  # a treat (the book's cheat desserts) is never put on a plan
+BASE_AMOUNTS = {"rafeqi"}  # the book leaves the amount to "your diet plan"; Rafeqi chose a base serving
+
+
+def recipe_source_text(source: object) -> str:
+    """One line for the recipes table's `source` column: "Diet & Cheat Book 1, p. 12", or "Rafeqi"."""
+    if isinstance(source, dict):
+        return f"{source.get('book', '')}, p. {source.get('page', '')}"[:200]
+    return str(source or "")[:200]
+
+
+def _recipe_source_problems(where: str, source: object) -> list[str]:
+    if source == "Rafeqi":
+        return []
+    if isinstance(source, dict) and str(source.get("book", "")).strip() and str(source.get("page", "")).strip():
+        return []
+    return [f"{where}: source must be {{book, page}} or Rafeqi (a staple Rafeqi added, not from the books)"]
 
 
 def food_source_text(source: object) -> str:
@@ -58,11 +76,11 @@ def _load(path: Path, key: str) -> tuple[list[dict], str]:
 def read_food_catalogue(folder: Path) -> dict:
     foods, _ = _load(folder / "foods.yaml", "foods")
     items, _ = _load(folder / "grocery_items.yaml", "grocery_items")
-    recipes, recipe_source = _load(folder / "recipes.yaml", "recipes")
+    recipes, _ = _load(folder / "recipes.yaml", "recipes")
     problems = validate_food_catalogue(foods, items, recipes)
     if problems:
         raise CatalogueError(problems)
-    return {"foods": foods, "grocery_items": items, "recipes": recipes, "recipe_source": recipe_source}
+    return {"foods": foods, "grocery_items": items, "recipes": recipes}
 
 
 def _forbidden(where: str, obj: object, problems: list[str]) -> None:
@@ -113,6 +131,8 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
             slack = max(25, (0.3 if (f.get("fiber") or 0) >= 15 else 0.2) * f["kcal"])
             if not low - slack <= f["kcal"] <= high + slack:
                 problems.append(f"{where}: kcal {f['kcal']} doesn't match its macros (~{low:.0f}–{high:.0f})")
+        if f.get("base") is not None and (f["base"] not in food_ids or f["base"] == f.get("id")):
+            problems.append(f"{where}: base {f['base']} must be another food's id")
         if f.get("role") not in ROLES:
             problems.append(f"{where}: role must be one of {sorted(ROLES)}")
         if bad := set(f.get("tags") or []) - FOOD_TAGS:
@@ -128,6 +148,11 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
         for field in ("name", "storage", "reheating"):
             if not _bilingual(r.get(field)):
                 problems.append(f"{where}: {field} needs en and ar")
+        if r.get("kind", "meal") not in RECIPE_KINDS:
+            problems.append(f"{where}: kind must be meal or treat")
+        problems += _recipe_source_problems(where, r.get("source"))
+        if r.get("video_url") is not None and not str(r["video_url"]).startswith("https://"):
+            problems.append(f"{where}: video_url must be an https:// link")
         if not r.get("slots") or set(r["slots"]) - SLOTS:
             problems.append(f"{where}: slots must be some of {sorted(SLOTS)}")
         for k in ("prep_min", "cook_min", "fridge_days", "batch"):
@@ -147,6 +172,11 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
                 problems.append(f"{where}: ingredient {ing.get('food')}: essential must be true or false")
             if not (ing.get("en") and ing.get("ar")):
                 problems.append(f"{where}: ingredient {ing.get('food')} needs an en and ar amount")
+            if ing.get("base_amount") is not None and ing["base_amount"] not in BASE_AMOUNTS:
+                problems.append(f"{where}: ingredient {ing.get('food')}: base_amount must be rafeqi")
+        foods_in = [i.get("food") for i in ings]
+        for dup in {x for x in foods_in if foods_in.count(x) > 1}:
+            problems.append(f"{where}: ingredient {dup} is listed twice (add the grams up in one line)")
         steps = r.get("steps") or []
         if not steps or not all(_bilingual(s) for s in steps):
             problems.append(f"{where}: steps must be a non-empty list of {{en, ar}}")
@@ -161,7 +191,7 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
     for f in data["foods"]:
         db.merge(Food(id=f["id"], name_en=f["en"], name_ar=f["ar"], kcal_100g=f["kcal"], protein_100g=f["protein"],
                       carbs_100g=f["carbs"], fat_100g=f["fat"], fiber_100g=f["fiber"], units=f.get("units") or [],
-                      tags=f.get("tags") or [], role=f["role"], source=food_source_text(f["source"])))
+                      tags=f.get("tags") or [], role=f["role"], source=food_source_text(f["source"]), base=f.get("base")))
     db.flush()
     db.execute(delete(FoodGroceryItem).where(FoodGroceryItem.food_id.in_([f["id"] for f in data["foods"]])))
     for f in data["foods"]:
@@ -172,13 +202,14 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
                         cook_min=r["cook_min"], fridge_days=r["fridge_days"], servings=r["batch"],
                         storage_en=r["storage"]["en"], storage_ar=r["storage"]["ar"],
                         reheating_en=r["reheating"]["en"], reheating_ar=r["reheating"]["ar"],
-                        tags=sorted(set().union(*(tags[i["food"]] for i in r["ingredients"]))), source=data["recipe_source"]))
+                        tags=sorted(set().union(*(tags[i["food"]] for i in r["ingredients"]))), source=recipe_source_text(r["source"]),
+                        kind=r.get("kind", "meal"), video_url=r.get("video_url")))
         db.flush()
         db.execute(delete(RecipeIngredient).where(RecipeIngredient.recipe_id == r["id"]))
         db.execute(delete(RecipeStep).where(RecipeStep.recipe_id == r["id"]))
         for ing in r["ingredients"]:
             db.add(RecipeIngredient(recipe_id=r["id"], food_id=ing["food"], grams=ing["grams"], amount_en=ing["en"], amount_ar=ing["ar"],
-                                    essential=bool(ing.get("essential"))))
+                                    essential=bool(ing.get("essential")), base_amount=ing.get("base_amount")))
         for n, s in enumerate(r["steps"], 1):
             db.add(RecipeStep(recipe_id=r["id"], position=n, text_en=s["en"], text_ar=s["ar"], timer_sec=s.get("timer_sec")))
     db.flush()

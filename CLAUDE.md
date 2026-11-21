@@ -21,9 +21,10 @@ database notes, the engine's rule table).
   (rule values from the books with `ref`; the rest stay `placeholder: true`; every conflict, mapping and gap in
   `data/REVIEW.md`) and Phase B2 (`npm run books:programs` → `data/programs/*.json`, five programs week by week; the
   full exercise catalogue; tests use the sample programs in `tests/backend/fixtures/programs/` unless `real_programs`).
-  **Next: B3** (recipes + foods table).
-  The recipe book's Arabic digits OCR badly (٥ reads as "0", ٠ as "."): check every amount against
-  `data/private/books/07-diet-cheat-recipes/images/`. The AI module exists (fake client, off by default).
+  and Phase B3 (foods table from USDA FDC, 150 foods with a `source`; `data/catalogue/recipes.yaml` = the 49 Diet & Cheat
+  recipes read by eye from the page images, 7 of them `kind: treat` that the meal planner never picks, plus 6 staples
+  with `source: Rafeqi`; doubts in `data/REVIEW.md` Part B3). **Next: Phase C** (book search, RAG).
+  The AI module exists (fake client, off by default).
 
 Update this section and the Status list in README.md at the end of every phase.
 

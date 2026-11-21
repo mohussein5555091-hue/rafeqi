@@ -370,6 +370,10 @@ export interface Recipe {
   steps: { text: LocalizedText; timerSec?: number }[];
   storage: LocalizedText;
   reheating: LocalizedText;
+  /** The recipe book's video for this recipe, when it has one. */
+  videoUrl?: string;
+  /** "treat": one of the book's cheat desserts. The meal plan never includes treats. */
+  kind?: 'treat';
 }
 
 // ── Groceries ────────────────────────────────────────────────────────

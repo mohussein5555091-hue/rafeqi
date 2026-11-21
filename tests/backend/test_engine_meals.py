@@ -61,8 +61,49 @@ def test_dislikes_and_allergies_are_respected():
         assert not (BY_ID[m.recipe_id].tags & {"fish", "beef", "lactose"}), m.recipe_id
 
 
+@pytest.mark.parametrize("key", ["beginner_woman", "advanced_lifter", "health_flag"])
+def test_every_day_is_solved_to_the_gap_not_stopped_by_the_time_limit(key, monkeypatch):
+    """With the recipe book (55 recipes) a near-perfect first day used to run into the solver's 10 s limit (a relative
+    gap never closes around 0); the objective offset in meals.py makes every day finish on the gap (status 0), so a
+    week takes seconds and is the same on every machine."""
+    import app.engine.meals as meals
+    from personas import PERSONAS
+
+    statuses = []
+    real = meals.milp
+
+    def spy(*a, **k):
+        res = real(*a, **k)
+        statuses.append(res.status)
+        return res
+    monkeypatch.setattr(meals, "milp", spy)
+    _, p, start = PERSONAS[key]
+    week_for(p, start)
+    assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
+
+
+def test_a_treat_is_never_put_on_a_plan_even_when_meal_times_are_eased():
+    treats = {r.id for r in RECIPES if r.kind == "treat"}
+    assert len(treats) == 7 and all(BY_ID[t].slots for t in treats)
+    # "slots" eased (any recipe at any meal time) and only treats left at snack time: still no treat.
+    for p in (person(meals_per_day=5), person(dislikes=("fish", "beef"), allergies=("lactose",), meals_per_day=5),
+              person(meals_per_day=3, fasting=("ramadan",))):
+        _, w = week_for(p)
+        assert not {m.recipe_id for m in w.meals} & treats
+    _, w = week_for(person(meals_per_day=5), start=dt.date(2027, 2, 13))  # Ramadan week: snacks after iftar
+    assert not {m.recipe_id for m in w.meals} & treats
+    from app.engine.meals import eligible_recipes, swap_options
+    assert not {r.id for r in eligible_recipes(RECIPES, person())} & treats  # swaps and the rebalancing snack use this
+    t, w = week_for(person(meals_per_day=5))
+    day = w.day(WEEK)
+    snack = next(i for i, m in enumerate(day) if m.slot == "snack")
+    assert not {o.recipe_id for o in swap_options(day, snack, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), person(meals_per_day=5),
+                                                  RECIPES, limit=50)} & treats
+
+
 def test_a_meal_time_with_no_suitable_recipe_borrows_one_and_says_so():
-    _, w = week_for(person(dislikes=("fish", "beef"), allergies=("lactose",)))  # both snacks contain dairy
+    # Every snack left has dairy (the two dairy-free ones are banned, as a weekly review can do), and no treat is borrowed.
+    _, w = week_for(person(dislikes=("fish", "beef"), allergies=("lactose",)), banned=frozenset({"r_oven_fries", "r_chickpea_soup"}))
     assert "slots" in w.relaxed and any(r.rule == "nutrition.meals.relaxed.slots" for r in w.reasons)
     assert all(m.slot != "snack" or "snack" not in BY_ID[m.recipe_id].slots for m in w.meals)
 
@@ -164,7 +205,8 @@ def test_pantry_items_are_marked_and_left_out_of_the_text():
     _, lines = grocery(pantry={"gi_rice": "plenty", "gi_tomatoes": "low"})
     by_id = {line.item_id: line for line in lines}
     assert by_id["gi_rice"].have_it and not by_id["gi_tomatoes"].have_it
-    assert "Rice" not in as_text(lines, ITEMS, "month") and "Tomatoes" in as_text(lines, ITEMS, "week")
+    month = as_text(lines, ITEMS, "month")
+    assert not re.search(r"^- Rice(?! cakes)", month, re.M) and "Tomatoes" in as_text(lines, ITEMS, "week")  # rice cakes may stay
 
 
 def test_text_is_grouped_by_category_with_generic_names_and_no_prices_or_brands():
@@ -223,6 +265,42 @@ def test_a_food_with_a_price_or_brand_is_rejected():
     for key in ("price_egp", "brand"):
         foods = [dict(data["foods"][0], **{key: "x"}), *data["foods"][1:]]
         assert any("no prices or brands" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"])), key
+
+
+def test_the_recipe_book_is_loaded_with_kinds_sources_and_essential_ingredients():
+    data = food_catalogue()
+    recipes, foods = data["recipes"], {f["id"] for f in data["foods"]}
+    book = [r for r in recipes if r["source"] != "Rafeqi"]
+    assert len(book) == 49 and sum(r["kind"] == "treat" for r in recipes) == 7
+    assert all(r["source"]["book"] == "Diet & Cheat Book 1" and 4 <= int(r["source"]["page"]) <= 40 for r in book)
+    assert {r["id"] for r in recipes if r["source"] == "Rafeqi"} == {"r_ful_eggs", "r_koshary", "r_lentil_soup_chicken", "r_shakshuka",
+                                                                     "r_cheese_sandwich", "r_zabadi_oats"}
+    for r in recipes:
+        assert any(i.get("essential") for i in r["ingredients"]), r["id"]
+        assert all(i["food"] in foods for i in r["ingredients"]), r["id"]
+    planned = [i for r in recipes for i in r["ingredients"] if i.get("base_amount")]
+    assert planned and all(i["base_amount"] == "rafeqi" for i in planned)
+    # Treats never carry "kind: meal" by accident: they're the book's desserts section (pp. 24-30).
+    assert {int(r["source"]["page"]) for r in recipes if r["kind"] == "treat"} == set(range(24, 31))
+
+
+def test_a_recipe_with_a_bad_kind_source_or_base_amount_is_rejected():
+    from app.food_catalogue import validate_food_catalogue
+    data = food_catalogue()
+    good = data["recipes"][0]
+    ing = dict(good["ingredients"][0])
+    for bad, message in ((dict(good, kind="dessert"), "kind must be meal or treat"),
+                         (dict(good, source="a website"), "source must be"),
+                         (dict(good, source={"book": "Diet & Cheat Book 1"}), "source must be"),
+                         ({k: v for k, v in good.items() if k != "source"}, "source must be"),
+                         (dict(good, video_url="youtube.com/x"), "video_url"),
+                         (dict(good, ingredients=[dict(ing, base_amount="book"), *good["ingredients"][1:]]), "base_amount must be rafeqi"),
+                         (dict(good, ingredients=[ing, ing, *good["ingredients"][1:]]), "listed twice"),
+                         (dict(good, ingredients=[dict(i, essential=False) for i in good["ingredients"]]), "essential"),
+                         (dict(good, ingredients=[dict(ing, food="unicorn")]), "doesn't exist")):
+        assert any(message in p for p in validate_food_catalogue(data["foods"], data["grocery_items"], [bad, *data["recipes"][1:]])), message
+    foods = [dict(data["foods"][0], base="nope"), *data["foods"][1:]]
+    assert any("base nope" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"]))
 
 
 # ── Swapping one meal (engine/meals.py swap_options) ──

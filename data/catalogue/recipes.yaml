@@ -1,15 +1,1351 @@
-# Sample Egyptian recipes (10). Loaded by `npm run db:seed`. Calories and macros are worked out from the
-# ingredients (data/catalogue/foods.yaml), never typed in. The real recipes come from the Arabic recipe book next session.
+# Recipes (49 from "Diet & Cheat Book 1", the Arabic recipe book, plus 6 Egyptian staples it doesn't have). Loaded by
+# `npm run db:seed`. Calories and macros are worked out from the ingredients (data/catalogue/foods.yaml), never typed in.
+# The book's amounts were read by eye from its page images (the OCR misreads its Arabic digits); every doubt is listed
+# in data/REVIEW.md Part B3. Steps are written in our own words: the app never shows the book's text.
+# kind: meal (the default: the meal planner can pick it) or treat (the book's cheat desserts: never picked by the
+#   planner, only shown on their recipe page).
 # slots: which meals it can be (breakfast, lunch, snack, dinner, suhoor, iftar).
-# prep_min + cook_min = total time. batch: servings worth cooking at once (it keeps for fridge_days), so a big pot of
-#   koshary counts its cooking time once for several meals.
-# ingredients: grams per serving (as eaten), with an everyday amount for the recipe page.
-#   essential: true marks what makes the dish (lentils in lentil soup; rice, lentils and pasta in koshary). Removing an
-#   essential ingredient suggests swapping the whole meal instead; every recipe has at least one.
-source: "PLACEHOLDER: sample recipes; replaced by the Arabic recipe book next session"
+# prep_min + cook_min = total time (the book's when printed, else an estimate). batch: servings worth cooking at once
+#   (it keeps for fridge_days), so a big pot counts its cooking time once for several meals. The book itself writes
+#   every recipe as one serving; batch is Rafeqi's assumption.
+# ingredients: grams per serving as eaten (cooked rice, cooked chicken; vegetables raw), with an everyday amount for the
+#   recipe page. essential: true marks what makes the dish; removing it suggests swapping the whole meal instead.
+#   base_amount: rafeqi marks an amount the book leaves to "your diet plan": Rafeqi picks a sensible base serving and
+#   the meal planner scales the portion anyway.
+# source: {book, page} for a book recipe, or Rafeqi for a staple Rafeqi added (not from the books).
 recipes:
+- id: r_oat_bread_shawarma
+  kind: meal
+  name: {en: Oat flatbread with chicken shawarma, ar: عيش شوفان بشاورما فراخ}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 15
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: oats, grams: 50, essential: true, en: 50 g, ar: 50 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: baking_powder, grams: 6, en: ½ spoon, ar: نص معلقة}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: sumac, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: onion_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: greek_yogurt, grams: 60, en: 1 tbsp + the rest for the sauce (about 60 g), ar: معلقة للفراخ والباقي للصوص (حوالي 60 جم)}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: vinegar, grams: 5, en: 1 tsp, ar: معلقة صغيرة}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  steps:
+  - {en: 'Mix the oats, salt and baking powder; add water a little at a time until the batter is thinner than pancake batter.', ar: اخلط الشوفان مع الملح والبيكنج بودر، وضيف المية واحدة واحدة لحد ما يبقى الخليط أخف من خليط البان كيك.}
+  - {en: 'Spray a pan, pour in the batter, cook until set, then flip and cook the other side.', ar: رش طاسة بالزيت وصب الخليط، وسيبه لحد ما يستوي وبعدين اقلبه على الوش التاني.}
+  - {en: 'Season the chicken strips with salt, the spices and a spoon of yogurt, then sear in a hot pan until cooked.', ar: تبّل شرائح الفراخ بالملح والبهارات ومعلقة زبادي، وبعدين شوّحها في طاسة سخنة لحد ما تستوي.}
+  - {en: 'For the garlic sauce, stir the rest of the yogurt with salt, pepper, thyme, basil, vinegar and the garlic.', ar: 'للصوص: اخلط باقي الزبادي مع الملح والفلفل والزعتر والريحان والخل والتوم.'}
+  storage: {en: Keeps 2 days in the fridge in a closed box., ar: تقعد يومين في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/PC4JAVBs9g8"
+  source: {book: Diet & Cheat Book 1, page: 4}
+- id: r_diet_chicken_strips
+  kind: meal
+  name: {en: Crispy oven chicken strips, ar: ستريبس فراخ دايت في الفرن}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: mustard, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: hot_sauce, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: greek_yogurt, grams: 30, en: 2 tbsp, ar: 2 معلقة كبيرة}
+  - {food: rice_cakes, grams: 18, essential: true, en: '2 rice cakes, ground', ar: 2 رايس كيك مطحونين}
+  - {food: turmeric, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: saffron, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: 'Coat the chicken strips with mustard, hot sauce, yogurt, salt, pepper and cajun seasoning; leave 15 minutes.', ar: اخلط الفراخ مع المستردة والهوت صوص والزبادي والملح والفلفل والكاجون، وسيبيها تتتبل 15 دقيقة., timer_sec: 900}
+  - {en: 'Make two plates: plain ground rice cake, and ground rice cake mixed with cajun, turmeric and saffron.', ar: 'جهّز طبقين: رايس كيك مطحون سادة، ورايس كيك مطحون مع كاجون وكركم وزعفران.'}
+  - {en: 'Dip each strip in the plain crumbs, then the marinade, then the spiced crumbs.', ar: مرّر كل قطعة في الرايس كيك السادة وبعدين في التتبيلة وبعدين في الخليط المتبّل.}
+  - {en: Bake in the oven or air fryer until cooked and golden., ar: اخبزها في الفرن أو الإير فراير لحد ما تستوي وتتحمّر.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/rRKkd00Ejjg"
+  source: {book: Diet & Cheat Book 1, page: 5}
+- id: r_chicken_quesadilla
+  kind: meal
+  name: {en: Chicken quesadilla, ar: كاساديا فراخ}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 9
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: cooking_spray, grams: 2, en: a quick spray, ar: رشة زيت}
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bell_pepper, grams: 80, en: about 80 g, ar: حوالي 80 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: green_onion, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: vinegar, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: paprika, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: tortilla, grams: 45, essential: true, en: 1 tortilla · your plan sets it, ar: رغيف تورتيلا · حسب خطتك, base_amount: rafeqi}
+  - {food: greek_yogurt, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: light_cheese_slices, grams: 40, en: 2 slices, ar: شريحتين}
+  steps:
+  - {en: 'Sear the chicken in a sprayed pan with salt, pepper and cajun seasoning.', ar: شوّح الفراخ في طاسة مرشوشة بالزيت مع الملح والفلفل والكاجون.}
+  - {en: Add the bell peppers and stir-fry for 5 minutes., ar: ضيف الفلفل الألوان وقلّب 5 دقايق., timer_sec: 300}
+  - {en: 'For the salsa, mix tomato, onion, bell pepper and green onion with the vinegar, paprika and a pinch of salt.', ar: 'للسالسا: اخلط الطماطم والبصل والفلفل الألوان والبصل الأخضر مع الخل والبابريكا ورشة ملح.'}
+  - {en: 'Put the tortilla in a pan on medium heat, spread the yogurt, add the chicken and the two cheese slices, and fold.', ar: حط التورتيلا في طاسة على نار متوسطة وافرد عليها الزبادي، وبعدين الفراخ وشريحتي الجبنة، واقفلها.}
+  - {en: 'Cook 2 minutes, flip, and cook 2 more minutes.', ar: سيبيها دقيقتين وبعدين اقلبيها دقيقتين., timer_sec: 120}
+  storage: {en: Best made fresh; the filling keeps 1 day in the fridge., ar: الأحسن يتعمل طازة؛ الحشو يقعد يوم في التلاجة.}
+  reheating: {en: Warm in a dry pan for a minute on each side., ar: دفّيه في طاسة ناشفة دقيقة على كل وش.}
+  video_url: "https://www.youtube.com/shorts/8l4tUZof1aA"
+  source: {book: Diet & Cheat Book 1, page: 6}
+- id: r_chicken_marinade_cajun_peppers
+  kind: meal
+  name: {en: Cajun chicken with peppers and smoked paprika, ar: فراخ متبلة كاجون وفلفل ألوان}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: chilli_flakes, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: smoked_paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: sweetener, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Mix everything with the chicken and put it in a bag., ar: اخلط كل المكونات مع الفراخ وحطها في كيس.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/JiOV7Zt26GY"
+  source: {book: Diet & Cheat Book 1, page: 7}
+- id: r_chicken_marinade_herb_yogurt_skewers
+  kind: meal
+  name: {en: Herb and yogurt chicken skewers, ar: أسياخ فراخ بالأعشاب والزبادي}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: onion_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: greek_yogurt, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Toss the chicken cubes with salt, the spices, herbs and yogurt.', ar: تبّل مكعبات الفراخ بالملح والبهارات والأعشاب والزبادي واخلطها كويس.}
+  - {en: Thread onto skewers., ar: اشبكها في أسياخ.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/JiOV7Zt26GY"
+  source: {book: Diet & Cheat Book 1, page: 7}
+- id: r_chicken_marinade_tandoori
+  kind: meal
+  name: {en: Tandoori chicken, ar: فراخ تندوري}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: tandoori_spice, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: garlic, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: ginger, grams: 3, en: about 3 g, ar: حوالي 3 جم}
+  - {food: greek_yogurt, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Mix the chicken well with salt, tandoori spice, garlic, ginger and yogurt.', ar: اخلط الفراخ مع الملح وبهارات التندوري والتوم والجنزبيل والزبادي كويس.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/JiOV7Zt26GY"
+  source: {book: Diet & Cheat Book 1, page: 7}
+- id: r_chicken_marinade_italian_balsamic
+  kind: meal
+  name: {en: Italian herb and balsamic chicken, ar: فراخ بالأعشاب الإيطالي والخل البلسمي}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: rosemary, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: garlic, grams: 10, en: 2 cloves, ar: فصين}
+  - {food: lemon, grams: 30, en: juice of 1 lemon, ar: عصير ليمونة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 4, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: balsamic, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Blend the herbs, peppers and garlic with lemon juice, salt, Italian seasoning and balsamic vinegar.', ar: افرم الأعشاب والفلفل والتوم مع الليمون والملح والتوابل والخل البلسمي.}
+  - {en: Put the paste in a bag with the chicken., ar: حط الخليط في كيس مع الفراخ.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/JiOV7Zt26GY"
+  source: {book: Diet & Cheat Book 1, page: 7}
+- id: r_chicken_kofta_oats
+  kind: meal
+  name: {en: Chicken kofta with oats, ar: كفتة فراخ بالشوفان}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  - {food: coriander_leaves, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cardamom, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: oats, grams: 20, en: 20 g, ar: 20 جم}
+  steps:
+  - {en: 'Mix the minced chicken with onion, red pepper, garlic, coriander, the spices and the 20 g oats.', ar: اخلط الفراخ المفرومة مع البصل والفلفل والتوم والكزبرة والبهارات و20 جم شوفان.}
+  - {en: Shape into fingers and grill or pan-cook., ar: شكّلها صوابع واشويها.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/xC7OoEEdcGc"
+  source: {book: Diet & Cheat Book 1, page: 8}
+- id: r_chicken_burger_cajun
+  kind: meal
+  name: {en: Cajun chicken burger patty, ar: برجر فراخ كاجون}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 10
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Mix the chicken with salt, pepper and cajun seasoning.', ar: اخلط الفراخ مع الملح والفلفل والكاجون.}
+  - {en: Flatten into round patties and cook., ar: افردها على شكل دائرة (برجر) واطبخها.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/xC7OoEEdcGc"
+  source: {book: Diet & Cheat Book 1, page: 8}
+- id: r_chicken_cubes_spiced_tomato
+  kind: meal
+  name: {en: Spiced chicken cubes with tomato and onion, ar: مكعبات فراخ متبلة بالطماطم والبصل}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 15
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  steps:
+  - {en: 'Mince the tomato, onion and garlic and mix well with the chicken and spices.', ar: افرم الطماطم والبصل والتوم واخلطها مع الفراخ والبهارات كويس.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/xC7OoEEdcGc"
+  source: {book: Diet & Cheat Book 1, page: 8}
+- id: r_chicken_strips_worcestershire_mustard
+  kind: meal
+  name: {en: Chicken strips with Worcestershire and mustard, ar: شرائح فراخ بالورشستر والمستردة}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 10
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: worcestershire, grams: 17, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: mustard, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Mix the chicken strips with salt, pepper, garlic powder, Worcestershire sauce and mustard.', ar: اخلط شرائح الفراخ مع الملح والفلفل والتوم والورشستر والمستردة.}
+  - {en: 'Grill, pan-cook in a sprayed pan or air-fry until cooked through.', ar: اشويها أو سوّيها في طاسة مرشوشة بالزيت أو في الإير فراير لحد ما تستوي خالص., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: تقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat in a pan or the microwave, covered, so it stays juicy.', ar: سخّنها في الطاسة أو المايكرويف متغطية عشان ماتنشفش.}
+  video_url: "https://www.youtube.com/shorts/xC7OoEEdcGc"
+  source: {book: Diet & Cheat Book 1, page: 8}
+- id: r_philly_cheese_steak
+  kind: meal
+  name: {en: Philly cheese steak sandwich, ar: سندوتش فيلي تشيز ستيك}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 20
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: balsamic, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: beef_lean, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: light_cheese_slices, grams: 40, en: 2 slices, ar: شريحتين}
+  - {food: oat_bread, grams: 60, essential: true, en: 2 slices · your plan sets it, ar: شريحتين · حسب خطتك, base_amount: rafeqi}
+  steps:
+  - {en: 'In a hot sprayed pan, cook the onion with the balsamic vinegar on low heat until caramelised; set aside.', ar: في طاسة سخنة مرشوشة بالزيت شوّح البصل مع الخل البلسمي على نار هادية لحد ما يتكرمل، وبعدين شيله.}
+  - {en: 'In the same pan, sear the beef slices with salt, pepper, paprika and cumin.', ar: في نفس الطاسة شوّح شرائح اللحم مع الملح والفلفل والبابريكا والكمون.}
+  - {en: 'Return the onion, top with the cheese slices and serve in the bread.', ar: رجّع البصل وحط شرائح الجبنة، وقدّمها في العيش.}
+  storage: {en: Best made fresh; the filling keeps 1 day in the fridge., ar: الأحسن يتعمل طازة؛ الحشو يقعد يوم في التلاجة.}
+  reheating: {en: Warm in a dry pan for a minute on each side., ar: دفّيه في طاسة ناشفة دقيقة على كل وش.}
+  video_url: "https://www.youtube.com/shorts/WzR5P5AC_rg"
+  source: {book: Diet & Cheat Book 1, page: 9}
+- id: r_smoked_beef_eggplant
+  kind: meal
+  name: {en: Smoky beef with roasted eggplant mash, ar: لحمة مدخنة بهريسة الباذنجان}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 60
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: smoked_paprika, grams: 14, en: 2 tbsp, ar: 2 معلقة كبيرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: sweetener, grams: 2, en: 2 sachets, ar: 2 كيس}
+  - {food: beef_lean, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: garlic, grams: 15, en: 3 cloves, ar: 3 فصوص}
+  - {food: green_pepper, grams: 60, en: 1 piece, ar: حتة}
+  - {food: tomato, grams: 120, en: 1 medium tomato, ar: طماطماية وسط}
+  - {food: eggplant, grams: 150, essential: true, en: about 150 g, ar: حوالي 150 جم}
+  - {food: yogurt_low_fat, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: 'Mix the smoked paprika, salt, pepper and sweetener; coat the beef slices.', ar: اخلط البابريكا المدخنة والملح والفلفل والسكر الدايت، وتبّل بيها شرائح اللحم.}
+  - {en: 'Put the beef with the garlic, pepper, tomato and eggplant in an oven bag and roast for 1 hour.', ar: حط اللحم مع التوم والفلفل والطماطم والباذنجان في كيس شواء في الفرن لمدة ساعة., timer_sec: 3600}
+  - {en: 'Mash the pepper, eggplant and garlic with the yogurt, salt, pepper and coriander; slice the beef on top.', ar: اهرس الفلفل والباذنجان والتوم مع الزبادي والملح والفلفل والكزبرة، وقطّع اللحم وحطه فوقها.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/gbPdG-UVB1Y"
+  source: {book: Diet & Cheat Book 1, page: 10}
+- id: r_sausage_liver_pasta
+  kind: meal
+  name: {en: Diet sausage and liver with pasta in tomato sauce, ar: سجق وكبدة دايت بالمكرونة}
+  slots: [lunch, dinner, iftar]
+  prep_min: 20
+  cook_min: 25
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: beef_mince, grams: 80, essential: true, en: about 80 g cooked · your plan sets it, ar: حوالي 80 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: garlic, grams: 35, en: 7 cloves in all, ar: 7 فصوص في الكل}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cooking_spray, grams: 2, en: a quick spray, ar: رشة زيت}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: beef_liver, grams: 80, essential: true, en: about 80 g cooked · your plan sets it, ar: حوالي 80 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: green_chilli, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: lemon, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: vinegar, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: tomato, grams: 120, en: about 120 g, ar: حوالي 120 جم}
+  - {food: tomato_paste, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: pasta, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مسلوقة · حسب خطتك, base_amount: rafeqi}
+  steps:
+  - {en: 'Mix the minced beef with 2 garlic cloves, red pepper, salt, pepper and cajun; roll into medium balls.', ar: اخلط اللحمة المفرومة مع فصين توم والفلفل الأحمر والملح والفلفل والكاجون، وشكّلها كور متوسطة.}
+  - {en: 'Brown them in a sprayed pan with a garlic clove, salt, pepper, coriander and paprika.', ar: حمّرها في طاسة مرشوشة مع فص توم والملح والفلفل والكزبرة والبابريكا.}
+  - {en: 'Season the liver with 2 garlic cloves, salt, pepper, coriander and cumin; stir-fry with green chilli, lemon juice and vinegar.', ar: تبّل الكبدة بفصين توم والملح والفلفل والكزبرة والكمون، وبعدين شوّحها مع الفلفل الأخضر والليمون والخل.}
+  - {en: 'For the sauce, fry 2 garlic cloves with green chilli, add tomato juice, tomato paste and a little water; once thick, season and stir in the cooked pasta.', ar: 'للصلصة: حمّر فصين توم مع فلفل أخضر، ضيف عصير الطماطم والصلصة وشوية مية، ولما تتسبك تبّلها وبعدين ضيف المكرونة.'}
+  storage: {en: Keeps 2 days in the fridge in a closed box., ar: يقعد يومين في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/KgejJi7yUSk"
+  source: {book: Diet & Cheat Book 1, page: 11}
+- id: r_beef_foil_parcel
+  kind: meal
+  name: {en: Beef and vegetable foil parcel (wara2et lahma), ar: ورقة لحمة دايت}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 60
+  fridge_days: 3
+  batch: 2
+  ingredients:
+  - {food: beef_lean, grams: 145, essential: true, en: 200 g raw (about 145 g cooked), ar: 200 جم ني (حوالي 145 جم مطبوخ)}
+  - {food: potato, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: carrot, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: mushrooms, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: dill, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  - {food: worcestershire, grams: 17, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: smoked_paprika, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: 'Put the beef, potato, carrot, mushrooms, peppers and dill in a bowl.', ar: حط اللحمة والبطاطس والجزر والمشروم والفلفل والشبت في بولة.}
+  - {en: 'Add salt, pepper, cajun, garlic, Worcestershire and smoked paprika; mix well.', ar: ضيف الملح والفلفل والكاجون والتوم والورشستر والبابريكا المدخنة واخلط كويس.}
+  - {en: 'Wrap in baking paper, then in foil.', ar: لفّ الخليط في ورق زبدة وبعدين في ورق فويل.}
+  - {en: Bake for 1 hour at 200 °C., ar: اخبزه ساعة على 200 درجة., timer_sec: 3600}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/ERboAA6SVjQ"
+  source: {book: Diet & Cheat Book 1, page: 12}
+- id: r_okra_with_beef
+  kind: meal
+  name: {en: Okra with beef (tagine), ar: طاجن بامية باللحمة}
+  slots: [lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 40
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: cooking_spray, grams: 2, en: a quick spray, ar: رشة زيت}
+  - {food: beef_lean, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: onion, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: garlic, grams: 10, en: 2 cloves, ar: فصين}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 7, en: 1 tbsp at the end, ar: معلقة كبيرة في الآخر}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: smoked_paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: onion_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: okra, grams: 150, essential: true, en: about 150 g · your plan sets it, ar: حوالي 150 جم · حسب خطتك, base_amount: rafeqi}
+  - {food: tomato, grams: 120, en: about 120 g, ar: حوالي 120 جم}
+  - {food: tomato_paste, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: vinegar, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: Brown the beef with the onion and garlic in a sprayed pan., ar: شوّح اللحمة مع البصل والتوم في طاسة مرشوشة.}
+  - {en: Add salt and the spices and stir., ar: ضيف الملح والبهارات وقلّب.}
+  - {en: 'Add a cup of water, lower the heat and cover until the meat is tender.', ar: ضيف كوب مية، وطّي النار وغطّها لحد ما تتسوى اللحمة.}
+  - {en: 'Add the okra, tomato juice and tomato paste; cover for 10 minutes.', ar: ضيف البامية وعصير الطماطم والصلصة، وغطّها 10 دقايق., timer_sec: 600}
+  - {en: Stir in the vinegar and the spoon of coriander; move to a clay dish and bake 30 minutes., ar: ضيف الخل وملعقة الكزبرة، وانقلها لطاجن في الفرن نص ساعة., timer_sec: 1800}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/nY1m6x1dCdc"
+  source: {book: Diet & Cheat Book 1, page: 13}
+- id: r_diet_mahshi
+  kind: meal
+  name: {en: Diet stuffed vegetables (mahshi), ar: محشي دايت}
+  slots: [lunch, dinner, iftar]
+  prep_min: 30
+  cook_min: 40
+  fridge_days: 3
+  batch: 4
+  ingredients:
+  - {food: rice, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخ · حسب خطتك, base_amount: rafeqi}
+  - {food: onion, grams: 110, en: 1 onion, ar: بصلة}
+  - {food: coriander_leaves, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: parsley, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: dill, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: tomato, grams: 100, en: about 100 g, ar: حوالي 100 جم}
+  - {food: tomato_paste, grams: 32, en: 2 tbsp, ar: 2 معلقة كبيرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: meat_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: zucchini, grams: 250, essential: true, en: about 250 g, ar: حوالي 250 جم}
+  steps:
+  - {en: 'Mix the rice with the onion, chopped herbs, tomato juice, tomato paste and spices.', ar: اخلط الرز مع البصل والأعشاب المفرومة وعصير الطماطم والصلصة والبهارات.}
+  - {en: 'Stuff any vegetable (eggplant, zucchini, peppers) with the mix.', ar: احشي أي خضار (باذنجان، كوسة، فلفل) بالخليط.}
+  - {en: 'Arrange in a pot, add broth and cook until the rice is done.', ar: رصّها في حلة وضيف المرقة وسيبيها تستوي.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/5LREoYv4yPE"
+  source: {book: Diet & Cheat Book 1, page: 14}
+- id: r_fish_potato_tagine
+  kind: meal
+  name: {en: Tilapia and potato tagine, ar: طاجن سمك بالبطاطس}
+  slots: [lunch, dinner, iftar]
+  prep_min: 20
+  cook_min: 30
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: fish_fillet, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: garlic, grams: 10, en: 2 cloves, ar: فصين}
+  - {food: lemon, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: fish_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: hot_sauce, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: mustard, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: dill, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: potato, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: green_onion, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: yogurt_low_fat, grams: 30, en: 2 tbsp, ar: 2 معلقة كبيرة}
+  steps:
+  - {en: 'Marinate the fish with garlic, lemon juice, salt, spices, hot sauce, mustard and dill.', ar: تبّل السمك بالتوم والليمون والملح والبهارات والهوت صوص والمستردة والشبت، وسيبه في التتبيلة.}
+  - {en: Half-cook the 100 g potato slices in the air fryer., ar: اقلي شرائح البطاطس (100 جم) نص قلية في الإير فراير.}
+  - {en: 'Toss the potatoes with the vegetables, salt, pepper, paprika, fish spice and 2 spoons of yogurt.', ar: اخلط البطاطس مع الخضار والملح والفلفل والبابريكا وبهارات السمك وملعقتين زبادي.}
+  - {en: Lay the fish on top and bake for 30 minutes., ar: حط السمك فوقها واخبزها نص ساعة., timer_sec: 1800}
+  storage: {en: Best the same day; keeps 2 days in the fridge., ar: الأحسن يتاكل في نفس اليوم؛ يقعد يومين في التلاجة.}
+  reheating: {en: 'Reheat gently, covered, in the oven or microwave.', ar: سخّنه على هادي متغطي في الفرن أو المايكرويف.}
+  video_url: "https://www.youtube.com/shorts/1s_2gG1vg88"
+  source: {book: Diet & Cheat Book 1, page: 15}
+- id: r_egg_cottage_salad
+  kind: meal
+  name: {en: Egg and cottage cheese salad with mustard-yogurt dressing, ar: سلطة بيض وجبنة قريش بصوص المستردة}
+  slots: [breakfast, suhoor, dinner]
+  prep_min: 10
+  cook_min: 10
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: yogurt_low_fat, grams: 30, en: 2 tbsp, ar: 2 معلقة كبيرة}
+  - {food: lemon, grams: 30, en: juice of 1 lemon, ar: عصير ليمونة}
+  - {food: mustard, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: lettuce, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: cottage_cheese, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: egg, grams: 100, essential: true, en: 2 eggs · your plan sets it, ar: 2 بيض · حسب خطتك, base_amount: rafeqi}
+  steps:
+  - {en: 'Whisk the yogurt, lemon juice, mustard, salt and spices into a dressing.', ar: اخلط الزبادي والليمون والمستردة والملح والبهارات لعمل الصوص.}
+  - {en: 'Add lettuce, tomato and the cottage cheese to the eggs and pour on the dressing.', ar: حط الخس والطماطم والجبنة القريش على البيض، وضيف الصوص.}
+  storage: {en: 'Best made fresh; keeps 1 day in the fridge, dressing apart.', ar: الأحسن تتعمل طازة؛ تقعد يوم في التلاجة والصوص لوحده.}
+  reheating: {en: Eat cold., ar: تتاكل باردة.}
+  video_url: "https://www.youtube.com/shorts/exZEVKLczuE"
+  source: {book: Diet & Cheat Book 1, page: 16}
+- id: r_egg_white_mushroom_omelette
+  kind: meal
+  name: {en: Fluffy egg-white omelette with mushrooms and cheese, ar: أومليت بياض بالمشروم والجبنة}
+  slots: [breakfast, suhoor, dinner]
+  prep_min: 5
+  cook_min: 8
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: egg_white, grams: 132, essential: true, en: 4 egg whites · your plan sets it, ar: 4 بياض · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: mushrooms, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: light_cheese_slices, grams: 20, en: 1 slice, ar: شريحة}
+  steps:
+  - {en: Whisk the egg whites with salt and pepper until foamy., ar: اخفق بياض البيض مع الملح والفلفل لحد ما يبقى رغوة.}
+  - {en: Pour into a sprayed non-stick pan., ar: صبّه في طاسة تيفال مرشوشة بالزيت.}
+  - {en: Add the sautéed mushrooms and cheese slices., ar: ضيف المشروم المشوّح وشرائح الجبن.}
+  storage: {en: Best made fresh., ar: الأحسن يتعمل طازة.}
+  reheating: {en: Eat it straight from the pan., ar: كُله على طول من الطاسة.}
+  video_url: "https://www.youtube.com/shorts/exZEVKLczuE"
+  source: {book: Diet & Cheat Book 1, page: 16}
+- id: r_stuffed_pepper_egg_white
+  kind: meal
+  name: {en: 'Bell pepper stuffed with egg whites, turkey and mushrooms', ar: فلفل رومي محشي بياض ورومي ومشروم}
+  slots: [breakfast, suhoor, lunch, dinner]
+  prep_min: 10
+  cook_min: 30
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: egg_white, grams: 132, essential: true, en: 4 egg whites · your plan sets it, ar: 4 بياض · حسب خطتك, base_amount: rafeqi}
+  - {food: mustard, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: mushrooms, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: turkey_breast, grams: 50, en: about 50 g in all, ar: حوالي 50 جم في الكل}
+  - {food: green_onion, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bell_pepper, grams: 150, essential: true, en: 1 large pepper, ar: فلفلاية رومي كبيرة}
+  steps:
+  - {en: 'Mix the egg whites with mustard, mushrooms, diced turkey, green onion, salt and spices.', ar: اخلط بياض البيض مع المستردة والمشروم والرومي والبصل الأخضر والملح والبهارات.}
+  - {en: Line the bell pepper with a turkey slice and fill with the mix., ar: بطّن الفلفل الرومي بشريحة رومي واملأه بالخليط.}
+  - {en: Bake for 30 minutes., ar: اخبزه 30 دقيقة., timer_sec: 1800}
+  storage: {en: Keeps 2 days in the fridge., ar: يقعد يومين في التلاجة.}
+  reheating: {en: Warm in the oven or microwave., ar: دفّيه في الفرن أو المايكرويف.}
+  video_url: "https://www.youtube.com/shorts/exZEVKLczuE"
+  source: {book: Diet & Cheat Book 1, page: 16}
+- id: r_egg_cheese_sandwich
+  kind: meal
+  name: {en: 'Egg, cheese and turkey sandwich', ar: سندوتش بيض بالجبنة والرومي}
+  slots: [breakfast, suhoor]
+  prep_min: 5
+  cook_min: 5
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: bun, grams: 60, essential: true, en: 1 bun · your plan sets it, ar: رغيف · حسب خطتك, base_amount: rafeqi}
+  - {food: light_cheese, grams: 30, en: 30 g, ar: 30 جم}
+  - {food: egg, grams: 100, essential: true, en: 2 eggs · your plan sets it, ar: 2 بيض · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: turkey_breast, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  steps:
+  - {en: Beat the eggs with salt and pepper; stir in the 30 g cheese., ar: اخفق البيض بالملح والفلفل، وضيف 30 جم جبنة واخلط.}
+  - {en: Cook in a sprayed non-stick pan until fully set., ar: اطبخه في طاسة تيفال مرشوشة لحد ما يستوي خالص.}
+  - {en: 'Put the turkey in the bun, then the egg.', ar: حط الرومي في العيش وبعدين البيض.}
+  storage: {en: Best made fresh; the filling keeps 1 day in the fridge., ar: الأحسن يتعمل طازة؛ الحشو يقعد يوم في التلاجة.}
+  reheating: {en: Warm in a dry pan for a minute on each side., ar: دفّيه في طاسة ناشفة دقيقة على كل وش.}
+  video_url: "https://www.youtube.com/shorts/Gjf91g6rxsg"
+  source: {book: Diet & Cheat Book 1, page: 17}
+- id: r_oat_pasta_bolognese
+  kind: meal
+  name: {en: Oat pasta with minced-beef tomato sauce, ar: مكرونة شوفان باللحمة المفرومة والصلصة}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 25
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: oat_pasta, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مسلوقة · حسب خطتك, base_amount: rafeqi}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: beef_mince, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: onion_powder, grams: 1, en: a dash, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: worcestershire, grams: 3, en: a dash, ar: رشة}
+  - {food: tomato_paste, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: mushrooms, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 2 sprigs, ar: عودين}
+  - {food: balsamic, grams: 1, en: a drop, ar: نقطة}
+  - {food: sweetener, grams: 1, en: 1 sachet, ar: كيس}
+  steps:
+  - {en: Boil the oat pasta., ar: اسلق مكرونة الشوفان.}
+  - {en: 'In a sprayed pan, soften the onion, garlic and red pepper, then add the minced beef.', ar: في صينية مرشوشة شوّح البصل والتوم والفلفل الأحمر، وبعدين ضيف اللحم المفروم.}
+  - {en: 'Add the spices, Worcestershire, tomato paste, mushrooms, herbs, balsamic and sweetener; simmer until thick.', ar: ضيف البهارات والورشستر والصلصة والمشروم والأعشاب والخل البلسمي والسكر الدايت وسيبيها تتسبك.}
+  - {en: Toss with the pasta., ar: اخلطها مع المكرونة.}
+  storage: {en: 'Keeps 3 days in the fridge, covered.', ar: تقعد 3 أيام في التلاجة متغطية.}
+  reheating: {en: 'Reheat with a spoon of water, covered.', ar: سخّنها بمعلقة مية وهي متغطية.}
+  video_url: "https://www.youtube.com/watch?v=m6yx-d_ylVQ"
+  source: {book: Diet & Cheat Book 1, page: 18}
+- id: r_oat_pasta_white_sauce
+  kind: meal
+  name: {en: Oat pasta in cauliflower white sauce with mushrooms, ar: مكرونة شوفان وايت صوص بالقرنبيط والمشروم}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 25
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: oat_pasta, grams: 125, essential: true, en: 50 g dry (about 125 g cooked), ar: 50 جم ناشفة (حوالي 125 جم مسلوقة)}
+  - {food: mushrooms, grams: 100, en: about 100 g, ar: حوالي 100 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: cauliflower, grams: 100, essential: true, en: about 100 g, ar: حوالي 100 جم}
+  - {food: almond_milk, grams: 50, en: 50 ml, ar: 50 مل}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Boil 50 g oat pasta., ar: اسلق 50 جم مكرونة شوفان.}
+  - {en: Sauté half the mushrooms on their own and the other half with the onion., ar: شوّح نص المشروم وحده، والنص التاني مع البصل.}
+  - {en: 'Add the boiled cauliflower and some hot water to the onion-mushroom pan, blend smooth, then stir in 50 ml almond milk.', ar: ضيف للمشروم والبصل القرنبيط المسلوق ومية سخنة، واضربهم بالهاند بلندر، وبعدين ضيف 50 مل لبن لوز.}
+  - {en: 'Combine the sauce with the pasta and mushrooms; season with salt, coriander and Italian seasoning.', ar: اخلط الصوص مع المكرونة والمشروم، وتبّل بالملح والكزبرة والتوابل الإيطالية.}
+  storage: {en: 'Keeps 2 days in the fridge, covered.', ar: تقعد يومين في التلاجة متغطية.}
+  reheating: {en: 'Reheat with a spoon of water, covered.', ar: سخّنها بمعلقة مية وهي متغطية.}
+  video_url: "https://www.youtube.com/shorts/8s3sNjGZk6U"
+  source: {book: Diet & Cheat Book 1, page: 19}
+- id: r_stuffed_pigeon
+  kind: meal
+  name: {en: Diet stuffed pigeon with spiced rice, ar: حمام محشي دايت}
+  slots: [lunch, dinner, iftar]
+  prep_min: 25
+  cook_min: 60
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 60, en: about 60 g in all, ar: حوالي 60 جم في الكل}
+  - {food: rice, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخ · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cardamom, grams: 2, en: about 2 g in all, ar: حوالي 2 جم في الكل}
+  - {food: mastic, grams: 0.2, en: 2 cloves, ar: فصين}
+  - {food: pigeon, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: bay_leaf, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: 'Soften the onion in a sprayed pan; add the rice, salt, pepper, seven-spice, cardamom and mastic and stir until the rice turns pale gold.', ar: شوّح البصل في طاسة مرشوشة، وبعدين ضيف الرز والملح والفلفل والسبع بهارات والحبهان والمستكة وقلّب لحد ما يصفرّ.}
+  - {en: Add hot water and cook until done., ar: ضيف مية سخنة وسيبه لحد ما يستوي.}
+  - {en: 'Stuff the pigeon with the rice, close it, and simmer in water with onion, bay leaves and cardamom.', ar: احشي الحمام بالرز واقفله، واسلقه في مية مع بصل وورق لورا وحبهان.}
+  - {en: Brown in the oven or air fryer., ar: حمّره في الفرن أو الإير فراير.}
+  storage: {en: Keeps 2 days in the fridge in a closed box., ar: يقعد يومين في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/Pziagyyyfc0"
+  source: {book: Diet & Cheat Book 1, page: 20}
+- id: r_diet_sambousek
+  kind: meal
+  name: {en: 'Diet sambousek (chicken or beef, air-fried)', ar: سمبوسك دايت}
+  slots: [snack, lunch, dinner, iftar]
+  prep_min: 15
+  cook_min: 12
+  fridge_days: 2
+  batch: 2
+  ingredients:
+  - {food: cooking_spray, grams: 2, en: a quick spray, ar: رشة زيت}
+  - {food: chicken_breast, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: tortilla, grams: 45, essential: true, en: 1 tortilla · your plan sets it, ar: رغيف تورتيلا · حسب خطتك, base_amount: rafeqi}
+  - {food: light_cheese_slices, grams: 20, en: about 20 g, ar: حوالي 20 جم}
+  steps:
+  - {en: 'Stir-fry the chicken in a sprayed pan with salt and spices for 2 minutes, then add the bell peppers.', ar: شوّح الفراخ في طاسة مرشوشة مع الملح والبهارات دقيقتين، وبعدين ضيف الفلفل الألوان., timer_sec: 120}
+  - {en: Fold the tortilla into sambousek shapes and fill with the chicken and cheddar (or beef)., ar: لفّ التورتيلا على شكل سمبوسة واحشيها بالفراخ والجبنة الشيدر (أو اللحمة).}
+  - {en: Spray and air-fry for 10 minutes., ar: رشّها بالزيت وحطها في الإير فراير 10 دقايق., timer_sec: 600}
+  storage: {en: Best made fresh; the filling keeps 2 days in the fridge., ar: الأحسن يتعمل طازة؛ الحشو يقعد يومين في التلاجة.}
+  reheating: {en: Warm in a dry pan for a minute on each side., ar: دفّيه في طاسة ناشفة دقيقة على كل وش.}
+  video_url: "https://www.youtube.com/shorts/f4xapu0o10I"
+  source: {book: Diet & Cheat Book 1, page: 21}
+- id: r_protein_pancake
+  kind: meal
+  name: {en: Protein oat pancakes, ar: بان كيك بروتين بالشوفان}
+  slots: [breakfast, suhoor, snack]
+  prep_min: 5
+  cook_min: 10
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: oat_flour, grams: 50, essential: true, en: 50 g, ar: 50 جم}
+  - {food: baking_powder, grams: 4, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: baking_soda, grams: 5, en: 1 tsp, ar: معلقة صغيرة}
+  - {food: whey_protein, grams: 30, essential: true, en: 1 scoop, ar: سكوب}
+  - {food: espresso, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: skim_milk, grams: 120, en: ½ cup, ar: نص كوباية}
+  - {food: sweetener, grams: 3, en: 3 sachets, ar: 3 أكياس}
+  - {food: egg, grams: 100, essential: true, en: 2 eggs, ar: 2 بيض}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: strawberries, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: coconut, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  steps:
+  - {en: Mix all the ingredients in a large bowl., ar: اخلط كل المكونات في بولة كبير.}
+  - {en: Pour rounds into a sprayed non-stick pan and flip once., ar: صبّ الخليط دوائر في طاسة تيفال مرشوشة، واقلبها.}
+  - {en: Serve with strawberries and coconut., ar: قدّمها مع الفراولة وجوز الهند.}
+  storage: {en: Best made fresh; keeps 1 day in the fridge., ar: الأحسن يتعمل طازة؛ يقعد يوم في التلاجة.}
+  reheating: {en: Warm in a dry pan., ar: دفّيه في طاسة ناشفة.}
+  video_url: "https://www.youtube.com/shorts/VbNWdnu2dDI"
+  source: {book: Diet & Cheat Book 1, page: 22}
+- id: r_chocolate_pancake
+  kind: meal
+  name: {en: Mocha oat pancake with chocolate peanut butter, ar: بان كيك شوفان بالقهوة وزبدة الفول السوداني بالشوكولاتة}
+  slots: [breakfast, suhoor, snack]
+  prep_min: 5
+  cook_min: 10
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: egg, grams: 100, essential: true, en: 2 eggs · your plan sets it, ar: 2 بيض · حسب خطتك, base_amount: rafeqi}
+  - {food: oats, grams: 40, essential: true, en: about 40 g · your plan sets it, ar: حوالي 40 جم · حسب خطتك, base_amount: rafeqi}
+  - {food: cinnamon, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: instant_coffee, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: sweetener, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: baking_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: skim_milk, grams: 50, en: 50 ml, ar: 50 مل}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: chocolate_peanut_butter, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  steps:
+  - {en: Blend everything together., ar: اضرب كل المكونات في الخلاط.}
+  - {en: Cook in a sprayed non-stick pan., ar: اطبخها في طاسة تيفال مرشوشة.}
+  - {en: Serve with a spoon of chocolate peanut butter., ar: قدّمها مع ملعقة زبدة فول سوداني بالشيكولاتة.}
+  storage: {en: Best made fresh; keeps 1 day in the fridge., ar: الأحسن يتعمل طازة؛ يقعد يوم في التلاجة.}
+  reheating: {en: Warm in a dry pan., ar: دفّيه في طاسة ناشفة.}
+  video_url: "https://www.youtube.com/shorts/rk1V_nm_R04"
+  source: {book: Diet & Cheat Book 1, page: 23}
+- id: r_diet_brownies
+  kind: treat
+  name: {en: Diet brownies, ar: براونيز دايت}
+  slots: [snack]
+  prep_min: 10
+  cook_min: 25
+  fridge_days: 4
+  batch: 4
+  ingredients:
+  - {food: egg, grams: 50, essential: true, en: 4 eggs, ar: 4 بيض}
+  - {food: greek_yogurt, grams: 12.5, en: 50 g, ar: 50 جم}
+  - {food: sweetener, grams: 1, en: 4 sachets, ar: 4 أكياس}
+  - {food: cocoa, grams: 5, essential: true, en: 20 g, ar: 20 جم}
+  - {food: vanilla, grams: 1, en: 1 tsp for the tray, ar: معلقة صغيرة للصينية}
+  - {food: baking_powder, grams: 0.5, en: ½ spoon, ar: نص معلقة}
+  - {food: oats, grams: 8.75, essential: true, en: 35 g, ar: 35 جم}
+  - {food: whey_protein, grams: 5, en: 20 g, ar: 20 جم}
+  - {food: vegetable_oil, grams: 1.25, en: 1 tsp for the tray (¼ per piece), ar: معلقة صغيرة للصينية (ربعها للحتة)}
+  steps:
+  - {en: 'Mix everything, add the oil and mix again.', ar: اخلط كل المكونات وبعدين ضيف الزيت واخلط.}
+  - {en: Pour into a baking dish., ar: حط الخليط في قالب.}
+  - {en: Bake 20–25 minutes at 170 °C., ar: اخبزه 20 لـ 25 دقيقة على 170 درجة., timer_sec: 1380}
+  storage: {en: Keeps 4 days in a closed box in the fridge., ar: يقعد 4 أيام في علبة مقفولة في التلاجة.}
+  reheating: {en: Eat at room temperature or warm for a few seconds., ar: كُله في درجة حرارة الأوضة أو دفّيه ثواني.}
+  video_url: "https://www.youtube.com/shorts/HzKh8Z22PE0"
+  source: {book: Diet & Cheat Book 1, page: 24}
+- id: r_oat_biscuits
+  kind: treat
+  name: {en: Oat biscuits, ar: بسكويت الشوفان}
+  slots: [snack]
+  prep_min: 15
+  cook_min: 20
+  fridge_days: 5
+  batch: 1
+  ingredients:
+  - {food: oats, grams: 50, essential: true, en: 50 g, ar: 50 جم}
+  - {food: baking_soda, grams: 1.25, en: ¼ tsp, ar: ربع معلقة صغيرة}
+  - {food: cinnamon, grams: 0.7, en: ¼ tsp, ar: ربع معلقة صغيرة}
+  - {food: sweetener, grams: 3, en: 3 sachets, ar: 3 أكياس}
+  - {food: skim_milk, grams: 30, en: 30 ml, ar: 30 مل}
+  steps:
+  - {en: Mix everything in a bowl and leave for 15 minutes., ar: اخلط الكل في بولة وسيبه 15 دقيقة., timer_sec: 900}
+  - {en: Shape into rounds on baking paper., ar: شكّله دوائر على ورق زبدة.}
+  - {en: Bake for 20 minutes., ar: اخبزه 20 دقيقة., timer_sec: 1200}
+  storage: {en: Keeps 5 days in a closed jar., ar: يقعد 5 أيام في برطمان مقفول.}
+  reheating: {en: Eat as it is., ar: يتاكل زي ما هو.}
+  video_url: "https://www.youtube.com/shorts/TngM93Qyrrw"
+  source: {book: Diet & Cheat Book 1, page: 25}
+- id: r_diet_cheesecake
+  kind: treat
+  name: {en: Baked yogurt cheesecake with strawberries, ar: تشيز كيك زبادي بالفراولة}
+  slots: [snack]
+  prep_min: 10
+  cook_min: 55
+  fridge_days: 3
+  batch: 1
+  ingredients:
+  - {food: greek_yogurt, grams: 170, essential: true, en: 1 tub, ar: علبة كبيرة}
+  - {food: egg_white, grams: 66, en: 2 egg whites, ar: 2 بياض}
+  - {food: lemon_zest, grams: 2, en: about 2 g, ar: حوالي 2 جم}
+  - {food: lemon, grams: 15, en: juice of ½ lemon, ar: عصير نص ليمونة}
+  - {food: vanilla, grams: 13, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: sweetener, grams: 3, en: 3 sachets, ar: 3 أكياس}
+  - {food: strawberries, grams: 100, en: 100 g, ar: 100 جم}
+  steps:
+  - {en: 'Whisk the yogurt, egg whites, lemon zest and juice, vanilla and sweetener.', ar: اخلط الزبادي وبياض البيض وبشر الليمون وعصيره والفانيليا والسكر الدايت.}
+  - {en: Fold in the strawberries and pour into a dish., ar: ضيف الفراولة واخلط، وصبّه في صينية.}
+  - {en: Bake at 180 °C for 55 minutes., ar: اخبزه على 180 درجة لمدة 55 دقيقة., timer_sec: 3300}
+  - {en: Optionally top with a strawberry sauce sweetened with sweetener., ar: ممكن تضيف صوص فراولة محلّى بسكر دايت.}
+  storage: {en: 'Keeps 3 days in the fridge, covered.', ar: يقعد 3 أيام في التلاجة متغطي.}
+  reheating: {en: Serve cold., ar: يتقدّم بارد.}
+  video_url: "https://www.youtube.com/shorts/bMF1-T7qRs4"
+  source: {book: Diet & Cheat Book 1, page: 26}
+- id: r_strawberry_milkshake
+  kind: treat
+  name: {en: Strawberry cottage-cheese milkshake, ar: ميلك شيك فراولة بالجبنة القريش}
+  slots: [snack]
+  prep_min: 5
+  cook_min: 0
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: strawberries, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: cottage_cheese, grams: 50, essential: true, en: 1 piece, ar: حتة}
+  - {food: sweetener, grams: 4, en: 3 to 5 sachets, ar: من 3 لـ 5 أكياس}
+  steps:
+  - {en: 'Blend everything, adding water as needed.', ar: اضرب كل المكونات في الخلاط، وضيف مية حسب الحاجة.}
+  storage: {en: Best made fresh., ar: الأحسن يتعمل طازة.}
+  reheating: {en: Drink cold., ar: يتشرب ساقع.}
+  video_url: "https://www.youtube.com/shorts/XQbGHSlQ2YU"
+  source: {book: Diet & Cheat Book 1, page: 27}
+- id: r_cupcake
+  kind: treat
+  name: {en: Oat protein cupcakes with dark chocolate centre, ar: كب كيك شوفان بقلب شوكولاتة دارك}
+  slots: [snack]
+  prep_min: 10
+  cook_min: 30
+  fridge_days: 3
+  batch: 1
+  ingredients:
+  - {food: oat_flour, grams: 40, essential: true, en: about 40 g, ar: حوالي 40 جم}
+  - {food: greek_yogurt, grams: 50, en: 50 g, ar: 50 جم}
+  - {food: egg, grams: 100, essential: true, en: 2 eggs, ar: 2 بيض}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: baking_soda, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: baking_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: whey_protein, grams: 30, en: 1 scoop (or cocoa), ar: سكوب (أو كاكاو خام)}
+  - {food: skim_milk, grams: 50, en: 50 ml, ar: 50 مل}
+  - {food: sweetener, grams: 2, en: 2 sachets, ar: 2 كيس}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: dark_chocolate, grams: 15, en: 3 squares (1 per cupcake), ar: 3 مربعات (واحد في كل كب)}
+  steps:
+  - {en: Mix everything in a bowl with 2 sachets of sweetener., ar: اخلط الكل في بولة وضيف 2 كيس سكر دايت.}
+  - {en: Spray the cupcake moulds and fill with batter., ar: رش قوالب الكب كيك بالزيت واملأها بالخليط.}
+  - {en: Press a square of dark chocolate into each cup., ar: حط مكعب شيكولاتة دارك في كل كب.}
+  - {en: Bake at 200 °C for 30 minutes., ar: اخبزها على 200 درجة لمدة 30 دقيقة., timer_sec: 1800}
+  storage: {en: Keeps 3 days in a closed box in the fridge., ar: يقعد 3 أيام في علبة مقفولة في التلاجة.}
+  reheating: {en: Eat at room temperature or warm for a few seconds., ar: كُله في درجة حرارة الأوضة أو دفّيه ثواني.}
+  video_url: "https://www.youtube.com/shorts/IJns9CfjPBo"
+  source: {book: Diet & Cheat Book 1, page: 28}
+- id: r_qatayef
+  kind: treat
+  name: {en: Oat qatayef, ar: قطايف شوفان}
+  slots: [snack, iftar]
+  prep_min: 15
+  cook_min: 10
+  fridge_days: 2
+  batch: 1
+  ingredients:
+  - {food: egg, grams: 100, essential: true, en: 2 eggs, ar: 2 بيض}
+  - {food: sweetener, grams: 2, en: 2 sachets, ar: 2 كيس}
+  - {food: vanilla, grams: 5, en: 1 sachet, ar: كيس}
+  - {food: oat_flour, grams: 45, essential: true, en: ½ cup, ar: نص كوباية}
+  - {food: baking_powder, grams: 2, en: ½ spoon, ar: نص معلقة}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: dates, grams: 20, en: about 20 g dates (or 10 g nuts), ar: حوالي 20 جم بلح (أو 10 جم مكسرات)}
+  steps:
+  - {en: Mix the ingredients well with water and rest for 15 minutes., ar: اخلط المكونات كويس بالمية وسيبيها 15 دقيقة., timer_sec: 900}
+  - {en: Pour small rounds into a sprayed non-stick pan over medium heat., ar: صبّ دوائر صغيرة في طاسة تيفال مرشوشة على نار متوسطة.}
+  - {en: Fill with dates or nuts., ar: احشيها بالتمر أو المكسرات.}
+  storage: {en: Keeps 2 days in a closed box in the fridge., ar: يقعد يومين في علبة مقفولة في التلاجة.}
+  reheating: {en: Eat at room temperature or warm for a few seconds., ar: كُله في درجة حرارة الأوضة أو دفّيه ثواني.}
+  video_url: "https://www.youtube.com/shorts/p_igYLhll18"
+  source: {book: Diet & Cheat Book 1, page: 29}
+- id: r_tiramisu
+  kind: treat
+  name: {en: Oat tiramisu, ar: تيراميسو شوفان}
+  slots: [snack, suhoor]
+  prep_min: 10
+  cook_min: 1
+  fridge_days: 2
+  batch: 1
+  ingredients:
+  - {food: oats, grams: 75, essential: true, en: 75 g, ar: 75 جم}
+  - {food: sweetener, grams: 6, en: 3 + 3 sachets, ar: 3 + 3 أكياس}
+  - {food: skim_milk, grams: 150, en: 150 g, ar: 150 جم}
+  - {food: instant_coffee, grams: 2, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: greek_yogurt, grams: 170, essential: true, en: 1 tub, ar: علبة}
+  - {food: vanilla, grams: 4, en: 1 tsp, ar: معلقة صغيرة}
+  steps:
+  - {en: 'Mix the oats with 3 sachets of sweetener, the milk and coffee; microwave for 1 minute.', ar: اخلط الشوفان مع 3 أكياس سكر دايت واللبن والقهوة، وحطه في المايكرويف دقيقة., timer_sec: 60}
+  - {en: Stir the yogurt with vanilla and 3 sachets of sweetener and spread over the oats., ar: اخلط الزبادي مع الفانيليا و3 أكياس سكر دايت وحطه فوق الشوفان.}
+  - {en: Chill until set., ar: سيبه في التلاجة لحد ما يتماسك.}
+  storage: {en: 'Keeps 2 days in the fridge, covered.', ar: يقعد يومين في التلاجة متغطي.}
+  reheating: {en: Serve cold., ar: يتقدّم بارد.}
+  video_url: "https://www.youtube.com/shorts/4SZ3r0TJuIM"
+  source: {book: Diet & Cheat Book 1, page: 30}
+- id: r_vine_leaves
+  kind: meal
+  name: {en: Stuffed vine leaves, ar: ورق عنب}
+  slots: [lunch, dinner, iftar]
+  prep_min: 45
+  cook_min: 45
+  fridge_days: 3
+  batch: 4
+  ingredients:
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: tomato, grams: 160, en: about 160 g in all, ar: حوالي 160 جم في الكل}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: rice, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخ · حسب خطتك, base_amount: rafeqi}
+  - {food: parsley, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: vine_leaves, grams: 60, essential: true, en: about 60 g, ar: حوالي 60 جم}
+  - {food: cardamom, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bay_leaf, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: carrot, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  steps:
+  - {en: 'Soften the onion in a hot pan with no oil, adding a little water, until golden.', ar: في طاسة سخنة بدون زيت شوّح البصل على نار متوسطة مع شوية مية لحد ما يدبل.}
+  - {en: Add tomato juice and cook until thick; season with salt and spices., ar: ضيف عصير الطماطم وسيبه لحد ما يتسبك، وبعدين الملح والبهارات.}
+  - {en: Turn off the heat and stir in the rice and herbs., ar: اطفي النار وضيف الرز والخضرة وقلّب.}
+  - {en: 'For the cooking broth, boil water with the same spices plus cardamom, bay leaves, onion, tomato and carrot.', ar: 'للشوربة: اغلي المية مع نفس البهارات والحبهان وورق اللورا والبصل والطماطم والجزر.'}
+  - {en: 'Roll the vine leaves, pack them in a pot, pour on the broth and cook until done.', ar: لفّ ورق العنب ورصّه، وضيف الشوربة وسيبه على النار لحد ما يستوي.}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/B78PGCVKQCo"
+  source: {book: Diet & Cheat Book 1, page: 31}
+- id: r_oven_fries
+  kind: meal
+  name: {en: Oven fries / potato chips, ar: بطاطس في الفرن}
+  slots: [lunch, dinner, snack, iftar]
+  prep_min: 10
+  cook_min: 30
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: potato, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Cut the potato into fries or thin chips., ar: قطّع البطاطس صوابع أو شرائح رفيعة.}
+  - {en: 'Spray, season with salt and the spices, and toss.', ar: رشّها بالزيت وتبّلها بالملح والبهارات وقلّبها.}
+  - {en: Bake 20–30 minutes., ar: اخبزها 20 لـ 30 دقيقة., timer_sec: 1500}
+  storage: {en: Best eaten hot from the oven., ar: الأحسن تتاكل سخنة من الفرن.}
+  reheating: {en: Re-crisp in the oven or air fryer for 5 minutes., ar: رجّعها مقرمشة في الفرن أو الإير فراير 5 دقايق.}
+  video_url: "https://www.youtube.com/shorts/rXT41d8nmP4"
+  source: {book: Diet & Cheat Book 1, page: 32}
+- id: r_potato_spinach_egg_pan
+  kind: meal
+  name: {en: 'Potato, spinach and egg pan', ar: طاسة بطاطس وسبانخ وبيض}
+  slots: [breakfast, suhoor, dinner]
+  prep_min: 5
+  cook_min: 15
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: potato, grams: 50, essential: true, en: 50 g, ar: 50 جم}
+  - {food: spinach, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: dill, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cajun, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: egg, grams: 50, essential: true, en: 1 whole egg, ar: بيضة كاملة}
+  - {food: egg_white, grams: 33, en: 1 egg white, ar: بياض بيضة}
+  steps:
+  - {en: Put 50 g potato in a sprayed pan., ar: حط 50 جم بطاطس في طاسة مرشوشة بالزيت.}
+  - {en: Add the spinach and dill and stir., ar: ضيف السبانخ والشبت وقلّب.}
+  - {en: 'Season with salt, pepper, cajun and herbs.', ar: تبّل بالملح والفلفل والكاجون والأعشاب.}
+  - {en: Add one whole egg and one egg white and cook until set., ar: ضيف بيضة كاملة وبياض بيضة وسيبيها لحد ما تستوي.}
+  storage: {en: Best made fresh., ar: الأحسن يتعمل طازة.}
+  reheating: {en: Eat it straight from the pan., ar: كُله على طول من الطاسة.}
+  video_url: "https://www.youtube.com/shorts/rXT41d8nmP4"
+  source: {book: Diet & Cheat Book 1, page: 32}
+- id: r_sauteed_vegetables
+  kind: meal
+  name: {en: Oven-roasted mixed vegetables, ar: خضار سوتيه في الفرن}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 30
+  fridge_days: 3
+  batch: 2
+  ingredients:
+  - {food: green_beans, grams: 100, essential: true, en: about 100 g · your plan sets it, ar: حوالي 100 جم · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: broccoli, grams: 100, en: about 100 g · your plan sets it, ar: حوالي 100 جم · حسب خطتك, base_amount: rafeqi, essential: true}
+  steps:
+  - {en: Season the vegetables with salt and spices and spray with oil., ar: تبّل الخضار بالملح والبهارات ورشّها بالزيت.}
+  - {en: Cover with baking paper and foil; bake 15 minutes., ar: غطّها بورق زبدة وفويل واخبزها 15 دقيقة., timer_sec: 900}
+  - {en: Uncover and bake 15 minutes more., ar: ارفع الغطاء وسيبيها 15 دقيقة كمان., timer_sec: 900}
+  storage: {en: Keeps 3 days in the fridge., ar: يقعد 3 أيام في التلاجة.}
+  reheating: {en: Reheat in a pan or the microwave., ar: سخّنه في الطاسة أو المايكرويف.}
+  video_url: "https://www.youtube.com/shorts/AbXS1XB5OM0"
+  source: {book: Diet & Cheat Book 1, page: 33}
+- id: r_yellow_basmati_rice
+  kind: meal
+  name: {en: Yellow basmati rice, ar: رز بسمتي أصفر}
+  slots: [lunch, dinner, iftar]
+  prep_min: 2
+  cook_min: 20
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: rice, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخ · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: turmeric, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: curry_powder, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Put the rice in a pot and add hot water to just above the rice., ar: حط الرز في حلة وضيف مية سخنة يغطيه بشوية.}
+  - {en: 'Add salt, saffron spice or turmeric, and curry powder.', ar: ضيف الملح والزعفران أو الكركم والكاري.}
+  - {en: 'Cover; once the water is absorbed, lower the heat and leave until done.', ar: غطّه، ولما يتشرب المية وطّي النار وسيبه لحد ما يستوي.}
+  storage: {en: Keeps 3 days in the fridge; cool it quickly., ar: يقعد 3 أيام في التلاجة؛ برّده بسرعة.}
+  reheating: {en: Microwave covered with a spoon of water until steaming., ar: سخّنه في المايكرويف متغطي بمعلقة مية لحد ما يطلع بخار.}
+  video_url: "https://www.youtube.com/shorts/_ZCPbhmSUNs"
+  source: {book: Diet & Cheat Book 1, page: 34}
+- id: r_biryani_rice
+  kind: meal
+  name: {en: Biryani rice, ar: رز برياني}
+  slots: [lunch, dinner, iftar]
+  prep_min: 10
+  cook_min: 25
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: garlic, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: ginger, grams: 3, en: about 3 g, ar: حوالي 3 جم}
+  - {food: coriander_leaves, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: mint, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: yogurt_low_fat, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: biryani_spice, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: rice, grams: 150, essential: true, en: about 150 g cooked · your plan sets it, ar: حوالي 150 جم مطبوخ · حسب خطتك, base_amount: rafeqi}
+  steps:
+  - {en: Brown the onion in a sprayed pot., ar: حمّر البصل في حلة مرشوشة.}
+  - {en: 'Add tomato, garlic, ginger, coriander, mint, yogurt, salt and biryani spice; stir 2 minutes.', ar: ضيف الطماطم والتوم والجنزبيل والكزبرة والنعناع والزبادي والملح وبهارات البرياني، وقلّب دقيقتين., timer_sec: 120}
+  - {en: Add the rice and hot water to just above the rice., ar: ضيف الرز ومية سخنة يغطيه بشوية.}
+  - {en: 'Cover; when the water is absorbed, lower the heat until done.', ar: غطّه، ولما يتشرب المية وطّي النار لحد ما يستوي.}
+  storage: {en: Keeps 3 days in the fridge; cool it quickly., ar: يقعد 3 أيام في التلاجة؛ برّده بسرعة.}
+  reheating: {en: Microwave covered with a spoon of water until steaming., ar: سخّنه في المايكرويف متغطي بمعلقة مية لحد ما يطلع بخار.}
+  video_url: "https://www.youtube.com/shorts/_ZCPbhmSUNs"
+  source: {book: Diet & Cheat Book 1, page: 34}
+- id: r_oat_lasagna
+  kind: meal
+  name: {en: Oat lasagna with minced beef, ar: لازانيا شوفان باللحمة المفرومة}
+  slots: [lunch, dinner, iftar]
+  prep_min: 20
+  cook_min: 30
+  fridge_days: 3
+  batch: 4
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: beef_mince, grams: 120, essential: true, en: about 120 g cooked · your plan sets it, ar: حوالي 120 جم مطبوخة · حسب خطتك, base_amount: rafeqi}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cinnamon, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: bay_leaf, grams: 0.4, en: 2 leaves, ar: ورقتين}
+  - {food: tomato, grams: 100, en: about 100 g, ar: حوالي 100 جم}
+  - {food: oat_pasta, grams: 120, essential: true, en: about 120 g cooked sheets · your plan sets it, ar: حوالي 120 جم مسلوقة · حسب خطتك, base_amount: rafeqi}
+  - {food: light_cheese_slices, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  steps:
+  - {en: 'Soften the onion in a sprayed pan, then cook the minced beef through.', ar: شوّح البصل في طاسة مرشوشة، وبعدين ضيف اللحمة المفرومة لحد ما تستوي.}
+  - {en: 'Add salt, the spices, 2 bay leaves and tomato juice; simmer until thick.', ar: ضيف الملح والبهارات وورقتين لورا وعصير الطماطم، وسيبيها لحد ما تتسبك.}
+  - {en: 'In a dish, layer a little sauce, boiled oat lasagna sheets and meat; repeat.', ar: 'في صينية: طبقة صوص، وبعدين لازانيا شوفان مسلوقة، وبعدين لحمة، وكرّر.'}
+  - {en: 'Top with the cheese, cover with baking paper and foil, and bake 30 minutes.', ar: حط الجبنة على الطبقة الأخيرة، وغطّها بورق زبدة وفويل، واخبزها نص ساعة., timer_sec: 1800}
+  storage: {en: Keeps 3 days in the fridge in a closed box., ar: يقعد 3 أيام في التلاجة في علبة مقفولة.}
+  reheating: {en: 'Reheat on the stove or in the microwave, covered, with a spoon of water.', ar: سخّنه على النار أو في المايكرويف متغطي بمعلقة مية.}
+  video_url: "https://www.youtube.com/shorts/--qy9bqh0GQ"
+  source: {book: Diet & Cheat Book 1, page: 35}
+- id: r_tuna_salad
+  kind: meal
+  name: {en: Tuna salad with grilled eggplant, ar: سلطة تونة بالباذنجان المشوي}
+  slots: [lunch, dinner, suhoor]
+  prep_min: 10
+  cook_min: 0
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: lettuce, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  - {food: eggplant, grams: 80, en: about 80 g, ar: حوالي 80 جم}
+  - {food: balsamic, grams: 16, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: lemon, grams: 5, en: a squeeze, ar: عصرة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: tuna, grams: 120, essential: true, en: 1 tub, ar: علبة}
+  steps:
+  - {en: Put everything in a bowl and mix well., ar: حط كل المكونات في بولة واخلطها كويس.}
+  storage: {en: 'Best made fresh; keeps 1 day in the fridge, dressing apart.', ar: الأحسن تتعمل طازة؛ تقعد يوم في التلاجة والصوص لوحده.}
+  reheating: {en: Eat cold., ar: تتاكل باردة.}
+  video_url: "https://www.youtube.com/shorts/ohus5IK3iEg"
+  source: {book: Diet & Cheat Book 1, page: 36}
+- id: r_cottage_cheese_salad
+  kind: meal
+  name: {en: Cottage cheese salad with mint and nigella, ar: سلطة جبنة قريش بالنعناع وحبة البركة}
+  slots: [breakfast, suhoor, dinner]
+  prep_min: 10
+  cook_min: 0
+  fridge_days: 1
+  batch: 1
+  ingredients:
+  - {food: green_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: cucumber, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: mint, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: lemon, grams: 5, en: a squeeze, ar: عصرة}
+  - {food: hot_sauce, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: sun_dried_tomatoes, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
+  - {food: cottage_cheese, grams: 150, essential: true, en: 150 g, ar: 150 جم}
+  - {food: nigella, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: 'Mix the vegetables and mint with the lemon juice, hot sauce, sun-dried tomatoes and 150 g cottage cheese.', ar: اخلط الخضار والنعناع مع الليمون والهوت صوص والطماطم المجففة و150 جم جبنة قريش.}
+  - {en: Sprinkle with nigella seeds., ar: رشّ حبة البركة على الوش.}
+  storage: {en: 'Best made fresh; keeps 1 day in the fridge, dressing apart.', ar: الأحسن تتعمل طازة؛ تقعد يوم في التلاجة والصوص لوحده.}
+  reheating: {en: Eat cold., ar: تتاكل باردة.}
+  video_url: "https://www.youtube.com/shorts/ohus5IK3iEg"
+  source: {book: Diet & Cheat Book 1, page: 36}
+- id: r_oat_soup
+  kind: meal
+  name: {en: Oat and vegetable soup, ar: شوربة شوفان بالخضار}
+  slots: [dinner, iftar, suhoor]
+  prep_min: 10
+  cook_min: 20
+  fridge_days: 3
+  batch: 2
+  ingredients:
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: celery, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: carrot, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  - {food: zucchini, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: oats, grams: 35, essential: true, en: 35 g, ar: 35 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: meat_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: onion_powder, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Soften the onion in a sprayed pot., ar: شوّح البصل في حلة مرشوشة.}
+  - {en: 'Add the grated celery, carrot and zucchini and the tomato.', ar: ضيف الكرفس والجزر والكوسة المبشورة والطماطم.}
+  - {en: 'Add 35 g oats, 2 cups of water, salt and the spices.', ar: ضيف 35 جم شوفان وكوبين مية والملح والبهارات.}
+  - {en: Bring to the boil and cook until soft., ar: سيبيها لحد ما تغلي وتستوي.}
+  storage: {en: 'Keeps 3 days in the fridge; it thickens, so add water when reheating.', ar: تقعد 3 أيام في التلاجة؛ بتتقل، فضيف مية وأنت بتسخنها.}
+  reheating: {en: 'Reheat on the stove, stirring.', ar: سخّنها على النار وقلّب.}
+  video_url: "https://www.youtube.com/shorts/ulWPgMrPrnA"
+  source: {book: Diet & Cheat Book 1, page: 37}
+- id: r_molokhia
+  kind: meal
+  name: {en: Molokhia, ar: ملوخية}
+  slots: [lunch, dinner, iftar]
+  prep_min: 5
+  cook_min: 25
+  fridge_days: 3
+  batch: 2
+  ingredients:
+  - {food: onion, grams: 70, en: 1 small onion (for the broth), ar: بصلة صغيرة (للشوربة)}
+  - {food: tomato, grams: 90, en: 1 small tomato, ar: طماطماية صغيرة}
+  - {food: bay_leaf, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 2, en: about 2 g in all, ar: حوالي 2 جم في الكل}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: molokhia, grams: 200, essential: true, en: ½ bag, ar: نص كيس}
+  - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
+  - {food: garlic, grams: 20, en: 4 cloves, ar: 4 فصوص}
+  steps:
+  - {en: 'Boil 2 cups of water with the onion, tomato, bay leaf, salt and spices.', ar: اغلي كوبين مية مع البصلة والطماطم وورق الغار والملح والبهارات.}
+  - {en: 'Strain the broth, stir in half a bag of molokhia and take it off just before it boils.', ar: صفّي الشوربة وضيف نص كيس ملوخية وقلّب، وشيلها قبل الغليان.}
+  - {en: 'In a sprayed pan, brown 4 garlic cloves, add dried coriander and a little molokhia, and stir.', ar: في طاسة مرشوشة حمّر 4 فصوص توم وبعدين ضيف الكزبرة الناشفة وشوية ملوخية وقلّب.}
+  - {en: Pour back into the pot., ar: ضيفها لباقي الملوخية.}
+  storage: {en: 'Keeps 3 days in the fridge; it thickens, so add water when reheating.', ar: تقعد 3 أيام في التلاجة؛ بتتقل، فضيف مية وأنت بتسخنها.}
+  reheating: {en: 'Reheat on the stove, stirring.', ar: سخّنها على النار وقلّب.}
+  video_url: "https://www.youtube.com/shorts/xxfxp2jQgd8"
+  source: {book: Diet & Cheat Book 1, page: 38}
+- id: r_diet_pizza
+  kind: meal
+  name: {en: Whole-wheat diet pizza, ar: بيتزا دايت بالدقيق الأسمر}
+  slots: [lunch, dinner, iftar]
+  prep_min: 255
+  cook_min: 30
+  fridge_days: 2
+  batch: 1
+  ingredients:
+  - {food: whole_wheat_flour, grams: 119, essential: true, en: 119 g, ar: 119 جم}
+  - {food: yeast, grams: 1.5, en: ½ spoon, ar: نص معلقة}
+  - {food: salt, grams: 6, en: 1 tsp, ar: معلقة صغيرة}
+  - {food: tomato, grams: 150, en: about 150 g, ar: حوالي 150 جم}
+  - {food: garlic, grams: 5, en: about 5 g, ar: حوالي 5 جم}
+  - {food: thyme, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: mozzarella, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  steps:
+  - {en: 'Mix the flour, yeast, salt and lukewarm water; knead for 15 minutes.', ar: اخلط الدقيق والخميرة والملح والمية الفاترة واعجنه 15 دقيقة., timer_sec: 900}
+  - {en: Cover and let rise for 4 hours., ar: غطّ العجين 4 ساعات لحد ما يختمر., timer_sec: 14400}
+  - {en: 'For the sauce, roast the tomatoes with garlic, thyme and basil for 15 minutes, then season and blend.', ar: 'للصلصة: اخبز الطماطم مع التوم والزعتر والريحان 15 دقيقة، وبعدين تبّلها واهرسها.', timer_sec: 900}
+  - {en: Roll the dough into a round; add the sauce and mozzarella., ar: افرد العجين دائرة، حط الصلصة والموزاريلا.}
+  - {en: 'Bake 5–10 minutes, then 5 minutes under the grill.', ar: اخبزها 5 لـ 10 دقايق، وبعدين 5 دقايق تحت الشواية., timer_sec: 600}
+  storage: {en: Keeps 2 days in the fridge., ar: تقعد يومين في التلاجة.}
+  reheating: {en: Warm in a hot pan or the oven for a few minutes., ar: سخّنها في طاسة سخنة أو الفرن كام دقيقة.}
+  video_url: "https://www.youtube.com/shorts/dwgViyNP7bA"
+  source: {book: Diet & Cheat Book 1, page: 39}
+- id: r_chickpea_soup
+  kind: meal
+  name: {en: Hot spiced chickpea drink (hummus el-sham), ar: حمص الشام}
+  slots: [snack, dinner, iftar]
+  prep_min: 120
+  cook_min: 60
+  fridge_days: 3
+  batch: 2
+  ingredients:
+  - {food: chickpeas, grams: 55, essential: true, en: 25 g dry (about 55 g cooked), ar: 25 جم ناشف (حوالي 55 جم مسلوق)}
+  - {food: onion, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: garlic, grams: 5, en: 1 clove, ar: فص}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: garlic_powder, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: Soak 25 g chickpeas in hot water for 2 hours., ar: انقع 25 جم حمص في مية سخنة ساعتين., timer_sec: 7200}
+  - {en: 'Put onion, tomato and garlic in a pot, add the chickpeas, salt and spices.', ar: حط البصل والطماطم والتوم في حلة، وبعدين الحمص والملح والبهارات.}
+  - {en: Simmer on low heat for 1 hour and serve., ar: سيبيها ساعة على نار هادية وقدّمها., timer_sec: 3600}
+  storage: {en: 'Keeps 3 days in the fridge; it thickens, so add water when reheating.', ar: تقعد 3 أيام في التلاجة؛ بتتقل، فضيف مية وأنت بتسخنها.}
+  reheating: {en: 'Reheat on the stove, stirring.', ar: سخّنها على النار وقلّب.}
+  video_url: "https://www.youtube.com/shorts/AX0opjCg4LI"
+  source: {book: Diet & Cheat Book 1, page: 40}
+- id: r_lentil_soup
+  kind: meal
+  name: {en: Blended lentil and vegetable soup, ar: شوربة عدس بالخضار}
+  slots: [dinner, iftar, suhoor]
+  prep_min: 10
+  cook_min: 35
+  fridge_days: 3
+  batch: 3
+  ingredients:
+  - {food: lentils, grams: 75, essential: true, en: about 30 g dry (75 g cooked) · your plan sets it, ar: حوالي 30 جم ناشف (75 جم مسلوق) · حسب خطتك, base_amount: rafeqi}
+  - {food: carrot, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: zucchini, grams: 50, en: about 50 g, ar: حوالي 50 جم}
+  - {food: tomato, grams: 60, en: about 60 g, ar: حوالي 60 جم}
+  - {food: garlic, grams: 10, en: 2 cloves, ar: فصين}
+  - {food: green_onion, grams: 10, en: about 10 g, ar: حوالي 10 جم}
+  - {food: salt, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: coriander_seed, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: seven_spice, grams: 1, en: 1 pinch, ar: رشة}
+  steps:
+  - {en: 'Put the lentils, vegetables, garlic, green onion, salt and spices in a pot and add water.', ar: حط العدس والخضار والتوم والبصل الأخضر والملح والبهارات في حلة وضيف مية.}
+  - {en: Simmer on low heat until soft., ar: سيبيها على نار هادية لحد ما تستوي.}
+  - {en: 'Blend smooth, then add coriander and seven-spice.', ar: اضربيها بالهاند بلندر، وبعدين ضيف الكزبرة والسبع بهارات.}
+  storage: {en: 'Keeps 3 days in the fridge; it thickens, so add water when reheating.', ar: تقعد 3 أيام في التلاجة؛ بتتقل، فضيف مية وأنت بتسخنها.}
+  reheating: {en: 'Reheat on the stove, stirring.', ar: سخّنها على النار وقلّب.}
+  video_url: "https://www.youtube.com/shorts/AX0opjCg4LI"
+  source: {book: Diet & Cheat Book 1, page: 40}
 - id: r_ful_eggs
-  name: {en: "Ful medames, eggs & baladi bread", ar: فول مدمس وبيض وعيش بلدي}
+  kind: meal
+  name: {en: 'Ful medames, eggs & baladi bread', ar: فول مدمس وبيض وعيش بلدي}
   slots: [breakfast, suhoor]
   prep_min: 5
   cook_min: 10
@@ -25,13 +1361,15 @@ recipes:
   - {food: olive_oil, grams: 5, en: 1 tsp, ar: معلقة صغيرة}
   - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
   steps:
-  - {en: "Warm the ful in a small pot with a splash of water.", ar: "سخّن الفول في حلة صغيرة بشوية مية.", timer_sec: 300}
-  - {en: "Boil or fry the eggs and whites in a non-stick pan.", ar: "اسلق أو اقلي البيض والبياض في طاسة تيفال.", timer_sec: 420}
-  - {en: "Mash the ful with cumin and the olive oil; serve with bread, tomato and cucumber.", ar: "اهرس الفول بالكمون وزيت الزيتون، وقدّمه بالعيش والطماطم والخيار."}
-  storage: {en: "Ful keeps 2 days in the fridge; cook eggs fresh.", ar: "الفول يقعد يومين في التلاجة؛ البيض يتعمل طازة."}
-  reheating: {en: "Reheat the ful on the stove with a little water.", ar: "سخّن الفول على النار بشوية مية."}
+  - {en: Warm the ful in a small pot with a splash of water., ar: سخّن الفول في حلة صغيرة بشوية مية., timer_sec: 300}
+  - {en: Boil or fry the eggs and whites in a non-stick pan., ar: اسلق أو اقلي البيض والبياض في طاسة تيفال., timer_sec: 420}
+  - {en: 'Mash the ful with cumin and the olive oil; serve with bread, tomato and cucumber.', ar: اهرس الفول بالكمون وزيت الزيتون، وقدّمه بالعيش والطماطم والخيار.}
+  storage: {en: Ful keeps 2 days in the fridge; cook eggs fresh., ar: الفول يقعد يومين في التلاجة؛ البيض يتعمل طازة.}
+  reheating: {en: Reheat the ful on the stove with a little water., ar: سخّن الفول على النار بشوية مية.}
+  source: "Rafeqi"
 - id: r_koshary
-  name: {en: "Koshary, lighter plate", ar: كشري، طبق أخف}
+  kind: meal
+  name: {en: 'Koshary, lighter plate', ar: كشري، طبق أخف}
   slots: [lunch, dinner, iftar]
   prep_min: 15
   cook_min: 35
@@ -48,50 +1386,16 @@ recipes:
   - {food: garlic, grams: 3, en: 1 clove, ar: فص توم}
   - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
   steps:
-  - {en: "Cook the lentils until soft, then add the rice and cook together.", ar: "اسلق العدس لحد ما يستوي، وبعدين ضيف الرز واطبخهم مع بعض.", timer_sec: 1500}
-  - {en: "Boil the pasta separately.", ar: "اسلق المكرونة لوحدها.", timer_sec: 600}
-  - {en: "Cook the sauce with garlic and cumin; brown a little onion in the oil.", ar: "اطبخ الصلصة بالتوم والكمون، وحمّر شوية بصل في الزيت.", timer_sec: 600}
-  - {en: "Layer rice and lentils, pasta, chickpeas, sauce and onion.", ar: "رصّ الرز والعدس والمكرونة والحمص والصلصة والبصل."}
-  storage: {en: "Keep the parts in separate boxes, up to 3 days.", ar: "خزّن كل حاجة في علبة لوحدها، لحد 3 أيام."}
-  reheating: {en: "Microwave covered with a spoon of water; heat the sauce separately.", ar: "سخّنه في المايكرويف متغطي بمعلقة مية، والصلصة لوحدها."}
-- id: r_chicken_molokhia
-  name: {en: "Grilled chicken, rice & molokhia", ar: فراخ مشوية ورز وملوخية}
-  slots: [lunch, dinner, iftar]
-  prep_min: 10
-  cook_min: 30
-  fridge_days: 3
-  batch: 4
-  ingredients:
-  - {food: chicken_breast, grams: 200, essential: true, en: 1 large breast, ar: صدر فراخ كبير}
-  - {food: rice, grams: 120, en: ¾ cup rice, ar: تلت أرباع كوباية رز}
-  - {food: molokhia, grams: 200, essential: true, en: 1 ladle molokhia, ar: مغرفة ملوخية}
-  - {food: garlic, grams: 5, en: 1 clove, ar: فص توم}
-  - {food: vegetable_oil, grams: 5, en: 1 tsp oil, ar: معلقة صغيرة زيت}
-  - {food: lemon, grams: 10, en: 2 tsp lemon juice, ar: 2 معلقة صغيرة ليمون}
-  steps:
-  - {en: "Season the chicken with lemon and garlic; grill or pan-fry until cooked through.", ar: "تبّل الفراخ بالليمون والتوم، واشويها أو حمّرها في الطاسة لحد ما تستوي.", timer_sec: 1080}
-  - {en: "Cook the rice.", ar: "اطبخ الرز.", timer_sec: 1200}
-  - {en: "Heat the molokhia in stock; finish with garlic fried in the oil.", ar: "سخّن الملوخية في الشوربة، وضيف التقلية بالتوم والزيت.", timer_sec: 300}
-  storage: {en: "Up to 3 days in the fridge, in separate boxes.", ar: "لحد 3 أيام في التلاجة، كل حاجة في علبة."}
-  reheating: {en: "Reheat the chicken covered so it stays juicy.", ar: "سخّن الفراخ متغطية عشان ماتنشفش."}
-- id: r_zabadi_oats
-  name: {en: "Zabadi, banana & oats", ar: زبادي وموز وشوفان}
-  slots: [snack, breakfast, suhoor]
-  prep_min: 3
-  cook_min: 0
-  fridge_days: 1
-  batch: 1
-  ingredients:
-  - {food: yogurt, grams: 210, essential: true, en: 2 cups zabadi, ar: 2 علبة زبادي}
-  - {food: banana, grams: 100, en: 1 banana, ar: موزة}
-  - {food: oats, grams: 30, en: 3 tbsp oats, ar: 3 معالق شوفان}
-  - {food: honey, grams: 7, en: 1 tsp honey, ar: معلقة صغيرة عسل}
-  steps:
-  - {en: "Slice the banana into the zabadi, add the oats and the honey.", ar: "قطّع الموز على الزبادي، وضيف الشوفان والعسل."}
-  storage: {en: "Best made fresh.", ar: "الأحسن يتعمل طازة."}
-  reheating: {en: "Eat cold.", ar: "يتاكل بارد."}
+  - {en: 'Cook the lentils until soft, then add the rice and cook together.', ar: اسلق العدس لحد ما يستوي، وبعدين ضيف الرز واطبخهم مع بعض., timer_sec: 1500}
+  - {en: Boil the pasta separately., ar: اسلق المكرونة لوحدها., timer_sec: 600}
+  - {en: Cook the sauce with garlic and cumin; brown a little onion in the oil., ar: اطبخ الصلصة بالتوم والكمون، وحمّر شوية بصل في الزيت., timer_sec: 600}
+  - {en: 'Layer rice and lentils, pasta, chickpeas, sauce and onion.', ar: رصّ الرز والعدس والمكرونة والحمص والصلصة والبصل.}
+  storage: {en: 'Keep the parts in separate boxes, up to 3 days.', ar: خزّن كل حاجة في علبة لوحدها، لحد 3 أيام.}
+  reheating: {en: Microwave covered with a spoon of water; heat the sauce separately., ar: سخّنه في المايكرويف متغطي بمعلقة مية، والصلصة لوحدها.}
+  source: "Rafeqi"
 - id: r_lentil_soup_chicken
-  name: {en: "Lentil soup, bread & grilled chicken", ar: شوربة عدس وعيش وفراخ مشوية}
+  kind: meal
+  name: {en: 'Lentil soup, bread & grilled chicken', ar: شوربة عدس وعيش وفراخ مشوية}
   slots: [lunch, dinner, iftar]
   prep_min: 10
   cook_min: 30
@@ -107,13 +1411,15 @@ recipes:
   - {food: lemon, grams: 10, en: 2 tsp lemon juice, ar: 2 معلقة صغيرة ليمون}
   - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
   steps:
-  - {en: "Simmer the lentils with onion and carrot until soft, then blend.", ar: "اسلق العدس بالبصل والجزر لحد ما يستوي، وبعدين اضربه في الخلاط.", timer_sec: 1500}
-  - {en: "Grill the chicken.", ar: "اشوي الفراخ.", timer_sec: 900}
-  - {en: "Serve the soup with cumin, lemon, the chicken and bread.", ar: "قدّم الشوربة بالكمون والليمون والفراخ والعيش."}
-  storage: {en: "Soup keeps 3 days; it thickens, so add water when reheating.", ar: "الشوربة تقعد 3 أيام؛ بتتقل، فضيف مية وأنت بتسخنها."}
-  reheating: {en: "Reheat on the stove, stirring.", ar: "سخّنها على النار وقلّب."}
+  - {en: 'Simmer the lentils with onion and carrot until soft, then blend.', ar: اسلق العدس بالبصل والجزر لحد ما يستوي، وبعدين اضربه في الخلاط., timer_sec: 1500}
+  - {en: Grill the chicken., ar: اشوي الفراخ., timer_sec: 900}
+  - {en: 'Serve the soup with cumin, lemon, the chicken and bread.', ar: قدّم الشوربة بالكمون والليمون والفراخ والعيش.}
+  storage: {en: 'Soup keeps 3 days; it thickens, so add water when reheating.', ar: الشوربة تقعد 3 أيام؛ بتتقل، فضيف مية وأنت بتسخنها.}
+  reheating: {en: 'Reheat on the stove, stirring.', ar: سخّنها على النار وقلّب.}
+  source: "Rafeqi"
 - id: r_shakshuka
-  name: {en: "Shakshuka & baladi bread", ar: شكشوكة وعيش بلدي}
+  kind: meal
+  name: {en: Shakshuka & baladi bread, ar: شكشوكة وعيش بلدي}
   slots: [breakfast, dinner, suhoor]
   prep_min: 5
   cook_min: 15
@@ -128,55 +1434,15 @@ recipes:
   - {food: baladi_bread, grams: 90, en: 1 loaf, ar: رغيف}
   - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
   steps:
-  - {en: "Soften the onion and pepper in the oil.", ar: "شوّح البصل والفلفل في الزيت.", timer_sec: 300}
-  - {en: "Add the chopped tomato and cumin; cook until saucy.", ar: "ضيف الطماطم المقطعة والكمون، وسيبها لحد ما تتصلص.", timer_sec: 360}
-  - {en: "Crack in the eggs, cover and cook until set.", ar: "اكسر البيض، غطّي وسيبه لحد ما يستوي.", timer_sec: 300}
-  storage: {en: "Best eaten fresh.", ar: "الأحسن تتاكل طازة."}
-  reheating: {en: "Not recommended.", ar: "مش مستحب تتسخن."}
-- id: r_fish_rice
-  name: {en: "Grilled fish, rice & salad", ar: سمك مشوي ورز وسلطة}
-  slots: [lunch, dinner, iftar]
-  prep_min: 10
-  cook_min: 25
-  fridge_days: 2
-  batch: 2
-  ingredients:
-  - {food: fish_fillet, grams: 200, essential: true, en: 1 large fillet, ar: فيليه كبير}
-  - {food: rice, grams: 150, en: 1 cup rice, ar: كوباية رز}
-  - {food: tomato, grams: 80, en: ⅔ tomato, ar: تلتين طماطماية}
-  - {food: cucumber, grams: 80, en: ¾ cucumber, ar: تلت أرباع خيارة}
-  - {food: lemon, grams: 15, en: 1 tbsp lemon juice, ar: معلقة كبيرة ليمون}
-  - {food: tahini, grams: 10, en: 2 tsp tahini, ar: 2 معلقة صغيرة طحينة}
-  - {food: olive_oil, grams: 5, en: 1 tsp olive oil, ar: معلقة صغيرة زيت زيتون}
-  steps:
-  - {en: "Season the fish with lemon and cumin; grill until it flakes.", ar: "تبّل السمك بالليمون والكمون، واشويه لحد ما يتفتت بسهولة.", timer_sec: 720}
-  - {en: "Cook the rice.", ar: "اطبخ الرز.", timer_sec: 1200}
-  - {en: "Dice the salad; dress with tahini, lemon and the oil.", ar: "قطّع السلطة، وتبّلها بالطحينة والليمون والزيت."}
-  storage: {en: "Fish keeps 2 days; keep the salad undressed.", ar: "السمك يقعد يومين؛ السلطة من غير تتبيلة."}
-  reheating: {en: "Reheat the fish gently, covered.", ar: "سخّن السمك على هادي ومتغطي."}
-- id: r_kofta_tahini
-  name: {en: "Beef kofta, baladi bread & tahini salad", ar: كفتة وعيش بلدي وسلطة طحينة}
-  slots: [lunch, dinner, iftar]
-  prep_min: 15
-  cook_min: 15
-  fridge_days: 3
-  batch: 4
-  ingredients:
-  - {food: beef_mince, grams: 150, essential: true, en: 3 kofta fingers, ar: 3 صوابع كفتة}
-  - {food: onion, grams: 30, en: ¼ onion, ar: ربع بصلة}
-  - {food: parsley, grams: 10, en: 1 handful parsley, ar: حفنة بقدونس}
-  - {food: baladi_bread, grams: 90, en: 1 loaf, ar: رغيف}
-  - {food: tahini, grams: 15, en: 1 tbsp tahini, ar: معلقة كبيرة طحينة}
-  - {food: tomato, grams: 60, en: ½ tomato, ar: نص طماطماية}
-  - {food: cucumber, grams: 60, en: ½ cucumber, ar: نص خيارة}
-  steps:
-  - {en: "Mix the mince with grated onion and chopped parsley; shape into fingers.", ar: "اخلط اللحمة بالبصل المبشور والبقدونس المفروم، وشكّلها صوابع."}
-  - {en: "Grill or bake until cooked through.", ar: "اشويها أو ادخلها الفرن لحد ما تستوي.", timer_sec: 900}
-  - {en: "Serve with bread, salad and tahini.", ar: "قدّمها بالعيش والسلطة والطحينة."}
-  storage: {en: "Cooked kofta keeps 3 days.", ar: "الكفتة المطبوخة تقعد 3 أيام."}
-  reheating: {en: "Reheat in a pan or oven so it stays firm.", ar: "سخّنها في طاسة أو الفرن عشان تفضل متماسكة."}
+  - {en: Soften the onion and pepper in the oil., ar: شوّح البصل والفلفل في الزيت., timer_sec: 300}
+  - {en: Add the chopped tomato and cumin; cook until saucy., ar: ضيف الطماطم المقطعة والكمون، وسيبها لحد ما تتصلص., timer_sec: 360}
+  - {en: 'Crack in the eggs, cover and cook until set.', ar: اكسر البيض، غطّي وسيبه لحد ما يستوي., timer_sec: 300}
+  storage: {en: Best eaten fresh., ar: الأحسن تتاكل طازة.}
+  reheating: {en: Not recommended., ar: مش مستحب تتسخن.}
+  source: "Rafeqi"
 - id: r_cheese_sandwich
-  name: {en: "White cheese & areesh sandwich with salad", ar: ساندوتش جبنة بيضا وقريش بالسلطة}
+  kind: meal
+  name: {en: White cheese & areesh sandwich with salad, ar: ساندوتش جبنة بيضا وقريش بالسلطة}
   slots: [breakfast, snack, suhoor]
   prep_min: 5
   cook_min: 0
@@ -189,25 +1455,25 @@ recipes:
   - {food: tomato, grams: 60, en: ½ tomato, ar: نص طماطماية}
   - {food: cucumber, grams: 60, en: ½ cucumber, ar: نص خيارة}
   steps:
-  - {en: "Fill the bread with both cheeses, tomato and cucumber.", ar: "احشي العيش بالجبنتين والطماطم والخيار."}
-  storage: {en: "Best made fresh.", ar: "الأحسن يتعمل طازة."}
-  reheating: {en: "Eat cold.", ar: "يتاكل بارد."}
-- id: r_chicken_potatoes
-  name: {en: "Oven chicken & potatoes", ar: فراخ وبطاطس في الفرن}
-  slots: [lunch, dinner, iftar]
-  prep_min: 10
-  cook_min: 45
-  fridge_days: 3
-  batch: 4
+  - {en: 'Fill the bread with both cheeses, tomato and cucumber.', ar: احشي العيش بالجبنتين والطماطم والخيار.}
+  storage: {en: Best made fresh., ar: الأحسن يتعمل طازة.}
+  reheating: {en: Eat cold., ar: يتاكل بارد.}
+  source: "Rafeqi"
+- id: r_zabadi_oats
+  kind: meal
+  name: {en: 'Zabadi, banana & oats', ar: زبادي وموز وشوفان}
+  slots: [snack, breakfast, suhoor]
+  prep_min: 3
+  cook_min: 0
+  fridge_days: 1
+  batch: 1
   ingredients:
-  - {food: chicken_breast, grams: 200, essential: true, en: 1 large breast, ar: صدر فراخ كبير}
-  - {food: potato, grams: 250, essential: true, en: 1½ medium potatoes, ar: بطاطساية ونص وسط}
-  - {food: onion, grams: 50, en: ½ onion, ar: نص بصلة}
-  - {food: tomato, grams: 80, en: ⅔ tomato, ar: تلتين طماطماية}
-  - {food: vegetable_oil, grams: 8, en: 1½ tsp oil, ar: معلقة ونص صغيرة زيت}
-  - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
+  - {food: yogurt, grams: 210, essential: true, en: 2 cups zabadi, ar: 2 علبة زبادي}
+  - {food: banana, grams: 100, en: 1 banana, ar: موزة}
+  - {food: oats, grams: 30, en: 3 tbsp oats, ar: 3 معالق شوفان}
+  - {food: honey, grams: 7, en: 1 tsp honey, ar: معلقة صغيرة عسل}
   steps:
-  - {en: "Slice the potatoes, onion and tomato into a tray with the oil and spices.", ar: "قطّع البطاطس والبصل والطماطم في صينية بالزيت والتوابل."}
-  - {en: "Put the seasoned chicken on top and bake until golden.", ar: "حط الفراخ المتبلة فوق وادخلها الفرن لحد ما تحمّر.", timer_sec: 2700}
-  storage: {en: "Up to 3 days in the fridge.", ar: "لحد 3 أيام في التلاجة."}
-  reheating: {en: "Reheat in the oven or microwave, covered.", ar: "سخّنها في الفرن أو المايكرويف متغطية."}
+  - {en: 'Slice the banana into the zabadi, add the oats and the honey.', ar: قطّع الموز على الزبادي، وضيف الشوفان والعسل.}
+  storage: {en: Best made fresh., ar: الأحسن يتعمل طازة.}
+  reheating: {en: Eat cold., ar: يتاكل بارد.}
+  source: "Rafeqi"
