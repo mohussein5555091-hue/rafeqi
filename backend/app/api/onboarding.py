@@ -41,7 +41,11 @@ def save_training(body: TrainingIn, auth: CurrentAuth, db: Db):
 
 @router.put("/injuries", response_model=OnboardingOut)
 def save_injuries(body: InjuriesIn, auth: CurrentAuth, db: Db):
-    onboarding.save_injuries(db, auth.user.id, body)
+    """409 recovery_exists (nothing saved) when the list leaves out an injury that has an unfinished recovery."""
+    try:
+        onboarding.save_injuries(db, auth.user.id, body)
+    except onboarding.RecoveryExists as e:
+        raise HTTPException(409, "recovery_exists") from e
     db.commit()
     return onboarding.state(db, auth.user.id)
 

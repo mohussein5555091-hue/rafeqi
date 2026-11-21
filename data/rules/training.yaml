@@ -637,3 +637,27 @@ reschedule:
     quote:
       en: Try to keep at least one rest day between full-body sessions; how you space the other rest days matters much less.
       ar: حاول تسيب على الأقل يوم راحة بين تمرينات الجسم الكامل؛ وتوزيع باقي أيام الراحة مش مهم أوي.
+
+# Recovery mode (data/rules/recovery.yaml): the surgeon's lifting limit on the gym program (stage R2). The limit is the
+# whole load: the bar with its plates, or both dumbbells together. An exercise whose lightest load (one weight step, or
+# the empty bar) is already over it is swapped for a lighter one with the same movement, or left out.
+recovery:
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: while recovering from back surgery no planned lift goes over the surgeon's lifting limit (the bar's total, or both dumbbells together); a heavier exercise is swapped for a lighter one or left out, and the weights never progress past the limit."
+  uses: [injuries, location]
+  summary:
+    en: No exercise in the plan asks you to lift more than your surgeon's limit, counting the whole bar or both dumbbells. Exercises that can't be done that light are swapped or left out, and the weights stop at the limit.
+    ar: مفيش تمرين في الخطة بيطلب منك ترفع أكتر من حد الجرّاح، بالبار كله أو الدمبلين مع بعض. التمارين اللي ماينفعش تتعمل بالخفة دي بتتبدّل أو بتتشال، والأوزان بتقف عند الحد.
+  # The lightest load of a barbell exercise: a standard bar weighs 20 kg before any plates.
+  min_load_kg: {barbell: 20}
+  explain:
+    kg_cap:
+      en: "{from} → {to}: even its lightest load is over your {kg} kg lifting limit."
+      ar: "{from} ← {to}: حتى أخف وزن فيه أكتر من حد الرفع بتاعك {kg} كجم."
+    removed:
+      en: "{from} left out: even its lightest load is over your {kg} kg lifting limit, and nothing lighter does the same movement."
+      ar: "{from} اتشال: حتى أخف وزن فيه أكتر من حد الرفع بتاعك {kg} كجم، ومفيش تمرين أخف بنفس الحركة."
+    capped:
+      en: "{name}: starting weight {weight} kg so the whole load stays within your {kg} kg lifting limit."
+      ar: "{name}: وزن البداية {weight} كجم عشان الوزن كله يفضل جوه حد الرفع بتاعك {kg} كجم."

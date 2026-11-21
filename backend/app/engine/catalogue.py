@@ -13,6 +13,11 @@ def recipe_macros(ingredients: list[tuple[str, float]], foods: dict[str, dict]) 
     return total
 
 
+def recipe_fiber(ingredients: list[tuple[str, float]], fiber_100g: dict[str, float]) -> float:
+    """Grams of fibre per serving, from each food's fibre per 100 g."""
+    return sum((fiber_100g.get(f) or 0) * g / 100 for f, g in ingredients)
+
+
 def recipes_from_catalogue(data: dict) -> list[RecipeInfo]:
     """From read_food_catalogue() (the YAML files)."""
     foods = {f["id"]: f for f in data["foods"]}
@@ -25,7 +30,8 @@ def recipes_from_catalogue(data: dict) -> list[RecipeInfo]:
                               batch=r["batch"], tags=tags, ingredients=ings, **mac,
                               essential=frozenset(i["food"] for i in r["ingredients"] if i.get("essential")),
                               per100=tuple((foods[f]["kcal"], foods[f]["protein"], foods[f]["carbs"], foods[f]["fat"]) for f, _ in ings),
-                              kind=r.get("kind", "meal")))
+                              fiber=recipe_fiber(list(ings), {k: f.get("fiber") for k, f in foods.items()}),
+                              fiber100=tuple(foods[f].get("fiber") or 0 for f, _ in ings), kind=r.get("kind", "meal")))
     return out
 
 
@@ -51,6 +57,7 @@ def recipes_from_db(db) -> list[RecipeInfo]:
 
     foods = {f.id: {"kcal": f.kcal_100g, "protein": f.protein_100g, "carbs": f.carbs_100g, "fat": f.fat_100g, "tags": f.tags}
              for f in db.scalars(select(Food))}
+    fibre = {f.id: f.fiber_100g for f in db.scalars(select(Food))}
     ings: dict[str, list[tuple[str, float]]] = {}
     essential: dict[str, set[str]] = {}
     for i in db.scalars(select(RecipeIngredient).order_by(RecipeIngredient.id)):
@@ -65,7 +72,7 @@ def recipes_from_db(db) -> list[RecipeInfo]:
                               cook_min=r.cook_min, batch=r.servings, tags=frozenset().union(*(set(foods[f]["tags"]) for f, _ in lst)),
                               ingredients=tuple(lst), **mac, essential=frozenset(essential.get(r.id, ())),
                               per100=tuple((foods[f]["kcal"], foods[f]["protein"], foods[f]["carbs"], foods[f]["fat"]) for f, _ in lst),
-                              kind=r.kind))
+                              fiber=recipe_fiber(lst, fibre), fiber100=tuple(fibre.get(f) or 0 for f, _ in lst), kind=r.kind))
     return out
 
 
@@ -76,7 +83,7 @@ def exercises_from_db(db) -> dict[str, ExerciseInfo]:
 
     return {e.id: ExerciseInfo(id=e.id, name={"en": e.name_en, "ar": e.name_ar}, pattern=e.movement_pattern,
                                joints=tuple(e.joints_loaded), rom=e.range_of_motion, equipment=tuple(e.equipment), difficulty=e.difficulty,
-                               type=e.type, muscles=tuple(e.primary_muscles or ()))
+                               type=e.type, muscles=tuple(e.primary_muscles or ()), spine_loads=tuple(e.spine_loads or ()))
             for e in db.scalars(select(Exercise))}
 
 

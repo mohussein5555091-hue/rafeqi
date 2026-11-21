@@ -1,9 +1,11 @@
-"""The 5 test personas from docs/PLAN.md: each generated plan is checked against the safety bounds.
+"""The 6 test personas from docs/PLAN.md: each generated plan is checked against the safety bounds.
 
 Readable versions of these plans: docs/personas.md (`npm run personas`).
 """
 
 from functools import lru_cache
+
+import datetime as dt
 
 import pytest
 
@@ -150,3 +152,47 @@ def test_warm_up_cool_down_cardio_and_session_length(key):
         if p.conservative:
             assert s.intensity == "easy"
     assert any(x.rule == "nutrition.cardio_counted" for x in r.targets.reasons["calories"])
+
+
+# ── Persona 6: a man having a lumbar microdiscectomy on 2026-10-07 (recovery mode, slice 1, path A) ──────────────────
+def _recovery_week(stage: str, today):
+    from app.engine.recovery import recovery_program
+    from personas import PERSONAS, with_recovery
+
+    p = with_recovery(PERSONAS["microdiscectomy_man"][1], stage)
+    return p, recovery_program(p, CAT, 0, today)
+
+
+def test_persona_6_before_the_surgery_date_gets_the_gym_plan_with_back_restrictions():
+    from app.engine.recovery import is_active
+    from personas import SURGERY_DATE, with_recovery
+
+    r = plan("microdiscectomy_man")
+    assert not is_active(with_recovery(r.person, None).recovery, SURGERY_DATE - dt.timedelta(days=2))
+    assert r.program.days_per_week == 4 and not r.program.template_id.startswith("recovery_")
+    assert any(e.sets > 1 and e.start_weight_kg > 0 for d in r.program.days for e in d.exercises)  # a real gym plan
+    for d in r.program.days:
+        for e in d.exercises:
+            assert not {"flexionLoaded", "axialLoad", "rotation"} & set(CAT[e.exercise_id].spine_loads), e.exercise_id
+
+
+def test_persona_6_on_the_surgery_date_is_at_r0():
+    from app.engine.recovery import is_active, stage_for
+    from personas import SURGERY_DATE
+
+    p, prog = _recovery_week("R0", SURGERY_DATE)
+    assert is_active(p.recovery, SURGERY_DATE) and stage_for(p.recovery, SURGERY_DATE) == "R0"
+    assert prog.template_id == "recovery_R0" and prog.cardio and prog.cardio.sessions
+    assert all(e.start_weight_kg == 0 for d in prog.days for e in d.exercises)
+
+
+@pytest.mark.parametrize("stage", ["R1", "R2"])
+def test_persona_6_after_clearances_has_no_loaded_back_moves_and_nothing_over_5_kg(stage):
+    from personas import SURGERY_DATE
+
+    _, prog = _recovery_week(stage, SURGERY_DATE + dt.timedelta(days=21))
+    assert prog.days and all(d.exercises for d in prog.days)
+    for d in prog.days:
+        for e in d.exercises:
+            assert not {"flexionLoaded", "axialLoad", "rotation"} & set(CAT[e.exercise_id].spine_loads), (stage, e.exercise_id)
+            assert e.start_weight_kg <= 5, (stage, e.exercise_id, e.start_weight_kg)

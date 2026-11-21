@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.engine.catalogue import foods_from_db, recipes_from_db
 from app.engine.meals import MealChoice, Targets, swap_options
+from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
 from app.meal_changes import changes_by_item, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import Food, GroceryItem, GroceryList, GroceryListItem, MealIngredientChange, MealPlanItem, PantryItem, Recipe, RecipeStep
@@ -97,8 +98,9 @@ def _options(db: Session, week: Week, item: MealPlanItem) -> list[MealChoice]:
                           .order_by(MealPlanItem.time)))
     p = week.plan
     banned = frozenset(((p.inputs or {}).get("adjustments") or {}).get("banned_recipes") or ())
-    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), Targets(p.calories, p.protein_g, p.carbs_g, p.fat_g),
-                        person_for(db, p.user_id), recipes_from_db(db), banned)
+    person = person_for(db, p.user_id)
+    targets = Targets(p.calories, p.protein_g, p.carbs_g, p.fat_g, healing_fibre_min_g(person, week.today))
+    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), targets, person, recipes_from_db(db), banned)
 
 
 def meal_item(db: Session, week: Week, item_id: str) -> MealPlanItem | None:

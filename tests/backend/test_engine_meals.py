@@ -340,3 +340,106 @@ def test_swap_options_respect_dislikes_and_bans():
         if options:
             banned = frozenset(o.recipe_id for o in options)
             assert not {o.recipe_id for o in swap_options(day, i, targets, p, RECIPES, banned)} & banned
+
+
+# ── Recovery: the fibre minimum ──────────────────────────────────────────────
+def day_fibre(week, d):
+    return sum(BY_ID[m.recipe_id].fiber * m.portion for m in week.day(d))
+
+
+def test_recipe_fibre_comes_from_its_foods():
+    foods = {f["id"]: f for f in food_catalogue()["foods"]}
+    r = BY_ID["r_koshary"]
+    assert r.fiber == pytest.approx(sum(foods[f]["fiber"] * g / 100 for f, g in r.ingredients))
+    assert any(x.fiber > 0 for x in RECIPES)
+
+
+def test_fibre_minimum_met_when_feasible_and_relaxed_with_reason_when_not():
+    p = person()
+    t = compute_targets(p)
+    plain = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES)
+    wanted = 30
+    ok = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=wanted), RECIPES)
+    assert all(day_fibre(ok, d) >= wanted - 0.5 for d in {m.date for m in ok.meals})
+    assert not any(r.rule == "recovery.nutrition.fibre_relaxed" for r in ok.reasons)
+    assert not any(BY_ID[m.recipe_id].kind == "treat" for m in ok.meals)
+    # nobody can eat 400 g of fibre: the minimum is dropped for the days that cannot meet it, and the plan says so
+    hard = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=400), RECIPES)
+    lines = [r for r in hard.reasons if r.rule == "recovery.nutrition.fibre_relaxed"]
+    assert len(lines) == 1 and lines[0].en and lines[0].ar and lines[0].source and "400" in lines[0].en
+    assert len(hard.meals) == len(plain.meals)
+
+
+def test_the_fibre_minimum_never_pushes_protein_below_its_target():
+    """Fibre and protein compete: beans give the fibre but little protein, chicken the protein but no fibre. 30 g of
+    fibre fits only by easing protein (and calories), so the fibre minimum is dropped first (fibre_relaxed) and every
+    day keeps its full protein and calorie limits: the healing protein floor outranks fibre."""
+    from app.engine.types import RecipeInfo
+
+    slots = ("breakfast", "lunch", "snack", "dinner")
+
+    def r(rid, protein, fiber):
+        return RecipeInfo(id=rid, name={"en": rid, "ar": rid}, slots=slots, prep_min=5, cook_min=5, batch=1, tags=frozenset(),
+                          kcal=500, protein=protein, carbs=50, fat=15, ingredients=(("x", 100),), fiber=fiber)
+    pool = [r("beans_a", 10, 15), r("beans_b", 10, 15), r("chicken_a", 56, 0), r("chicken_b", 56, 0), r("chicken_c", 56, 0)]
+    t = Targets(2000, 150, 200, 60, fiber_min_g=30)
+    w = plan_week(WEEK, person(), t, pool)
+    days = sorted({m.date for m in w.meals})
+    assert len(days) == 7
+    for d in days:
+        assert sum(m.protein for m in w.day(d)) >= t.protein, d
+        assert abs(sum(m.kcal for m in w.day(d)) - t.calories) <= t.calories * 0.05, d
+    assert "protein" not in w.relaxed and "calories" not in w.relaxed
+    assert any(x.rule == "recovery.nutrition.fibre_relaxed" for x in w.reasons)
+
+
+PERSONA_KEYS = ["beginner_woman", "shoulder_man", "advanced_lifter", "health_flag", "ramadan_two_meals"]
+
+
+def _spy_statuses(monkeypatch):
+    import app.engine.meals as meals
+
+    statuses, real = [], meals.milp
+
+    def spy(*a, **k):
+        res = real(*a, **k)
+        statuses.append(res.status)
+        return res
+    monkeypatch.setattr(meals, "milp", spy)
+    return statuses
+
+
+@pytest.mark.parametrize("key", PERSONA_KEYS)
+def test_every_persona_meets_a_30_g_fibre_minimum_every_day(key):
+    from personas import PERSONAS
+
+    _, p, start = PERSONAS[key]
+    t = compute_targets(p)
+    w = plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=30), RECIPES)
+    days = sorted({m.date for m in w.meals})
+    assert len(days) == 7
+    assert all(day_fibre(w, d) >= 30 - 1e-6 for d in days), [round(day_fibre(w, d), 1) for d in days]
+    assert not any(r.rule == "recovery.nutrition.fibre_relaxed" for r in w.reasons)
+
+
+@pytest.mark.parametrize("key,fibre", [("beginner_woman", 30), ("advanced_lifter", 30), ("health_flag", 30), ("beginner_woman", 400)])
+def test_a_fibre_constrained_week_still_solves_to_the_gap_and_as_fast(key, fibre, monkeypatch):
+    """The fibre minimum (even an impossible one) must not bring back solves that stop at the time limit, and a week
+    takes about as long as one without it: measured 1.3-2.7x here (fibre solves are a little heavier), so the bound is
+    3x plus 1.5 s of slack for a slow or busy machine."""
+    import time
+
+    from personas import PERSONAS
+
+    _, p, start = PERSONAS[key]
+    t = compute_targets(p)
+    plain = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+    t0 = time.perf_counter()
+    plan_week(start, p, plain, RECIPES)
+    base = time.perf_counter() - t0
+    statuses = _spy_statuses(monkeypatch)
+    t0 = time.perf_counter()
+    plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=fibre), RECIPES)
+    took = time.perf_counter() - t0
+    assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
+    assert took <= 3 * base + 1.5, (took, base)

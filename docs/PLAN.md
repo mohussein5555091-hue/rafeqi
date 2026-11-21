@@ -75,6 +75,8 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
 - The movement vocabulary (`data/vocab/movements.yaml`).
 - Per-exercise workout logging with exact targets (`data/rules/progression.yaml`).
 - Colour palette 1b.
+- Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2): `recoveries`, `recovery_stage_changes` and
+  `symptom_checks`, `data/rules/recovery.yaml`, `backend/app/engine/recovery.py`. Design: `docs/superpowers/specs/2026-11-22-recovery-mode-design.md`.
 
 ### Workout plan changes (requested after Phase 5; these stay as built)
 

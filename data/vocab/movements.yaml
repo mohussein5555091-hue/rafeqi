@@ -69,6 +69,14 @@ equipment:
   abWheel:    { en: Ab wheel, ar: عجلة بطن }
   jumpRope:   { en: Jump rope, ar: حبل نط }
 
+# How an exercise loads the lower back. An exercise lists none, one or more (added to the catalogue in recovery mode).
+# Back restrictions below (noBending, noTwisting, noAxialLoad, noLoadedBackExtension) rule out exercises by these tags.
+spine_loads:
+  flexionLoaded:   { en: Bending the back under load, ar: ثني الضهر بوزن }
+  rotation:        { en: Twisting the back, ar: لف الضهر }
+  axialLoad:       { en: Weight pressing down on the spine, ar: وزن بينزل على العمود الفقري }
+  extensionLoaded: { en: Arching the back under load, ar: تقويس الضهر لورا بوزن }
+
 # Injury: "which movements hurt?" (the onboarding chips).
 # `excludes` says which exercises that movement rules out: every listed field must match. `joint_of_injury: true` means
 # only exercises that load the injured area's joints (data/rules/safety.yaml region_joints): squatting that hurts a
@@ -96,4 +104,9 @@ restrictions:
   limitRange:  { en: Limit range, ar: مدى حركة محدود, excludes: { ranges_of_motion: [full, overhead], joint_of_injury: true } }
   noImpact:    { en: No jumping or running, ar: ممنوع النط والجري, excludes: { movement_patterns: [jump, locomotion] } }
   noHeavyLoad: { en: No heavy loads, ar: ممنوع الأوزان التقيلة, load_factor: 0.7 }
+  # Lower-back limits for recovery mode. They match on the exercise's `spine_loads`, never on the injured joint.
+  noBending:             { en: No bending the back under load, ar: ممنوع ثني الضهر بوزن, excludes: { spine_loads: [flexionLoaded] } }
+  noTwisting:            { en: No twisting the back, ar: ممنوع لف الضهر, excludes: { spine_loads: [rotation] } }
+  noAxialLoad:           { en: No weight pressing down on the spine, ar: ممنوع وزن على العمود الفقري, excludes: { spine_loads: [axialLoad] } }
+  noLoadedBackExtension: { en: No arching the back under load, ar: ممنوع تقويس الضهر لورا بوزن, excludes: { spine_loads: [extensionLoaded] } }
   noneSeen:    { en: "Haven't seen anyone", ar: ماروحتش لحد }

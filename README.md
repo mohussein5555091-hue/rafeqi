@@ -115,7 +115,7 @@ After a Playwright run, `npm --prefix tests/e2e run report` opens the HTML repor
 |---|---|
 | `npm run db:migrate` | Creates or updates the tables to the latest version (runs automatically with `npm run dev`). |
 | `npm run db:seed` | Loads the catalogue from `data/catalogue/`: exercises, foods, generic grocery items and recipes. It refuses to load and lists every problem (an unknown tag, a missing translation, a link to something that doesn't exist, a price or brand field). Safe to re-run. |
-| `npm run personas` | Writes [`docs/personas.md`](docs/personas.md): the plan the engine builds for each of the 5 test personas. |
+| `npm run personas` | Writes [`docs/personas.md`](docs/personas.md): the plan the engine builds for each of the 6 test personas. |
 | `npm run backup` | Saves every table (and photos on disk) into `backups/rafeqi-<date>.json.gz`, keeping the newest 14. Works for SQLite and PostgreSQL. See [`docs/DEPLOY.md`](docs/DEPLOY.md) for daily backups. |
 | `npm run restore -- backups/….json.gz [--url …]` | Loads a backup into an **empty** database (refuses one that has accounts). |
 | `npm run feedback` | Lists what people sent with "Send feedback" in Profile & settings. |
@@ -276,4 +276,7 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
 - [x] Books plan Phase B3: the foods table from USDA FoodData Central (150 foods, a source on every row) and the
       Diet & Cheat recipes (49 from the book, 7 of them treats the planner never picks, plus 6 Rafeqi staples);
       open questions in `data/REVIEW.md` Part B3
+- [x] Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2): the surgeon's limits, a daily walk and gentle
+      exercises, a warning-sign check that locks or holds the plan, healing nutrition, "my surgeon cleared me"
+      (`docs/superpowers/specs/2026-11-22-recovery-mode-design.md`); persona 6 and `tests/e2e/specs/recovery.spec.ts`
 - [ ] Next: Phase C (book search, RAG)

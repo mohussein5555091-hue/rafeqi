@@ -2,6 +2,7 @@
 wrote to data/programs/, and the plan engine following them week by week. Needs no books: the program files are
 committed, and the helpers are tested on made-up table cells."""
 
+import copy
 import importlib.util
 import json
 import re
@@ -12,10 +13,13 @@ import pytest
 import yaml
 from sqlalchemy import select
 
-from app.engine.rules import deload_weeks, load_templates
+from app.catalogue import validate_exercises
+from app.engine.injuries import allowed
+from app.engine.rules import deload_weeks, load_rules, load_templates
 from app.engine.training import RPE_CHART, build_program, choose_template, program_week, rpe_from_pct, template_days
-from app.engine.types import Person
+from app.engine.types import InjuryInfo, Person
 from app.models import Plan
+from app.vocab import get_vocab
 from engine_fixtures import exercise_catalogue
 from test_plans import catalogue, onboarded  # noqa: F401  (fixtures)
 
@@ -131,8 +135,16 @@ def test_program_exercises_have_the_book_video_or_a_search_link():
 
 
 # The Free Exercise DB has no photo for these (data/REVIEW.md, Part B2); the app shows its placeholder.
+# The recovery rehab moves (data/rules/recovery.yaml) have none either, except the bridge and the cat-camel.
 NO_PHOTO = {"ex_cable_kickback", "ex_single_leg_lying_curl", "ex_lat_pull_in", "ex_machine_lateral_raise", "ex_single_leg_press",
-            "ex_smith_reverse_lunge", "ex_cable_hip_abduction", "ex_sliding_leg_curl", "ex_band_pulldown", "ex_db_leg_curl", "ex_foam_roll"}
+            "ex_smith_reverse_lunge", "ex_cable_hip_abduction", "ex_sliding_leg_curl", "ex_band_pulldown", "ex_db_leg_curl", "ex_foam_roll",
+            "ex_ankle_pumps", "ex_glute_squeeze", "ex_quad_set", "ex_seated_knee_extension", "ex_deep_tummy_brace", "ex_log_roll",
+            "ex_knee_rolls", "ex_bent_knee_fallout", "ex_bird_dog_gentle", "ex_knee_plank", "ex_side_plank_knees",
+            "ex_stick_hip_hinge"}
+# The gentle rehab moves of recovery mode (slice 1), in the order of the plan's Task 2.
+REHAB = ["ex_ankle_pumps", "ex_glute_squeeze", "ex_quad_set", "ex_seated_knee_extension", "ex_deep_tummy_brace", "ex_log_roll",
+         "ex_bridge_gentle", "ex_knee_rolls", "ex_bent_knee_fallout", "ex_cat_camel", "ex_bird_dog_gentle", "ex_knee_plank",
+         "ex_side_plank_knees", "ex_stick_hip_hinge"]
 
 
 def test_exercises_without_a_photo_are_the_listed_ones():
@@ -142,6 +154,41 @@ def test_exercises_without_a_photo_are_the_listed_ones():
         for url in [e.get("image_url"), *(e.get("image_frames") or [])]:
             if url:  # every photo is in frontend/public (downloaded by scripts/fetch-exercise-images.mjs)
                 assert (ROOT / "frontend" / "public" / url.lstrip("/")).is_file(), url
+
+
+def test_every_exercise_has_spine_loads_from_the_vocab():
+    """How each exercise loads the lower back (recovery mode's noBending, noTwisting, … match on it)."""
+    doc = yaml.safe_load((ROOT / "data" / "catalogue" / "exercises.yaml").read_text(encoding="utf-8"))["exercises"]
+    loads = get_vocab().ids("spine_loads")
+    for e in doc:
+        assert isinstance(e.get("spine_loads"), list), e["id"]  # an explicit list, [] when nothing
+        assert set(e["spine_loads"]) <= loads and len(set(e["spine_loads"])) == len(e["spine_loads"]), e["id"]
+        assert CAT[e["id"]].spine_loads == tuple(e["spine_loads"]), e["id"]  # the engine sees them
+    assert set(CAT["ex_bb_deadlift"].spine_loads) == {"flexionLoaded", "axialLoad"}
+    assert CAT["ex_leg_press"].spine_loads == ()
+    # The loader refuses an unknown or missing tag, naming the exercise.
+    items = copy.deepcopy(doc)
+    items[0]["spine_loads"] = ["twisty"]
+    del items[1]["spine_loads"]
+    problems = "\n".join(validate_exercises(items, get_vocab()))
+    assert items[0]["id"] in problems and "twisty" in problems
+    assert f"exercise {items[1]['id']}: missing 'spine_loads'" in problems
+
+
+def test_rehab_moves_exist_and_load_nothing():
+    doc = {e["id"]: e for e in yaml.safe_load((ROOT / "data" / "catalogue" / "exercises.yaml").read_text(encoding="utf-8"))["exercises"]}
+    for ex_id in REHAB:
+        e = doc[ex_id]
+        assert e["type"] == "mobility" and e["equipment"] == ["bodyweight"] and e["spine_loads"] == [], ex_id
+        assert e["source"].startswith("Rafeqi") and "NHS" in e["notes"], ex_id  # the leaflet it comes from
+        assert e["difficulty"] == "beginner" and not e.get("alternatives"), ex_id
+    rec = load_rules()["recovery"]["stages"]
+    used = {i for k in ("R0", "R1", "R2") for i in rec[k]["rehab"]}
+    assert used == set(REHAB)
+    for k in ("R0", "R1", "R2"):  # every stage's own limits allow its rehab moves, for a lower back
+        back = InjuryInfo("rec", "lowerBack", restrictions=tuple(rec[k]["restrictions"]))
+        for ex_id in rec[k]["rehab"]:
+            assert allowed(CAT[ex_id], (back,), get_vocab()), (k, ex_id)
 
 
 # ── Following the program week by week ───────────────────────────────────────────────────────────────────────────────

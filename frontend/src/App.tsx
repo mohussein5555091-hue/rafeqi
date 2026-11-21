@@ -1,3 +1,4 @@
+import { RecoverySetup } from '@/screens/recovery/RecoverySetup';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth } from '@/data/session';
 import { Login, SignUp, ForgotPassword } from '@/screens/auth/AuthScreens';
@@ -43,6 +44,7 @@ export function App() {
       <Route path="/injuries/new" element={auth(<InjuryEdit />)} />
       <Route path="/injuries/:id" element={auth(<InjuryDetail />)} />
       <Route path="/injuries/:id/edit" element={auth(<InjuryEdit />)} />
+      <Route path="/injuries/:id/recovery" element={auth(<RecoverySetup />)} />
       <Route path="/injuries/:id/warning" element={auth(<InjuryWarning />)} />
 
       <Route path="/check-in/:step" element={auth(<CheckIn />)} />

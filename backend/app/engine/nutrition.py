@@ -6,9 +6,11 @@ protein (from lean mass) → fat (a % of calories) → carbs from the remainder.
 Every step that sets or changes a number adds a reason line.
 """
 
+import datetime as dt
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from app import clock
 from app.engine.rules import explain, load_rules
 from app.engine.types import Person, Reason
 
@@ -97,8 +99,17 @@ def round_to(x: float, step: int) -> int:
     return int(step * round(x / step))
 
 
-def compute_targets(p: Person, calories_override: int | None = None) -> NutritionTargets:
-    """`calories_override` is used by the weekly review: the new calories still go through every safety bound."""
+def compute_targets(p: Person, calories_override: int | None = None, today: dt.date | None = None) -> NutritionTargets:
+    """`calories_override` is used by the weekly review: the new calories still go through every safety bound.
+    `today` (default: the app's date) decides whether a recovery is under way (recovery.yaml nutrition): then calories
+    stay at maintenance for a mostly sitting day (stages R0-R1 or an open warning sign) and protein is at least the floor."""
+    from app.engine.recovery import is_active, maintenance_hold
+
+    today = today or clock.today()
+    healing = maintenance_hold(p, today)
+    rec = load_rules()["recovery"]["nutrition"]
+    if healing:
+        p = replace(p, daily_activity=rec["activity_level"])
     n, s = load_rules()["nutrition"], load_rules()["safety"]
     cal_lines: list[Reason] = []
 
@@ -115,7 +126,11 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
 
     goal = n["goal"]
     bf = body_fat_pct(p.sex, p.weight_kg, p.height_cm, p.age, p.waist_cm)
-    if calories_override is not None:
+    if healing:
+        calories = tdee  # no diet, whatever the goal
+        cal_lines.append(_reason(rec, "recovery.nutrition.maintenance", calories=round_to(calories, 10),
+                                 protein_g=round(rec["protein_floor_g_per_kg"] * p.weight_kg)))
+    elif calories_override is not None:
         calories = float(calories_override)
     elif p.goal == "loseFat":
         lf = goal["loseFat"]
@@ -146,7 +161,7 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
                                      pct=pct, surplus=round_to(surplus, 10), level=goal["experience_names"][p.experience]))
 
     # Health flag: smaller deficit or surplus.
-    if p.conservative:
+    if p.conservative and not healing:
         c = s["conservative"]
         lowest, highest = tdee * (1 - c["max_deficit_pct"] / 100), tdee + c["max_surplus_kcal"]
         bounded = min(max(calories, lowest), highest)
@@ -175,7 +190,7 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
         cal_lines.append(explain(s["calorie_floor"], "safety.calorie_floor", floor=floor))
 
     calories_i = round_to(calories, 10)
-    if any(r.rule.startswith("safety.") for r in cal_lines) or calories_override is not None:
+    if any(r.rule.startswith("safety.") for r in cal_lines) or (calories_override is not None and not healing):
         cal_lines.append(explain(goal, "nutrition.goal.final", goal["explain"]["final"], calories=calories_i))
 
     # Estimated body fat → protein from lean mass (Figure 8B) and fat as a share of calories (Figure 8E).
@@ -190,6 +205,15 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
     per_lb = round(slide(bf, pr["body_fat_range"][p.sex], [g["lean"], g["high_fat"]]), 2)
     lean_kg = p.weight_kg * (1 - bf / 100)
     protein = round(per_lb * lean_kg / pr["kg_per_lb"])
+    protein_extra: list[Reason] = []
+    if is_active(p.recovery, today):  # healing needs protein: never below the floor, at any stage of the recovery
+        floor_g = round(rec["protein_floor_g_per_kg"] * p.weight_kg)
+        if protein < floor_g:
+            protein = floor_g
+            protein_extra.append(Reason(rule="recovery.nutrition.protein",
+                                        en=rec["explain_protein"]["en"].format(protein_g=floor_g, per_kg=rec["protein_floor_g_per_kg"]),
+                                        ar=rec["explain_protein"]["ar"].format(protein_g=floor_g, per_kg=rec["protein_floor_g_per_kg"]),
+                                        source=rec["source"]))
 
     fr = n["fat"]
     fat_pct = max(fr["min_pct_of_calories"], round(slide(bf, fr["body_fat_range"][p.sex], fr["pct_range"])))
@@ -211,12 +235,23 @@ def compute_targets(p: Person, calories_override: int | None = None) -> Nutritio
         reasons={
             "calories": cal_lines,
             "protein": [bf_line, explain(pr, "nutrition.protein", protein=protein, per_lb=per_lb, lean=round(lean_kg, 1),
-                                         bf=round(bf))],
+                                         bf=round(bf)),
+                        *protein_extra],
             "fat": [explain(fr, "nutrition.fat", fat=fat, pct=fat_pct, bf=round(bf))],
             "carbs": carb_lines,
             "water": [explain(n["water"], "nutrition.water", litres=f"{water_litres(calories_i):g}", calories=calories_i)],
         },
     )
+
+
+def healing_fibre_min_g(p: Person, today: dt.date | None = None) -> float | None:
+    """The day's fibre minimum for the meal planner (Targets.fiber_min_g) while healing in a maintenance stage (R0-R1,
+    or an open warning sign); None otherwise."""
+    from app.engine.recovery import maintenance_hold
+
+    if not maintenance_hold(p, today or clock.today()):
+        return None
+    return float(load_rules()["recovery"]["nutrition"]["fibre_min_g"])
 
 
 def add_cardio_reason(targets: NutritionTargets, p: Person, sessions: int, minutes: int) -> None:

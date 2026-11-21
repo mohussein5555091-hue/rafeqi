@@ -30,7 +30,7 @@ def test_placeholders_are_clearly_marked():
     assert {"training.start_load", "training.cooldown", "nutrition.ramadan"} <= set(marked)
     safety = {f"{n}.{k}" for n in ("nutrition", "training", "safety") for k, s in rules[n].items()
               if isinstance(s, dict) and s.get("kind") == "safety"}
-    assert safety == {"safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load"}
+    assert safety == {"safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load", "training.recovery"}
     assert all(rules[k.split(".")[0]][k.split(".")[1]]["source"].startswith("Rafeqi safety rule") for k in safety)
     from_books = {"nutrition.activity", "nutrition.goal", "nutrition.protein", "nutrition.fat", "nutrition.carbs", "nutrition.water",
                   "safety.calorie_floor", "safety.max_weekly_loss", "training.cardio", "training.warmup", "training.deload"}
@@ -110,3 +110,66 @@ def test_checkin_questions_file_is_valid():
     assert [q["id"] for q in data["questions"] if q.get("red_flag")] == ["sharp_pain", "swelling", "numbness"]
     raw = yaml.safe_load((get_settings().rules_dir.parent / "checkin_questions.yaml").read_text(encoding="utf-8"))
     assert raw == data
+
+
+# ── Recovery rules (data/rules/recovery.yaml) ───────────────────────────────────
+def test_recovery_rules_load_and_every_stage_has_why_fields():
+    rec = load_rules()["recovery"]
+    assert list(rec["stages"]) == ["R0", "R1", "R2", "R3", "R4"]
+    for stage in ("R0", "R1", "R2"):
+        s = rec["stages"][stage]
+        assert s["kind"] == "safety" and s["placeholder"] is False
+        assert s["summary"]["en"] and s["summary"]["ar"] and isinstance(s["uses"], list)
+        ref = s["ref"]
+        assert ref["org"] and ref["title"] and ref["url"].startswith("https://") and ref["date"]
+        assert ref["quote"]["en"] and ref["quote"]["ar"]
+        assert {"start_min", "step_min_per_week", "max_min"} <= set(s["walking"])
+        assert s["rehab"] and s["max_lift_kg"] and s["max_sitting_min"]
+    assert [rec["stages"][k]["gym"] for k in ("R0", "R1", "R2")] == [False, False, True]
+    assert {"R3", "R4"} <= set(rec["stages"]) and all(rec["stages"][k]["name"]["en"] for k in ("R3", "R4"))
+    ids = [s["id"] for s in rec["symptoms"]]
+    assert ids == ["fever_or_wound", "calf", "chest_or_breath", "worse_constant_pain", "new_numbness_or_weakness",
+                   "saddle_numbness", "bladder_bowel", "both_legs", "new_leg_weakness", "headache_sitting_up"]
+    assert {s["urgency"] for s in rec["symptoms"]} == {"urgent", "emergency"}
+    assert all(s["en"] and s["ar"] and s["applies"] in (["all"], ["spine"]) for s in rec["symptoms"])
+    assert set(rec["messages"]) == {"emergency", "urgent", "typical_label", "coming_soon", "exclusions", "already_started"}
+    assert all(rec["stages"][k]["allowed"] and rec["stages"][k]["not_yet"] for k in ("R0", "R1", "R2"))
+    assert rec["nutrition"]["maintenance_stages"] == ["R0", "R1"]
+    assert "123" in rec["messages"]["emergency"]["en"]
+
+
+def test_safety_rule_with_book_less_ref_is_accepted_but_ref_without_url_is_rejected():
+    ref = {"org": "NHS", "title": "Back pain", "url": "https://www.nhs.uk/conditions/back-pain/", "date": "2026",
+           "quote": {"en": "Stay active.", "ar": "خليك نشيط."}}
+    section = {"kind": "safety", "placeholder": False, "source": "Rafeqi safety rule: x", "uses": [],
+               "summary": {"en": "a", "ar": "ب"}, "explain": {"en": "a", "ar": "ب"}, "ref": ref}
+    assert _check_sources("recovery", {"stop": section}) == []
+    no_url = {**section, "ref": {k: v for k, v in ref.items() if k != "url"}}
+    assert any("url" in p for p in _check_sources("recovery", {"stop": no_url}))
+    long_quote = {**section, "ref": {**ref, "quote": {"en": "One. Two. Three.", "ar": "ا. ب. ج."}}}
+    assert any("1–2 sentences" in p for p in _check_sources("recovery", {"stop": long_quote}))
+    # stages are checked too, one level down
+    assert any("url" in p for p in _check_sources("recovery", {"stages": {"R0": no_url}}))
+
+
+def test_guideline_ref_needs_a_date():
+    ref = {"org": "NHS", "title": "Back pain", "url": "https://www.nhs.uk/conditions/back-pain/",
+           "quote": {"en": "Stay active.", "ar": "خليك نشيط."}}
+    section = {"kind": "safety", "placeholder": False, "source": "Rafeqi safety rule: x", "uses": [],
+               "summary": {"en": "a", "ar": "ب"}, "explain": {"en": "a", "ar": "ب"}, "ref": ref}
+    assert any("date" in p for p in _check_sources("recovery", {"stop": section}))
+    assert _check_sources("recovery", {"stop": {**section, "ref": {**ref, "date": "2025-03"}}}) == []
+
+
+def test_recovery_stages_point_at_real_restrictions_fields_and_rehab_moves():
+    from app.vocab import get_vocab
+
+    rec = load_rules()["recovery"]
+    restrictions = get_vocab().ids("restrictions")
+    catalogue = {e["id"] for e in yaml.safe_load((get_settings().catalogue_dir / "exercises.yaml").read_text(encoding="utf-8"))["exercises"]}
+    sections = {f"stages.{k}": s for k, s in rec["stages"].items()} | {"nutrition": rec["nutrition"]}
+    for where, s in sections.items():
+        assert set(s.get("restrictions", [])) <= restrictions, where
+        assert set(s.get("placeholder_fields", [])) <= set(s) - {"placeholder_fields"}, where
+        assert set(s.get("rehab", [])) <= catalogue, where
+    assert all(rec["stages"][k]["rehab"] for k in ("R0", "R1", "R2"))

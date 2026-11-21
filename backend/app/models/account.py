@@ -132,6 +132,55 @@ class PainLog(Base, UserOwned):
     __table_args__ = (CheckConstraint("pain BETWEEN 0 AND 10", name="pain_range"),)
 
 
+class Recovery(Base, UserOwned):
+    """A recovery (after surgery or an injury) attached to an injury. Slice 1 builds path A, lumbar_microdiscectomy, R0-R2."""
+
+    __tablename__ = "recoveries"
+
+    id: Mapped[str] = uuid_pk()
+    user_id: Mapped[str] = owner()
+    injury_id: Mapped[str] = mapped_column(ForeignKey("injuries.id", ondelete="CASCADE"), index=True)
+    protocol: Mapped[str] = mapped_column(String(30))  # lumbar_microdiscectomy | generic
+    path: Mapped[str] = mapped_column(String(1))  # A | B
+    kind: Mapped[str] = mapped_column(String(10))  # surgery | injury
+    start_date: Mapped[dt.date]  # surgery date, or the day path B starts
+    stage: Mapped[str] = mapped_column(String(2))  # R0 to R4
+    stage_since: Mapped[dt.date]
+    limits: Mapped[dict] = mapped_column(default=dict)  # clinician limits form, every key optional
+    seen_doctor: Mapped[bool] = mapped_column(default=False)  # path B
+    exclusions: Mapped[list] = mapped_column(default=list)  # fusion, multi_level, revision, ... -> clearance only
+    status: Mapped[str] = mapped_column(String(10), default="planned")  # planned | active | finished
+    hold: Mapped[str | None] = mapped_column(String(10))  # urgent | emergency, set by a warning-sign check
+    created_at: Mapped[datetime] = timestamp()
+    updated_at: Mapped[datetime] = timestamp()
+
+
+class RecoveryStageChange(Base, UserOwned):
+    __tablename__ = "recovery_stage_changes"
+
+    id: Mapped[str] = uuid_pk()
+    user_id: Mapped[str] = owner()
+    recovery_id: Mapped[str] = mapped_column(ForeignKey("recoveries.id", ondelete="CASCADE"), index=True)
+    from_stage: Mapped[str] = mapped_column(String(2))
+    to_stage: Mapped[str] = mapped_column(String(2))
+    why: Mapped[str] = mapped_column(String(20))  # clearance | path_b_gate | regressed_warning | user_set
+    cleared_by: Mapped[str | None] = mapped_column(String(10))  # surgeon | physio | doctor
+    at: Mapped[datetime] = timestamp()
+
+
+class SymptomCheck(Base, UserOwned):
+    __tablename__ = "symptom_checks"
+
+    id: Mapped[str] = uuid_pk()
+    user_id: Mapped[str] = owner()
+    recovery_id: Mapped[str] = mapped_column(ForeignKey("recoveries.id", ondelete="CASCADE"), index=True)
+    date: Mapped[dt.date]
+    source: Mapped[str] = mapped_column(String(10))  # session | checkin
+    answers: Mapped[dict] = mapped_column(default=dict)  # {question id: true/false}
+    result: Mapped[str] = mapped_column(String(10))  # ok | urgent | emergency
+    resolved_at: Mapped[datetime | None]
+
+
 class WeightLog(Base, UserOwned):
     """One weight per person per day. The check-in weight writes here too (source = checkin)."""
 

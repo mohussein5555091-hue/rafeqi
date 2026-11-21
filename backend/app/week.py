@@ -7,6 +7,8 @@ Saturday, whichever week it is. Weeks run Saturday to Friday (the Egyptian week)
 The real programs change every week (data/programs/*.json `weeks`): when a new program week starts and the current
 plan was built for an earlier one, the first screen that asks for "this week" builds the new week's sessions as a new
 plan version, keeping the meals, calories and the weekly reviews' changes (plans.rebuild_plan, trigger "newWeek").
+Recovery mode works the same way: on the surgery date, or when the plan was built for another recovery stage or hold,
+the first screen that asks rebuilds the current week (plans.ensure_recovery_current, trigger "recovery").
 """
 
 import datetime as dt
@@ -20,7 +22,7 @@ from app.models import MealPlan, Plan, ProgramDay, TrainingProgram, WorkoutMove
 from sqlalchemy.exc import IntegrityError
 
 from app.engine.rules import deload_in_tables, template_by_id
-from app.plans import current_plan, rebuild_plan, week_start
+from app.plans import current_plan, ensure_recovery_current, rebuild_plan, week_start
 
 WEEKDAYS = ("sat", "sun", "mon", "tue", "wed", "thu", "fri")
 # The weekly check-in opens this many days before the week ends (Friday): Thursday and Friday.
@@ -90,7 +92,19 @@ def _needs_new_week(db: Session, user_id: str, plan: Plan, tp: TrainingProgram, 
     return built_for != number
 
 
+def keep_recovery_current(db: Session, user_id: str) -> None:
+    """Recovery mode: on the surgery date (or whenever the stage or hold no longer matches the plan) the current week is
+    rebuilt before anything is shown or logged (plans.ensure_recovery_current)."""
+    try:
+        if ensure_recovery_current(db, user_id, clock.today()):
+            db.commit()
+    except IntegrityError:  # another request just built it: use that version
+        db.rollback()
+
+
 def this_week(db: Session, user_id: str, _rebuilt: bool = False) -> Week:
+    if not _rebuilt:
+        keep_recovery_current(db, user_id)
     plan = current_plan(db, user_id)
     if plan is None:
         raise NoPlan

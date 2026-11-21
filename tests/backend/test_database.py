@@ -8,7 +8,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Base, CheckIn, LlmCall, Plan, Profile, User
+from app.models import Base, CheckIn, Exercise, Injury, LlmCall, Plan, Profile, Recovery, RecoveryStageChange, SymptomCheck, User
 from conftest import run_migrations
 
 
@@ -16,6 +16,19 @@ def test_migrations_match_the_models(db):
     with db.get_bind().connect() as conn:
         diff = compare_metadata(MigrationContext.configure(conn, opts={"compare_type": False}), Base.metadata)
     assert diff == [], f"Models changed without a migration. Run: uv run alembic revision --autogenerate -m '…'\n{diff}"
+
+
+def test_seeded_exercises_keep_their_spine_loads(db):
+    from app.catalogue import read_exercises, seed_exercises
+    from app.config import get_settings
+    from app.engine.catalogue import exercises_from_db
+    from app.vocab import get_vocab
+
+    seed_exercises(db, read_exercises(get_settings().catalogue_dir / "exercises.yaml", get_vocab()))
+    db.commit()
+    assert set(db.get(Exercise, "ex_bb_deadlift").spine_loads) == {"flexionLoaded", "axialLoad"}
+    assert db.get(Exercise, "ex_leg_press").spine_loads == []
+    assert set(exercises_from_db(db)["ex_bb_deadlift"].spine_loads) == {"flexionLoaded", "axialLoad"}
 
 
 def test_migrations_go_down_and_up_again(tmp_path, db_url):
@@ -75,6 +88,25 @@ def test_profile_age_must_be_adult(make_user, db):
     db.get(Profile, u.id).age = 17
     with pytest.raises(IntegrityError):
         db.commit()
+
+
+def test_deleting_an_injury_deletes_its_recovery_and_children(make_user, db):
+    u = make_user()
+    today = dt.date(2026, 10, 5)
+    inj = Injury(user_id=u.id, region="lowerBack", side="both", type="disc", severity=3, since=today)
+    db.add(inj)
+    db.flush()
+    rec = Recovery(user_id=u.id, injury_id=inj.id, protocol="lumbar_microdiscectomy", path="A", kind="surgery",
+                   start_date=today, stage="R0", stage_since=today)
+    db.add(rec)
+    db.flush()
+    db.add_all([RecoveryStageChange(user_id=u.id, recovery_id=rec.id, from_stage="R0", to_stage="R1", why="clearance"),
+                SymptomCheck(user_id=u.id, recovery_id=rec.id, date=today, source="session", result="ok")])
+    db.commit()
+    db.execute(Injury.__table__.delete().where(Injury.id == inj.id))  # the database does the cascading
+    db.commit()
+    db.expire_all()
+    assert [db.query(m).count() for m in (Recovery, RecoveryStageChange, SymptomCheck)] == [0, 0, 0]
 
 
 def test_llm_call_keeps_its_row_when_user_is_deleted(make_user, db):

@@ -12,7 +12,7 @@ from app import clock
 from app.models import (
     CardioLog, CheckIn, Feedback, PhotoBlob, WorkoutMove, CheckInAnswer, Exercise, ExerciseSwap, Food, GroceryItem, GroceryList, GroceryListItem, Injury, LlmCall,
     MealIngredientChange, MealPlan,
-    MealPlanItem, PainLog, PantryItem, Plan, ProgramDay, ProgramExercise, Recipe, SetLog, TrainingProgram, WeeklyReview,
+    MealPlanItem, PainLog, PantryItem, Plan, ProgramDay, ProgramExercise, Recipe, Recovery, RecoveryStageChange, SetLog, SymptomCheck, TrainingProgram, WeeklyReview,
     WeightLog, WorkoutLog,
 )
 
@@ -46,6 +46,12 @@ def populate(db: Session, user_id: str) -> dict[str, str]:
 
     injury = add(Injury(user_id=user_id, region="shoulderL", side="left", type="tendon", severity=3,
                         painful_movements=["overheadPress"], restrictions=["noOverhead"], since=today))
+    recovery = add(Recovery(user_id=user_id, injury_id=injury.id, protocol="lumbar_microdiscectomy", path="A", kind="surgery",
+                            start_date=today, stage="R0", stage_since=today, limits={"max_lift_kg": 5}, status="active"))
+    add(RecoveryStageChange(user_id=user_id, recovery_id=recovery.id, from_stage="R0", to_stage="R1", why="clearance",
+                            cleared_by="surgeon"))
+    add(SymptomCheck(user_id=user_id, recovery_id=recovery.id, date=today, source="session", answers={"fever": False},
+                     result="ok"))
     plan = add(Plan(user_id=user_id, version=1, trigger="onboarding", calories=2200, maintenance_calories=2700,
                     protein_g=170, carbs_g=220, fat_g=65))
     program = add(TrainingProgram(user_id=user_id, plan_id=plan.id, template_id="sample", name_en="P", name_ar="ب",

@@ -9,7 +9,7 @@ import {
   BodyMap, Button, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, cn, inRange, useToast, type RegionState,
 } from '@/components';
 import { useI18n } from '@/i18n';
-import { api } from '@/data/api';
+import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import type { BodyRegion, Experience, InjuryInput, QuestionnaireAnswers } from '@/types';
@@ -51,8 +51,10 @@ function OnboardingFlow({ initial }: { initial: QuestionnaireAnswers }) {
     try {
       if (isLast) { await api.completeOnboarding(); await refresh(); nav('/onboarding/generating'); }
       else { await api.saveOnboardingStep(step as Exclude<StepId, 'review'>, a); go(idx + 1); }
-    } catch {
-      toast({ message: t('onboarding.saveFailed'), tone: 'error' });
+    } catch (e) {
+      // 409 recovery_exists: the injuries step left out an injury that has a recovery plan (removed only from its own page)
+      const recovery = e instanceof ApiError && e.status === 409 && e.detail === 'recovery_exists';
+      toast({ message: t(recovery ? 'onboarding.recoveryExists' : 'onboarding.saveFailed'), tone: 'error' });
     } finally {
       setSaving(false);
     }

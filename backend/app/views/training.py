@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.engine.catalogue import exercises_from_db
 from app.engine.rules import deload_in_tables, deload_weeks, load_rules, template_by_id
-from app.engine.training import deload_volume, start_weight, weight_step
+from app.engine.recovery import recovery_start_weight
+from app.engine.training import deload_volume, implement_cap, weight_step
 from app.engine.warmup import ramp_up
 from app.models import (
     CardioLog, Exercise, ExerciseSubstitution, ExerciseSwap, Injury, PainLog, Plan, Profile, ProgramDay, ProgramExercise, SetLog,
@@ -19,7 +20,7 @@ from app.models import (
 )
 from app.plans import week_start
 from app.plans import person_for
-from app.progression import Target, session_target
+from app.progression import Target, held_at_limit, session_target
 from app.vocab import get_vocab
 from app.week import WEEKDAYS, Week, program_week_number
 from app.workouts import ExerciseResult, exercise_results, rep_range
@@ -195,7 +196,7 @@ def _session_exercises(db: Session, user_id: str, day: ProgramDay, d: dt.date, i
                 cat, person = exercises_from_db(db), person_for(db, user_id)
             to = cat[t.to_exercise_id]
             out.append(SessionExercise(pe, to.id, pe.sets, pe.reps, pe.rest_sec, pe.target_rpe, weight_step(to),
-                                       start_weight(to, person, pe.load_factor), pe.load_factor, 0.0,
+                                       recovery_start_weight(to, person, d, pe.load_factor), pe.load_factor, 0.0,
                                        {"kind": "user", "scope": "today", "reason": t.reason, "why": swap_why(db, t.reason, pe.exercise_id, missing),
                                         "fromExerciseId": pe.exercise_id, "swapId": t.id}, True))
             continue
@@ -222,6 +223,10 @@ def target_for(db: Session, user_id: str, week: Week, se: SessionExercise | Prog
     if getattr(se, "deload", False):  # lighter week: fewer sets, same weight and reps as last time (no step up)
         low, high = rep_range(se.reps)
         t = Target(se.sets, min(max(last.reps, low), high) if last else low, last.weight_kg if last and last.sets else t.weight_kg, "deload")
+    cap = (week.plan.inputs or {}).get("max_load_kg")  # recovery: the surgeon's lifting limit (engine/recovery.py)
+    if cap is not None:
+        row = db.get(Exercise, se.exercise_id)
+        t = held_at_limit(t, se.reps, se.weight_step_kg, implement_cap(row.equipment if row else [], cap))
     return t, last
 
 

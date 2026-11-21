@@ -10,7 +10,7 @@ from app.api.deps import CurrentAuth, Db
 from app.api.training import current_week
 from app.engine.checkin import load_questions
 from app.engine.meals import NoMealPlan
-from app.models import CheckIn, Injury, Profile, WeeklyReview
+from app.models import CheckIn, Injury, Profile, Recovery, WeeklyReview
 from app.photos import MAX_BYTES, PhotoProblem, read_photo, save_photo
 from app.plans import NotReady, rebuild_plan, run_weekly_review
 from app.schemas.screens import CheckInIn, InjurySaveIn
@@ -95,7 +95,15 @@ def update_injury(injury_id: str, body: InjurySaveIn, auth: CurrentAuth, db: Db)
 
 @router.delete("/api/injuries/{injury_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_injury(injury_id: str, auth: CurrentAuth, db: Db):
-    db.delete(_injury(db, auth.user.id, injury_id))
+    """Deletes an injury; its recovery goes with it (ON DELETE CASCADE) and the plan is rebuilt. While that recovery
+    has an open warning-sign hold, 409 recovery_locked and nothing is deleted: the hold (and the record of the checks)
+    stays until it is resolved."""
+    inj = _injury(db, auth.user.id, injury_id)
+    held = db.scalar(select(Recovery.id).where(Recovery.injury_id == inj.id, Recovery.user_id == auth.user.id,
+                                               Recovery.hold.is_not(None)).limit(1))
+    if held is not None:
+        raise HTTPException(409, "recovery_locked")
+    db.delete(inj)
     db.flush()
     rebuild_plan(db, auth.user.id, "injury")
     db.commit()

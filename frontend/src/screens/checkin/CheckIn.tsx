@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Camera, Lock, Plus, Bandage } from 'lucide-react';
-import { BodyMap, Button, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, Slider, cn, inRange, parseNumber, useToast, type RegionState } from '@/components';
+import { BodyMap, Button, ErrorState, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, Slider, cn, inRange, parseNumber, useToast, type RegionState } from '@/components';
 import { useI18n } from '@/i18n';
 import { api, type PhotoView } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import { MORE_LESS_FOODS, NOTE_MAX, OBSTACLES } from '@/constants';
-import type { BodyRegion, CheckIn as CheckInData, CheckInQuestions, Exercise, Injury, LocalizedText, Scale5 } from '@/types';
+import type { BodyRegion, CheckIn as CheckInData, CheckInQuestions, Exercise, Injury, LocalizedText, Recovery, Scale5 } from '@/types';
+import { CheckInSymptoms, checkInSymptomsPending, loadRecovery, remember, remembered } from '@/screens/recovery/SymptomCheck';
 
 export const CHECKIN_STEPS = ['body', 'training', 'injuries', 'nutrition', 'life', 'note'] as const;
 type StepId = (typeof CHECKIN_STEPS)[number];
@@ -52,6 +53,13 @@ export function CheckIn() {
     return raw ? { ...JSON.parse(raw), body: { ...JSON.parse(raw).body, photos: {} } } : null;
   });
   const photos = useRef<Partial<Record<PhotoView, File>>>({});
+  // Recovery mode: the warning-sign check comes first, once per check-in (kept with the draft until it is sent).
+  const { user } = useSession();
+  const rq = useQuery(loadRecovery); // an error blocks the check-in (below) instead of skipping the check
+  const signsKey = `${STORAGE}.signs.${user?.id ?? ''}`; // per person, stamped with today's date
+  const [recovery, setRecovery] = useState<Recovery | null>();
+  const [signsDone, setSignsDone] = useState(() => remembered(signsKey));
+  const rec = recovery === undefined ? rq.data : recovery;
   const qt = questionText(q.data?.[4], l);
   useEffect(() => { if (!c && q.data) setC(q.data[0].draft); }, [q.data, c]);
   useEffect(() => { if (c) sessionStorage.setItem(STORAGE, JSON.stringify(c)); }, [c]);
@@ -69,6 +77,7 @@ export function CheckIn() {
     if (!sent) { toast({ message: t('common.saveFailed'), tone: 'error' }); return; }
     const { reviewId } = sent;
     sessionStorage.removeItem(STORAGE);
+    try { sessionStorage.removeItem(signsKey); } catch { /* ignore */ }
     refresh().catch(() => undefined); // the check-in is no longer due
     nav(`/reviews/${reviewId}?writing=1`, { replace: true });
   };
@@ -76,8 +85,11 @@ export function CheckIn() {
   return (
     <FlowShell title={t(`checkIn.${step}.title`)} step={idx + 1} total={CHECKIN_STEPS.length}
       onBack={idx > 0 ? () => go(idx - 1) : undefined} backLabel={idx === 0 ? undefined : t('common.back')}
-      onNext={isLast ? submit : () => go(idx + 1)} nextLabel={isLast ? t('checkIn.submit') : undefined} nextDisabled={!c || sending || (step === 'body' && !bodyStepValid(c, qt.range))}
+      onNext={isLast ? submit : () => go(idx + 1)} nextLabel={isLast ? t('checkIn.submit') : undefined} nextDisabled={!c || sending || rq.loading || !!rq.error || checkInSymptomsPending(rec, signsDone) || (step === 'body' && !bodyStepValid(c, qt.range))}
       footerNote={isLast ? t('checkIn.reviewTime') : undefined}>
+      {rq.error && <ErrorState onRetry={rq.reload} />}
+      {idx === 0 && <CheckInSymptoms recovery={rec} done={signsDone} onChange={setRecovery}
+        onDone={() => { setSignsDone(true); remember(signsKey); }} />}
       <QueryView query={q}>
         {([draft, catalogue, injuries, week]) => {
           if (!c) return null;

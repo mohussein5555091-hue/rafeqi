@@ -16,6 +16,7 @@ template order until the session length is full (training.yaml `session`); then 
 Every change keeps its reason.
 """
 
+import datetime as dt
 import math
 import re
 from dataclasses import dataclass, field
@@ -43,6 +44,8 @@ class Adjustments:
     weight_offsets: tuple[tuple[str, float], ...] = ()      # (exercise_id, kg) for the next session only
     # The person's own "from now on" swaps: (from exercise, to exercise, reason code). Kept by every plan version.
     replace: tuple[tuple[str, str, str], ...] = ()
+    # Recovery mode: the surgeon's lifting limit in kg (the whole load: bar total, or both dumbbells), None = no limit.
+    max_load_kg: float | None = None
 
 
 @dataclass
@@ -149,10 +152,35 @@ def weight_step(ex: ExerciseInfo) -> float:
     return max((steps.get(e, 0) for e in ex.equipment), default=0)
 
 
+def lifted_kg(ex: ExerciseInfo, kg: float) -> float:
+    """The whole load of a weight as the program writes it: dumbbell weights are per dumbbell, so both count."""
+    return kg * 2 if "dumbbells" in ex.equipment else kg
+
+
+def implement_cap(equipment: tuple[str, ...] | list[str], max_load_kg: float) -> float:
+    """The heaviest weight to write for an exercise with this equipment under a lifting limit (per dumbbell for dumbbells)."""
+    return max_load_kg / 2 if "dumbbells" in equipment else max_load_kg
+
+
+def lightest_load(ex: ExerciseInfo) -> float:
+    """The least a loaded exercise can be done with: one weight step, or the empty bar (training.yaml recovery.min_load_kg)."""
+    step = weight_step(ex)
+    if not step:
+        return 0.0
+    floors = load_rules()["training"]["recovery"]["min_load_kg"]
+    return lifted_kg(ex, max([step] + [floors[e] for e in ex.equipment if e in floors]))
+
+
+def fits_cap(ex: ExerciseInfo, max_load_kg: float | None) -> bool:
+    """Can this exercise be done within the lifting limit? Bodyweight exercises always can."""
+    return max_load_kg is None or lightest_load(ex) <= max_load_kg
+
+
 def closest_substitute(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo], taken: set[str],
-                       avoid: frozenset[str] = frozenset()) -> ExerciseInfo | None:
-    """Same movement pattern (or a related leg pattern), fits the equipment, avoids every injury; the lowest penalty
-    wins (ties: id order). A loaded exercise only becomes a bodyweight one when nothing loaded fits."""
+                       avoid: frozenset[str] = frozenset(), max_load_kg: float | None = None) -> ExerciseInfo | None:
+    """Same movement pattern (or a related leg pattern), fits the equipment, avoids every injury (and fits the lifting
+    limit, if any); the lowest penalty wins (ties: id order). A loaded exercise only becomes a bodyweight one when
+    nothing loaded fits."""
     inj = load_rules()["training"]["injuries"]
     pen, related = inj["substitute_penalty"], inj.get("related_patterns", {})
     patterns = {ex.pattern, *related.get(ex.pattern, ())}
@@ -162,7 +190,7 @@ def closest_substitute(ex: ExerciseInfo, p: Person, catalogue: dict[str, Exercis
     for c in sorted(catalogue.values(), key=lambda c: c.id):
         if c.id == ex.id or c.id in taken or c.id in avoid or c.pattern not in patterns or c.type != "strength":
             continue
-        if not fits_equipment(c, p.location, p.missing_equipment) or not allowed(c, p.injuries, vocab):
+        if not fits_equipment(c, p.location, p.missing_equipment) or not allowed(c, p.injuries, vocab) or not fits_cap(c, max_load_kg):
             continue
         s = (pen["different_range"] * (c.rom != ex.rom)
              + pen["different_equipment"] * (not set(c.equipment) & set(ex.equipment))
@@ -177,7 +205,8 @@ def closest_substitute(ex: ExerciseInfo, p: Person, catalogue: dict[str, Exercis
     return best
 
 
-def start_weight(ex: ExerciseInfo, p: Person, load_factor: float) -> float:
+def start_weight(ex: ExerciseInfo, p: Person, load_factor: float, max_load_kg: float | None = None) -> float:
+    """The first session's weight; never over the lifting limit (`max_load_kg`, the whole load), if there is one."""
     sl = load_rules()["training"]["start_load"]
     ratio = sl["ratio"].get(ex.id, 0)
     step = weight_step(ex)
@@ -187,7 +216,10 @@ def start_weight(ex: ExerciseInfo, p: Person, load_factor: float) -> float:
     caps = sl["max_kg"][p.experience]
     cap = min((caps[e] for e in ex.equipment if e in caps), default=math.inf)
     kg = min(kg, cap)
-    return max(step, math.floor(kg / step) * step)
+    kg = max(step, math.floor(kg / step) * step)
+    if max_load_kg is not None and kg > implement_cap(ex.equipment, max_load_kg):
+        kg = math.floor(implement_cap(ex.equipment, max_load_kg) / step) * step  # callers check fits_cap first, so this is ≥ one step
+    return kg
 
 
 def lifting_minutes(exercises: list[PlannedExercise]) -> float:
@@ -202,12 +234,14 @@ def exercise_range(minutes: int) -> dict:
     return by[min(by, key=lambda m: (abs(m - minutes), m))]
 
 
-def _leg_exercise(p: Person, catalogue: dict[str, ExerciseInfo], taken: set[str], avoid: frozenset[str]) -> ExerciseInfo | None:
+def _leg_exercise(p: Person, catalogue: dict[str, ExerciseInfo], taken: set[str], avoid: frozenset[str],
+                  max_load_kg: float | None = None) -> ExerciseInfo | None:
     """The leg exercise a full-body day gets when injuries or equipment took its squat and hinge away."""
     vocab = get_vocab()
     for pattern in load_rules()["training"]["full_body_legs"]["patterns"]:
         options = [c for c in catalogue.values() if c.pattern == pattern and c.type == "strength" and c.id not in taken and c.id not in avoid
-                   and fits_equipment(c, p.location, p.missing_equipment) and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None]
+                   and fits_equipment(c, p.location, p.missing_equipment) and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None
+                   and fits_cap(c, max_load_kg)]
         if options:
             return min(options, key=lambda c: (abs(LEVELS[c.difficulty] - LEVELS[p.experience]), c.id))
     return None
@@ -267,6 +301,7 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
     removed_by_person = frozenset(replace) | adjust.avoid  # never put back
     planned_days: list[PlannedDay] = []
     sw = tr["swaps"]
+    cap, rc = adjust.max_load_kg, tr["recovery"]
 
     def name(ex_id: str) -> dict:
         return catalogue[ex_id].name
@@ -346,6 +381,15 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
                     # "review", not "swapped": the badge "Swapped for your <area>" is only for injury swaps.
                     replaced, swap_kind, ex = replaced or ex.id, swap_kind or "review", sub
 
+            if not fits_cap(ex, cap):  # recovery: the surgeon's lifting limit
+                sub = closest_substitute(ex, p, catalogue, taken, removed_by_person, max_load_kg=cap)
+                if sub is None:
+                    note(_reason("training.recovery.kg_cap", rc["source"], rc["explain"]["removed"], **{"from": name(ex.id), "kg": f"{cap:g}"}))
+                    return
+                reasons.append(_reason("training.recovery.kg_cap", rc["source"], rc["explain"]["kg_cap"],
+                                       **{"from": name(ex.id), "to": sub.name, "kg": f"{cap:g}"}))
+                replaced, swap_kind, ex = replaced or ex.id, swap_kind or "swapped", sub
+
             if ex.id in taken:  # a substitute already used earlier in this session
                 return
             if (inj := paused_by(ex, p.injuries)) is not None:
@@ -395,10 +439,12 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
                                       f"أخف ({round(c['load_factor'] * 100)}% من الوزن)، ومجهود {rpe} وراحة {rest} ثانية بسبب إجاباتك عن الصحة.",
                                       safety["conservative"]["source"]))
             factor = max(tr["injury_load"]["min_load_factor"], round(factor, 3))
-            kg = start_weight(ex, p, factor)
+            kg = start_weight(ex, p, factor, cap)
             if kg:
                 ratio = tr["start_load"]["ratio"][ex.id]
                 reasons.append(explain(tr["start_load"], "training.start_load", kg=kg, ratio=ratio))
+                if kg < start_weight(ex, p, factor):
+                    reasons.append(_reason("training.recovery.kg_cap", rc["source"], rc["explain"]["capped"], name=ex.name, weight=f"{kg:g}", kg=f"{cap:g}"))
             taken.add(ex.id)
             exercises.append(PlannedExercise(
                 exercise_id=ex.id, position=len(exercises) + 1, sets=sets, reps=t["reps"], rest_sec=rest, target_rpe=rpe,
@@ -421,13 +467,13 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
         # Every full-body day trains the legs.
         day_reasons: list[Reason] = []
         if kind == "full" and not any(catalogue[e.exercise_id].pattern in ("squat", "hinge") for e in exercises):
-            leg = _leg_exercise(p, catalogue, taken, removed_by_person)
+            leg = _leg_exercise(p, catalogue, taken, removed_by_person, cap)
             if leg is not None and not any(catalogue[e.exercise_id].pattern == leg.pattern for e in exercises):
                 fl = tr["full_body_legs"]
                 why = _reason("training.full_body_legs", fl["source"], fl["explain"], name=leg.name)
                 injury_id = next((i.id for i in p.injuries if any(ruled_out_by(catalogue[x["exercise"]], i, vocab) for x in tday["exercises"]
                                                                   if catalogue[x["exercise"]].pattern in ("squat", "hinge"))), None)
-                kg = start_weight(leg, p, 1.0)
+                kg = start_weight(leg, p, 1.0, cap)
                 exercises.insert(0, PlannedExercise(exercise_id=leg.id, position=1, sets=3, reps="10–12", rest_sec=90, target_rpe=7,
                                                     weight_step_kg=weight_step(leg), start_weight_kg=kg, injury_id=injury_id, swap_kind="added",
                                                     reasons=[why]))
@@ -520,7 +566,8 @@ def volume_reason(day_name: dict, exercises: list[PlannedExercise]) -> Reason:
     reps = [int(x) for e in exercises for x in str(e.reps).replace("-", "–").split("–") if x.strip().isdigit()]
     return _reason("training.volume", v["source"], v["explain"], name=day_name, exercises=len(exercises),
                    sets=sum(e.sets for e in exercises), reps=_span(reps) if reps else "—",
-                   rpe=_span([e.target_rpe for e in exercises]), rest=_span([e.rest_sec for e in exercises]))
+                   rpe=_span([e.target_rpe for e in exercises]) if exercises else "—",
+                   rest=_span([e.rest_sec for e in exercises]) if exercises else "—")  # a day can lose every exercise (recovery)
 
 
 def progression_reason(days: list[PlannedDay], catalogue: dict[str, ExerciseInfo]) -> Reason:
@@ -562,18 +609,29 @@ def _trained(exercises: list[PlannedExercise], catalogue: dict[str, ExerciseInfo
 
 
 def alternatives(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo], *, preferred: list[str] = (),
-                 taken: set[str] = frozenset(), reason: str = "cantDo", missing: tuple[str, ...] = ()) -> list[ExerciseInfo]:
+                 taken: set[str] = frozenset(), reason: str = "cantDo", missing: tuple[str, ...] = (),
+                 today: dt.date | None = None) -> list[ExerciseInfo]:
     """2–4 exercises to swap `ex` for: the same movement pattern first (then the same muscles), that fit the equipment
     (minus anything missing) and every active injury, and aren't already in the session. The catalogue's own
-    substitutions (`preferred`) come first. "Machine is busy" prefers other equipment."""
+    substitutions (`preferred`) come first. "Machine is busy" prefers other equipment.
+    During a recovery (`p.recovery` active on `today`, engine/recovery.py swap_limits): in R0/R1 or under a hold only
+    the stage's gentle moves; in R2 the stage's back limits and the lifting limit apply too."""
     vocab = get_vocab()
     gone = tuple(p.missing_equipment) + tuple(missing)
     limit = load_rules()["training"]["swaps"]["max_alternatives"]
     pen = load_rules()["training"]["injuries"]["substitute_penalty"]
+    cap = None
+    if p.recovery is not None:
+        from app.engine.recovery import swap_limits  # recovery.py imports this module
+
+        p, cap, only = swap_limits(p, today)
+        if only is not None:
+            return [catalogue[i] for i in only if i in catalogue and i != ex.id and i not in taken
+                    and fits_equipment(catalogue[i], p.location, gone) and allowed(catalogue[i], p.injuries, vocab)][:limit]
 
     def usable(c: ExerciseInfo) -> bool:
         return (c.id != ex.id and c.id not in taken and c.type == "strength" and fits_equipment(c, p.location, gone)
-                and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None)
+                and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None and fits_cap(c, cap))
 
     def score(c: ExerciseInfo) -> tuple:
         same_eq = bool(set(c.equipment) & set(ex.equipment) - {"bodyweight", "bench"})

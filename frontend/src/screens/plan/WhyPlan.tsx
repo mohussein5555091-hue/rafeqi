@@ -76,6 +76,21 @@ function Source({ d }: { d: WhyDecision }) {
         <>
           <Badge className="bg-accent-100 text-accent-800" icon={ShieldCheck}><span data-testid="safety-badge">{t('why.safety')}</span></Badge>
           <span className="text-xs text-neutral-700" data-testid="safety-note">{t('why.safetyNote')}</span>
+          {s.guideline && (
+            <div className="flex flex-col gap-1.5" data-testid="guideline">
+              <span className="flex items-start gap-1.5 text-[13px]">
+                <Icon as={BookOpen} size={16} className="mt-0.5 text-sage-700" />
+                <span><strong>{s.guideline.org}</strong> — <a href={s.guideline.url} target="_blank" rel="noreferrer" className="font-semibold">{s.guideline.title}</a>{s.guideline.date ? ` · ${s.guideline.date}` : ''}</span>
+              </span>
+              <blockquote className="m-0 border-s-4 border-sage-300 ps-3 text-[13px] italic text-neutral-800" data-testid="guideline-quote">{l(s.guideline.quote)}</blockquote>
+            </div>
+          )}
+          {s.placeholderFields && s.placeholderFields.length > 0 && (
+            <div className="flex flex-col gap-1" data-testid="placeholder-fields">
+              <Badge className="bg-attn-100 text-attn-800 self-start" icon={CircleHelp}>{t('why.notYetFromSource')}</Badge>
+              <span className="text-xs text-neutral-700">{s.placeholderFields.map((f) => t(`why.placeholderField.${f}`)).join(' · ')}</span>
+            </div>
+          )}
         </>
       ) : (
         <>

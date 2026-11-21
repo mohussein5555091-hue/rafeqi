@@ -16,14 +16,15 @@ from app import clock
 from app.engine.catalogue import exercises_from_db, grocery_from_db, recipes_from_db
 from app.engine.grocery import build_grocery_list
 from app.engine.meals import NoMealPlan, Targets, plan_week
-from app.engine.nutrition import add_cardio_reason, compute_targets
+from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g
+from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
 from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
 from app.engine.training import Adjustments, build_program
-from app.engine.types import Health, InjuryInfo, Person, Reason
+from app.engine.types import Health, InjuryInfo, Person, Reason, RecoveryInfo
 from app.meal_changes import changes_by_item, copy_changes, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import (
-    CheckIn, CheckInAnswer, ExerciseSwap, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, PainLog, PantryItem, Plan, Profile,
+    CheckIn, CheckInAnswer, ExerciseSwap, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, PainLog, PantryItem, Plan, Profile, Recovery,
     ProgramDay, ProgramExercise, TrainingProgram, WeeklyReview, WeightLog, WorkoutLog,
 )
 
@@ -35,6 +36,20 @@ class NotReady(Exception):
 def week_start(day: dt.date) -> dt.date:
     """The Saturday on or before `day` (the Egyptian week starts on Saturday)."""
     return day - dt.timedelta(days=(day.weekday() - 5) % 7)
+
+
+def unfinished_recovery(db: Session, user_id: str) -> Recovery | None:
+    """The person's recovery that isn't finished (planned or active). The API allows only one at a time."""
+    return db.scalar(select(Recovery).where(Recovery.user_id == user_id, Recovery.status != "finished")
+                     .order_by(Recovery.created_at.desc()).limit(1))
+
+
+def recovery_info(r: Recovery | None) -> RecoveryInfo | None:
+    """A recovery row as the engine sees it (engine/types.py RecoveryInfo)."""
+    if r is None:
+        return None
+    return RecoveryInfo(id=r.id, injury_id=r.injury_id, protocol=r.protocol, path=r.path, stage=r.stage, stage_since=r.stage_since,
+                        start_date=r.start_date, limits=dict(r.limits or {}), hold=r.hold, status=r.status)
 
 
 def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Person:
@@ -54,6 +69,7 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Per
                                   paused=i.paused_at is not None) for i in injuries),
         missing_equipment=tuple(p.missing_equipment or ()), disliked_foods=tuple(p.disliked_foods or ()),
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
+        recovery=recovery_info(unfinished_recovery(db, user_id)),
     )
 
 
@@ -96,6 +112,22 @@ def _r(reasons: list[Reason]) -> list[dict]:
     return [r.as_dict() for r in reasons]
 
 
+def _person_inputs(person: Person) -> dict:
+    """The answers saved with a plan version (plans.inputs["person"]): the recovery (with its dates) is saved apart."""
+    return {k: v for k, v in asdict(person).items() if k not in ("injuries", "recovery")}
+
+
+def _recovery_inputs(person: Person, day: dt.date, fiber_min_g: float | None) -> dict:
+    """What the plan was built for, saved in plans.inputs: the recovery stage, hold and daily walking minutes
+    (ensure_recovery_current compares them: the walking grows each week in the stage), the lifting limit that the
+    workout targets read (views/training.target_for), and the fibre minimum."""
+    r = person.recovery
+    on = is_active(r, day)
+    return {"recovery_stage": stage_for(r, day) if on else None, "recovery_hold": r.hold if on else None,
+            "recovery_walk_min": walking_minutes(r, day) if on else None,
+            "max_load_kg": effective_limits(r)["max_lift_kg"] if on else None, "fiber_min_g": fiber_min_g}
+
+
 def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, today: dt.date | None = None,
                   adjust: Adjustments = Adjustments(), calories: int | None = None, banned: frozenset[str] = frozenset(),
                   weight_kg: float | None = None, extra_reasons: list[Reason] | None = None, keep_meals: bool = False) -> Plan:
@@ -104,26 +136,35 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     are carried over as they are, as long as the nutrition targets are the same."""
     person = person_for(db, user_id, weight_kg)
     start = week_start(today or clock.today())
-    targets = compute_targets(person, calories_override=calories)
+    day = clock.today()  # whether a recovery is under way is decided by the real date (ensure_recovery_current)
+    targets = compute_targets(person, calories_override=calories, today=day)
+    fiber = healing_fibre_min_g(person, day)
     # The person's own "from now on" swaps are kept by every version (and what they took out never comes back).
     swaps = active_swaps(db, user_id)
     adjust = replace(adjust, replace=tuple((s.from_exercise_id, s.to_exercise_id, s.reason) for s in swaps))
-    program = build_program(person, exercises_from_db(db), adjust=adjust, weeks_done=weeks_done(db, user_id, start))
+    if is_active(person.recovery, day):  # recovery mode: the stage decides the week (engine/recovery.py)
+        program = recovery_program(person, exercises_from_db(db), weeks_done(db, user_id, start), day, adjust)
+    else:
+        program = build_program(person, exercises_from_db(db), adjust=adjust, weeks_done=weeks_done(db, user_id, start))
     if program.cardio and program.cardio.sessions:
         add_cardio_reason(targets, person, len(program.cardio.sessions), program.cardio.sessions[0].minutes)
     before = current_plan(db, user_id) if keep_meals else None
-    same_targets = before is not None and (before.calories, before.protein_g, before.carbs_g, before.fat_g) == (
-        targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g)
+    same_targets = before is not None and (before.calories, before.protein_g, before.carbs_g, before.fat_g,
+                                           (before.inputs or {}).get("fiber_min_g")) == (
+        targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g, fiber)
+    rec_inputs = _recovery_inputs(person, day, fiber)
     if same_targets:
-        return _new_version_keeping_meals(db, user_id, trigger, person, targets, program, adjust, calories, banned, extra_reasons, before)
+        return _new_version_keeping_meals(db, user_id, trigger, person, targets, program, adjust, calories, banned, extra_reasons, before,
+                                          rec_inputs)
+    meal_targets = Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g, fiber)
     recipes = recipes_from_db(db)
     meal_reasons: list[Reason] = []
     try:
-        week = plan_week(start, person, Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g), recipes, banned)
+        week = plan_week(start, person, meal_targets, recipes, banned)
     except NoMealPlan:
         if not banned:
             raise
-        week = plan_week(start, person, Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g), recipes)
+        week = plan_week(start, person, meal_targets, recipes)
         meal_reasons.append(Reason("nutrition.review.meals", "Meals you asked to change came back: nothing else fits your targets yet.",
                                    "الوجبات اللي طلبت تغييرها رجعت: لسه مفيش غيرها مناسب لأهدافك.", ""))
     meal_reasons = week.reasons + meal_reasons
@@ -138,10 +179,11 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
         reasons={**{k: _r(v) for k, v in targets.reasons.items()}, "training": _r(program.reasons), "meals": _r(meal_reasons),
                  "cardio": _r(program.cardio.reasons if program.cardio else []),
                  "review": _r(extra_reasons or [])},
-        inputs={"person": {k: v for k, v in asdict(person).items() if k != "injuries"},
+        inputs={"person": _person_inputs(person),
                 "injuries": [asdict(i) for i in person.injuries], "week_start": start.isoformat(), "program_week": program.week,
                 "adjustments": {"avoid": sorted(adjust.avoid), "injury_factors": dict(adjust.injury_factors), "deload": adjust.deload,
-                                "weight_offsets": dict(adjust.weight_offsets), "calories": calories, "banned_recipes": sorted(banned)}},
+                                "weight_offsets": dict(adjust.weight_offsets), "calories": calories, "banned_recipes": sorted(banned)},
+                **rec_inputs},
     )
     db.add(plan)
     db.flush()
@@ -183,7 +225,7 @@ def _save_program(db: Session, user_id: str, plan: Plan, program, start: dt.date
 
 
 def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, targets, program, adjust: Adjustments, calories,
-                               banned, extra_reasons, before: Plan) -> Plan:
+                               banned, extra_reasons, before: Plan, rec_inputs: dict) -> Plan:
     """A new version with the new program, and the previous version's meals and grocery list copied as they are."""
     now = clock.now()
     old_mp = db.scalar(select(MealPlan).where(MealPlan.plan_id == before.id))
@@ -193,7 +235,8 @@ def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, 
     reasons.update({k: _r(v) for k, v in targets.reasons.items()})
     reasons.update({"training": _r(program.reasons), "cardio": _r(program.cardio.reasons if program.cardio else []), "review": _r(extra_reasons or [])})
     inputs = dict(before.inputs or {})
-    inputs["person"] = {k: v for k, v in asdict(person).items() if k != "injuries"}
+    inputs["person"] = _person_inputs(person)
+    inputs.update(rec_inputs)
     inputs["injuries"] = [asdict(i) for i in person.injuries]
     inputs["program_week"] = program.week
     inputs["adjustments"] = {"avoid": sorted(adjust.avoid), "injury_factors": dict(adjust.injury_factors), "deload": adjust.deload,
@@ -333,3 +376,34 @@ def rebuild_plan(db: Session, user_id: str, trigger: str) -> Plan | None:
     adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
     return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories"),
                          banned=frozenset(prev.get("banned_recipes") or ()), keep_meals=True)
+
+
+def open_hold(db: Session, user_id: str) -> str | None:
+    """The warning-sign hold on the person's unfinished recovery (urgent | emergency), or None."""
+    return db.scalar(select(Recovery.hold).where(Recovery.user_id == user_id, Recovery.status != "finished",
+                                                 Recovery.hold.is_not(None)).limit(1))
+
+
+def ensure_recovery_current(db: Session, user_id: str, today: dt.date | None = None) -> bool:
+    """Keeps the plan in step with the person's recovery. A planned recovery whose surgery date has come becomes
+    active; when the current plan was built for another recovery stage, hold or daily walking (None = no recovery under
+    way; the walking grows by a step each week in the stage, so a new week of the stage rebuilds too), the plan is rebuilt for today (rebuild_plan keeps the meals when the nutrition targets don't change). True when
+    something changed (the caller commits)."""
+    today = today or clock.today()
+    rec = unfinished_recovery(db, user_id)
+    changed = False
+    if rec is not None and rec.status == "planned" and rec.start_date <= today:
+        rec.status, rec.updated_at = "active", clock.now()
+        db.flush()
+        changed = True
+    plan = current_plan(db, user_id)
+    if plan is None:
+        return changed
+    info = recovery_info(rec)
+    on = is_active(info, today)
+    want = (stage_for(info, today), info.hold, walking_minutes(info, today)) if on else (None, None, None)
+    inputs = plan.inputs or {}
+    if (inputs.get("recovery_stage"), inputs.get("recovery_hold"), inputs.get("recovery_walk_min")) != want:
+        rebuild_plan(db, user_id, "recovery")
+        changed = True
+    return changed

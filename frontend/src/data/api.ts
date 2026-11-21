@@ -3,7 +3,7 @@
 // The function names and types are the same ones the screens were designed against.
 import type {
   CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, InjuryStatus, LocalizedText,
-  Meal, MealDay, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, Progress, QuestionnaireAnswers,
+  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
 
@@ -383,6 +383,29 @@ export const api = {
     return input.id ? send<Injury>('PUT', `/injuries/${encodeURIComponent(input.id)}`, body) : send<Injury>('POST', '/injuries', body);
   },
   async deleteInjury(id: string): Promise<void> { await send('DELETE', `/injuries/${encodeURIComponent(id)}`); },
+
+  // ── Recovery mode ──
+  /** The person's recovery that isn't finished (planned or active), or null. */
+  async getRecovery(): Promise<Recovery | null> { return (await get<{ recovery: Recovery | null }>('/recovery')).recovery; },
+  /** Sets one up on an injury; the plan is rebuilt. Rejects with an ApiError (422 "coming soon", 409 recovery_exists…). */
+  async startRecovery(input: RecoveryStartInput): Promise<Recovery> { return send<Recovery>('POST', '/recovery', input); },
+  /** Edits the surgeon's limits (the whole form) and the surgery date. 409 recovery_locked while a warning-sign hold is open. */
+  async updateRecovery(id: string, limits: RecoveryLimits, startDate: string): Promise<Recovery> {
+    return send<Recovery>('PUT', `/recovery/${encodeURIComponent(id)}`, { limits, startDate });
+  },
+  /** "My surgeon / physio cleared me": one stage up from `fromStage` (the stage the card shows). 409 stage_changed when
+   *  the recovery has moved since (a double tap, another tab): nothing moves. */
+  async clearStage(id: string, clearedBy: RecoveryClearedBy, fromStage: RecoveryStage): Promise<Recovery> {
+    return send<Recovery>('POST', `/recovery/${encodeURIComponent(id)}/clear`, { clearedBy, fromStage });
+  },
+  /** The warning-sign check: `answers` has every question id of `Recovery.symptomQuestions`, true = yes. */
+  async checkSymptoms(id: string, source: 'session' | 'checkin', answers: Record<string, boolean>): Promise<SymptomResult> {
+    return send<SymptomResult>('POST', `/recovery/${encodeURIComponent(id)}/symptoms`, { source, answers });
+  },
+  /** Lifts a hold: "contacted" (urgent) or "seenDoctor" (needed for an emergency). */
+  async resolveHold(id: string, tick: 'contacted' | 'seenDoctor'): Promise<Recovery> {
+    return send<Recovery>('POST', `/recovery/${encodeURIComponent(id)}/hold/resolve`, { tick });
+  },
 
   // ── Check-in & reviews ──
   /** When the next weekly check-in opens, and whether it's due now. */

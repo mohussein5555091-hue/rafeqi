@@ -1,0 +1,299 @@
+# Recovery mode (slice 1: lumbar microdiscectomy, path A, stages R0-R2).
+# Every stage is a Rafeqi safety rule whose `ref` is a public patient guideline, not a book: {org, title, url, date, quote}.
+# The sources are in docs/superpowers/specs/2026-11-22-recovery-research.md (S1-S12 there). The timings are only ever
+# "typical, ask your surgeon" (messages.typical_label): surgeons differ by weeks to months, and the surgeon's own limits
+# (kg, sitting minutes, walking minutes) replace the numbers here. Numbers no source gives are listed in
+# `placeholder_fields` of their section and are shown as "not yet from a source" until a clinician reviews them.
+# The exercise ids in `rehab` are added to data/catalogue/ by Task 2 of the slice-1 plan.
+version: 1
+
+stages:
+  R0:
+    name: {en: "Protect", ar: "الحماية"}
+    typical: {en: "Days 0–14", ar: "من يوم ٠ لـ ١٤"}
+    kind: safety
+    placeholder: false
+    # No source gives walking minutes: S2, S4, S5 and S10 only say "little and often, build up a bit every day".
+    placeholder_fields: [walking, rehab_dose]
+    source: "Rafeqi safety rule: the first two weeks after a lumbar microdiscectomy are walking and very gentle bed exercises only, with no bending, twisting, lifting over about 1 kg or gym, and sitting kept short. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
+    uses: [injuries]
+    summary:
+      en: In the first weeks after the operation you walk a little more each day, do gentle bed exercises, sit for short spells and don't bend, twist or lift. Your surgeon's own limits come first.
+      ar: في أول أسابيع بعد العملية بتمشي شوية أكتر كل يوم، وبتعمل تمارين خفيفة على السرير، وبتقعد فترات قصيرة، ومابتحنيش ولا بتلف ولا بترفع. حدود الجرّاح بتاعك هي الأهم.
+    explain:
+      en: "Stage {stage} ({name}): walking {walk_min} minutes a day to start, lifting no more than {lift_kg} kg and sitting no longer than {sit_min} minutes at a time. No gym until your surgeon clears you."
+      ar: "مرحلة {stage} ({name}): مشي {walk_min} دقيقة في اليوم في الأول، ورفع مايزيدش عن {lift_kg} كجم، وقعدة مش أطول من {sit_min} دقيقة في المرة. مفيش جيم لحد ما الجرّاح يسمحلك."
+    ref:
+      org: "West Hertfordshire Hospitals NHS Trust"
+      title: "Physiotherapy following your spinal discectomy"
+      url: "https://www.westhertshospitals.nhs.uk/patients-and-visitors/patient-information-leaflets/physiotherapy-following-your-spinal-discectomy"
+      date: "2025-03"
+      quote:
+        en: In the first weeks lifting is kept to about 1 kg and sitting to about 20 minutes at a time, while walking is increased a little each day. Gentle tummy-muscle and leg exercises are taught from the first days.
+        ar: في أول أسابيع الرفع بيتحدد بحوالي ١ كجم والقعدة بحوالي ٢٠ دقيقة في المرة، والمشي بيزيد شوية كل يوم. وتمارين خفيفة لعضلات البطن والرجلين بتتعلّم من أول أيام.
+    walking: {start_min: 10, step_min_per_week: 5, max_min: 20}
+    restrictions: [noBending, noTwisting, noAxialLoad, noLoadedBackExtension, noImpact]
+    max_lift_kg: 1
+    max_sitting_min: 20
+    rehab: [ex_ankle_pumps, ex_glute_squeeze, ex_quad_set, ex_seated_knee_extension, ex_deep_tummy_brace, ex_log_roll]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    # What the stage card shows under "allowed" and "not yet" (no numbers here: they come from the limits and the engine).
+    allowed:
+      - {en: "Short walks, little and often, a bit longer each day", ar: "مشاوير قصيرة، شوية بشوية، وأطول شوية كل يوم"}
+      - {en: "Gentle bed exercises: ankle pumps, buttock and thigh squeezes, knee straightening, deep tummy muscles", ar: "تمارين خفيفة على السرير: تحريك الكاحل، شد المؤخرة والفخد، فرد الركبة، عضلات البطن العميقة"}
+      - {en: "Getting in and out of bed with a log roll", ar: "النوم والقيام من السرير بطريقة اللف على الجنب"}
+      - {en: "Sitting for short spells, then standing up", ar: "القعدة فترات قصيرة وبعدها تقوم تقف"}
+    not_yet:
+      - {en: "Bending or twisting", ar: "الحني أو اللف"}
+      - {en: "Lifting more than your limit", ar: "رفع أكتر من الحد بتاعك"}
+      - {en: "The gym", ar: "الجيم"}
+      - {en: "Swimming, until the wound has healed", ar: "السباحة، لحد ما الجرح يلتئم"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
+    gym: false
+
+  R1:
+    name: {en: "Gentle rehab", ar: "تأهيل خفيف"}
+    typical: {en: "Weeks 2–6", ar: "من أسبوع ٢ لـ ٦"}
+    kind: safety
+    placeholder: false
+    placeholder_fields: [walking, max_lift_kg, rehab_dose]
+    source: "Rafeqi safety rule: weeks 2 to 6 after a lumbar microdiscectomy are walking towards 20-30 minutes a day and floor exercises, with no loaded bending or twisting, no sit-ups, no back extensions and no impact. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
+    uses: [injuries]
+    summary:
+      en: Walking builds towards 20 to 30 minutes a day and you add floor exercises such as bridges and knee rolls. Loaded bending and twisting, sit-ups, back arches and impact stay off until your surgeon clears the next stage.
+      ar: المشي بيزيد لحد ٢٠ لـ ٣٠ دقيقة في اليوم وبتضيف تمارين أرضية زي الكوبري ولفّ الركب. الحني والتلفيف بوزن والكرانش وتقويس الضهر والنط ممنوعين لحد ما الجرّاح يسمحلك بالمرحلة الجاية.
+    explain:
+      en: "Stage {stage} ({name}): walking {walk_min} minutes a day, lifting no more than {lift_kg} kg and sitting no longer than {sit_min} minutes at a time. Floor exercises only, no bending or twisting under load."
+      ar: "مرحلة {stage} ({name}): مشي {walk_min} دقيقة في اليوم، ورفع مايزيدش عن {lift_kg} كجم، وقعدة مش أطول من {sit_min} دقيقة في المرة. تمارين أرضية بس، ومفيش حني ولا لف بوزن."
+    ref:
+      org: "Robert Jones and Agnes Hunt Orthopaedic Hospital NHS Foundation Trust"
+      title: "Lumbar discectomy"
+      url: "https://www.rjah.nhs.uk/media/d1cpxg3n/lumbar-discectomy-print-friendly.pdf"
+      date: "2024-05"
+      quote:
+        en: Lifting and bending are avoided for at least 6 weeks, and sitting may be limited to 20 to 30 minutes at a time for the first 4 weeks. Swimming and cycling can start at about 4 weeks once the wound has healed.
+        ar: الرفع والحني بيتجنبوا ٦ أسابيع على الأقل، والقعدة ممكن تتحدد بـ ٢٠ لـ ٣٠ دقيقة في المرة في أول ٤ أسابيع. السباحة والعجلة ممكن تبدأ من حوالي ٤ أسابيع لما الجرح يلتئم.
+    walking: {start_min: 15, step_min_per_week: 5, max_min: 30}
+    restrictions: [noBending, noTwisting, noAxialLoad, noLoadedBackExtension, noImpact]
+    max_lift_kg: 5   # typical band 1-5 kg (S2 about 1 kg then "gradually increased", S5 around 5 kg); no source gives one number
+    max_sitting_min: 30
+    rehab: [ex_bridge_gentle, ex_knee_rolls, ex_bent_knee_fallout, ex_cat_camel, ex_bird_dog_gentle]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    allowed:
+      - {en: "Walking a little longer each week", ar: "المشي أطول شوية كل أسبوع"}
+      - {en: "Floor exercises: bridges, knee rolls, bent-knee fall-outs, cat-camel, gentle bird-dog", ar: "تمارين أرضية: الكوبري، لفّ الركب، فتح الركبة المثنية، القطة والجمل، بيرد دوج خفيف"}
+      - {en: "Exercise bike and swimming, once your surgeon agrees and the wound has healed", ar: "العجلة الثابتة والسباحة، لما الجرّاح يوافق والجرح يلتئم"}
+    not_yet:
+      - {en: "Bending or twisting under load", ar: "الحني أو اللف بوزن"}
+      - {en: "Heavy lifting", ar: "الرفع التقيل"}
+      - {en: "Sit-ups, crunches and leg raises", ar: "تمارين البطن والكرانش ورفع الرجلين"}
+      - {en: "Squats, deadlifts, good mornings or bent-over rows with weight", ar: "السكوات والرفعة الميتة والجود مورنينج والتجديف منحني بوزن"}
+      - {en: "Back extensions", ar: "تمارين فرد الضهر"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
+    gym: false
+
+  R2:
+    name: {en: "Rebuild", ar: "إعادة البناء"}
+    typical: {en: "Weeks 6–12", ar: "من أسبوع ٦ لـ ١٢"}
+    kind: safety
+    placeholder: false
+    placeholder_fields: [walking, max_sitting_min, rehab_dose]
+    source: "Rafeqi safety rule: weeks 6 to 12 after a lumbar microdiscectomy rebuild core and hip strength with light loads (about 10 kg at most), with no loaded bending, twisting, back arches or impact. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
+    uses: [injuries, location, missing_equipment]
+    summary:
+      en: Core and hip strength come back with light loads, machines in a pain-free range and hip-hinge practice, and lifting stays capped around 10 kg. Heavy squats and deadlifts, loaded bending or twisting and impact wait for the surgeon.
+      ar: قوة البطن والحوض بترجع بأوزان خفيفة وأجهزة في مدى من غير وجع وتدريب على ثني الحوض، والرفع بيفضل محدود بحوالي ١٠ كجم. السكوات والرفعة الميتة التقيلة والحني واللف بوزن والنط مستنيين الجرّاح.
+    explain:
+      en: "Stage {stage} ({name}): lifting capped at {lift_kg} kg, walking {walk_min} minutes a day and sitting no longer than {sit_min} minutes at a time. Loaded bending, twisting, back arches and impact stay out until your surgeon clears you."
+      ar: "مرحلة {stage} ({name}): الرفع محدود بـ {lift_kg} كجم، ومشي {walk_min} دقيقة في اليوم، وقعدة مش أطول من {sit_min} دقيقة في المرة. الحني واللف بوزن وتقويس الضهر والنط برّه لحد ما الجرّاح يسمحلك."
+    ref:
+      org: "West Hertfordshire Hospitals NHS Trust"
+      title: "Physiotherapy following your spinal discectomy"
+      url: "https://www.westhertshospitals.nhs.uk/patients-and-visitors/patient-information-leaflets/physiotherapy-following-your-spinal-discectomy"
+      date: "2025-03"
+      quote:
+        en: Heavy lifting over 10 kg is avoided until 12 weeks after surgery, because the risk of the disc bulging again is highest in that time. Low-impact exercise such as swimming and cycling is fine from about 6 weeks, but high-impact sport waits 4 to 6 months.
+        ar: الرفع التقيل فوق ١٠ كجم بيتجنب لحد ١٢ أسبوع بعد العملية، لأن خطر رجوع الانزلاق بيبقى أعلى في الفترة دي. التمارين خفيفة الصدمات زي السباحة والعجلة كويسة من حوالي ٦ أسابيع، لكن الرياضة العنيفة بتستنى ٤ لـ ٦ شهور.
+    walking: {start_min: 30, step_min_per_week: 5, max_min: 45}
+    # noAxialLoad rules out the barbell squat variants, the standing overhead press, deadlifts, loaded carries and bar lunges
+    # (Task 2 tags only those as axialLoad). A light goblet squat is not tagged, so it stays possible under the kg cap.
+    restrictions: [noBending, noTwisting, noAxialLoad, noLoadedBackExtension, noImpact]
+    max_lift_kg: 10
+    max_sitting_min: 60   # S2 does not give one; the research table suggests 30-60+ min with breaks
+    rehab: [ex_deep_tummy_brace, ex_bridge_gentle, ex_bird_dog_gentle, ex_knee_plank, ex_side_plank_knees, ex_stick_hip_hinge]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    allowed:
+      - {en: "Core and hip strength: bracing, knee planks, side planks, bridges", ar: "قوة البطن والحوض: شد البطن، البلانك على الركب، البلانك الجانبي، الكوبري"}
+      - {en: "Hip-hinge practice with a stick", ar: "تدريب ثني الحوض بعصاية"}
+      - {en: "Leg machines in a pain-free range, supported rows, a light goblet squat", ar: "أجهزة الرجلين في مدى من غير وجع، تجديف مسنود، سكوات جوبلت خفيف"}
+      - {en: "Incline walking, exercise bike, swimming", ar: "المشي على مَيل، العجلة الثابتة، السباحة"}
+      - {en: "Light weights within your lifting limit", ar: "أوزان خفيفة جوّه حد الرفع بتاعك"}
+    not_yet:
+      - {en: "Heavy barbell squats, deadlifts or good mornings", ar: "السكوات والرفعة الميتة والجود مورنينج التقيلة بالبار"}
+      - {en: "Bending or twisting under load", ar: "الحني أو اللف بوزن"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
+      - {en: "Maximum efforts", ar: "أقصى مجهود"}
+    gym: true
+
+  # R3 and R4 (back to lifting, full training) are not used in slice 1: names only, no rules yet.
+  R3:
+    name: {en: "Back to lifting", ar: "الرجوع للحديد"}
+    typical: {en: "Months 3–6", ar: "من شهر ٣ لـ ٦"}
+    not_used_in_slice_1: true
+  R4:
+    name: {en: "Full training", ar: "تدريب كامل"}
+    typical: {en: "Not before 3–6 months", ar: "مش قبل ٣ لـ ٦ شهور"}
+    not_used_in_slice_1: true
+
+# Warning-sign questions (plain yes/no, never a diagnosis). Sources: NHS "Back pain" and "Sciatica" pages (nhs.uk, read
+# 2026-11-21), NHS "Deep vein thrombosis" (nhs.uk), James Paget University Hospitals NHS FT "Lumbar Discectomy/Decompression
+# Advice Booklet" (2018), Norfolk and Norwich University Hospitals NHS FT "Lumbar Spine Micro-discectomy or Decompression"
+# (v7, Jan 2023), Robert Jones and Agnes Hunt (May 2024). `applies`: all = every recovery; spine = lumbar / back recoveries.
+symptoms:
+  - {id: fever_or_wound, urgency: urgent, applies: [all],
+     en: "A fever, or the wound is red, hot, swollen, leaking or opening",
+     ar: "سخونية، أو الجرح احمرّ أو سخن أو ورم أو بيسيل أو بيتفتح"}
+  - {id: calf, urgency: urgent, applies: [all],
+     en: "One calf is swollen, red or painful",
+     ar: "سمانة واحدة وارمة أو حمرا أو بتوجع"}
+  - {id: chest_or_breath, urgency: emergency, applies: [all],
+     en: "Chest pain or trouble breathing",
+     ar: "ألم في الصدر أو صعوبة في التنفس"}
+  - {id: worse_constant_pain, urgency: urgent, applies: [all],
+     en: "Constant pain that keeps getting worse",
+     ar: "ألم مستمر وبيزيد باستمرار"}
+  - {id: new_numbness_or_weakness, urgency: urgent, applies: [all],
+     en: "New numbness or weakness in the injured limb",
+     ar: "تنميل أو ضعف جديد في الطرف المصاب"}
+  - {id: saddle_numbness, urgency: emergency, applies: [spine],
+     en: "Numbness or pins and needles around your genitals, bottom or inner thighs",
+     ar: "تنميل أو دبابيس حوالين الأعضاء التناسلية أو المؤخرة أو الفخدين من جوه"}
+  - {id: bladder_bowel, urgency: emergency, applies: [spine],
+     en: "Trouble peeing, or you can't feel or control when you pee or poo",
+     ar: "صعوبة في التبول، أو مش حاسس أو مش قادر تتحكم في البول أو البراز"}
+  - {id: both_legs, urgency: emergency, applies: [spine],
+     en: "Pain, numbness or weakness in both legs",
+     ar: "ألم أو تنميل أو ضعف في الرجلين الاتنين"}
+  - {id: new_leg_weakness, urgency: urgent, applies: [spine],
+     en: "New weakness in a leg or foot, or you keep tripping",
+     ar: "ضعف جديد في رجل أو قدم، أو بتتكعبل كتير"}
+  - {id: headache_sitting_up, urgency: urgent, applies: [spine],
+     en: "A bad headache that is worse when you sit up",
+     ar: "صداع شديد بيزيد لما تقعد"}
+
+# Healing nutrition during R0 and R1: no diet, protein kept up, fibre and fluids emphasised (painkillers constipate).
+nutrition:
+  kind: safety
+  placeholder: false
+  # The protein floor (ESPEN surgical figure, from a secondary table) and the fibre minimum (general adult guidance, not on
+  # the NHS pages read) aren't verified against a primary source: they stay placeholders until a dietitian reviews them.
+  placeholder_fields: [protein_floor_g_per_kg, fibre_min_g]
+  source: "Rafeqi safety rule: while recovering from surgery (stages R0 and R1) calories stay at maintenance for a mostly sitting day, protein stays at least 1.5 g per kg, and fibre and fluids are emphasised because painkillers often cause constipation. The protein and fibre numbers are placeholders until a dietitian reviews them."
+  uses: [weight_kg, goal]
+  summary:
+    en: While you heal you don't diet. Calories stay at maintenance, protein stays up, and fibre and water are emphasised because painkillers often cause constipation.
+    ar: وانت بتتعافى مفيش دايت. السعرات بتفضل على الثبات، والبروتين بيفضل عالي، والألياف والمية بتتركّز عليهم لأن المسكنات غالبًا بتسبب إمساك.
+  explain:
+    en: "Kept at maintenance ({calories} kcal) while you recover: no diet after surgery, protein at least {protein_g} g, and fibre and water emphasised."
+    ar: "على سعرات الثبات ({calories} سعرة) وانت بتتعافى: مفيش دايت بعد العملية، وبروتين مش أقل من {protein_g} جم، وتركيز على الألياف والمية."
+  explain_protein:
+    en: "Protein kept at {protein_g} g ({per_kg} g per kg of your weight) while you heal: eating too little protein slows recovery after surgery."
+    ar: "البروتين {protein_g} جم ({per_kg} جم لكل كيلو من وزنك) وانت بتتعافى: البروتين القليل بيبطّأ التعافي بعد العملية."
+  explain_review_held:
+    en: "Calories stay at {calories} kcal: no diet while you recover from surgery, so the calorie review waits until your surgeon clears you for stage R2."
+    ar: "السعرات تفضل {calories} سعرة: مفيش دايت وانت بتتعافى من العملية، فمراجعة السعرات بتستنى لحد ما الجرّاح يسمحلك بمرحلة R2."
+  explain_fibre_relaxed:
+    en: "A fibre minimum of {fibre_g} g a day was not possible with your other answers and the recipes available, so on some days it is lower. Add vegetables, fruit, lentils, ful or baladi bread when you can."
+    ar: "مقدرناش نوصّل لحد أدنى {fibre_g} جم ألياف في اليوم مع باقي إجاباتك والوصفات المتاحة، فبعض الأيام أقل. زوّد خضار وفاكهة وعدس وفول وعيش بلدي لو تقدر."
+  ref:
+    org: "ESPEN (European Society for Clinical Nutrition and Metabolism)"
+    title: "ESPEN guideline on clinical nutrition in surgery, Update 2025"
+    url: "https://espen.org/files/ESPEN-Guidelines/ESPEN-guideline-on-clinical-nutrition-in-surgery-Update-2025.pdf"
+    date: "2025"
+    quote:
+      en: Eating too little after surgery raises the risk of complications, so under-feeding should be avoided. Getting moving early also helps the body rebuild muscle.
+      ar: الأكل القليل بعد العملية بيزوّد خطر المضاعفات، فلازم نتجنب نقص الأكل. والحركة بدري كمان بتساعد الجسم يبني العضلات.
+  maintenance_stages: [R0, R1]
+  activity_level: sitting
+  protein_floor_g_per_kg: 1.5
+  fibre_min_g: 30
+  tip:
+    en: "Painkillers can cause constipation: keep walking, drink plenty of water and eat high-fibre foods (ful, lentils, baladi bread, vegetables, fruit)."
+    ar: "المسكنات ممكن تسبب إمساك: كمّل مشي، واشرب مية كتير، وكُل أكل فيه ألياف (فول، عدس، عيش بلدي، خضار، فاكهة)."
+
+messages:
+  emergency:
+    en: "These signs can mean something serious that needs a doctor now. Call 123 or go to the nearest hospital, and ask someone to take you — don't drive yourself."
+    ar: "العلامات دي ممكن تكون حاجة خطيرة ومحتاجة دكتور حالًا. اتصل بـ ١٢٣ أو روح أقرب مستشفى، وخلّي حد يوصّلك — ماتسوقش بنفسك."
+  urgent:
+    en: "Please contact your surgeon or doctor today about this. Until then the plan is walking only."
+    ar: "من فضلك كلّم الجرّاح أو الدكتور النهارده بخصوص ده. لحد ما تكلّمهم الخطة مشي بس."
+  typical_label:
+    en: "typical — ask your surgeon"
+    ar: "المعتاد — اسأل الجرّاح"
+  coming_soon:
+    en: "Coming in the next update"
+    ar: "جاي في التحديث الجاي"
+  # PUT /api/recovery/{id}: once the recovery has started, the surgery date can't move into the future (that would
+  # switch the stage's plan off and bring back the gym plan).
+  already_started:
+    en: "Your recovery has already started, so the surgery date can't move to a later day."
+    ar: "التعافي بدأ خلاص، فماينفعش تأجّل تاريخ العملية ليوم بعد كده."
+  # Slice 1 can't time the stages after these (the setup's exclusion questions): the surgeon's plan only.
+  exclusions:
+    en: "Spinal fusion, multi-level or revision surgery, a spinal-fluid leak, infection or weakness before surgery: please follow your surgeon's plan; Rafeqi can't time these stages yet."
+    ar: "تثبيت الفقرات، أو عملية على أكتر من فقرة أو عملية تانية في نفس المكان، أو تسريب سائل النخاع، أو التهاب، أو ضعف قبل العملية: من فضلك امشي على خطة الجرّاح بتاعك؛ رفيقي لسه مايقدرش يحدد مواعيد المراحل دي."
+
+# The surgeon's or physio's own numbers (the `limits` form). They replace the stage's typical numbers in both directions,
+# and never lift a stage's movement limits (only a clearance to the next stage does). Used by engine/recovery.py.
+limits:
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: the numbers your surgeon or physio gave you (lifting kg, sitting minutes, walking minutes) replace the stage's typical numbers, lower or higher. They never bring back a movement the stage leaves out: only clearance for the next stage does."
+  uses: [injuries]
+  summary:
+    en: Your surgeon's or physio's own numbers come first, whether they are lower or higher than the typical ones. A higher number never brings back bending, twisting or heavy lifts; only moving to the next stage does.
+    ar: الأرقام اللي الجرّاح أو أخصائي العلاج الطبيعي إدّوهالك هي الأول، سواء أقل أو أعلى من المعتاد. الرقم الأعلى عمره ما يرجّع الحني أو اللف أو الأوزان التقيلة؛ ده بيحصل بس لما تنتقل للمرحلة الجاية.
+  explain:
+    max_lift_kg:
+      en: "Lifting limit {value} kg, from your surgeon (typical for stage {stage}: {typical} kg)."
+      ar: "حد الرفع {value} كجم، من الجرّاح بتاعك (المعتاد في مرحلة {stage}: {typical} كجم)."
+    max_sitting_min:
+      en: "Sitting no longer than {value} minutes at a time, from your surgeon (typical for stage {stage}: {typical} minutes)."
+      ar: "القعدة مش أطول من {value} دقيقة في المرة، من الجرّاح بتاعك (المعتاد في مرحلة {stage}: {typical} دقيقة)."
+    walking_min_per_day:
+      en: "Walking {value} minutes a day, from your surgeon or physio (the stage would start at {typical} minutes)."
+      ar: "مشي {value} دقيقة في اليوم، من الجرّاح أو أخصائي العلاج الطبيعي (المرحلة كانت هتبدأ بـ {typical} دقيقة)."
+
+# The wording engine/recovery.py uses around each stage's numbers. Each reason it makes names its stage's rule
+# (recovery.stages.R0.walking, …) or the limits rule above; this block is text only, not a rule of its own.
+plan_text:
+  program_name: {en: "Recovery: {name}", ar: "التعافي: {name}"}
+  day_name: {en: "Gentle exercises", ar: "تمارين خفيفة"}
+  rehab_day:
+    en: "{count} gentle exercises, {sets} sets of {reps} with {rest} s rest, no weights: about {minutes} minutes. Stop any that hurts more than a little."
+    ar: "{count} تمارين خفيفة، {sets} مجموعات × {reps} وراحة {rest} ثانية، من غير أوزان: حوالي {minutes} دقيقة. وقّف أي تمرين بيوجع أكتر من شوية."
+  rehab_exercise:
+    en: "{name}: {sets} × {reps}, {rest} s rest, no weight (a gentle exercise for stage {stage})."
+    ar: "{name}: {sets} × {reps}، وراحة {rest} ثانية، من غير وزن (تمرين خفيف لمرحلة {stage})."
+  rehab_left_out:
+    en: "{name} left out: it loads your {area}, which is paused or sore right now."
+    ar: "{name} اتشال: بيحمّل على {area} اللي واقفة أو بتوجعك دلوقتي."
+  walking:
+    en: "Walk {minutes} minutes every day at an easy pace (short walks are fine): {start} minutes in the first week of this stage, {step} more each week, up to {max}."
+    ar: "امشي {minutes} دقيقة كل يوم على مهلك (مشاوير قصيرة تنفع): {start} دقيقة في أول أسبوع من المرحلة دي، وتزيد {step} كل أسبوع، لحد {max}."
+  walking_given:
+    en: "Walk {minutes} minutes every day at an easy pace, as your surgeon or physio said."
+    ar: "امشي {minutes} دقيقة كل يوم على مهلك، زي ما الجرّاح أو أخصائي العلاج الطبيعي قال."
+  urgent:
+    en: "Walking only, no exercises: you reported a warning sign. Please contact your surgeon or doctor today about this; the exercises come back once you tick that you did."
+    ar: "مشي بس، من غير تمارين: انت قلت إن فيه علامة تحذير. من فضلك كلّم الجرّاح أو الدكتور النهارده بخصوص ده؛ التمارين بترجع لما تعلّم إنك كلّمتهم."
+  emergency:
+    en: "Everything is paused: you reported a serious warning sign. These signs can mean something serious that needs a doctor now. Call 123 or go to the nearest hospital, and ask someone to take you — don't drive yourself."
+    ar: "كل حاجة واقفة: انت قلت إن فيه علامة تحذير خطيرة. العلامات دي ممكن تكون حاجة خطيرة ومحتاجة دكتور حالًا. اتصل بـ ١٢٣ أو روح أقرب مستشفى، وخلّي حد يوصّلك — ماتسوقش بنفسك."
+  empty_day:
+    en: "{day}: nothing in the program fits this stage's limits and your {kg} kg lifting limit, so it's the gentle exercises instead."
+    ar: "{day}: مفيش حاجة في البرنامج مناسبة لحدود المرحلة دي وحد الرفع بتاعك {kg} كجم، فبدالها التمارين الخفيفة."

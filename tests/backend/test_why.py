@@ -162,3 +162,18 @@ def test_rule_files_need_what_the_why_page_shows():
     ref = {"book": "B", "page": 12, "quote": {"en": "One. Two. Three.", "ar": "واحد. اتنين."}}
     assert "1–2 sentences" in _check_sources("nutrition", {"fat": backed | {"ref": ref}})[0]
     assert _check_sources("nutrition", {"fat": backed | {"ref": ref | {"quote": {"en": "One. Two.", "ar": "واحد."}}}}) == []
+
+
+def test_a_recovery_stage_shows_its_guideline_under_the_safety_label():
+    section, sub = rule_section("recovery.stages.R1")
+    assert sub is None
+    out = source_out(section)
+    assert out["kind"] == "safety" and out["placeholder"] is False and out["text"].startswith("Rafeqi safety rule:")
+    assert set(out["guideline"]) == {"org", "title", "url", "date", "quote"}
+    assert out["guideline"]["url"].startswith("https://") and out["guideline"]["quote"]["ar"]
+
+
+def test_numbers_no_source_gives_are_passed_to_the_page_as_placeholder_fields():
+    out = source_out(rule_section("recovery.stages.R0")[0])
+    assert out["placeholderFields"] == ["walking", "rehab_dose"]
+    assert "placeholderFields" not in source_out(rule_section("safety.red_flags")[0])  # only sections that list some

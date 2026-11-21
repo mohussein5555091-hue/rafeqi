@@ -11,7 +11,7 @@ import pytest
 
 from app.engine.injuries import allowed, ruled_out_by
 from app.engine.training import build_program
-from app.engine.types import InjuryInfo, Person
+from app.engine.types import ExerciseInfo, InjuryInfo, Person
 from app.vocab import get_vocab
 from engine_fixtures import exercise_catalogue
 
@@ -189,3 +189,61 @@ def test_injury_badge_only_for_real_injury_swaps():
         for e in d.exercises:
             if e.swap_kind in ("swapped", "added"):
                 assert any(r.rule in ("training.injuries", "training.full_body_legs") for r in e.reasons)
+
+
+# ── Lower-back limits (recovery mode): they match the exercise's spine_loads, never the injured joint ──
+BACK_LIMITS = {"noBending": "flexionLoaded", "noTwisting": "rotation", "noAxialLoad": "axialLoad",
+               "noLoadedBackExtension": "extensionLoaded"}
+
+
+def limit(rid: str, region: str = "lowerBack") -> InjuryInfo:
+    return InjuryInfo(rid, region, restrictions=(rid,))
+
+
+def test_a_spine_loads_restriction_rules_out_exactly_the_exercises_with_that_tag():
+    for rid, load in BACK_LIMITS.items():
+        out = {i for i, e in CAT.items() if ruled_out_by(e, limit(rid), VOCAB)}
+        assert out == {i for i, e in CAT.items() if load in e.spine_loads}, rid
+        assert out, rid  # every limit rules out something in the catalogue
+
+
+def test_flexion_tag_is_ruled_out_by_no_bending_but_rotation_only_is_not():
+    bend = ExerciseInfo("x_bend", {"en": "Bend", "ar": "حني"}, "core", ("spine",), "full", ("bodyweight",), "beginner",
+                        spine_loads=("flexionLoaded",))
+    twist = ExerciseInfo("x_twist", {"en": "Twist", "ar": "لف"}, "core", ("spine",), "full", ("bodyweight",), "beginner",
+                         spine_loads=("rotation",))
+    assert ruled_out_by(bend, limit("noBending"), VOCAB) == "noBending"
+    assert ruled_out_by(twist, limit("noBending"), VOCAB) is None
+    assert ruled_out_by(twist, limit("noTwisting"), VOCAB) == "noTwisting"
+    # Not tied to the injured joint: a back limit set on a knee injury still applies.
+    assert ruled_out_by(bend, limit("noBending", "kneeR"), VOCAB) == "noBending"
+
+
+def test_no_bending_rules_out_deadlift_and_bent_row_but_not_leg_press():
+    for ex in ("ex_bb_deadlift", "ex_bb_rdl", "ex_db_rdl", "ex_stiff_leg_deadlift", "ex_good_morning", "ex_bb_row",
+               "ex_cable_row", "ex_one_arm_db_row", "ex_crunch", "ex_cable_crunch", "ex_bicycle_crunch",
+               "ex_hanging_leg_raise"):
+        assert ruled_out_by(CAT[ex], limit("noBending"), VOCAB) == "noBending", ex
+    for ex in ("ex_leg_press", "ex_cs_row", "ex_tbar_row", "ex_machine_row", "ex_seal_row", "ex_db_bench_press",
+               "ex_lat_pulldown", "ex_glute_bridge", "ex_goblet_squat", "ex_plank", "ex_leg_extension"):
+        assert ruled_out_by(CAT[ex], limit("noBending"), VOCAB) is None, ex
+
+
+def test_no_twisting_rules_out_russian_twist_style_moves():
+    assert ruled_out_by(CAT["ex_bicycle_crunch"], limit("noTwisting"), VOCAB) == "noTwisting"
+    russian = ExerciseInfo("x_russian_twist", {"en": "Russian twist", "ar": "لف روسي"}, "core", ("spine",), "full",
+                           ("bodyweight",), "beginner", spine_loads=("flexionLoaded", "rotation"))
+    assert ruled_out_by(russian, limit("noTwisting"), VOCAB) == "noTwisting"
+    for ex in ("ex_crunch", "ex_bb_deadlift", "ex_landmine_press", "ex_cable_row"):
+        assert ruled_out_by(CAT[ex], limit("noTwisting"), VOCAB) is None, ex
+
+
+def test_no_axial_load_and_no_loaded_back_extension():
+    for ex in ("ex_bb_squat", "ex_front_squat", "ex_ohp", "ex_push_press", "ex_bb_deadlift", "ex_smith_reverse_lunge",
+               "ex_good_morning", "ex_landmine_press", "ex_calf_raise", "ex_db_calf_raise"):
+        assert ruled_out_by(CAT[ex], limit("noAxialLoad"), VOCAB) == "noAxialLoad", ex
+    for ex in ("ex_goblet_squat", "ex_leg_press", "ex_db_shoulder_press", "ex_split_squat", "ex_machine_shoulder_press"):
+        assert ruled_out_by(CAT[ex], limit("noAxialLoad"), VOCAB) is None, ex
+    for ex in ("ex_back_extension", "ex_reverse_hyper"):
+        assert ruled_out_by(CAT[ex], limit("noLoadedBackExtension"), VOCAB) == "noLoadedBackExtension", ex
+    assert ruled_out_by(CAT["ex_glute_bridge"], limit("noLoadedBackExtension"), VOCAB) is None

@@ -208,3 +208,71 @@ def test_water_guide_has_a_reason_in_both_languages():
     assert f"{t.water_l:g} L" in line.en and f"{t.calories} kcal" in line.en and "advice" in line.en.lower()
     assert "لتر" in line.ar and str(t.calories) in line.ar and "{" not in line.en + line.ar
     assert rules("nutrition")["water"]["ref"]["page"] == "162"
+
+
+# ── Recovery: healing nutrition (recovery.yaml nutrition) ─────────────────────
+import datetime as dt  # noqa: E402
+
+from app.engine.types import RecoveryInfo  # noqa: E402
+
+TODAY = dt.date(2026, 12, 1)
+
+
+def healing(stage="R0", hold=None, status="active", start=dt.date(2026, 11, 28)) -> RecoveryInfo:
+    return RecoveryInfo(id="r1", injury_id="back", protocol="lumbar_microdiscectomy", path="A", stage=stage, stage_since=start,
+                        start_date=start, hold=hold, status=status)
+
+
+def test_r0_fat_loss_goal_gets_maintenance_at_sitting_level():
+    r = rules("recovery")["nutrition"]
+    plain = person(goal="loseFat", daily_activity="active", days_per_week=6)
+    t = compute_targets(person(goal="loseFat", daily_activity="active", days_per_week=6, recovery=healing("R0")), today=TODAY)
+    sitting = compute_targets(person(goal="recomp", daily_activity=r["activity_level"], days_per_week=6), today=TODAY)
+    assert t.calories == t.maintenance < compute_targets(plain).maintenance
+    # the same days a week at the "sitting" level; the deficit is gone
+    assert t.maintenance == sitting.maintenance and t.expected_weekly_change_kg == 0
+    first = t.reasons["calories"]
+    maint = [x for x in first if x.rule == "recovery.nutrition.maintenance"]
+    assert len(maint) == 1 and str(t.calories) in maint[0].en and str(t.calories) in maint[0].ar and maint[0].source
+    assert not any(x.rule.startswith("nutrition.goal") for x in first)
+    # R1 and an open warning sign in R2 hold it too; R2 without one gives the goal back, a finished recovery never held it
+    r1 = compute_targets(person(recovery=healing("R1")), today=TODAY)
+    assert r1.calories == r1.maintenance
+    held = compute_targets(person(recovery=healing("R2", hold="urgent")), today=TODAY)
+    assert held.calories == held.maintenance
+    r2 = compute_targets(person(recovery=healing("R2")), today=TODAY)
+    assert r2.calories < r2.maintenance
+    done = compute_targets(person(recovery=healing("R0", status="finished")), today=TODAY)
+    assert done.calories < done.maintenance
+    not_yet = compute_targets(person(recovery=healing("R0", start=TODAY + dt.timedelta(days=3), status="planned")), today=TODAY)
+    assert not_yet.calories < not_yet.maintenance
+
+
+def test_recovery_protein_floor(monkeypatch):
+    r = rules("recovery")["nutrition"]
+    # Normal protein (from lean mass) is already above 1.5 g/kg for most people: nothing changes, and there is no extra reason.
+    p = dict(weight_kg=80, height_cm=180, goal="loseFat")
+    base = compute_targets(person(**p))
+    same = compute_targets(person(**p, recovery=healing("R0")), today=TODAY)
+    assert base.protein_g >= round(r["protein_floor_g_per_kg"] * 80) and same.protein_g == base.protein_g
+    assert not any(x.rule == "recovery.nutrition.protein" for x in same.reasons["protein"])
+    # A higher floor (set here to show the rule) lifts it, with a reason in both languages; it also holds in R2 and not when finished.
+    monkeypatch.setitem(r, "protein_floor_g_per_kg", 3.0)
+    floor = round(3.0 * 80)
+    assert base.protein_g < floor
+    for stage in ("R0", "R2"):
+        t = compute_targets(person(**p, recovery=healing(stage)), today=TODAY)
+        assert t.protein_g == floor
+        line = [x for x in t.reasons["protein"] if x.rule == "recovery.nutrition.protein"]
+        assert len(line) == 1 and str(floor) in line[0].en and str(floor) in line[0].ar and line[0].source
+    assert 4 * t.protein_g + 4 * t.carbs_g + 9 * t.fat_g <= t.calories + 40
+    done = compute_targets(person(**p, recovery=healing("R0", status="finished")), today=TODAY)
+    assert done.protein_g == base.protein_g
+
+
+def test_healing_fibre_minimum_only_in_maintenance_stages():
+    from app.engine.nutrition import healing_fibre_min_g
+
+    assert healing_fibre_min_g(person(recovery=healing("R0")), TODAY) == rules("recovery")["nutrition"]["fibre_min_g"]
+    assert healing_fibre_min_g(person(recovery=healing("R2")), TODAY) is None
+    assert healing_fibre_min_g(person(), TODAY) is None

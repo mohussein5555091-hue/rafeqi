@@ -11,8 +11,8 @@ import yaml
 
 from app.config import get_settings
 
-CATEGORIES = ("movement_patterns", "joints", "ranges_of_motion", "equipment", "painful_movements", "restrictions")
-EXCLUDE_KEYS = {"movement_patterns", "ranges_of_motion", "joint_of_injury"}
+CATEGORIES = ("movement_patterns", "joints", "ranges_of_motion", "equipment", "painful_movements", "restrictions", "spine_loads")
+EXCLUDE_KEYS = {"movement_patterns", "ranges_of_motion", "joint_of_injury", "spine_loads"}
 
 
 class VocabError(ValueError):
@@ -41,7 +41,7 @@ class Vocab:
                 unknown = set(excludes) - EXCLUDE_KEYS
                 if unknown:
                     raise VocabError(f"{cat}.{tag}.excludes has unknown keys: {sorted(unknown)}")
-                for ref_cat in ("movement_patterns", "ranges_of_motion"):
+                for ref_cat in ("movement_patterns", "ranges_of_motion", "spine_loads"):
                     for ref in excludes.get(ref_cat, []):
                         if ref not in data[ref_cat]:
                             raise VocabError(f"{cat}.{tag} refers to unknown {ref_cat} '{ref}'")
@@ -72,6 +72,7 @@ class Vocab:
         self.check("joints", ex["joints_loaded"], where)
         self.check("ranges_of_motion", ex["range_of_motion"], where)
         self.check("equipment", ex["equipment"], where)
+        self.check("spine_loads", ex["spine_loads"], where)  # every exercise lists them, [] when none
 
 
 def load_vocab(path: Path) -> Vocab:

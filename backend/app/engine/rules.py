@@ -11,7 +11,8 @@ For the "Why this plan" page (app/views/why.py) every rule section that explains
 - `kind: formula` for a standard published formula that isn't from the person's books (e.g. the body-fat estimate): the
   page labels it "Standard formula" with its original source (`ref`), and it doesn't count as "from your books".
 - `kind: safety` for Rafeqi's own safety rules (red flags, health flag, pregnancy, recovering-injury loads): deliberately
-  conservative, not from a fitness book. No `ref`; `source` says what the rule protects. Labelled "Rafeqi safety rule".
+  conservative, not from a fitness book; `source` says what the rule protects. Labelled "Rafeqi safety rule". It may have a
+  `ref` that is a public guideline instead of a book: {org, title, url, date, quote: {en, ar}} (recovery.yaml).
 """
 
 import json
@@ -24,7 +25,7 @@ import yaml
 from app.config import get_settings
 from app.engine.types import Reason
 
-FILES = ("nutrition", "training", "safety", "progression")
+FILES = ("nutrition", "training", "safety", "progression", "recovery")
 
 
 class RulesError(ValueError):
@@ -37,6 +38,8 @@ ROOT_SECTION = ("progression",)  # files that are one rule section as a whole
 def _check_sources(name: str, data: dict) -> list[str]:
     problems = []
     sections = [("(the whole file)", data)] if name in ROOT_SECTION else list(data.items())
+    if name == "recovery":  # each stage is a rule section of its own (recovery.stages.R0, …)
+        sections += [(f"stages.{k}", s) for k, s in (data.get("stages") or {}).items()]
     for key, section in sections:
         if isinstance(section, dict) and ("placeholder" in section or "explain" in section) and not section.get("source"):
             problems.append(f"{name}.yaml: '{key}' needs a source (book + chapter/page)")
@@ -74,6 +77,12 @@ def _check_why(where: str, section: dict) -> list[str]:
         problems.append(f"{where}: a standard formula or a safety rule isn't a placeholder (placeholder: false)")
     if kind == "safety" and "PLACEHOLDER" in section.get("source", ""):
         problems.append(f"{where}: a safety rule's source says what it protects, not PLACEHOLDER")
+    if kind == "safety" and section.get("ref"):  # a public guideline, not a book
+        ref = section["ref"]
+        if not (ref.get("org") and ref.get("title") and ref.get("url") and ref.get("date") and _bilingual_tree(ref.get("quote"))):
+            problems.append(f"{where}: a guideline `ref` needs org, title, url, date and a short quote (en and ar)")
+        elif any(_sentences(ref["quote"][k]) > 2 for k in ("en", "ar")):
+            problems.append(f"{where}: the quote must be 1–2 sentences")
     if section.get("placeholder") is False and kind != "safety":
         ref = section.get("ref") or {}
         if not (ref.get("book") and ref.get("page") and _bilingual_tree(ref.get("quote"))):

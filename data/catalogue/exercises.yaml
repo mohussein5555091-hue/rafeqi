@@ -4,6 +4,13 @@
 # loading stops with an error naming the exercise and the bad tag otherwise.
 # type: strength (the program), cardio, mobility (warm-up moves) or stretch (cool-down). Every type gets the same how-to page.
 # Photos: Free Exercise DB (github.com/yuhonas/free-exercise-db), Unlicense / public domain.
+# spine_loads (every exercise, [] when none): how it loads the lower back, ids from data/vocab/movements.yaml spine_loads.
+# Recovery mode's back limits rule exercises out by these (noBending → flexionLoaded, noTwisting → rotation, noAxialLoad →
+# axialLoad, noLoadedBackExtension → extensionLoaded). The comment above each says why; "Delavier PDF p.N" is a page of
+# the private Strength Training Anatomy extract (its lower-back cautions, listed in
+# docs/superpowers/specs/2026-11-22-recovery-research.md §6). When unsure the exercise is tagged (conservative).
+# The gentle rehab moves at the end (source: Rafeqi, the leaflet in `notes`) are for recovery mode: the normal plan never
+# picks them (warm-ups use the moves listed in data/rules/training.yaml, swaps only strength exercises).
 exercises:
 - id: ex_db_floor_press
   type: strength
@@ -20,6 +27,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - dumbbells
+  # Lower back: lying on the floor, the back rests on the floor.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -84,6 +93,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: chest-supported row: the bench takes the lower back's load (Delavier PDF p.82, the supported T-bar row).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -148,6 +159,9 @@ exercises:
   equipment:
   - landmine
   - barbell
+  # Lower back: a loaded press, half-kneeling: part of the bar's weight still presses down through the spine, as in the
+  # standing presses (Delavier PDF p.32). Conservative: tagged, although the stance stops twisting.
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - shoulderL
@@ -225,6 +239,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: seated with the thighs under a pad, arms do the work.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -287,6 +303,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -350,6 +368,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -412,6 +432,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load; the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -475,6 +497,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: one light dumbbell held at the chest; recovery stage R2 allows a light goblet squat under its kg cap (the book's heavy-squat cautions, Delavier PDF p.97-102, are about the barbell).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -537,6 +561,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: a Romanian deadlift: bending forward with weight; the book warns never to round the back (Delavier PDF p.83, 109-110). Deadlift variants are also axial load.
+  spine_loads: [flexionLoaded, axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -601,6 +627,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: the back rests on the pad, the legs push the sled (Delavier PDF p.103).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -661,6 +689,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -721,6 +751,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: the standing calf machine's pads sit on the shoulders, so the weight presses down through the spine (Delavier PDF p.113).
+  spine_loads: [axialLoad]
   difficulty: beginner
   primary_muscles:
   - shinL
@@ -779,6 +811,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: dumbbells at the sides, the body upright; only lunges with a bar are tagged (Delavier PDF p.120).
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -840,6 +874,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: dumbbells at the sides, the body upright (Delavier PDF p.120).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -900,6 +936,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -959,6 +997,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: dumbbell bench work, the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -1027,6 +1067,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: seated with back support (the back rests on a bench or pad).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -1085,6 +1127,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -1143,6 +1187,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: body held straight like a plank, no bending or twisting.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -1204,6 +1250,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: barbell squat: the bar presses down through the spine; the book says rounding the back with heavy weight causes most lumbar injuries and can cause a herniated disc (Delavier PDF p.99-102).
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -1274,6 +1322,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: the back rests on a bench or pad; feet down, no powerlifting arch (Delavier PDF p.55 mentions the arch as optional).
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - chest
@@ -1335,6 +1385,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: deadlift: rounding while lifting heavy can cause a herniated disc (Delavier PDF p.84-88, 102).
+  spine_loads: [flexionLoaded, axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -1400,6 +1452,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: bodyweight only.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -1458,6 +1512,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: body held straight like a plank, the bar takes the weight.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -1518,6 +1574,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: bent over with one hand on a bench; the book's one-arm row warns never to round the back (Delavier PDF p.79-80). Conservative: tagged although the bench takes some load.
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -1578,6 +1636,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - pullUpBar
+  # Lower back: hanging from the bar stretches the spine, it doesn't press on it.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - upperBack
@@ -1639,6 +1699,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - barbell
+  # Lower back: standing barbell overhead press: the bar's weight presses down through the spine, and the book warns against arching the lower back in presses (Delavier PDF p.32).
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - shoulderL
@@ -1702,6 +1764,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: walking is the main recovery exercise.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -1765,6 +1829,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - machine
+  # Lower back: walking.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -1826,6 +1892,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - machine
+  # Lower back: seated, no load on the spine.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -1886,6 +1954,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - jumpRope
+  # Lower back: every landing jolts the spine (noImpact rules it out too). Conservative: tagged.
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - shinL
@@ -1947,6 +2017,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: walking in place.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2003,6 +2075,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - machine
+  # Lower back: no impact, upright.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2063,6 +2137,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - bodyweight
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -2114,6 +2190,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bands
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -2171,6 +2249,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: unloaded on hands and knees, a gentle range.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - lowerBack
@@ -2222,6 +2302,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: standing, holding a support, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -2276,6 +2358,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2322,6 +2406,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: standing, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -2375,6 +2461,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: bending forward to the floor and walking out to a plank bends the back under the body's weight. Conservative: tagged.
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2429,6 +2517,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: bodyweight only.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2481,6 +2571,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -2532,6 +2624,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: bodyweight bridge, the back stays neutral; recovery stages use a gentle bridge as rehab.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -2591,6 +2685,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -2643,6 +2739,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -2693,6 +2791,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -2743,6 +2843,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -2794,6 +2896,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -2845,6 +2949,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -2894,6 +3000,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2944,6 +3052,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: seated, hinging from the hips with a straight back, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -2995,6 +3105,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -3045,6 +3157,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch with a straight back.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -3095,6 +3209,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a gentle stretch, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shinL
@@ -3146,6 +3262,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a resting position, no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - lowerBack
@@ -3195,6 +3313,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: breathing only.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - abdomen
@@ -3248,6 +3368,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -3317,6 +3439,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: a Romanian deadlift with a bar (Delavier PDF p.83, 109-110).
+  spine_loads: [flexionLoaded, axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -3388,6 +3512,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: bent-over row with a free bar: the book says never round the back, rounding under load can cause a herniated disc (Delavier PDF p.80, 102).
+  spine_loads: [flexionLoaded]
   difficulty: intermediate
   primary_muscles:
   - upperBack
@@ -3456,6 +3582,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a crunch with a twist (elbow to the other knee): bending and twisting (Delavier PDF p.133, 144).
+  spine_loads: [flexionLoaded, rotation]
   difficulty: beginner
   primary_muscles:
   - abdomen
@@ -3515,6 +3643,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -3575,6 +3705,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: light cable work for the chest, the lower back isn't loaded.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -3642,6 +3774,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: hinged forward with a cable in one hand. Conservative: tagged as bending under load (same position as the bent rows, Delavier PDF p.80).
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - armL
@@ -3693,6 +3827,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -3750,6 +3886,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -3815,6 +3953,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: seated cable row with no chest support: the book warns never to round the back with heavy loads (Delavier PDF p.78).
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -3877,6 +4017,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: the back rests on a bench or pad.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - armL
@@ -3936,6 +4078,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: a crunch bends the spine under the body's weight (Delavier PDF p.133, 132).
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - abdomen
@@ -3991,6 +4135,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -4056,6 +4202,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: dumbbell bench work, the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -4124,6 +4272,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load; the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -4181,6 +4331,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -4239,6 +4391,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -4299,6 +4453,8 @@ exercises:
   range_of_motion: full
   equipment:
   - pullUpBar
+  # Lower back: hanging leg raise: the hip flexors pull on the lumbar spine, and the book warns against an arched back (Delavier PDF p.143, 132).
+  spine_loads: [flexionLoaded]
   difficulty: intermediate
   primary_muscles:
   - abdomen
@@ -4358,6 +4514,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -4420,6 +4578,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: a heavy bar over the hips can push the lower back into an arch at the top. Conservative: tagged (Delavier PDF p.89 on arching).
+  spine_loads: [extensionLoaded]
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -4480,6 +4640,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: lying on a machine pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -4541,6 +4703,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -4600,6 +4764,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -4658,6 +4824,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bodyweight
+  # Lower back: held still with a straight back; stage R2 uses knee planks as rehab.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - abdomen
@@ -4716,6 +4884,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: bent forward over the thighs holding dumbbells. Conservative: tagged as bending under load (same position as the bent rows, Delavier PDF p.80).
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -4781,6 +4951,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: seated with the thighs under a pad, arms do the work.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -4844,6 +5016,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -4902,6 +5076,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: seated, light cable, arms do the work.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -4959,6 +5135,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -5015,6 +5193,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -5071,6 +5251,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bench
+  # Lower back: bodyweight only, the upper back on a bench.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -5129,6 +5311,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: lying on a machine pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -5181,6 +5365,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: chest-supported T-bar row: the pad takes the lower back's load (Delavier PDF p.82).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -5240,6 +5426,8 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: dumbbells at the sides, the body upright (Delavier PDF p.120).
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -5304,6 +5492,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: seated with the thighs under a pad, arms do the work.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -5367,6 +5557,8 @@ exercises:
   range_of_motion: full
   equipment:
   - abWheel
+  # Lower back: rolling out pulls the lower back into an arch under load, and rolling back rounds it. Conservative: tagged as both.
+  spine_loads: [extensionLoaded, flexionLoaded]
   difficulty: intermediate
   primary_muscles:
   - abdomen
@@ -5427,6 +5619,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: seated on a bench with back support.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - shoulderL
@@ -5491,6 +5685,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: back extension: the book says to do it carefully to protect the lower back (Delavier PDF p.90-91).
+  spine_loads: [extensionLoaded]
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -5555,6 +5751,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: a loaded hip hinge (bending forward against a cable). Conservative: tagged; stage R2 practises the hinge with a stick instead.
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -5614,6 +5812,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: body hangs upright between the bars, no load down the spine.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - chest
@@ -5684,6 +5884,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: arms or shoulders only, the lower back carries no load; lying on the floor.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - armL
@@ -5748,6 +5950,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: barbell squat variant: the bar presses down through the spine (Delavier PDF p.98, 102).
+  spine_loads: [axialLoad]
   difficulty: advanced
   primary_muscles:
   - thighL
@@ -5818,6 +6022,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: light cable, arms do the work.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - upperBack
@@ -5867,6 +6073,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bands
+  # Lower back: light band around the legs.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -5924,6 +6132,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: chest-supported machine row (Delavier PDF p.82).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -5981,6 +6191,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -6036,6 +6248,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - cable
+  # Lower back: arms or shoulders only, the lower back carries no load; light cable, staggered stance.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -6099,6 +6313,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load; the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -6158,6 +6374,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - forearmL
@@ -6218,6 +6436,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: lying face-down on a bench, the lower back is supported (Delavier PDF p.82).
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - upperBack
@@ -6281,6 +6501,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - barbell
+  # Lower back: a heavy bar hangs from the shoulders, pressing down through the spine, and the how-to leans slightly forward (Delavier PDF p.93). Conservative: also tagged as bending under load.
+  spine_loads: [axialLoad, flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -6340,6 +6562,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: the back rests on the pad (Delavier PDF p.103).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - thighL
@@ -6399,6 +6623,8 @@ exercises:
   equipment:
   - machine
   - bench
+  # Lower back: the back rests on a bench or pad.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -6464,6 +6690,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a lunge with a bar on the back (Smith machine): the bar presses down through the spine.
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -6521,6 +6749,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load; chest on an incline bench.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -6579,6 +6809,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: kneeling or standing tall, light cable; no loaded bending.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -6637,6 +6869,8 @@ exercises:
   range_of_motion: full
   equipment:
   - exerciseBall
+  # Lower back: lying on the floor in a bridge, bodyweight only.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -6701,6 +6935,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - cable
+  # Lower back: light cable, standing tall, shoulders do the work.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - shoulderL
@@ -6759,6 +6995,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - barbell
+  # Lower back: lying on the floor, the floor supports the back.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - chest
@@ -6826,6 +7064,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: the back rests on a bench or pad.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - chest
@@ -6893,6 +7133,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: dumbbells at the sides, the body upright (Delavier PDF p.120).
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -6956,6 +7198,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - cable
+  # Lower back: a crunch against a cable: bending the spine under load (Delavier PDF p.133, 132).
+  spine_loads: [flexionLoaded]
   difficulty: beginner
   primary_muscles:
   - abdomen
@@ -7016,6 +7260,8 @@ exercises:
   range_of_motion: full
   equipment:
   - cable
+  # Lower back: standing, light cable on one ankle.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - hipL
@@ -7073,6 +7319,8 @@ exercises:
   equipment:
   - barbell
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load; the back rests on a bench or pad.
+  spine_loads: []
   difficulty: advanced
   primary_muscles:
   - armL
@@ -7136,6 +7384,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: good morning: bending forward with a bar on the shoulders, named with the squat and deadlift as a risky exercise for the discs (Delavier PDF p.96, 102, 132).
+  spine_loads: [flexionLoaded, axialLoad]
   difficulty: advanced
   primary_muscles:
   - thighL
@@ -7201,6 +7451,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - chest
@@ -7266,6 +7518,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: chest-supported machine row (Delavier PDF p.82).
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -7329,6 +7583,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - machine
+  # Lower back: a machine with back or chest support.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -7395,6 +7651,8 @@ exercises:
   range_of_motion: overhead
   equipment:
   - barbell
+  # Lower back: standing barbell overhead press with a leg drive: weight down through the spine (Delavier PDF p.32).
+  spine_loads: [axialLoad]
   difficulty: advanced
   primary_muscles:
   - shoulderL
@@ -7463,6 +7721,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: the legs swing up behind into an arched back, and the lower back rounds at the bottom under the weight (Delavier PDF p.90-91). Conservative: tagged as both.
+  spine_loads: [extensionLoaded, flexionLoaded]
   difficulty: intermediate
   primary_muscles:
   - hipL
@@ -7527,6 +7787,8 @@ exercises:
   range_of_motion: full
   equipment:
   - machine
+  # Lower back: the pad sits on the knees, not the shoulders.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shinL
@@ -7584,6 +7846,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: lying on the floor in a bridge, bodyweight only.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -7641,6 +7905,8 @@ exercises:
   range_of_motion: full
   equipment:
   - barbell
+  # Lower back: stiff-legged deadlift: keep the back straight to avoid injury (Delavier PDF p.83, 109-110).
+  spine_loads: [flexionLoaded, axialLoad]
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -7706,6 +7972,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bands
+  # Lower back: light band, arms do the work.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -7757,6 +8025,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: lying on a bench, the arc behind the head pulls the lower back into an arch under load (Delavier PDF p.67). Conservative: tagged.
+  spine_loads: [extensionLoaded]
   difficulty: beginner
   primary_muscles:
   - upperBack
@@ -7814,6 +8084,8 @@ exercises:
   range_of_motion: partial
   equipment:
   - bench
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - armL
@@ -7873,6 +8145,9 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
+  # Lower back: standing with dumbbells at the sides, their weight hangs from the shoulders and presses down through the
+  # spine, like the standing calf machine (Delavier PDF p.113). Conservative: tagged, although the dumbbells are light.
+  spine_loads: [axialLoad]
   difficulty: beginner
   primary_muscles:
   - shinL
@@ -7929,6 +8204,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bodyweight
+  # Lower back: bodyweight only, holding a support.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -7991,6 +8268,8 @@ exercises:
   equipment:
   - dumbbells
   - bench
+  # Lower back: lying face-down on a bench.
+  spine_loads: []
   difficulty: intermediate
   primary_muscles:
   - thighL
@@ -8040,6 +8319,8 @@ exercises:
   range_of_motion: full
   equipment:
   - bands
+  # Lower back: arms or shoulders only, the lower back carries no load.
+  spine_loads: []
   difficulty: beginner
   primary_muscles:
   - shoulderL
@@ -8083,3 +8364,721 @@ exercises:
       ar: فيس بول بالكابل
     kind: equipment
   source: 'Rafeqi: a home version of the cable face pull (bands). How-to written for Rafeqi.'
+# ── Recovery mode: gentle rehab moves (data/rules/recovery.yaml stages R0–R2 list them in `rehab`) ─────────────────
+# Written in our own words from the NHS patient leaflets named in each `notes` (sources S2, S4, S12 in
+# docs/superpowers/specs/2026-11-22-recovery-research.md). None loads the lower back: spine_loads is [] on every one.
+# Only the bridge and the cat-camel have a Free Exercise DB photo; the rest show the app's placeholder.
+- id: ex_ankle_pumps
+  type: mobility
+  name:
+    en: Ankle pumps
+    ar: تحريك الكاحل لفوق وتحت
+  description:
+    en: Lying or sitting, point your feet down and pull them back up. Keeps the blood moving in your legs in the first days after an operation.
+    ar: وأنت نايم أو قاعد، ميّل رجلك لتحت وبعدين اسحبها لفوق. بتخلّي الدم يتحرك في رجليك في أول أيام بعد العملية.
+  movement_pattern: mobility
+  joints_loaded:
+  - ankle
+  range_of_motion: full
+  equipment:
+  - bodyweight
+  # Lower back: lying or sitting, only the ankles move.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - shinL
+  - shinR
+  secondary_muscles: []
+  muscle_names:
+    en: Calves · shins
+    ar: السمانة · قصبة الرجل
+  instructions:
+  - en: Lie on your back or sit with your legs out in front of you.
+    ar: نام على ضهرك أو اقعد ورجليك قدّامك.
+  - en: Point both feet away from you as far as is comfortable.
+    ar: ميّل رجليك الاتنين لقدّام على قد ما تقدر من غير تعب.
+  - en: Pull them back towards you, toes up to the ceiling.
+    ar: اسحبهم ناحيتك وصوابعك ناحية السقف.
+  - en: Keep going smoothly, about 10 times, several times a day.
+    ar: كمّل بنعومة حوالي ١٠ مرات، كذا مرة في اليوم.
+  cues:
+  - en: Move only at the ankles
+    ar: الحركة من الكاحل بس
+  - en: Smooth and steady, not fast
+    ar: ناعمة وثابتة، مش بسرعة
+  - en: Breathe normally
+    ar: اتنفس عادي
+  mistakes:
+  - en: Lifting the legs off the bed
+    ar: ترفع رجلك من على السرير
+  - en: Rushing through the reps
+    ar: تستعجل في العدّات
+  video_url: https://www.youtube.com/results?search_query=Ankle+pumps+exercise+after+back+surgery
+  notes: 'James Paget University Hospitals NHS FT, "Lumbar Discectomy/Decompression Advice Booklet" (2018): ankle pumps from the first day after surgery.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R0), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_glute_squeeze
+  type: mobility
+  name:
+    en: Glute squeezes
+    ar: شدّ عضلات المقعدة
+  description:
+    en: Lying on your back, squeeze your buttocks together and hold. Wakes up the glutes without moving your back.
+    ar: وأنت نايم على ضهرك، اشدّ عضلات المقعدة واثبت. بتصحّي عضلات المقعدة من غير ما ضهرك يتحرك.
+  movement_pattern: mobility
+  joints_loaded:
+  - hip
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: lying still, nothing moves but the glutes tightening.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - hipL
+  - hipR
+  secondary_muscles: []
+  muscle_names:
+    en: Glutes
+    ar: عضلات المقعدة
+  instructions:
+  - en: Lie on your back with your legs straight or knees slightly bent.
+    ar: نام على ضهرك ورجليك مفرودة أو ركبك مثنية شوية.
+  - en: Squeeze your buttocks together firmly.
+    ar: اشدّ عضلات المقعدة على بعض كويس.
+  - en: Hold for about 5 seconds, then relax.
+    ar: اثبت حوالي ٥ ثواني، وبعدين ارتاح.
+  - en: Repeat about 10 times, a few times a day.
+    ar: كرّر حوالي ١٠ مرات، كذا مرة في اليوم.
+  cues:
+  - en: Squeeze, don't lift your hips
+    ar: اشدّ بس، ماترفعش وسطك
+  - en: Keep breathing while you hold
+    ar: كمّل نَفَسك وأنت ثابت
+  - en: Relax fully between squeezes
+    ar: ارتاح خالص بين كل مرة
+  mistakes:
+  - en: Holding your breath
+    ar: تكتم نَفَسك
+  - en: Pushing up into a bridge
+    ar: ترفع وسطك وتعمل كوبري
+  video_url: https://www.youtube.com/results?search_query=Glute+squeeze+exercise+after+back+surgery
+  notes: 'James Paget University Hospitals NHS FT, "Lumbar Discectomy/Decompression Advice Booklet" (2018): buttock squeezes from the first day after surgery.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R0), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_quad_set
+  type: mobility
+  name:
+    en: Quad sets
+    ar: شدّ عضلة الفخد
+  description:
+    en: Lying with your legs straight, press the back of your knee down and tighten the front of your thigh. Keeps the thigh muscles working while you rest.
+    ar: وأنت نايم ورجلك مفرودة، اضغط ورا ركبتك لتحت واشدّ قدّام الفخد. بتخلّي عضلة الفخد شغالة وأنت مرتاح.
+  movement_pattern: mobility
+  joints_loaded:
+  - knee
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: lying still, only the thigh tightens.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - thighL
+  - thighR
+  secondary_muscles: []
+  muscle_names:
+    en: Front of the thighs
+    ar: قدّام الفخد
+  instructions:
+  - en: Lie on your back with your legs straight.
+    ar: نام على ضهرك ورجليك مفرودة.
+  - en: Tighten the front of one thigh so the back of the knee presses into the bed.
+    ar: اشدّ قدّام فخد رجل واحدة لحد ما ورا الركبة يضغط على السرير.
+  - en: Hold for about 5 seconds, then relax.
+    ar: اثبت حوالي ٥ ثواني، وبعدين ارتاح.
+  - en: Do about 10 on each leg, a few times a day.
+    ar: اعمل حوالي ١٠ لكل رجل، كذا مرة في اليوم.
+  cues:
+  - en: Knee pushes down, toes point up
+    ar: الركبة تضغط لتحت والصوابع لفوق
+  - en: Feel the kneecap pull up
+    ar: حسّ صابونة الركبة بتتسحب لفوق
+  - en: Keep breathing
+    ar: كمّل نَفَسك
+  mistakes:
+  - en: Lifting the leg off the bed
+    ar: ترفع رجلك من على السرير
+  - en: Holding your breath
+    ar: تكتم نَفَسك
+  video_url: https://www.youtube.com/results?search_query=Quad+sets+exercise+after+back+surgery
+  notes: 'James Paget University Hospitals NHS FT, "Lumbar Discectomy/Decompression Advice Booklet" (2018): static quadriceps (quad sets) from the first day after surgery.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R0), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_seated_knee_extension
+  type: mobility
+  name:
+    en: Seated knee straightening
+    ar: فرد الركبة وأنت قاعد
+  description:
+    en: Sitting tall in a chair, straighten one knee, hold, and lower it again. Gentle work for the thighs that keeps your back still.
+    ar: وأنت قاعد مفرود على كرسي، افرد ركبة واحدة واثبت وبعدين نزّلها. شغل خفيف للفخد وضهرك ثابت.
+  movement_pattern: mobility
+  joints_loaded:
+  - knee
+  range_of_motion: full
+  equipment:
+  - bodyweight
+  # Lower back: seated upright with the back supported by the chair; only the knee moves.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - thighL
+  - thighR
+  secondary_muscles: []
+  muscle_names:
+    en: Front of the thighs
+    ar: قدّام الفخد
+  instructions:
+  - en: Sit tall in a firm chair, feet flat on the floor.
+    ar: اقعد مفرود على كرسي ثابت ورجليك على الأرض.
+  - en: Slowly straighten one knee until the leg is out in front of you.
+    ar: افرد ركبة واحدة ببطء لحد ما رجلك تبقى قدّامك.
+  - en: Hold for about 5 seconds, then lower it slowly.
+    ar: اثبت حوالي ٥ ثواني، وبعدين نزّلها ببطء.
+  - en: Do 5 to 10 on each leg, as far as your pain allows.
+    ar: اعمل من ٥ لـ ١٠ لكل رجل، على قد ما الوجع يسمح.
+  cues:
+  - en: Sit tall, back against the chair
+    ar: اقعد مفرود وضهرك على الكرسي
+  - en: Pull your toes up at the top
+    ar: اسحب صوابعك لفوق وأنت فوق
+  - en: Lower slowly
+    ar: نزّل ببطء
+  mistakes:
+  - en: Leaning back to swing the leg up
+    ar: تميل لورا عشان تمرجح رجلك
+  - en: Slumping in the chair
+    ar: تتكوّم في الكرسي
+  video_url: https://www.youtube.com/results?search_query=Seated+knee+extension+exercise+after+back+surgery
+  notes: 'James Paget University Hospitals NHS FT, "Lumbar Discectomy/Decompression Advice Booklet" (2018): seated knee extension, 5-10 reps, as far as pain allows.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R0), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_deep_tummy_brace
+  type: mobility
+  name:
+    en: Deep tummy muscle brace
+    ar: شدّ عضلات البطن العميقة
+  description:
+    en: Lying with your knees bent, gently draw your lower tummy in and hold while you keep breathing. Switches on the deep muscles that support your back.
+    ar: وأنت نايم وركبك مثنية، اسحب أسفل بطنك لجوّه بالراحة واثبت وأنت بتتنفس. بتشغّل العضلات العميقة اللي بتسند ضهرك.
+  movement_pattern: mobility
+  joints_loaded:
+  - spine
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: lying still with the back supported; a gentle tightening, no movement.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  secondary_muscles:
+  - lowerBack
+  muscle_names:
+    en: Deep tummy muscles
+    ar: عضلات البطن العميقة
+  instructions:
+  - en: Lie on your back with your knees bent and feet flat.
+    ar: نام على ضهرك وركبك مثنية ورجليك على الأرض.
+  - en: Breathe in, then as you breathe out gently draw your lower tummy in, below the belly button.
+    ar: خد نَفَس، وأنت بتطلّعه اسحب أسفل بطنك تحت السرّة لجوّه بالراحة.
+  - en: Use only a small effort, about a quarter of your strongest squeeze.
+    ar: استعمل مجهود صغير، حوالي ربع أقوى شدّة عندك.
+  - en: Hold for up to 10 seconds while breathing normally, then relax. Repeat about 10 times.
+    ar: اثبت لحد ١٠ ثواني وأنت بتتنفس عادي، وبعدين ارتاح. كرّر حوالي ١٠ مرات.
+  cues:
+  - en: Gentle, not hard
+    ar: بالراحة، مش بقوة
+  - en: Keep your back and hips still
+    ar: ضهرك ووسطك ثابتين
+  - en: Keep breathing while you hold
+    ar: كمّل نَفَسك وأنت ثابت
+  mistakes:
+  - en: Holding your breath
+    ar: تكتم نَفَسك
+  - en: Pressing or flattening your back hard into the floor
+    ar: تضغط ضهرك جامد في الأرض
+  - en: Squeezing as hard as you can
+    ar: تشدّ على آخرك
+  video_url: https://www.youtube.com/results?search_query=Transversus+abdominis+activation+after+back+surgery
+  notes: 'West Hertfordshire Hospitals NHS Trust, "Physiotherapy following your spinal discectomy" (Mar 2025): deep tummy (transversus abdominis) activation at 20-30% of maximum from the first days.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stages R0 and R2), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_log_roll
+  type: mobility
+  name:
+    en: Log roll in and out of bed
+    ar: القومة من السرير على جنبك
+  description:
+    en: The way to get in and out of bed without twisting your back. Roll onto your side as one piece, then push yourself up with your arms.
+    ar: الطريقة اللي تقوم وتنام بيها من غير ما تلف ضهرك. اتقلب على جنبك حتة واحدة، وبعدين اسند على إيديك واطلع.
+  movement_pattern: mobility
+  joints_loaded: []
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: the whole point is to keep the back straight and untwisted; the arms take the weight.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  secondary_muscles:
+  - armL
+  - armR
+  muscle_names:
+    en: Tummy muscles · arms
+    ar: عضلات البطن · الدراعات
+  instructions:
+  - en: Lying on your back, bend your knees up one at a time.
+    ar: وأنت نايم على ضهرك، اثني ركبك واحدة واحدة.
+  - en: Roll onto your side, moving your shoulders, hips and knees together as one piece.
+    ar: اتقلب على جنبك، وكتفك ووسطك وركبك يتحركوا مع بعض حتة واحدة.
+  - en: Let your legs slide off the edge of the bed while you push up with your arms.
+    ar: سيب رجليك تنزل من على طرف السرير وأنت بتزق بإيديك لفوق.
+  - en: Sit up with your back straight. Lie down the same way in reverse.
+    ar: اقعد وضهرك مفرود. وعشان تنام اعمل نفس الخطوات بالعكس.
+  cues:
+  - en: Shoulders and hips turn together
+    ar: الكتف والوسط يلفّوا مع بعض
+  - en: Let your arms do the lifting
+    ar: سيب إيديك هي اللي ترفعك
+  - en: Brace your tummy gently before you move
+    ar: اشدّ بطنك بالراحة قبل ما تتحرك
+  mistakes:
+  - en: Sitting straight up like a sit-up
+    ar: تقوم على طول زي الكرانش
+  - en: Twisting at the waist
+    ar: تلف من وسطك
+  video_url: https://www.youtube.com/results?search_query=Log+roll+out+of+bed+after+back+surgery
+  notes: 'James Paget University Hospitals NHS FT, "Lumbar Discectomy/Decompression Advice Booklet" (2018): the log-roll technique to get out of bed without twisting.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R0), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_bridge_gentle
+  type: mobility
+  name:
+    en: Gentle bridge
+    ar: كوبري خفيف
+  description:
+    en: Lying with your knees bent, lift your hips a little off the floor and lower them slowly. A gentle start for the glutes after back surgery.
+    ar: وأنت نايم وركبك مثنية، ارفع وسطك شوية من على الأرض ونزّله ببطء. بداية خفيفة لعضلات المقعدة بعد عملية الضهر.
+  movement_pattern: mobility
+  joints_loaded:
+  - hip
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: bodyweight only, a small lift with the back kept neutral (no arch at the top).
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - hipL
+  - hipR
+  secondary_muscles:
+  - thighL
+  - thighR
+  muscle_names:
+    en: Glutes · back of the thighs
+    ar: عضلات المقعدة · ورا الفخد
+  instructions:
+  - en: Lie on your back with your knees bent and feet flat, hip-width apart.
+    ar: نام على ضهرك وركبك مثنية ورجليك على الأرض بعرض وسطك.
+  - en: Gently tighten your tummy and squeeze your buttocks.
+    ar: اشدّ بطنك بالراحة واعصر عضلات المقعدة.
+  - en: Lift your hips a little off the floor, only as high as is comfortable.
+    ar: ارفع وسطك شوية من على الأرض، على قد ما ترتاح بس.
+  - en: Hold for a few seconds, then lower slowly. Repeat about 10 times.
+    ar: اثبت كام ثانية، وبعدين نزّل ببطء. كرّر حوالي ١٠ مرات.
+  cues:
+  - en: Push through your heels
+    ar: ادفع بكعبك
+  - en: Small lift, no arch
+    ar: رفعة صغيرة من غير تقويس
+  - en: Lower one part at a time
+    ar: نزّل حتة حتة
+  mistakes:
+  - en: Arching your back to lift higher
+    ar: تقوّس ضهرك عشان ترفع أعلى
+  - en: Lifting fast and dropping down
+    ar: ترفع بسرعة وتقع لتحت
+  image_url: /exercises/Butt_Lift_Bridge/0.jpg
+  image_frames:
+  - /exercises/Butt_Lift_Bridge/1.jpg
+  video_url: https://www.youtube.com/results?search_query=Gentle+bridge+exercise+after+back+surgery
+  media_source:
+    name: Free Exercise DB
+    url: https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Butt_Lift_Bridge
+    license: Unlicense (public domain)
+  notes: 'Cambridge University Hospitals NHS FT, "Exercise programme following surgery of the lumbar spine": bridging.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stages R1 and R2), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_knee_rolls
+  type: mobility
+  name:
+    en: Knee rolls
+    ar: لفّ الركب من جنب لجنب
+  description:
+    en: Lying with your knees bent together, let them roll a little to one side and back, then the other. Gently loosens the lower back.
+    ar: وأنت نايم وركبك مثنية ولازقة في بعض، سيبها تميل شوية لجنب وترجع، وبعدين للجنب التاني. بتليّن أسفل الضهر بالراحة.
+  movement_pattern: mobility
+  joints_loaded:
+  - spine
+  - hip
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: a small, unloaded roll with the back lying on the floor and the shoulders flat. It is the leaflet's own
+  # exercise, not the loaded twisting that noTwisting rules out (rotation = twists, wood chops, cable rotations).
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - lowerBack
+  secondary_muscles:
+  - abdomen
+  muscle_names:
+    en: Lower back · sides of the tummy
+    ar: أسفل الضهر · جناب البطن
+  instructions:
+  - en: Lie on your back with your knees bent, together, feet flat.
+    ar: نام على ضهرك وركبك مثنية ولازقة في بعض ورجليك على الأرض.
+  - en: Keeping your shoulders flat, let both knees roll slowly to one side, only a little way.
+    ar: وكتفك لازق في الأرض، سيب الركبتين يميلوا ببطء لجنب، مسافة صغيرة بس.
+  - en: Bring them back to the middle, then roll them to the other side.
+    ar: رجّعهم للنص، وبعدين ميّلهم للجنب التاني.
+  - en: Repeat about 10 times each way, staying in a pain-free range.
+    ar: كرّر حوالي ١٠ مرات لكل جنب، في مدى من غير وجع.
+  cues:
+  - en: Small range, no pain
+    ar: مدى صغير من غير وجع
+  - en: Shoulders stay on the floor
+    ar: كتفك يفضل على الأرض
+  - en: Slow and smooth
+    ar: ببطء ونعومة
+  mistakes:
+  - en: Dropping the knees all the way to the floor
+    ar: تنزّل ركبك لحد الأرض
+  - en: Pushing into pain
+    ar: تكمّل وانت حاسس بوجع
+  video_url: https://www.youtube.com/results?search_query=Knee+rolls+exercise+after+back+surgery
+  notes: 'Cambridge University Hospitals NHS FT, "Exercise programme following surgery of the lumbar spine": knee rolling.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R1), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_bent_knee_fallout
+  type: mobility
+  name:
+    en: Bent-knee fall-out
+    ar: فتح الركبة للجنب وأنت نايم
+  description:
+    en: Lying with your knees bent, let one knee fall slowly out to the side and bring it back, keeping your hips still. Trains the deep tummy muscles to hold the pelvis.
+    ar: وأنت نايم وركبك مثنية، سيب ركبة واحدة تميل ببطء للجنب ورجّعها، ووسطك ثابت. بتمرّن عضلات البطن العميقة إنها تثبّت الحوض.
+  movement_pattern: mobility
+  joints_loaded:
+  - hip
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: lying with the back supported; the pelvis is held still while one leg moves.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  secondary_muscles:
+  - hipL
+  - hipR
+  muscle_names:
+    en: Deep tummy muscles · hips
+    ar: عضلات البطن العميقة · الحوض
+  instructions:
+  - en: Lie on your back with your knees bent and feet flat.
+    ar: نام على ضهرك وركبك مثنية ورجليك على الأرض.
+  - en: Gently tighten your lower tummy.
+    ar: اشدّ أسفل بطنك بالراحة.
+  - en: Let one knee fall slowly out to the side, only as far as your hips stay still.
+    ar: سيب ركبة واحدة تميل ببطء للجنب، على قد ما وسطك يفضل ثابت.
+  - en: Bring it back to the middle, then do the other side. Repeat about 10 times each side.
+    ar: رجّعها للنص، وبعدين الجنب التاني. كرّر حوالي ١٠ مرات لكل جنب.
+  cues:
+  - en: Hips stay level
+    ar: وسطك يفضل مستوي
+  - en: Slow out, slow back
+    ar: ببطء وأنت رايح وببطء وأنت راجع
+  - en: Keep breathing
+    ar: كمّل نَفَسك
+  mistakes:
+  - en: Letting the pelvis tip with the knee
+    ar: تسيب الحوض يميل مع الركبة
+  - en: Holding your breath
+    ar: تكتم نَفَسك
+  video_url: https://www.youtube.com/results?search_query=Bent+knee+fall+out+exercise
+  notes: 'Cambridge University Hospitals NHS FT, "Exercise programme following surgery of the lumbar spine": bent-knee drop-out.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R1), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_cat_camel
+  type: mobility
+  name:
+    en: Gentle cat-camel
+    ar: القطة والجمل بالراحة
+  description:
+    en: On hands and knees, gently round your back up and let it sag a little, in a small pain-free range. Eases stiffness in the back.
+    ar: على إيديك وركبك، قوّس ضهرك لفوق بالراحة وسيبه ينزل شوية، في مدى صغير من غير وجع. بيخفف التيبّس في الضهر.
+  movement_pattern: mobility
+  joints_loaded:
+  - spine
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: unloaded, on hands and knees, in a small range; no weight bends or arches the back.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - lowerBack
+  - upperBack
+  secondary_muscles:
+  - abdomen
+  muscle_names:
+    en: Back
+    ar: الضهر
+  instructions:
+  - en: Kneel on all fours, hands under your shoulders and knees under your hips.
+    ar: انزل على إيديك وركبك، إيديك تحت كتفك وركبك تحت وسطك.
+  - en: Breathe out and gently round your back up towards the ceiling.
+    ar: طلّع نَفَسك وقوّس ضهرك لفوق ناحية السقف بالراحة.
+  - en: Breathe in and let your back sag a little, looking ahead.
+    ar: خد نَفَس وسيب ضهرك ينزل شوية وبصّ قدّامك.
+  - en: Keep the range small and comfortable. Repeat about 10 times.
+    ar: خلّي المدى صغير ومريح. كرّر حوالي ١٠ مرات.
+  cues:
+  - en: Small range, no pain
+    ar: مدى صغير من غير وجع
+  - en: Move with your breath
+    ar: اتحرك مع نَفَسك
+  - en: Arms straight, weight even
+    ar: الدراع مفرود والوزن متوزع
+  mistakes:
+  - en: Forcing the end of the range
+    ar: تجبر نفسك على آخر المدى
+  - en: Rushing the movement
+    ar: تستعجل الحركة
+  image_url: /exercises/Cat_Stretch/0.jpg
+  image_frames:
+  - /exercises/Cat_Stretch/1.jpg
+  video_url: https://www.youtube.com/results?search_query=Gentle+cat+camel+exercise+after+back+surgery
+  media_source:
+    name: Free Exercise DB
+    url: https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Cat_Stretch
+    license: Unlicense (public domain)
+  notes: 'Cambridge University Hospitals NHS FT, "Exercise programme following surgery of the lumbar spine": all-fours back arches.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R1), from an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_bird_dog_gentle
+  type: mobility
+  name:
+    en: Gentle bird-dog
+    ar: بيرد دوج خفيف
+  description:
+    en: On hands and knees, slide one leg straight back along the floor while your back stays still, then one arm forward. Trains the muscles that keep your back steady.
+    ar: على إيديك وركبك، زحلق رجل واحدة لورا على الأرض وضهرك ثابت، وبعدين مدّ دراع واحد لقدّام. بيمرّن العضلات اللي بتثبّت ضهرك.
+  movement_pattern: mobility
+  joints_loaded:
+  - hip
+  - shoulder
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: unloaded on hands and knees; the back is held still and level while one limb moves.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  - lowerBack
+  secondary_muscles:
+  - hipL
+  - hipR
+  - shoulderL
+  - shoulderR
+  muscle_names:
+    en: Tummy and back muscles · glutes, shoulders
+    ar: عضلات البطن والضهر · المقعدة، الكتف
+  instructions:
+  - en: Kneel on all fours, hands under your shoulders and knees under your hips.
+    ar: انزل على إيديك وركبك، إيديك تحت كتفك وركبك تحت وسطك.
+  - en: Gently tighten your tummy so your back stays flat.
+    ar: اشدّ بطنك بالراحة عشان ضهرك يفضل مفرود.
+  - en: Slide one leg straight back with the toes on the floor, hold a few seconds, bring it back.
+    ar: زحلق رجل واحدة لورا وصوابعك على الأرض، اثبت كام ثانية، ورجّعها.
+  - en: Then reach one arm forward the same way. Swap sides, about 5 to 10 each.
+    ar: وبعدين مدّ دراع واحد لقدّام بنفس الطريقة. بدّل الجناب، حوالي ٥ لـ ١٠ لكل واحد.
+  cues:
+  - en: One arm or one leg at a time
+    ar: دراع واحد أو رجل واحدة في المرة
+  - en: Back flat like a table
+    ar: ضهرك مفرود زي الترابيزة
+  - en: Hips stay level
+    ar: وسطك يفضل مستوي
+  mistakes:
+  - en: Lifting the leg high and arching the back
+    ar: ترفع رجلك عالي وتقوّس ضهرك
+  - en: Rocking the hips to one side
+    ar: وسطك يميل لجنب
+  video_url: https://www.youtube.com/results?search_query=Gentle+bird+dog+exercise+after+back+surgery
+  notes: 'Rafeqi''s gentle version for stage R1, following the floor exercises of West Hertfordshire Hospitals NHS Trust, "Physiotherapy following your spinal discectomy" (Mar 2025) and Cambridge University Hospitals NHS FT, "Exercise programme following surgery of the lumbar spine"; neither leaflet names this exact exercise.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stages R1 and R2), after NHS leaflets. How-to written for Rafeqi.'
+- id: ex_knee_plank
+  type: mobility
+  name:
+    en: Knee plank
+    ar: بلانك على الركب
+  description:
+    en: A plank with your knees on the floor. Builds the tummy muscles that hold your back straight, without much weight on it.
+    ar: بلانك وركبك على الأرض. بيقوّي عضلات البطن اللي بتمسك ضهرك مفرود، من غير وزن كتير عليه.
+  movement_pattern: mobility
+  joints_loaded:
+  - spine
+  - shoulder
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: held still in a straight line on the forearms and knees; no bending, twisting or arching.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  secondary_muscles:
+  - shoulderL
+  - shoulderR
+  - lowerBack
+  muscle_names:
+    en: Tummy muscles · shoulders
+    ar: عضلات البطن · الكتف
+  instructions:
+  - en: Lie face down, then rest on your forearms with your elbows under your shoulders.
+    ar: نام على بطنك، وبعدين اسند على ساعدك والكوع تحت كتفك.
+  - en: Keep your knees on the floor and lift your hips until your body is straight from shoulders to knees.
+    ar: خلّي ركبك على الأرض وارفع وسطك لحد ما جسمك يبقى خط مستقيم من الكتف للركبة.
+  - en: Hold for 10 to 20 seconds while breathing normally.
+    ar: اثبت من ١٠ لـ ٢٠ ثانية وأنت بتتنفس عادي.
+  - en: Lower and rest. Repeat 3 to 5 times.
+    ar: نزّل وارتاح. كرّر من ٣ لـ ٥ مرات.
+  cues:
+  - en: Straight line, shoulders to knees
+    ar: خط مستقيم من الكتف للركبة
+  - en: Tummy gently tight
+    ar: بطنك مشدودة بالراحة
+  - en: Keep breathing
+    ar: كمّل نَفَسك
+  mistakes:
+  - en: Letting the hips sag
+    ar: تسيب وسطك ينزل
+  - en: Holding your breath
+    ar: تكتم نَفَسك
+  - en: Holding on when your back hurts
+    ar: تكمّل وضهرك بيوجعك
+  video_url: https://www.youtube.com/results?search_query=Knee+plank+proper+form
+  notes: 'Rafeqi''s pick for stage R2 (core strength after the 6-week review), following the deep tummy-muscle work in West Hertfordshire Hospitals NHS Trust, "Physiotherapy following your spinal discectomy" (Mar 2025); the leaflet does not name this exact exercise.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R2), after an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_side_plank_knees
+  type: mobility
+  name:
+    en: Side plank on the knees
+    ar: بلانك جانبي على الركب
+  description:
+    en: Lying on your side, prop up on one forearm with your knees bent and lift your hips. Builds the side tummy muscles that steady your back.
+    ar: وأنت نايم على جنبك، اسند على ساعد واحد وركبك مثنية وارفع وسطك. بيقوّي عضلات جناب البطن اللي بتثبّت ضهرك.
+  movement_pattern: mobility
+  joints_loaded:
+  - spine
+  - shoulder
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: held still in a straight line; no bending, twisting or arching, and the knees take much of the weight.
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - abdomen
+  secondary_muscles:
+  - hipL
+  - hipR
+  - shoulderL
+  - shoulderR
+  muscle_names:
+    en: Side tummy muscles · hips, shoulders
+    ar: جناب البطن · الحوض، الكتف
+  instructions:
+  - en: Lie on your side with your knees bent behind you and your elbow under your shoulder.
+    ar: نام على جنبك وركبك مثنية لورا والكوع تحت كتفك.
+  - en: Lift your hips until your body is straight from shoulders to knees.
+    ar: ارفع وسطك لحد ما جسمك يبقى خط مستقيم من الكتف للركبة.
+  - en: Hold for 10 to 20 seconds while breathing normally, then lower.
+    ar: اثبت من ١٠ لـ ٢٠ ثانية وأنت بتتنفس عادي، وبعدين نزّل.
+  - en: Do 3 to 5 on each side.
+    ar: اعمل من ٣ لـ ٥ لكل جنب.
+  cues:
+  - en: Elbow right under the shoulder
+    ar: الكوع تحت الكتف بالظبط
+  - en: Hips forward, body straight
+    ar: الوسط لقدّام والجسم مفرود
+  - en: Keep breathing
+    ar: كمّل نَفَسك
+  mistakes:
+  - en: Letting the hips drop
+    ar: تسيب وسطك يقع
+  - en: Rolling forward or back
+    ar: تميل لقدّام أو لورا
+  video_url: https://www.youtube.com/results?search_query=Side+plank+on+knees+proper+form
+  notes: 'Rafeqi''s pick for stage R2 (core strength after the 6-week review), following the deep tummy-muscle work in West Hertfordshire Hospitals NHS Trust, "Physiotherapy following your spinal discectomy" (Mar 2025); the leaflet does not name this exact exercise.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R2), after an NHS leaflet. How-to written for Rafeqi.'
+- id: ex_stick_hip_hinge
+  type: mobility
+  name:
+    en: Hip hinge with a stick
+    ar: ثني الوسط بعصاية
+  description:
+    en: Standing with a stick along your back, push your hips back while the stick stays on your head, upper back and tailbone. Practises bending from the hips with a straight back, with no weight.
+    ar: وأنت واقف وعصاية على ضهرك، ارجع بوسطك لورا والعصاية لازقة في راسك وأعلى ضهرك وآخر ضهرك. بتتدرّب تنحني من وسطك وضهرك مفرود، من غير وزن.
+  movement_pattern: mobility
+  joints_loaded:
+  - hip
+  range_of_motion: partial
+  equipment:
+  - bodyweight
+  # Lower back: no weight at all, and the stick keeps the back straight; it is practice for bending safely later.
+  # (A hinge with weight, like the pull-through or a deadlift, is tagged flexionLoaded.)
+  spine_loads: []
+  difficulty: beginner
+  primary_muscles:
+  - hipL
+  - hipR
+  secondary_muscles:
+  - thighL
+  - thighR
+  - lowerBack
+  muscle_names:
+    en: Glutes · back of the thighs
+    ar: عضلات المقعدة · ورا الفخد
+  instructions:
+  - en: Stand with your feet hip-width apart, holding a broom handle along your back.
+    ar: اقف ورجليك بعرض وسطك، وامسك عصاية مقشة على طول ضهرك.
+  - en: It should touch the back of your head, your upper back and your tailbone.
+    ar: لازم تلمس ورا راسك وأعلى ضهرك وآخر ضهرك.
+  - en: With soft knees, push your hips back and tip forward only as far as all three points stay on the stick.
+    ar: وركبك مرخية، ارجع بوسطك لورا وانحني لقدّام على قد ما التلات نقط يفضلوا لازقين في العصاية.
+  - en: Squeeze your glutes to stand tall again. Repeat about 10 times.
+    ar: اعصر عضلات المقعدة وارجع واقف مفرود. كرّر حوالي ١٠ مرات.
+  cues:
+  - en: Hips go back, not down
+    ar: الوسط يرجع لورا، مش لتحت
+  - en: Stick touches head, upper back and tailbone
+    ar: العصاية لازقة في الراس وأعلى الضهر وآخر الضهر
+  - en: Stop before your back rounds
+    ar: وقّف قبل ما ضهرك يتقوّس
+  mistakes:
+  - en: Rounding the back to go lower
+    ar: تقوّس ضهرك عشان تنزل أكتر
+  - en: Bending the knees into a squat
+    ar: تثني ركبك وتعملها سكوات
+  - en: Holding any weight
+    ar: تمسك أي وزن
+  video_url: https://www.youtube.com/results?search_query=Hip+hinge+with+dowel+drill
+  notes: 'Rafeqi''s pick for stage R2 (hip-hinge practice with no weight), following West Hertfordshire Hospitals NHS Trust, "Physiotherapy following your spinal discectomy" (Mar 2025), which avoids loaded bending for 12 weeks; the leaflet does not name this exact exercise.'
+  source: 'Rafeqi: a gentle rehab move for recovery mode (stage R2), after an NHS leaflet. How-to written for Rafeqi.'
