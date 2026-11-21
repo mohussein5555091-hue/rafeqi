@@ -38,6 +38,18 @@ stages:
     rehab: [ex_ankle_pumps, ex_glute_squeeze, ex_quad_set, ex_seated_knee_extension, ex_deep_tummy_brace, ex_log_roll]
     # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
     rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    # What the stage card shows under "allowed" and "not yet" (no numbers here: they come from the limits and the engine).
+    allowed:
+      - {en: "Short walks, little and often, a bit longer each day", ar: "مشاوير قصيرة، شوية بشوية، وأطول شوية كل يوم"}
+      - {en: "Gentle bed exercises: ankle pumps, buttock and thigh squeezes, knee straightening, deep tummy muscles", ar: "تمارين خفيفة على السرير: تحريك الكاحل، شد المؤخرة والفخد، فرد الركبة، عضلات البطن العميقة"}
+      - {en: "Getting in and out of bed with a log roll", ar: "النوم والقيام من السرير بطريقة اللف على الجنب"}
+      - {en: "Sitting for short spells, then standing up", ar: "القعدة فترات قصيرة وبعدها تقوم تقف"}
+    not_yet:
+      - {en: "Bending or twisting", ar: "الحني أو اللف"}
+      - {en: "Lifting more than your limit", ar: "رفع أكتر من الحد بتاعك"}
+      - {en: "The gym", ar: "الجيم"}
+      - {en: "Swimming, until the wound has healed", ar: "السباحة، لحد ما الجرح يلتئم"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
     gym: false
 
   R1:
@@ -69,6 +81,17 @@ stages:
     rehab: [ex_bridge_gentle, ex_knee_rolls, ex_bent_knee_fallout, ex_cat_camel, ex_bird_dog_gentle]
     # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
     rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    allowed:
+      - {en: "Walking a little longer each week", ar: "المشي أطول شوية كل أسبوع"}
+      - {en: "Floor exercises: bridges, knee rolls, bent-knee fall-outs, cat-camel, gentle bird-dog", ar: "تمارين أرضية: الكوبري، لفّ الركب، فتح الركبة المثنية، القطة والجمل، بيرد دوج خفيف"}
+      - {en: "Exercise bike and swimming, once your surgeon agrees and the wound has healed", ar: "العجلة الثابتة والسباحة، لما الجرّاح يوافق والجرح يلتئم"}
+    not_yet:
+      - {en: "Bending or twisting under load", ar: "الحني أو اللف بوزن"}
+      - {en: "Heavy lifting", ar: "الرفع التقيل"}
+      - {en: "Sit-ups, crunches and leg raises", ar: "تمارين البطن والكرانش ورفع الرجلين"}
+      - {en: "Squats, deadlifts, good mornings or bent-over rows with weight", ar: "السكوات والرفعة الميتة والجود مورنينج والتجديف منحني بوزن"}
+      - {en: "Back extensions", ar: "تمارين فرد الضهر"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
     gym: false
 
   R2:
@@ -102,6 +125,17 @@ stages:
     rehab: [ex_deep_tummy_brace, ex_bridge_gentle, ex_bird_dog_gentle, ex_knee_plank, ex_side_plank_knees, ex_stick_hip_hinge]
     # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
     rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
+    allowed:
+      - {en: "Core and hip strength: bracing, knee planks, side planks, bridges", ar: "قوة البطن والحوض: شد البطن، البلانك على الركب، البلانك الجانبي، الكوبري"}
+      - {en: "Hip-hinge practice with a stick", ar: "تدريب ثني الحوض بعصاية"}
+      - {en: "Leg machines in a pain-free range, supported rows, a light goblet squat", ar: "أجهزة الرجلين في مدى من غير وجع، تجديف مسنود، سكوات جوبلت خفيف"}
+      - {en: "Incline walking, exercise bike, swimming", ar: "المشي على مَيل، العجلة الثابتة، السباحة"}
+      - {en: "Light weights within your lifting limit", ar: "أوزان خفيفة جوّه حد الرفع بتاعك"}
+    not_yet:
+      - {en: "Heavy barbell squats, deadlifts or good mornings", ar: "السكوات والرفعة الميتة والجود مورنينج التقيلة بالبار"}
+      - {en: "Bending or twisting under load", ar: "الحني أو اللف بوزن"}
+      - {en: "Running, jumping or other impact", ar: "الجري والنط وأي حركة فيها خبط"}
+      - {en: "Maximum efforts", ar: "أقصى مجهود"}
     gym: true
 
   # R3 and R4 (back to lifting, full training) are not used in slice 1: names only, no rules yet.
@@ -203,6 +237,10 @@ messages:
   coming_soon:
     en: "Coming in the next update"
     ar: "جاي في التحديث الجاي"
+  # Slice 1 can't time the stages after these (the setup's exclusion questions): the surgeon's plan only.
+  exclusions:
+    en: "Spinal fusion, multi-level or revision surgery, a spinal-fluid leak, infection or weakness before surgery: please follow your surgeon's plan; Rafeqi can't time these stages yet."
+    ar: "تثبيت الفقرات، أو عملية على أكتر من فقرة أو عملية تانية في نفس المكان، أو تسريب سائل النخاع، أو التهاب، أو ضعف قبل العملية: من فضلك امشي على خطة الجرّاح بتاعك؛ رفيقي لسه مايقدرش يحدد مواعيد المراحل دي."
 
 # The surgeon's or physio's own numbers (the `limits` form). They replace the stage's typical numbers in both directions,
 # and never lift a stage's movement limits (only a clearance to the next stage does). Used by engine/recovery.py.

@@ -12,6 +12,7 @@ from sqlalchemy import func, inspect, select
 
 from app.catalogue import read_exercises, seed_exercises
 from app.config import get_settings
+from app.engine.rules import load_rules
 from app.food_catalogue import read_food_catalogue, seed_food_catalogue
 from app.models import Base, ExerciseSwap, Injury, MealIngredientChange, WeightLog
 from app.vocab import get_vocab
@@ -40,11 +41,13 @@ SELF_ONLY = {  # no id in the URL: they act on the logged-in user by constructio
     ("GET", "/api/reviews"), ("GET", "/api/progress"),
     ("GET", "/api/cardio/{weekday}"), ("PUT", "/api/cardio/{weekday}"), ("DELETE", "/api/cardio/{weekday}"),  # a weekday, not a row id
     ("GET", "/api/swaps"),
+    ("GET", "/api/recovery"), ("POST", "/api/recovery"),  # the body's injuryId must be your own (test_recovery_api.py)
     *(("PUT", f"/api/onboarding/{step}") for step in ("about", "goal", "training", "injuries", "health", "food")),
 }
 RESULT = {"sets": 3, "reps": 10, "weightKg": 20, "struggled": False}
 INJURY = {"region": "shoulderL", "side": "left", "type": "tendon", "severity": 2, "painfulMovements": [], "restrictions": [],
           "status": "active"}
+NO_WARNING_SIGNS = {s["id"]: False for s in load_rules()["recovery"]["symptoms"]}
 BY_ID = {  # id in the URL: tested below with another user's id → (the table the id comes from, a valid request body)
     ("DELETE", "/api/weights/{weight_id}"): ("weight_logs", None),
     ("GET", "/api/workouts/{day_id}"): ("program_days", None),
@@ -70,6 +73,10 @@ BY_ID = {  # id in the URL: tested below with another user's id → (the table t
     ("DELETE", "/api/swaps/{swap_id}"): ("exercise_swaps", None),
     ("PUT", "/api/checkins/{checkin_id}/photos/{view}"): ("checkins", None),
     ("GET", "/api/photos/{checkin_id}/{view}"): ("checkins", None),
+    ("PUT", "/api/recovery/{recovery_id}"): ("recoveries", {"limits": {"maxLiftKg": 5}, "startDate": "2026-09-28"}),
+    ("POST", "/api/recovery/{recovery_id}/clear"): ("recoveries", {"clearedBy": "surgeon"}),
+    ("POST", "/api/recovery/{recovery_id}/symptoms"): ("recoveries", {"source": "session", "answers": NO_WARNING_SIGNS}),
+    ("POST", "/api/recovery/{recovery_id}/hold/resolve"): ("recoveries", {"tick": "seenDoctor"}),
 }
 
 

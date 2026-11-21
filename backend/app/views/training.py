@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.engine.catalogue import exercises_from_db
 from app.engine.rules import deload_in_tables, deload_weeks, load_rules, template_by_id
-from app.engine.training import deload_volume, implement_cap, start_weight, weight_step
+from app.engine.recovery import recovery_start_weight
+from app.engine.training import deload_volume, implement_cap, weight_step
 from app.engine.warmup import ramp_up
 from app.models import (
     CardioLog, Exercise, ExerciseSubstitution, ExerciseSwap, Injury, PainLog, Plan, Profile, ProgramDay, ProgramExercise, SetLog,
@@ -195,7 +196,7 @@ def _session_exercises(db: Session, user_id: str, day: ProgramDay, d: dt.date, i
                 cat, person = exercises_from_db(db), person_for(db, user_id)
             to = cat[t.to_exercise_id]
             out.append(SessionExercise(pe, to.id, pe.sets, pe.reps, pe.rest_sec, pe.target_rpe, weight_step(to),
-                                       start_weight(to, person, pe.load_factor), pe.load_factor, 0.0,
+                                       recovery_start_weight(to, person, d, pe.load_factor), pe.load_factor, 0.0,
                                        {"kind": "user", "scope": "today", "reason": t.reason, "why": swap_why(db, t.reason, pe.exercise_id, missing),
                                         "fromExerciseId": pe.exercise_id, "swapId": t.id}, True))
             continue

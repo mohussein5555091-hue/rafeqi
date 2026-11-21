@@ -10,11 +10,12 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.api.deps import CurrentAuth, Db
 from app.engine.catalogue import exercises_from_db
-from app.engine.training import alternatives, start_weight, weight_step
+from app.engine.recovery import recovery_start_weight
+from app.engine.training import alternatives, weight_step
 from app.engine.types import ExerciseInfo
 from app.engine.schedule import OtherSession, check_move
 from app.models import CardioLog, Exercise, ExerciseSubstitution, ExerciseSwap, Injury, Profile, ProgramDay, WorkoutMove
-from app.plans import active_swaps, person_for, rebuild_plan
+from app.plans import active_swaps, open_hold, person_for, rebuild_plan
 from app.schemas.screens import CardioDoneIn, DoneIn, ExerciseResultIn, FinishWorkoutIn, MoveWorkoutIn, SwapExerciseIn
 from app.views import training as v
 from app.views.body import log_pain
@@ -22,6 +23,14 @@ from app.week import WEEKDAYS, NoPlan, Week, this_week, weekday_of
 from app.workouts import ExerciseResult, finish_workout, save_exercise_result
 
 router = APIRouter(tags=["training"])
+
+
+def not_locked(db: Session, user_id: str, cardio: bool = False) -> None:
+    """Recovery mode: an emergency warning sign stops everything until a doctor has seen the person; an urgent one
+    leaves walking only (cardio), until they contacted their surgeon or doctor (api/recovery.py)."""
+    hold = open_hold(db, user_id)
+    if hold == "emergency" or (hold == "urgent" and not cardio):
+        raise HTTPException(409, "recovery_locked")
 
 
 def current_week(db: Session, user_id: str) -> Week:
@@ -64,6 +73,7 @@ def get_workout(day_id: str, auth: CurrentAuth, db: Db):
 
 
 def _log(db: Session, user_id: str, day_id: str, exercise_id: str):
+    not_locked(db, user_id)
     week = current_week(db, user_id)
     day = _day(db, week, day_id)
     if exercise_id not in {se.exercise_id for se in v.session_exercises(db, user_id, day, week.date_of(day), v.user_injuries(db, user_id))}:
@@ -100,6 +110,7 @@ def finish(day_id: str, body: FinishWorkoutIn, auth: CurrentAuth, db: Db):
     """Logs every exercise not logged yet as done as planned, saves the effort rating and the pain check.
     A red flag (sharp pain, swelling, numbness, pain too high or rising) pauses that body area and rebuilds the plan without it."""
     uid = auth.user.id
+    not_locked(db, uid)
     week = current_week(db, uid)
     day = _day(db, week, day_id)
     try:
@@ -131,6 +142,7 @@ def finish(day_id: str, body: FinishWorkoutIn, auth: CurrentAuth, db: Db):
 
 def _tick_log(db: Session, user_id: str, week: Week, day: ProgramDay):
     """Today's workout log (started or finished); the warm-up can be ticked before the first exercise."""
+    not_locked(db, user_id)
     if week.date_of(day) != week.today:
         raise HTTPException(409, "not_today")
     try:
@@ -168,6 +180,7 @@ def get_cardio_day(weekday: str, auth: CurrentAuth, db: Db):
 @router.put("/api/cardio/{weekday}", status_code=status.HTTP_204_NO_CONTENT)
 def log_cardio(weekday: str, body: CardioDoneIn, auth: CurrentAuth, db: Db):
     """Marks this week's cardio on that day as done, with the minutes actually done (today or an earlier day)."""
+    not_locked(db, auth.user.id, cardio=True)
     week = current_week(db, auth.user.id)
     session = v.cardio_sessions(week).get(weekday)
     if session is None or weekday not in WEEKDAYS:
@@ -210,7 +223,8 @@ def _alternatives(db: Session, user_id: str, week: Week, day: ProgramDay, se: v.
                                 .order_by(ExerciseSubstitution.priority)))
     taken = {x.exercise_id for x in v.session_exercises(db, user_id, day, week.date_of(day), v.user_injuries(db, user_id))}
     missing = main_equipment(cat[se.exercise_id]) if reason == "equipment" else ()
-    return alternatives(cat[se.exercise_id], person, cat, preferred=preferred, taken=taken, reason=reason, missing=missing)
+    return alternatives(cat[se.exercise_id], person, cat, preferred=preferred, taken=taken, reason=reason, missing=missing,
+                        today=week.today)
 
 
 def main_equipment(ex: ExerciseInfo) -> tuple[str, ...]:
@@ -233,7 +247,7 @@ def get_alternatives(day_id: str, exercise_id: str, auth: CurrentAuth, db: Db, r
     out = []
     for e in rows:
         trial = v.SessionExercise(se.pe, e.id, se.sets, se.reps, se.rest_sec, se.target_rpe, weight_step(cat[e.id]),
-                                  start_weight(cat[e.id], person, se.load_factor), se.load_factor, 0.0, None, True)
+                                  recovery_start_weight(cat[e.id], person, week.today, se.load_factor), se.load_factor, 0.0, None, True)
         t, last = v.target_for(db, uid, week, trial, v.session_log(db, uid, week.date_of(day)))
         out.append(v.no_nones({"exerciseId": e.id, "name": v.bi(e.name_en, e.name_ar), "imageUrl": e.image_url,
                                "muscleNames": v.bi(e.muscle_names_en, e.muscle_names_ar),
@@ -253,6 +267,7 @@ def swap_exercise(day_id: str, exercise_id: str, body: SwapExerciseIn, auth: Cur
     - "Equipment not available" also saves that equipment as missing, so future plans avoid it.
     Returns the session's id (it changes when the plan is rebuilt)."""
     uid = auth.user.id
+    not_locked(db, uid)
     week = current_week(db, uid)
     day = _day(db, week, day_id)
     d = week.date_of(day)
@@ -379,6 +394,7 @@ def move_workout(day_id: str, body: MoveWorkoutIn, auth: CurrentAuth, db: Db):
     """Moves an upcoming session to another day this week ("Do this workout today" sends today's date). Moving it
     back to its own day undoes the move. 409 with why when the day doesn't work."""
     uid = auth.user.id
+    not_locked(db, uid)
     week = current_week(db, uid)
     day = _day(db, week, day_id)
     _movable(db, uid, week, day)
