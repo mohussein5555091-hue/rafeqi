@@ -370,6 +370,29 @@ def test_fibre_minimum_met_when_feasible_and_relaxed_with_reason_when_not():
     assert len(hard.meals) == len(plain.meals)
 
 
+def test_the_fibre_minimum_never_pushes_protein_below_its_target():
+    """Fibre and protein compete: beans give the fibre but little protein, chicken the protein but no fibre. 30 g of
+    fibre fits only by easing protein (and calories), so the fibre minimum is dropped first (fibre_relaxed) and every
+    day keeps its full protein and calorie limits: the healing protein floor outranks fibre."""
+    from app.engine.types import RecipeInfo
+
+    slots = ("breakfast", "lunch", "snack", "dinner")
+
+    def r(rid, protein, fiber):
+        return RecipeInfo(id=rid, name={"en": rid, "ar": rid}, slots=slots, prep_min=5, cook_min=5, batch=1, tags=frozenset(),
+                          kcal=500, protein=protein, carbs=50, fat=15, ingredients=(("x", 100),), fiber=fiber)
+    pool = [r("beans_a", 10, 15), r("beans_b", 10, 15), r("chicken_a", 56, 0), r("chicken_b", 56, 0), r("chicken_c", 56, 0)]
+    t = Targets(2000, 150, 200, 60, fiber_min_g=30)
+    w = plan_week(WEEK, person(), t, pool)
+    days = sorted({m.date for m in w.meals})
+    assert len(days) == 7
+    for d in days:
+        assert sum(m.protein for m in w.day(d)) >= t.protein, d
+        assert abs(sum(m.kcal for m in w.day(d)) - t.calories) <= t.calories * 0.05, d
+    assert "protein" not in w.relaxed and "calories" not in w.relaxed
+    assert any(x.rule == "recovery.nutrition.fibre_relaxed" for x in w.reasons)
+
+
 PERSONA_KEYS = ["beginner_woman", "shoulder_man", "advanced_lifter", "health_flag", "ramadan_two_meals"]
 
 

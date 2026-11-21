@@ -202,11 +202,15 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     # No day can hold more fibre than the densest recipe has per kcal times the day's most calories: a minimum above that
     # is impossible, so it is dropped at once instead of running every step of the ladder to find that out.
     densest = max((r.fiber / r.kcal for r in pool if r.kcal > 0), default=0)
-    possible = bool(t.fiber_min_g) and densest * t.calories * (1 + m["relax_calorie_pct"] / 100) >= t.fiber_min_g
+    possible = bool(t.fiber_min_g) and densest * t.calories * (1 + tol / 100) >= t.fiber_min_g
+    # The fibre minimum is a hard limit only through the "slots" step: if no step up to there fits with it, it is dropped
+    # (fibre_relaxed) and the ladder starts again without it. Protein and calories are eased only without the minimum,
+    # so fibre can never push a day below its protein target (recovery's healing protein floor outranks fibre).
+    fibre_steps = ladder[: [s for s, _ in ladder].index("slots") + 1]
+    attempts = ([(True, fibre_steps)] if possible else []) + [(False, ladder)]
     for d, slots in zip(dates, slots_by_day):
-        # The fibre minimum is a hard limit through every step of the ladder; only when no step fits with it is it dropped.
-        for with_fibre in ([True, False] if possible else [False]):
-            for step, kwargs in ladder:
+        for with_fibre, steps in attempts:
+            for step, kwargs in steps:
                 chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre)
                 if chosen is not None:
                     break
