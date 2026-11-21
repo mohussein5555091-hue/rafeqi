@@ -16,7 +16,9 @@ export default defineConfig({
   webServer: {
     command: 'node scripts/e2e-server.mjs',
     cwd: '../..',
-    url: WEB,
+    // Wait for the API too (through the web server's proxy), not just the web page: the web server is often ready
+    // first, and the setup's sign-up then got a 500 from the proxy (seen 2026-11-21).
+    url: `${WEB}/api/health`,
     // Always start fresh, so every run gets a new empty database.
     reuseExistingServer: false,
     timeout: 180_000,
