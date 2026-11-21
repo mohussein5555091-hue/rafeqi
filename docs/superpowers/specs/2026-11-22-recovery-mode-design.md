@@ -1,6 +1,6 @@
 # Recovery mode — design
 
-Status: **draft for the owner's approval** (written 2026-11-21 night). No recovery code is written until it's approved.
+Status: **approved by the owner on 2026-11-21.** First slice (§9) is built first, before the surgery.
 Research behind it (sources, quotes, what couldn't be verified): `docs/superpowers/specs/2026-11-22-recovery-research.md`.
 
 ## 1. Why
