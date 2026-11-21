@@ -8,7 +8,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Base, CheckIn, Exercise, LlmCall, Plan, Profile, User
+from app.models import Base, CheckIn, Exercise, Injury, LlmCall, Plan, Profile, Recovery, RecoveryStageChange, SymptomCheck, User
 from conftest import run_migrations
 
 
@@ -88,6 +88,25 @@ def test_profile_age_must_be_adult(make_user, db):
     db.get(Profile, u.id).age = 17
     with pytest.raises(IntegrityError):
         db.commit()
+
+
+def test_deleting_an_injury_deletes_its_recovery_and_children(make_user, db):
+    u = make_user()
+    today = dt.date(2026, 10, 5)
+    inj = Injury(user_id=u.id, region="lowerBack", side="both", type="disc", severity=3, since=today)
+    db.add(inj)
+    db.flush()
+    rec = Recovery(user_id=u.id, injury_id=inj.id, protocol="lumbar_microdiscectomy", path="A", kind="surgery",
+                   start_date=today, stage="R0", stage_since=today)
+    db.add(rec)
+    db.flush()
+    db.add_all([RecoveryStageChange(user_id=u.id, recovery_id=rec.id, from_stage="R0", to_stage="R1", why="clearance"),
+                SymptomCheck(user_id=u.id, recovery_id=rec.id, date=today, source="session", result="ok")])
+    db.commit()
+    db.execute(Injury.__table__.delete().where(Injury.id == inj.id))  # the database does the cascading
+    db.commit()
+    db.expire_all()
+    assert [db.query(m).count() for m in (Recovery, RecoveryStageChange, SymptomCheck)] == [0, 0, 0]
 
 
 def test_llm_call_keeps_its_row_when_user_is_deleted(make_user, db):

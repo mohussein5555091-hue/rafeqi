@@ -12,6 +12,9 @@ erDiagram
   users ||--|| profiles : "answered"
   users ||--o{ injuries : "has"
   injuries ||--o{ pain_logs : "pain over time"
+  injuries ||--o{ recoveries : "recovery plan for"
+  recoveries ||--o{ recovery_stage_changes : "stage history"
+  recoveries ||--o{ symptom_checks : "warning-sign checks"
   users ||--o{ weight_logs : "weighs in"
   users {
     uuid id PK
@@ -99,6 +102,43 @@ erDiagram
     uuid workout_log_id FK
     uuid checkin_id FK
     datetime logged_at
+  }
+  recoveries {
+    uuid id PK
+    uuid user_id FK
+    uuid injury_id FK "deleting the injury deletes this"
+    text protocol "lumbar_microdiscectomy or generic"
+    text path "A or B"
+    text kind "surgery or injury"
+    date start_date "surgery date, or when path B starts"
+    text stage "R0 to R4"
+    date stage_since
+    json limits "clinician limits form, all optional"
+    bool seen_doctor "path B"
+    json exclusions "forces clearance-only"
+    text status "planned, active, finished"
+    text hold "urgent or emergency, else null"
+    datetime updated_at
+  }
+  recovery_stage_changes {
+    uuid id PK
+    uuid user_id FK
+    uuid recovery_id FK
+    text from_stage
+    text to_stage
+    text why "clearance, path_b_gate, regressed_warning, user_set"
+    text cleared_by "surgeon, physio, doctor or null"
+    datetime at
+  }
+  symptom_checks {
+    uuid id PK
+    uuid user_id FK
+    uuid recovery_id FK
+    date date
+    text source "session or checkin"
+    json answers "question id to yes or no"
+    text result "ok, urgent, emergency"
+    datetime resolved_at
   }
   weight_logs {
     uuid id PK

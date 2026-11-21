@@ -1,6 +1,6 @@
 """All tables. Importing this module registers every table on Base.metadata (Alembic relies on it)."""
 
-from app.models.account import Feedback, Injury, LoginAttempt, PainLog, Profile, User, UserSession, WeightLog
+from app.models.account import Feedback, Injury, LoginAttempt, PainLog, Profile, Recovery, RecoveryStageChange, SymptomCheck, User, UserSession, WeightLog
 from app.models.base import Base, UserOwned
 from app.models.checkin import CheckIn, CheckInAnswer, LlmCall, PhotoBlob, WeeklyReview
 from app.models.nutrition import (
@@ -14,7 +14,7 @@ from app.models.training import (
 
 __all__ = [
     "Base", "UserOwned",
-    "User", "UserSession", "LoginAttempt", "Profile", "Injury", "PainLog", "WeightLog", "Feedback",
+    "User", "UserSession", "LoginAttempt", "Profile", "Injury", "PainLog", "Recovery", "RecoveryStageChange", "SymptomCheck", "WeightLog", "Feedback",
     "Plan", "TrainingProgram", "ProgramDay", "ProgramExercise", "Exercise", "ExerciseSubstitution", "WorkoutLog", "SetLog", "ExerciseSwap", "CardioLog", "WorkoutMove",
     "Food", "GroceryItem", "FoodGroceryItem", "Recipe", "RecipeIngredient", "RecipeStep",
     "MealPlan", "MealPlanItem", "MealIngredientChange", "GroceryList", "GroceryListItem", "PantryItem",
