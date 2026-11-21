@@ -159,8 +159,9 @@ exercises:
   equipment:
   - landmine
   - barbell
-  # Lower back: half-kneeling, one arm, the bar's weight goes up and forward and the stance stops twisting; not a standing barbell press.
-  spine_loads: []
+  # Lower back: a loaded press, half-kneeling: part of the bar's weight still presses down through the spine, as in the
+  # standing presses (Delavier PDF p.32). Conservative: tagged, although the stance stops twisting.
+  spine_loads: [axialLoad]
   difficulty: intermediate
   primary_muscles:
   - shoulderL
@@ -8144,8 +8145,9 @@ exercises:
   range_of_motion: full
   equipment:
   - dumbbells
-  # Lower back: light dumbbells at the sides, the body upright.
-  spine_loads: []
+  # Lower back: standing with dumbbells at the sides, their weight hangs from the shoulders and presses down through the
+  # spine, like the standing calf machine (Delavier PDF p.113). Conservative: tagged, although the dumbbells are light.
+  spine_loads: [axialLoad]
   difficulty: beginner
   primary_muscles:
   - shinL

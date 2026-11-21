@@ -240,7 +240,7 @@ def test_no_twisting_rules_out_russian_twist_style_moves():
 
 def test_no_axial_load_and_no_loaded_back_extension():
     for ex in ("ex_bb_squat", "ex_front_squat", "ex_ohp", "ex_push_press", "ex_bb_deadlift", "ex_smith_reverse_lunge",
-               "ex_good_morning"):
+               "ex_good_morning", "ex_landmine_press", "ex_calf_raise", "ex_db_calf_raise"):
         assert ruled_out_by(CAT[ex], limit("noAxialLoad"), VOCAB) == "noAxialLoad", ex
     for ex in ("ex_goblet_squat", "ex_leg_press", "ex_db_shoulder_press", "ex_split_squat", "ex_machine_shoulder_press"):
         assert ruled_out_by(CAT[ex], limit("noAxialLoad"), VOCAB) is None, ex
