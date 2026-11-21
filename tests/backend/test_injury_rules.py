@@ -189,3 +189,10 @@ def test_injury_badge_only_for_real_injury_swaps():
         for e in d.exercises:
             if e.swap_kind in ("swapped", "added"):
                 assert any(r.rule in ("training.injuries", "training.full_body_legs") for r in e.reasons)
+
+
+def test_a_spine_loads_restriction_never_rules_out_an_exercise_without_that_tag():
+    back = InjuryInfo("r", "lowerBack", restrictions=("noBending",))
+    ex = next(iter(CAT.values())) if isinstance(CAT, dict) else next(iter(CAT))
+    assert not hasattr(ex, "spine_loads") or not ex.spine_loads
+    assert ruled_out_by(ex, back, VOCAB) is None

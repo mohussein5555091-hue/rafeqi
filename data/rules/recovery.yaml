@@ -90,9 +90,9 @@ stages:
         en: Heavy lifting over 10 kg is avoided until 12 weeks after surgery, because the risk of the disc bulging again is highest in that time. Low-impact exercise such as swimming and cycling is fine from about 6 weeks, but high-impact sport waits 4 to 6 months.
         ar: الرفع التقيل فوق ١٠ كجم بيتجنب لحد ١٢ أسبوع بعد العملية، لأن خطر رجوع الانزلاق بيبقى أعلى في الفترة دي. التمارين خفيفة الصدمات زي السباحة والعجلة كويسة من حوالي ٦ أسابيع، لكن الرياضة العنيفة بتستنى ٤ لـ ٦ شهور.
     walking: {start_min: 30, step_min_per_week: 5, max_min: 45}
-    # Heavy barbell squats and deadlifts are kept out by the kg cap (a barbell weighs more than 10 kg) and by noBending; a
-    # light goblet squat stays possible, so noAxialLoad is not set here.
-    restrictions: [noBending, noTwisting, noLoadedBackExtension, noImpact]
+    # noAxialLoad rules out the barbell squat variants, the standing overhead press, deadlifts, loaded carries and bar lunges
+    # (Task 2 tags only those as axialLoad). A light goblet squat is not tagged, so it stays possible under the kg cap.
+    restrictions: [noBending, noTwisting, noAxialLoad, noLoadedBackExtension, noImpact]
     max_lift_kg: 10
     max_sitting_min: 60   # S2 does not give one; the research table suggests 30-60+ min with breaks
     rehab: [ex_deep_tummy_brace, ex_bridge_gentle, ex_bird_dog_gentle, ex_knee_plank, ex_side_plank_knees, ex_stick_hip_hinge]

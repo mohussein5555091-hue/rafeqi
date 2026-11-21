@@ -29,6 +29,8 @@ def _matches(excludes: dict, ex: ExerciseInfo, inj: InjuryInfo) -> bool:
         return False
     if "ranges_of_motion" in excludes and ex.rom not in excludes["ranges_of_motion"]:
         return False
+    if "spine_loads" in excludes and not set(getattr(ex, "spine_loads", ()) or ()) & set(excludes["spine_loads"]):
+        return False
     if excludes.get("joint_of_injury") and not loads_injury(ex, inj):
         return False
     return True
