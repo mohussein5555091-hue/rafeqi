@@ -181,3 +181,31 @@ test('the Home recovery card shows the error state with Retry when it cannot loa
   await retry.click();
   await expect(page.getByTestId('recovery-card')).toBeVisible();
 });
+
+test('Home offers the surgery setup for an open lower-back injury, and the link opens it', async ({ page }) => {
+  await freshUser(page);
+  await expect(page.getByTestId('recovery-prompt')).toHaveCount(0); // no back injury, no link
+  const injuryId = await addBackInjury(page);
+  await page.goto('/');
+  await waitForContent(page);
+  await page.getByTestId('recovery-prompt').click();
+  await expect(page).toHaveURL(new RegExp(`/injuries/${injuryId}/recovery$`));
+  await setUpRecovery(page, injuryId);
+  await waitForContent(page);
+  await expect(page.getByTestId('recovery-prompt')).toHaveCount(0); // the recovery card takes its place
+  await expect(page.getByTestId('recovery-card')).toBeVisible();
+});
+
+test('questionnaire from Profile: "After surgery" on the lower back, then Next opens the surgery setup', async ({ page }) => {
+  await freshUser(page);
+  await page.goto('/onboarding/injuries');
+  await waitForContent(page);
+  await page.getByText('Or pick from a list').click();
+  await page.getByRole('checkbox', { name: 'Lower back' }).or(page.getByRole('button', { name: 'Lower back' })).first().click();
+  const card = page.locator('h3', { hasText: 'Lower back' }).locator('xpath=ancestor::*[contains(@class,"gap-4")][1]');
+  await card.getByText('After surgery', { exact: true }).click();
+  await expect(page.getByTestId('surgery-note')).toContainText('surgery recovery setup');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page).toHaveURL(/\/injuries\/[^/]+\/recovery$/);
+  await expect(page.locator('#surgery-date')).toBeVisible();
+});

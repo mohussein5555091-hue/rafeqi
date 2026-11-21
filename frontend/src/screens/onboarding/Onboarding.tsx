@@ -37,7 +37,7 @@ function OnboardingFlow({ initial }: { initial: QuestionnaireAnswers }) {
   const nav = useNavigate();
   const { t } = useI18n();
   const toast = useToast();
-  const { refresh } = useSession();
+  const { refresh, user } = useSession();
   const [a, setA] = useState<QuestionnaireAnswers>(initial);
   const [saving, setSaving] = useState(false);
   const idx = ONBOARDING_STEPS.indexOf(step as StepId);
@@ -50,7 +50,18 @@ function OnboardingFlow({ initial }: { initial: QuestionnaireAnswers }) {
     setSaving(true);
     try {
       if (isLast) { await api.completeOnboarding(); await refresh(); nav('/onboarding/generating'); }
-      else { await api.saveOnboardingStep(step as Exclude<StepId, 'review'>, a); go(idx + 1); }
+      else {
+        await api.saveOnboardingStep(step as Exclude<StepId, 'review'>, a);
+        // Editing from Profile with a lower back "after surgery" and no recovery yet: go straight to the surgery setup
+        // (it lives on the injury's own page, which was too hard to find). First-time onboarding has no plan yet, so
+        // the Home card's set-up link takes over there.
+        if (step === 'injuries' && user?.onboardingComplete && needsSurgerySetup(a)) {
+          const [recovery, injuries] = await Promise.all([api.getRecovery(), api.getInjuries()]);
+          const back = injuries.find((i) => i.region === 'lowerBack' && i.status !== 'resolved');
+          if (!recovery && back) { nav(`/injuries/${back.id}/recovery`); return; }
+        }
+        go(idx + 1);
+      }
     } catch (e) {
       // 409 recovery_exists: the injuries step left out an injury that has a recovery plan (removed only from its own page)
       const recovery = e instanceof ApiError && e.status === 409 && e.detail === 'recovery_exists';
@@ -202,8 +213,12 @@ export function InjuryDetailsForm({ value, onChange }: { value: InjuryInput; onC
   );
 }
 
+/** A lower back marked "after surgery": the surgery recovery setup should follow. */
+export const needsSurgerySetup = (a: QuestionnaireAnswers) => a.injuries.some((i) => i.region === 'lowerBack' && i.type === 'postSurgery');
+
 function InjuriesStep({ a, set }: StepProps) {
   const { t } = useI18n();
+  const { user } = useSession();
   const selected = a.injuries.map((i) => i.region);
   const toggle = (region: BodyRegion) => set({
     injuries: selected.includes(region)
@@ -232,6 +247,11 @@ function InjuriesStep({ a, set }: StepProps) {
           <div className="flex items-center justify-between"><h3 className="m-0 text-xl">{t(`body.${inj.region}`)}</h3>
             <Button variant="secondary" size="icon" icon={X} aria-label={t('common.remove')} onClick={() => toggle(inj.region)} /></div>
           <InjuryDetailsForm value={inj} onChange={(v) => set({ injuries: a.injuries.map((x, j) => (j === i ? v : x)) })} />
+          {inj.region === 'lowerBack' && inj.type === 'postSurgery' && (
+            <p data-testid="surgery-note" className="m-0 rounded-lg bg-sage-100 px-4 py-3 text-[13.5px] font-semibold text-sage-900">
+              {t(user?.onboardingComplete ? 'onboarding.injuries.surgeryNoteNext' : 'onboarding.injuries.surgeryNoteLater')}
+            </p>
+          )}
         </Card>
       ))}
     </>

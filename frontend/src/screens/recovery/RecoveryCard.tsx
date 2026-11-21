@@ -103,15 +103,35 @@ function RecoveryBody({ r, onChange }: { r: Recovery; onChange: (r: Recovery | n
   );
 }
 
-/** The Home card for a recovery that is planned or active. Nothing at all when there is none (nor while loading); the
- *  designed error state with Retry when it can't be loaded (a recovery's hold must never just disappear). */
+/** No recovery yet, but an open lower-back injury: a link to set one up (the setup lives on the injury's own page,
+ *  which was too hard to find). Nothing for anyone else. */
+function SurgeryPrompt() {
+  const { t } = useI18n();
+  const q = useQuery(() => api.getInjuries().catch(() => []));
+  const back = (q.data ?? []).find((i) => i.region === 'lowerBack' && i.status !== 'resolved');
+  if (!back) return null;
+  return (
+    <Link to={`/injuries/${back.id}/recovery`} data-testid="recovery-prompt" className="flex min-h-14 items-center gap-3 rounded-lg bg-sage-100 px-4 py-3 text-sage-900 no-underline hover:text-sage-900">
+      <Icon as={HeartPulse} />
+      <span className="flex flex-1 flex-col gap-0.5">
+        <span className="text-[14.5px] font-semibold">{t('recovery.promptTitle')}</span>
+        <span className="text-[13px]">{t('recovery.promptBody')}</span>
+      </span>
+      <Icon as={ChevronRight} flip size={18} />
+    </Link>
+  );
+}
+
+/** The Home card for a recovery that is planned or active. With none: the set-up link when there's an open lower-back
+ *  injury, else nothing (nor while loading); the designed error state with Retry when it can't be loaded (a
+ *  recovery's hold must never just disappear). */
 export function RecoveryCard() {
   const q = useQuery(() => api.getRecovery());
   const [override, setOverride] = useState<Recovery | null>();
-  if (override !== undefined) return override ? <RecoveryBody r={override} onChange={setOverride} /> : null;
+  if (override !== undefined) return override ? <RecoveryBody r={override} onChange={setOverride} /> : <SurgeryPrompt />;
   return (
     <QueryView query={q} loading={<></>}>
-      {(r) => (r ? <RecoveryBody r={r} onChange={setOverride} /> : null)}
+      {(r) => (r ? <RecoveryBody r={r} onChange={setOverride} /> : <SurgeryPrompt />)}
     </QueryView>
   );
 }

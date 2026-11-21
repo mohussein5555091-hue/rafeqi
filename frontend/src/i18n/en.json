@@ -65,7 +65,8 @@
     },
     "injuries": {
       "title": "Any injuries?", "intro": "Tap anywhere that hurts or has been injured. We'll adjust your exercises around it.",
-      "pickFromList": "Or pick from a list", "none": "No injuries — skip this step"
+      "pickFromList": "Or pick from a list", "none": "No injuries — skip this step",
+      "surgeryNoteNext": "Next takes you to your surgery recovery setup.", "surgeryNoteLater": "When your plan is ready, set up your surgery recovery from Home."
     },
     "health": {
       "title": "Health check", "intro": "A few quick safety questions.",
@@ -312,6 +313,8 @@
   "recovery": {
     "seeCard": "See your recovery plan on Home",
     "serious": "This is serious / I'm having surgery",
+    "promptTitle": "Having surgery on your back?",
+    "promptBody": "Set up your recovery plan: your surgeon's limits, daily walks and gentle exercises.",
     "locked": "This is locked until you tick that you contacted your surgeon or a doctor has seen you.",
     "alreadyStarted": "Your recovery has already started, so the surgery date can't move to a later day.",
     "lockedDelete": "You can't delete this injury while a warning sign is open. Tick that you contacted your surgeon or a doctor has seen you first.",
