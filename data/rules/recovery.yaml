@@ -243,9 +243,11 @@ messages:
     en: "Your recovery has already started, so the surgery date can't move to a later day."
     ar: "التعافي بدأ خلاص، فماينفعش تأجّل تاريخ العملية ليوم بعد كده."
   # Slice 1 can't time the stages after these (the setup's exclusion questions): the surgeon's plan only.
+  # Fusion, multi-level/revision surgery, a spinal-fluid leak, infection or weakness before surgery: the app must never
+  # time the stages itself (spec §2). Path A never does, so these are stored (for path B later) and shown as information.
   exclusions:
-    en: "Spinal fusion, multi-level or revision surgery, a spinal-fluid leak, infection or weakness before surgery: please follow your surgeon's plan; Rafeqi can't time these stages yet."
-    ar: "تثبيت الفقرات، أو عملية على أكتر من فقرة أو عملية تانية في نفس المكان، أو تسريب سائل النخاع، أو التهاب، أو ضعف قبل العملية: من فضلك امشي على خطة الجرّاح بتاعك؛ رفيقي لسه مايقدرش يحدد مواعيد المراحل دي."
+    en: "Thanks: your surgeon's plan matters even more here. Rafeqi will never move you to the next stage on its own: every stage waits until your surgeon or physio clears you."
+    ar: "شكرًا: خطة الجرّاح مهمة أكتر هنا. رفيقي عمره ما هينقلك للمرحلة اللي بعدها لوحده: كل مرحلة مستنية الجرّاح أو أخصائي العلاج الطبيعي يسمحلك."
 
 # The surgeon's or physio's own numbers (the `limits` form). They replace the stage's typical numbers in both directions,
 # and never lift a stage's movement limits (only a clearance to the next stage does). Used by engine/recovery.py.

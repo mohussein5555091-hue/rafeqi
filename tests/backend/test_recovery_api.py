@@ -372,10 +372,6 @@ def test_path_b_generic_exclusions_refused_in_slice_1(planned):  # noqa: F811
         r = c.post("/api/recovery", json=body(inj, **kw))
         assert r.status_code == 422, kw
         assert r.json()["detail"] == {"error": "coming_soon", "message": soon}, kw
-    r = c.post("/api/recovery", json=body(inj, exclusions=["fusion"]))
-    assert r.status_code == 422
-    assert r.json()["detail"] == {"error": "exclusions", "message": REC["messages"]["exclusions"]}
-    assert r.json()["detail"]["message"]["en"].startswith("Spinal fusion, multi-level or revision surgery")
     for kw in ({"path": "C"}, {"stage": "R9"}, {"protocol": "knee"}, {"exclusions": ["made_up"]}, {"kind": "x"}):
         assert c.post("/api/recovery", json=body(inj, **kw)).status_code == 422, kw
     # a stage after R0 can't start before the surgery
@@ -574,3 +570,19 @@ def test_clear_needs_the_stage_it_moves_from(planned, db):  # noqa: F811
     assert got["stage"] == "R1" and len(got["history"]) == 1
     db.expire_all()
     assert len(db.scalars(select(RecoveryStageChange).where(RecoveryStageChange.recovery_id == rid)).all()) == 1
+
+
+def test_path_a_accepts_and_stores_the_exclusions_and_still_waits_for_clearance(planned, db):  # noqa: F811
+    """Fusion, multi-level, revision, a spinal-fluid leak, infection or weakness before surgery only mean the app must
+    never time the stages itself (spec §2). Path A never does: every stage waits for a clearance, so they're accepted
+    and stored (for path B later), not refused. Leg weakness before surgery is common in people who need this surgery."""
+    from app.models import Recovery
+    c = planned.client
+    inj = add_back(c)
+    r = c.post("/api/recovery", json=body(inj, exclusions=["prior_weakness", "fusion", "prior_weakness"]))
+    assert r.status_code == 201, r.text
+    row = db.scalar(select(Recovery))
+    assert row.exclusions == ["fusion", "prior_weakness"]
+    rec = recovery(c)
+    assert rec["next"]["waitingFor"] == "clearance"  # never moves on by itself
+    assert rec["stage"] == "R0"

@@ -209,3 +209,22 @@ test('questionnaire from Profile: "After surgery" on the lower back, then Next o
   await expect(page).toHaveURL(/\/injuries\/[^/]+\/recovery$/);
   await expect(page.locator('#surgery-date')).toBeVisible();
 });
+
+test('"Leg weakness before the surgery" is information, not a block: Next works and the recovery starts', async ({ page }) => {
+  await freshUser(page);
+  const injuryId = await addBackInjury(page);
+  await page.goto(`/injuries/${injuryId}/recovery`);
+  await waitForContent(page);
+  await page.getByRole('button', { name: 'Next' }).click(); // procedure and date
+  await page.locator('label', { hasText: 'Yes' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByText('Leg weakness before the surgery', { exact: true }).click();
+  await expect(page.getByTestId('exclusion-note')).toContainText('every stage waits until your surgeon or physio clears you');
+  await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click(); // no limits typed
+  await page.getByRole('button', { name: 'Start my recovery plan' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await waitForContent(page);
+  await expect(page.getByTestId('recovery-card')).toBeVisible();
+});

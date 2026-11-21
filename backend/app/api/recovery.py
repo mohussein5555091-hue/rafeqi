@@ -113,8 +113,6 @@ def start_recovery(body: RecoveryStartIn, auth: CurrentAuth, db: Db):
         raise HTTPException(404, "not_found")
     if body.path not in PATHS or body.protocol not in PROTOCOLS or body.kind not in KINDS or body.stage not in SLICE_1:
         raise _refuse("coming_soon")
-    if body.exclusions:
-        raise _refuse("exclusions")
     if inj.region != REGION_OF[body.protocol]:
         raise HTTPException(422, {"error": "wrong_region", "region": REGION_OF[body.protocol]})
     planned = body.start_date > today
@@ -125,7 +123,7 @@ def start_recovery(body: RecoveryStartIn, auth: CurrentAuth, db: Db):
     now = clock.now()
     r = Recovery(user_id=uid, injury_id=inj.id, protocol=body.protocol, path=body.path, kind=body.kind, start_date=body.start_date,
                  stage=body.stage, stage_since=body.start_date if body.stage == "R0" else today, limits=body.limits.stored(),
-                 exclusions=[], status="planned" if planned else "active", created_at=now, updated_at=now)
+                 exclusions=sorted(set(body.exclusions)), status="planned" if planned else "active", created_at=now, updated_at=now)
     db.add(r)
     db.flush()
     if body.stage != "R0":

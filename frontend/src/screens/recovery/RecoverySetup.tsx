@@ -112,12 +112,13 @@ function SetupSteps({ injuryId, region }: { injuryId: string; region: string }) 
   const future = date > todayIso();
   const lumbar = region === 'lowerBack';
   const total = 5;
-  const blocked = [!date || !lumbar, told !== true, excluded.length > 0, !limitsOk(limits), busy][step];
+  // The exclusions never block: path A only moves on with a clearance anyway; they're kept with the recovery.
+  const blocked = [!date || !lumbar, told !== true, false, !limitsOk(limits), busy][step];
 
   const start = async () => {
     setBusy(true);
     try {
-      await api.startRecovery({ injuryId, protocol: 'lumbar_microdiscectomy', path: 'A', kind: 'surgery', startDate: date, stage: future ? 'R0' : stage, limits, exclusions: [] });
+      await api.startRecovery({ injuryId, protocol: 'lumbar_microdiscectomy', path: 'A', kind: 'surgery', startDate: date, stage: future ? 'R0' : stage, limits, exclusions: excluded });
       nav('/', { replace: true });
     } catch (e) { refused(e); } finally { setBusy(false); }
   };
@@ -159,7 +160,7 @@ function SetupSteps({ injuryId, region }: { injuryId: string; region: string }) 
               </li>
             ))}
           </ul>
-          {excluded.length > 0 && <Card tone="attn" role="alert" data-testid="exclusion-note"><span className="text-[14px]">{t('recovery.setup.exclusionsNote')}</span></Card>}
+          {excluded.length > 0 && <Card tone="sage" data-testid="exclusion-note"><span className="text-[14px]">{t('recovery.setup.exclusionsNote')}</span></Card>}
         </>
       )}
       {step === 3 && (

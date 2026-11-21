@@ -400,7 +400,7 @@
       "told": "Has your surgeon, doctor or physio told you what you may do?",
       "pathB": "Without their say-so Rafeqi can't time your stages safely yet. That option is coming in the next update. Please ask your surgeon or physio what you may do, then come back.",
       "exclusionsIntro": "Does any of this apply to you?",
-      "exclusionsNote": "Spinal fusion, multi-level or revision surgery, a spinal-fluid leak, infection or weakness before surgery: please follow your surgeon's plan; Rafeqi can't time these stages yet.",
+      "exclusionsNote": "Thanks: your surgeon's plan matters even more here. Rafeqi will never move you to the next stage on its own: every stage waits until your surgeon or physio clears you.",
       "limitsIntro": "Type the numbers your surgeon or physio gave you. Leave empty what they didn't say.",
       "now": "What did your surgeon say you may do now?",
       "nowFuture": "Your surgery is still ahead, so your recovery starts at stage R0 on the day.",
