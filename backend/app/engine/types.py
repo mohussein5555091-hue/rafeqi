@@ -43,6 +43,22 @@ class InjuryInfo:
 
 
 @dataclass(frozen=True)
+class RecoveryInfo:
+    """A recovery after surgery or a severe injury (models.account.Recovery), as the engine sees it (engine/recovery.py)."""
+
+    id: str
+    injury_id: str
+    protocol: str  # lumbar_microdiscectomy | generic
+    path: str  # A (the surgeon clears each stage) | B (the app's gates)
+    stage: str | None  # R0 … R4; None until a planned recovery starts
+    stage_since: dt.date
+    start_date: dt.date  # the surgery date (path A)
+    limits: dict = field(default_factory=dict, hash=False)  # the clinician's numbers: max_lift_kg, max_sitting_min, …
+    hold: str | None = None  # urgent | emergency: a warning sign, until the person ticks they contacted / saw a doctor
+    status: str = "active"  # planned | active | finished
+
+
+@dataclass(frozen=True)
 class Person:
     """The questionnaire answers the engine needs."""
 
@@ -67,6 +83,7 @@ class Person:
     disliked_foods: tuple[str, ...] = ()  # food ids removed from meals with "I don't like it" / "Always"
     daily_activity: str | None = None  # sitting | onFeet | active; None (not answered yet) counts as onFeet
     waist_cm: float | None = None  # latest waist (check-in, else onboarding): body fat from Relative Fat Mass
+    recovery: RecoveryInfo | None = None  # an unfinished recovery (engine/recovery.py decides its weeks)
 
     @property
     def conservative(self) -> bool:

@@ -14,7 +14,7 @@ stages:
     kind: safety
     placeholder: false
     # No source gives walking minutes: S2, S4, S5 and S10 only say "little and often, build up a bit every day".
-    placeholder_fields: [walking]
+    placeholder_fields: [walking, rehab_dose]
     source: "Rafeqi safety rule: the first two weeks after a lumbar microdiscectomy are walking and very gentle bed exercises only, with no bending, twisting, lifting over about 1 kg or gym, and sitting kept short. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
     uses: [injuries]
     summary:
@@ -36,6 +36,8 @@ stages:
     max_lift_kg: 1
     max_sitting_min: 20
     rehab: [ex_ankle_pumps, ex_glute_squeeze, ex_quad_set, ex_seated_knee_extension, ex_deep_tummy_brace, ex_log_roll]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
     gym: false
 
   R1:
@@ -43,7 +45,7 @@ stages:
     typical: {en: "Weeks 2–6", ar: "من أسبوع ٢ لـ ٦"}
     kind: safety
     placeholder: false
-    placeholder_fields: [walking, max_lift_kg]
+    placeholder_fields: [walking, max_lift_kg, rehab_dose]
     source: "Rafeqi safety rule: weeks 2 to 6 after a lumbar microdiscectomy are walking towards 20-30 minutes a day and floor exercises, with no loaded bending or twisting, no sit-ups, no back extensions and no impact. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
     uses: [injuries]
     summary:
@@ -65,6 +67,8 @@ stages:
     max_lift_kg: 5   # typical band 1-5 kg (S2 about 1 kg then "gradually increased", S5 around 5 kg); no source gives one number
     max_sitting_min: 30
     rehab: [ex_bridge_gentle, ex_knee_rolls, ex_bent_knee_fallout, ex_cat_camel, ex_bird_dog_gentle]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
     gym: false
 
   R2:
@@ -72,7 +76,7 @@ stages:
     typical: {en: "Weeks 6–12", ar: "من أسبوع ٦ لـ ١٢"}
     kind: safety
     placeholder: false
-    placeholder_fields: [walking, max_sitting_min]
+    placeholder_fields: [walking, max_sitting_min, rehab_dose]
     source: "Rafeqi safety rule: weeks 6 to 12 after a lumbar microdiscectomy rebuild core and hip strength with light loads (about 10 kg at most), with no loaded bending, twisting, back arches or impact. Typical timings from UK NHS patient leaflets; the surgeon's limits override them."
     uses: [injuries, location, missing_equipment]
     summary:
@@ -96,6 +100,8 @@ stages:
     max_lift_kg: 10
     max_sitting_min: 60   # S2 does not give one; the research table suggests 30-60+ min with breaks
     rehab: [ex_deep_tummy_brace, ex_bridge_gentle, ex_bird_dog_gentle, ex_knee_plank, ex_side_plank_knees, ex_stick_hip_hinge]
+    # No source gives sets and reps for the gentle exercises (the leaflets say "a few times a day"): a small dose, a placeholder.
+    rehab_dose: {sets: 2, reps: "10", rest_sec: 30}
     gym: true
 
   # R3 and R4 (back to lifting, full training) are not used in slice 1: names only, no rules yet.
@@ -188,3 +194,54 @@ messages:
   coming_soon:
     en: "Coming in the next update"
     ar: "جاي في التحديث الجاي"
+
+# The surgeon's or physio's own numbers (the `limits` form). They replace the stage's typical numbers in both directions,
+# and never lift a stage's movement limits (only a clearance to the next stage does). Used by engine/recovery.py.
+limits:
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: the numbers your surgeon or physio gave you (lifting kg, sitting minutes, walking minutes) replace the stage's typical numbers, lower or higher. They never bring back a movement the stage leaves out: only clearance for the next stage does."
+  uses: [injuries]
+  summary:
+    en: Your surgeon's or physio's own numbers come first, whether they are lower or higher than the typical ones. A higher number never brings back bending, twisting or heavy lifts; only moving to the next stage does.
+    ar: الأرقام اللي الجرّاح أو أخصائي العلاج الطبيعي إدّوهالك هي الأول، سواء أقل أو أعلى من المعتاد. الرقم الأعلى عمره ما يرجّع الحني أو اللف أو الأوزان التقيلة؛ ده بيحصل بس لما تنتقل للمرحلة الجاية.
+  explain:
+    max_lift_kg:
+      en: "Lifting limit {value} kg, from your surgeon (typical for stage {stage}: {typical} kg)."
+      ar: "حد الرفع {value} كجم، من الجرّاح بتاعك (المعتاد في مرحلة {stage}: {typical} كجم)."
+    max_sitting_min:
+      en: "Sitting no longer than {value} minutes at a time, from your surgeon (typical for stage {stage}: {typical} minutes)."
+      ar: "القعدة مش أطول من {value} دقيقة في المرة، من الجرّاح بتاعك (المعتاد في مرحلة {stage}: {typical} دقيقة)."
+    walking_min_per_day:
+      en: "Walking {value} minutes a day, from your surgeon or physio (the stage would start at {typical} minutes)."
+      ar: "مشي {value} دقيقة في اليوم، من الجرّاح أو أخصائي العلاج الطبيعي (المرحلة كانت هتبدأ بـ {typical} دقيقة)."
+
+# The wording engine/recovery.py uses around each stage's numbers. Each reason it makes names its stage's rule
+# (recovery.stages.R0.walking, …) or the limits rule above; this block is text only, not a rule of its own.
+plan_text:
+  program_name: {en: "Recovery: {name}", ar: "التعافي: {name}"}
+  day_name: {en: "Gentle exercises", ar: "تمارين خفيفة"}
+  rehab_day:
+    en: "{count} gentle exercises, {sets} sets of {reps} with {rest} s rest, no weights: about {minutes} minutes. Stop any that hurts more than a little."
+    ar: "{count} تمارين خفيفة، {sets} مجموعات × {reps} وراحة {rest} ثانية، من غير أوزان: حوالي {minutes} دقيقة. وقّف أي تمرين بيوجع أكتر من شوية."
+  rehab_exercise:
+    en: "{name}: {sets} × {reps}, {rest} s rest, no weight (a gentle exercise for stage {stage})."
+    ar: "{name}: {sets} × {reps}، وراحة {rest} ثانية، من غير وزن (تمرين خفيف لمرحلة {stage})."
+  rehab_left_out:
+    en: "{name} left out: it loads your {area}, which is paused or sore right now."
+    ar: "{name} اتشال: بيحمّل على {area} اللي واقفة أو بتوجعك دلوقتي."
+  walking:
+    en: "Walk {minutes} minutes every day at an easy pace (short walks are fine): {start} minutes in the first week of this stage, {step} more each week, up to {max}."
+    ar: "امشي {minutes} دقيقة كل يوم على مهلك (مشاوير قصيرة تنفع): {start} دقيقة في أول أسبوع من المرحلة دي، وتزيد {step} كل أسبوع، لحد {max}."
+  walking_given:
+    en: "Walk {minutes} minutes every day at an easy pace, as your surgeon or physio said."
+    ar: "امشي {minutes} دقيقة كل يوم على مهلك، زي ما الجرّاح أو أخصائي العلاج الطبيعي قال."
+  urgent:
+    en: "Walking only, no exercises: you reported a warning sign. Please contact your surgeon or doctor today about this; the exercises come back once you tick that you did."
+    ar: "مشي بس، من غير تمارين: انت قلت إن فيه علامة تحذير. من فضلك كلّم الجرّاح أو الدكتور النهارده بخصوص ده؛ التمارين بترجع لما تعلّم إنك كلّمتهم."
+  emergency:
+    en: "Everything is paused: you reported a serious warning sign. These signs can mean something serious that needs a doctor now. Call 123 or go to the nearest hospital, and ask someone to take you — don't drive yourself."
+    ar: "كل حاجة واقفة: انت قلت إن فيه علامة تحذير خطيرة. العلامات دي ممكن تكون حاجة خطيرة ومحتاجة دكتور حالًا. اتصل بـ ١٢٣ أو روح أقرب مستشفى، وخلّي حد يوصّلك — ماتسوقش بنفسك."
+  empty_day:
+    en: "{day}: nothing in the program fits this stage's limits and your {kg} kg lifting limit, so it's the gentle exercises instead."
+    ar: "{day}: مفيش حاجة في البرنامج مناسبة لحدود المرحلة دي وحد الرفع بتاعك {kg} كجم، فبدالها التمارين الخفيفة."

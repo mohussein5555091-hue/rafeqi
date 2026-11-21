@@ -435,3 +435,22 @@ def test_a_check_in_lighter_week_is_not_made_lighter_twice(planned, clock, db): 
     assert w["deload"]["thisWeek"] is True and w["deload"]["byCheckIn"] is True
     s = today_session(c)
     assert not s["lighter"] and {e["exerciseId"]: e["sets"] for e in s["exercises"]} == before  # the plan's own sets, unchanged here
+
+
+def test_targets_are_held_at_the_recovery_lifting_limit(planned, db):  # noqa: F811
+    """Recovery: a plan saved with the surgeon's lifting limit (inputs["max_load_kg"]) never asks for more than it,
+    counting both dumbbells (app/progression.py held_at_limit)."""
+    from sqlalchemy import select
+
+    from app.models import Exercise, Plan
+
+    c = planned.client
+    plan = db.scalar(select(Plan).where(Plan.user_id == planned.id, Plan.status == "active"))
+    plan.inputs = {**plan.inputs, "max_load_kg": 10}
+    db.commit()
+    held = 0
+    for e in today_session(c)["exercises"]:
+        dumbbells = "dumbbells" in db.get(Exercise, e["exerciseId"]).equipment
+        assert e["target"]["weightKg"] * (2 if dumbbells else 1) <= 10, e["exerciseId"]
+        held += e["target"]["reason"] == "heldAtLimit"
+    assert held  # the normal program's starting weights are over 10 kg for this person

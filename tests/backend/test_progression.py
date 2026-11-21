@@ -55,3 +55,22 @@ def test_done_as_planned_three_sessions_in_a_row(make_user, db, clock):
         seen.append((target.reps, target.weight_kg, target.reason))
         clock.advance(weeks=1)
     assert seen == [(8, 20, "start"), (9, 20, "addReps"), (10, 20, "addReps"), (8, 22.5, "addWeight")]
+
+
+def test_target_is_held_at_the_surgeons_limit():
+    """Recovery: the target never goes over the lifting limit (per implement: half of it per dumbbell), and says so."""
+    from app.progression import session_target
+
+    top = ExerciseResult(sets=3, reps=12, weight_kg=4.0)
+    assert next_target(3, "8–12", 2, 4, top).reason == "addWeight"                        # no limit: up a step
+    held = next_target(3, "8–12", 2, 4, top, max_weight_kg=5)                           # 10 kg limit, dumbbells
+    assert (held.weight_kg, held.reps, held.reason) == (4.0, 12, "heldAtLimit")
+    assert next_target(3, "8–12", 2, 4, ExerciseResult(sets=3, reps=9, weight_kg=4.0), max_weight_kg=5).reason == "addReps"
+    # Over the limit already (a new, lower limit): back down to the heaviest step within it.
+    assert next_target(3, "8–12", 2.5, 20, ExerciseResult(sets=3, reps=9, weight_kg=20.0), max_weight_kg=10).weight_kg == 10
+    assert next_target(3, "8–12", 5, 30, None, max_weight_kg=12).weight_kg == 10                # the start weight too
+    # A new plan version's first session (load ratio, ± a step) is capped the same way.
+    t = session_target(3, "8–12", 5, 10, ExerciseResult(sets=3, reps=12, weight_kg=10.0), last_in_this_program=False,
+                       weight_offset_kg=5, max_weight_kg=10)
+    assert (t.weight_kg, t.reason) == (10, "heldAtLimit")
+    assert session_target(3, "8–12", 5, 30, None, last_in_this_program=False, max_weight_kg=10).weight_kg == 10

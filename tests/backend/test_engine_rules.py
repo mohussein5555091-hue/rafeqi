@@ -30,7 +30,7 @@ def test_placeholders_are_clearly_marked():
     assert {"training.start_load", "training.cooldown", "nutrition.ramadan"} <= set(marked)
     safety = {f"{n}.{k}" for n in ("nutrition", "training", "safety") for k, s in rules[n].items()
               if isinstance(s, dict) and s.get("kind") == "safety"}
-    assert safety == {"safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load"}
+    assert safety == {"safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load", "training.recovery"}
     assert all(rules[k.split(".")[0]][k.split(".")[1]]["source"].startswith("Rafeqi safety rule") for k in safety)
     from_books = {"nutrition.activity", "nutrition.goal", "nutrition.protein", "nutrition.fat", "nutrition.carbs", "nutrition.water",
                   "safety.calorie_floor", "safety.max_weekly_loss", "training.cardio", "training.warmup", "training.deload"}

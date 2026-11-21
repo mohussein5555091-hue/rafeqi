@@ -167,8 +167,9 @@ export interface ExerciseResult {
 export interface SetResult { reps: number; weightKg: number }
 
 /** Why the target is what it is (data/rules/progression.yaml). */
-/** findWeight: an exercise the person swapped in, with no history yet: a light suggestion to find their weight. */
-export type TargetReason = 'start' | 'addReps' | 'addWeight' | 'repeat' | 'dropWeight' | 'findWeight' | 'deload';
+/** findWeight: an exercise the person swapped in, with no history yet: a light suggestion to find their weight.
+ * heldAtLimit: recovery mode, the weight stays at the surgeon's lifting limit. */
+export type TargetReason = 'start' | 'addReps' | 'addWeight' | 'repeat' | 'dropWeight' | 'findWeight' | 'deload' | 'heldAtLimit';
 export interface Target { sets: number; reps: number; weightKg: number; reason: TargetReason }
 
 export interface SessionExercise {
