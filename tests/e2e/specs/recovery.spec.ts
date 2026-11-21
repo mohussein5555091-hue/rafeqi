@@ -81,6 +81,11 @@ test('a recovery from setup to clearance: Home card, warning-sign check, emergen
   await waitForContent(page);
   await expect(page.getByTestId('emergency-notice')).toBeVisible();
   await expect(page.getByTestId('emergency-notice').getByTestId('call-123')).toHaveAttribute('href', 'tel:123');
+  // nothing to do during an emergency: no "Allowed" / "Not yet" lists and no walk target next to the notice
+  await expect(page.getByTestId('recovery-card')).toBeVisible();
+  await expect(page.getByTestId('recovery-allowed')).toHaveCount(0);
+  await expect(page.getByTestId('recovery-notyet')).toHaveCount(0);
+  await expect(page.getByTestId('recovery-walk')).toHaveCount(0);
   expect((await api(page, '/workouts/week')).sessions).toEqual([]); // the plan is empty while locked
   await page.getByRole('button', { name: /A doctor has seen me since/ }).click();
   await expect(page.getByTestId('emergency-notice')).toHaveCount(0);
@@ -145,4 +150,34 @@ test('Arabic: the limits form (Arabic digits), the card, the check and the emerg
   expect(await dir(emergency)).toBe('rtl');
   await expect(emergency.getByTestId('emergency-message')).toContainText(ARABIC);
   await expect(page.getByTestId('call-123')).toHaveAttribute('href', 'tel:123');
+});
+
+test('the onboarding injuries step (Profile) refuses to remove an injury that has a recovery plan', async ({ page }) => {
+  await freshUser(page);
+  const injuryId = await addBackInjury(page);
+  await startViaApi(page, injuryId);
+  const id = (await api(page, '/recovery')).recovery.id;
+
+  await page.goto('/onboarding/injuries');
+  await waitForContent(page);
+  await page.getByRole('heading', { name: 'Lower back' }).locator('..').getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('This injury has a recovery plan. Remove it from its own page.')).toBeVisible();
+  await expect(page).toHaveURL(/\/onboarding\/injuries$/);
+  expect((await api(page, '/recovery')).recovery.id).toBe(id);
+});
+
+test('the Home recovery card shows the error state with Retry when it cannot load, then the card', async ({ page }) => {
+  await freshUser(page);
+  await startViaApi(page, await addBackInjury(page));
+  let fail = true;
+  await page.route('**/api/recovery', (route) => (fail ? route.fulfill({ status: 500, body: '{"detail":"boom"}' }) : route.continue()));
+  await page.goto('/');
+  await waitForContent(page);
+  await expect(page.getByTestId('recovery-card')).toHaveCount(0);
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  fail = false;
+  await retry.click();
+  await expect(page.getByTestId('recovery-card')).toBeVisible();
 });

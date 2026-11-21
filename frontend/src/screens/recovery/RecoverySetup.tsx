@@ -81,13 +81,18 @@ function RecoveryEdit({ r }: { r: Recovery }) {
   const [limits, setLimits] = useState<RecoveryLimits>(r.limits);
   const [date, setDate] = useState(r.startDate);
   const locked = !!r.hold;
+  // Once the recovery has started the date can't move to a later day (the API answers 422 already_started).
+  const started = r.status !== 'planned';
+  const tooLate = started && date > todayIso();
   return (
     <AppShell back hideTabs title={t('recovery.editTitle')}>
       <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
         {locked && <p role="alert" className="m-0 rounded-lg bg-warn-100 px-4 py-3 text-[13.5px] text-warn-800">{t('recovery.locked')}</p>}
-        <Field label={t('recovery.surgeryDate')} htmlFor="surgery-date"><TextInput id="surgery-date" type="date" dir="ltr" className="text-start" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field label={t('recovery.surgeryDate')} hint={started ? t('recovery.alreadyStarted') : undefined} error={tooLate ? t('recovery.alreadyStarted') : undefined} htmlFor="surgery-date">
+          <TextInput id="surgery-date" type="date" dir="ltr" className="text-start" value={date} max={started ? todayIso() : undefined} onChange={(e) => setDate(e.target.value)} />
+        </Field>
         <LimitsForm value={limits} onChange={setLimits} />
-        <Button size="lg" disabled={locked || !date || !limitsOk(limits)} onClick={() => api.updateRecovery(r.id, limits, date).then(() => nav('/', { replace: true }), refused)}>{t('common.save')}</Button>
+        <Button size="lg" disabled={locked || !date || tooLate || !limitsOk(limits)} onClick={() => api.updateRecovery(r.id, limits, date).then(() => nav('/', { replace: true }), refused)}>{t('common.save')}</Button>
       </div>
     </AppShell>
   );

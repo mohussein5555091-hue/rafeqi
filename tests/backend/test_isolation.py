@@ -74,7 +74,7 @@ BY_ID = {  # id in the URL: tested below with another user's id → (the table t
     ("PUT", "/api/checkins/{checkin_id}/photos/{view}"): ("checkins", None),
     ("GET", "/api/photos/{checkin_id}/{view}"): ("checkins", None),
     ("PUT", "/api/recovery/{recovery_id}"): ("recoveries", {"limits": {"maxLiftKg": 5}, "startDate": "2026-09-28"}),
-    ("POST", "/api/recovery/{recovery_id}/clear"): ("recoveries", {"clearedBy": "surgeon"}),
+    ("POST", "/api/recovery/{recovery_id}/clear"): ("recoveries", {"clearedBy": "surgeon", "fromStage": "R0"}),
     ("POST", "/api/recovery/{recovery_id}/symptoms"): ("recoveries", {"source": "session", "answers": NO_WARNING_SIGNS}),
     ("POST", "/api/recovery/{recovery_id}/hold/resolve"): ("recoveries", {"tick": "seenDoctor"}),
 }

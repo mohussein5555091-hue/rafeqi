@@ -17,7 +17,7 @@ from app.engine.catalogue import exercises_from_db, grocery_from_db, recipes_fro
 from app.engine.grocery import build_grocery_list
 from app.engine.meals import NoMealPlan, Targets, plan_week
 from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g
-from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for
+from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
 from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
 from app.engine.training import Adjustments, build_program
@@ -118,11 +118,13 @@ def _person_inputs(person: Person) -> dict:
 
 
 def _recovery_inputs(person: Person, day: dt.date, fiber_min_g: float | None) -> dict:
-    """What the plan was built for, saved in plans.inputs: the recovery stage and hold (ensure_recovery_current compares
-    them), the lifting limit that the workout targets read (views/training.target_for), and the fibre minimum."""
+    """What the plan was built for, saved in plans.inputs: the recovery stage, hold and daily walking minutes
+    (ensure_recovery_current compares them: the walking grows each week in the stage), the lifting limit that the
+    workout targets read (views/training.target_for), and the fibre minimum."""
     r = person.recovery
     on = is_active(r, day)
     return {"recovery_stage": stage_for(r, day) if on else None, "recovery_hold": r.hold if on else None,
+            "recovery_walk_min": walking_minutes(r, day) if on else None,
             "max_load_kg": effective_limits(r)["max_lift_kg"] if on else None, "fiber_min_g": fiber_min_g}
 
 
@@ -384,8 +386,8 @@ def open_hold(db: Session, user_id: str) -> str | None:
 
 def ensure_recovery_current(db: Session, user_id: str, today: dt.date | None = None) -> bool:
     """Keeps the plan in step with the person's recovery. A planned recovery whose surgery date has come becomes
-    active; when the current plan was built for another recovery stage or hold (None = no recovery under way), the
-    plan is rebuilt for today (rebuild_plan keeps the meals when the nutrition targets don't change). True when
+    active; when the current plan was built for another recovery stage, hold or daily walking (None = no recovery under
+    way; the walking grows by a step each week in the stage, so a new week of the stage rebuilds too), the plan is rebuilt for today (rebuild_plan keeps the meals when the nutrition targets don't change). True when
     something changed (the caller commits)."""
     today = today or clock.today()
     rec = unfinished_recovery(db, user_id)
@@ -398,9 +400,10 @@ def ensure_recovery_current(db: Session, user_id: str, today: dt.date | None = N
     if plan is None:
         return changed
     info = recovery_info(rec)
-    want = (stage_for(info, today), info.hold) if is_active(info, today) else (None, None)
+    on = is_active(info, today)
+    want = (stage_for(info, today), info.hold, walking_minutes(info, today)) if on else (None, None, None)
     inputs = plan.inputs or {}
-    if (inputs.get("recovery_stage"), inputs.get("recovery_hold")) != want:
+    if (inputs.get("recovery_stage"), inputs.get("recovery_hold"), inputs.get("recovery_walk_min")) != want:
         rebuild_plan(db, user_id, "recovery")
         changed = True
     return changed

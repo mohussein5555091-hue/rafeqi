@@ -237,6 +237,11 @@ messages:
   coming_soon:
     en: "Coming in the next update"
     ar: "جاي في التحديث الجاي"
+  # PUT /api/recovery/{id}: once the recovery has started, the surgery date can't move into the future (that would
+  # switch the stage's plan off and bring back the gym plan).
+  already_started:
+    en: "Your recovery has already started, so the surgery date can't move to a later day."
+    ar: "التعافي بدأ خلاص، فماينفعش تأجّل تاريخ العملية ليوم بعد كده."
   # Slice 1 can't time the stages after these (the setup's exclusion questions): the surgeon's plan only.
   exclusions:
     en: "Spinal fusion, multi-level or revision surgery, a spinal-fluid leak, infection or weakness before surgery: please follow your surgeon's plan; Rafeqi can't time these stages yet."

@@ -139,11 +139,15 @@ def start_recovery(body: RecoveryStartIn, auth: CurrentAuth, db: Db):
 @router.put("/{recovery_id}")
 def update_recovery(recovery_id: str, body: RecoveryUpdateIn, auth: CurrentAuth, db: Db):
     """Edits the surgeon's limits (the whole form: fields left out are cleared) and the surgery date, then rebuilds.
-    409 recovery_locked while a warning-sign hold is set."""
+    409 recovery_locked while a warning-sign hold is set. The date may move into the future only while the recovery
+    is still planned: once it has started, 422 already_started (a later date would switch the stage's plan off)."""
     uid, today = auth.user.id, clock.today()
     r = _recovery(db, uid, recovery_id)
+    _current(db, uid)  # a planned recovery whose date has come is active from here on
     if r.hold:  # moving the date could switch the hold plan off: the hold is resolved first
         raise HTTPException(409, "recovery_locked")
+    if body.start_date > today and r.status != "planned":
+        raise _refuse("already_started")
     if body.start_date > today and r.stage != "R0":
         raise HTTPException(422, {"error": "stage_before_surgery"})
     r.limits, r.start_date, r.updated_at = body.limits.stored(), body.start_date, clock.now()
@@ -159,12 +163,15 @@ def update_recovery(recovery_id: str, body: RecoveryUpdateIn, auth: CurrentAuth,
 @router.post("/{recovery_id}/clear")
 def clear_stage(recovery_id: str, body: ClearIn, auth: CurrentAuth, db: Db):
     """"My surgeon / physio cleared me": one stage up, logged with who cleared it. 409 while a warning-sign hold is
-    set or before the surgery date; 422 "coming soon" past R2 (slice 1)."""
+    set or before the surgery date; 422 "coming soon" past R2 (slice 1). The body names the stage it moves from: if the
+    recovery is no longer at that stage (a second tap, another tab), 409 stage_changed and nothing moves."""
     uid, today = auth.user.id, clock.today()
     r = _recovery(db, uid, recovery_id)
     _current(db, uid)
     if r.status != "active":
         raise HTTPException(409, "recovery_not_started")
+    if body.from_stage != r.stage:
+        raise HTTPException(409, "stage_changed")
     nxt, waiting = next_stage(recovery_info(r))
     if waiting == "hold":
         raise HTTPException(409, "hold")

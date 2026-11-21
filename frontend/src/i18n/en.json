@@ -46,6 +46,7 @@
   },
   "onboarding": {
     "saveFailed": "Couldn't save your answers. Check your connection and try again.",
+    "recoveryExists": "This injury has a recovery plan. Remove it from its own page.",
     "about": {
       "title": "About you", "intro": "We use these to estimate your calorie needs.", "sex": "Sex", "age": "Age", "adultsOnly": "Rafeqi is for adults 18 and over.",
       "under18": "You need to be 18 or older to use Rafeqi.", "height": "Height", "weight": "Weight", "waist": "Waist", "waistHint": "Measure at your belly button, relaxed."
@@ -312,6 +313,7 @@
     "seeCard": "See your recovery plan on Home",
     "serious": "This is serious / I'm having surgery",
     "locked": "This is locked until you tick that you contacted your surgeon or a doctor has seen you.",
+    "alreadyStarted": "Your recovery has already started, so the surgery date can't move to a later day.",
     "lockedDelete": "You can't delete this injury while a warning sign is open. Tick that you contacted your surgeon or a doctor has seen you first.",
     "exists": "You already have a recovery plan.",
     "kicker": "Recovery",
@@ -338,6 +340,7 @@
     },
     "confirmClear": "Move up a stage",
     "cleared": "Moved to the next stage. Your plan is updated.",
+    "stageChanged": "Your stage had already changed. This is your plan now.",
     "editLimits": "Edit limits and date",
     "editTitle": "Your recovery limits",
     "history": "Stage history",

@@ -132,7 +132,7 @@ def test_recovery_rules_load_and_every_stage_has_why_fields():
                    "saddle_numbness", "bladder_bowel", "both_legs", "new_leg_weakness", "headache_sitting_up"]
     assert {s["urgency"] for s in rec["symptoms"]} == {"urgent", "emergency"}
     assert all(s["en"] and s["ar"] and s["applies"] in (["all"], ["spine"]) for s in rec["symptoms"])
-    assert set(rec["messages"]) == {"emergency", "urgent", "typical_label", "coming_soon", "exclusions"}
+    assert set(rec["messages"]) == {"emergency", "urgent", "typical_label", "coming_soon", "exclusions", "already_started"}
     assert all(rec["stages"][k]["allowed"] and rec["stages"][k]["not_yet"] for k in ("R0", "R1", "R2"))
     assert rec["nutrition"]["maintenance_stages"] == ["R0", "R1"]
     assert "123" in rec["messages"]["emergency"]["en"]

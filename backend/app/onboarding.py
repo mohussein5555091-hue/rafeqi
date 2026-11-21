@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.models import Injury, Profile
+from app.models import Injury, Profile, Recovery
 from app.schemas.onboarding import (
     STEPS, AboutIn, FoodIn, GoalIn, HealthIn, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn, TrainingOut,
 )
@@ -30,6 +30,10 @@ MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "trainin
 REQUIRED = {"about": ("sex", "age", "height_cm", "weight_kg"), "food": ("meals_per_day", "cooking_minutes"),
             "training": ("experience", "days_per_week", "session_minutes", "location")}
 OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "training": TrainingOut}
+
+
+class RecoveryExists(Exception):
+    """The injuries step left out an injury that has an unfinished recovery (planned or active)."""
 
 
 class Incomplete(Exception):
@@ -72,11 +76,18 @@ def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profi
 
 
 def save_injuries(db: Session, user_id: str, answers: InjuriesIn) -> list[Injury]:
-    """The injuries step sends the full list: same region → updated, new region → added, missing region → removed."""
+    """The injuries step sends the full list: same region → updated, new region → added, missing region → removed.
+
+    An injury with an unfinished recovery is never removed here (RecoveryExists, nothing saved): deleting it would take
+    the recovery and any warning-sign hold with it. It is removed only from its own page (DELETE /api/injuries/{id})."""
     p = _profile(db, user_id)
     now = clock.now()
     existing = {i.region: i for i in db.scalars(select(Injury).where(Injury.user_id == user_id, Injury.status != "resolved"))}
     wanted = {i.region: i for i in answers.injuries}
+    gone = [row.id for region, row in existing.items() if region not in wanted]
+    if gone and db.scalar(select(Recovery.id).where(Recovery.user_id == user_id, Recovery.injury_id.in_(gone),
+                                                   Recovery.status != "finished").limit(1)) is not None:
+        raise RecoveryExists()
     for region, row in existing.items():
         if region not in wanted:
             db.delete(row)

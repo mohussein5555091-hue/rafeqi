@@ -54,6 +54,7 @@ class RecoveryUpdateIn(ApiModel):
 
 class ClearIn(ApiModel):
     cleared_by: ClearedBy
+    from_stage: Stage  # the stage the screen showed: if the recovery has moved since (a double tap), 409 stage_changed
 
 
 class SymptomsIn(ApiModel):

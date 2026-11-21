@@ -3,7 +3,7 @@
 // The function names and types are the same ones the screens were designed against.
 import type {
   CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, InjuryStatus, LocalizedText,
-  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, Progress, QuestionnaireAnswers,
+  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
 
@@ -393,9 +393,10 @@ export const api = {
   async updateRecovery(id: string, limits: RecoveryLimits, startDate: string): Promise<Recovery> {
     return send<Recovery>('PUT', `/recovery/${encodeURIComponent(id)}`, { limits, startDate });
   },
-  /** "My surgeon / physio cleared me": one stage up. */
-  async clearStage(id: string, clearedBy: RecoveryClearedBy): Promise<Recovery> {
-    return send<Recovery>('POST', `/recovery/${encodeURIComponent(id)}/clear`, { clearedBy });
+  /** "My surgeon / physio cleared me": one stage up from `fromStage` (the stage the card shows). 409 stage_changed when
+   *  the recovery has moved since (a double tap, another tab): nothing moves. */
+  async clearStage(id: string, clearedBy: RecoveryClearedBy, fromStage: RecoveryStage): Promise<Recovery> {
+    return send<Recovery>('POST', `/recovery/${encodeURIComponent(id)}/clear`, { clearedBy, fromStage });
   },
   /** The warning-sign check: `answers` has every question id of `Recovery.symptomQuestions`, true = yes. */
   async checkSymptoms(id: string, source: 'session' | 'checkin', answers: Record<string, boolean>): Promise<SymptomResult> {

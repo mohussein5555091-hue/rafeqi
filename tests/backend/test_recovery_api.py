@@ -178,16 +178,16 @@ def test_editing_limits_and_date_rebuilds(planned):  # noqa: F811
 def test_clear_moves_r0_r1_r2_then_coming_soon(planned, db):  # noqa: F811
     c = planned.client
     rid = start(c)["id"]
-    assert c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "friend"}).status_code == 422
+    assert c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "friend", "fromStage": "R0"}).status_code == 422
 
-    r = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon"})
+    r = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon", "fromStage": "R0"})
     assert r.status_code == 200, r.text
     assert r.json()["stage"] == "R1" and r.json()["next"] == {"stage": "R2", "waitingFor": "clearance"}
     p = plan(c)
     assert p["program"]["templateId"] == "recovery_R1" and set(program_ids(p)) <= set(STAGES["R1"]["rehab"])
     assert p["calories"] == p["maintenanceCalories"]
 
-    out = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "physio"}).json()
+    out = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "physio", "fromStage": "R1"}).json()
     assert out["stage"] == "R2" and out["next"] == {"stage": None, "waitingFor": "coming_soon"}
     assert [(h["from"], h["to"], h["why"], h["clearedBy"]) for h in out["history"]] == [
         ("R0", "R1", "clearance", "surgeon"), ("R1", "R2", "clearance", "physio")]
@@ -202,7 +202,7 @@ def test_clear_moves_r0_r1_r2_then_coming_soon(planned, db):  # noqa: F811
             assert not set(ex.spine_loads) & {"flexionLoaded", "rotation", "axialLoad", "extensionLoaded"}, ex.id
     assert p["calories"] < p["maintenanceCalories"]  # losing fat again from R2
 
-    r = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon"})
+    r = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon", "fromStage": "R2"})
     assert r.status_code == 422 and r.json()["detail"]["error"] == "coming_soon"
     assert r.json()["detail"]["message"] == REC["messages"]["coming_soon"]
     assert recovery(c)["stage"] == "R2"
@@ -242,7 +242,7 @@ def test_emergency_locks_until_seen_doctor(planned, make_user, client_factory, d
     assert other.post("/api/auth/login", json={"email": planned.email, "password": planned.password}).status_code == 200
     locked(other)
     # Clearing a stage, or "I contacted them", isn't enough.
-    assert c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon"}).json()["detail"] == "hold"
+    assert c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon", "fromStage": "R0"}).json()["detail"] == "hold"
     r = c.post(f"/api/recovery/{rid}/hold/resolve", json={"tick": "contacted"})
     assert r.status_code == 409 and r.json()["detail"] == "needs_seen_doctor"
     assert recovery(c)["hold"] == "emergency"
@@ -447,7 +447,7 @@ def test_another_users_recovery_is_not_found(planned, make_user):  # noqa: F811
     assert other.get("/api/recovery").json() == {"recovery": None}
     # nor can a recovery be put on someone else's injury
     assert other.post("/api/recovery", json=body(out["injuryId"])).status_code == 404
-    for method, path, payload in (("PUT", "", {"limits": {}, "startDate": TODAY.isoformat()}), ("POST", "/clear", {"clearedBy": "surgeon"}),
+    for method, path, payload in (("PUT", "", {"limits": {}, "startDate": TODAY.isoformat()}), ("POST", "/clear", {"clearedBy": "surgeon", "fromStage": "R0"}),
                                   ("POST", "/symptoms", none_of_these(chest_or_breath=True)), ("POST", "/hold/resolve", {"tick": "seenDoctor"})):
         r = other.request(method, f"/api/recovery/{rid}{path}", json=payload)
         assert r.status_code == 404, (path, r.text)
@@ -464,8 +464,8 @@ def test_recovery_lists_its_questions_and_the_healing_nutrition_tip(planned):  #
     assert "urgency" not in out["symptomQuestions"][0]  # the screen never prejudges the answer
     assert out["nutritionTip"] == REC["nutrition"]["tip"]  # R0
     assert c.post("/api/recovery/%s/symptoms" % out["id"], json={"source": "session", "answers": {i: False for i in ids}}).status_code == 200
-    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] == REC["nutrition"]["tip"]  # R1
-    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] is None  # R2
+    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon", "fromStage": "R0"}).json()["nutritionTip"] == REC["nutrition"]["tip"]  # R1
+    assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon", "fromStage": "R1"}).json()["nutritionTip"] is None  # R2
 
 
 def test_an_all_clear_check_keeps_the_week_and_its_workout_ids(planned):  # noqa: F811
@@ -480,3 +480,97 @@ def test_an_all_clear_check_keeps_the_week_and_its_workout_ids(planned):  # noqa
     # A warning sign does change the plan (the hold plan), as before.
     assert c.post(f"/api/recovery/{rid}/symptoms", json=none_of_these(calf=True)).json()["result"] == "urgent"
     assert plan(c)["program"]["days"] == []
+
+
+# ── The onboarding injuries step (Profile → Injuries) never removes an injury that has a recovery ──
+
+@pytest.mark.parametrize("sign, hold", [("bladder_bowel", "emergency"), ("fever_or_wound", "urgent"), (None, None)])
+def test_onboarding_injuries_step_never_removes_an_injury_with_a_recovery(planned, db, sign, hold):  # noqa: F811
+    c = planned.client
+    out = start(c)
+    if sign:
+        c.post(f"/api/recovery/{out['id']}/symptoms", json=none_of_these(**{sign: True}))
+    before = plan(c)
+    others = [{k: i[k] for k in ("region", "side", "type", "severity", "painfulMovements", "restrictions")}
+              for i in c.get("/api/onboarding").json()["injuries"] if i["region"] != "lowerBack"]
+    r = c.put("/api/onboarding/injuries", json={"injuries": others})
+    assert r.status_code == 409 and r.json()["detail"] == "recovery_exists", r.text
+    db.expire_all()
+    row = db.scalar(select(Recovery).where(Recovery.id == out["id"]))
+    assert row is not None and row.hold == hold
+    assert len(db.scalars(select(SymptomCheck).where(SymptomCheck.recovery_id == out["id"])).all()) == (1 if sign else 0)
+    got = recovery(c)
+    assert got["id"] == out["id"] and got["hold"] == hold
+    after = plan(c)
+    assert after["version"] == before["version"] and after["program"]["templateId"] == before["program"]["templateId"]
+    assert all(e["startWeightKg"] <= 1 for d in after["program"]["days"] for e in d["exercises"])
+    # keeping the back injury in the list is fine (the step only updates it)
+    back = next(i for i in c.get("/api/onboarding").json()["injuries"] if i["region"] == "lowerBack")
+    keep = {k: back[k] for k in ("region", "side", "type", "severity", "painfulMovements", "restrictions")}
+    assert c.put("/api/onboarding/injuries", json={"injuries": [*others, keep]}).status_code == 200
+    assert recovery(c)["id"] == out["id"]
+
+
+# ── The surgery date can move into the future only before the recovery has started ──
+
+def test_a_started_recovery_cant_move_its_date_into_the_future(planned):  # noqa: F811
+    c = planned.client
+    out = start(c)  # active R0 since today
+    before = plan(c)
+    later = (TODAY + dt.timedelta(days=3)).isoformat()
+    r = c.put(f"/api/recovery/{out['id']}", json={"limits": {}, "startDate": later})
+    assert r.status_code == 422, r.text
+    assert r.json()["detail"]["error"] == "already_started"
+    assert r.json()["detail"]["message"] == REC["messages"]["already_started"]
+    assert set(REC["messages"]["already_started"]) == {"en", "ar"}
+    got = recovery(c)
+    assert (got["status"], got["startDate"], got["stage"]) == ("active", TODAY.isoformat(), "R0")
+    p = plan(c)
+    assert p["version"] == before["version"] and p["program"]["templateId"] == "recovery_R0"
+    # an earlier date (or the same one) is still fine
+    earlier = (TODAY - dt.timedelta(days=2)).isoformat()
+    assert c.put(f"/api/recovery/{out['id']}", json={"limits": {}, "startDate": earlier}).status_code == 200
+
+
+def test_a_planned_recovery_can_still_move_its_date(planned):  # noqa: F811
+    c = planned.client
+    out = start(c, startDate=(TODAY + dt.timedelta(days=3)).isoformat())
+    later = (TODAY + dt.timedelta(days=10)).isoformat()
+    r = c.put(f"/api/recovery/{out['id']}", json={"limits": {}, "startDate": later})
+    assert r.status_code == 200 and r.json()["status"] == "planned" and r.json()["startDate"] == later
+
+
+# ── Walking grows each week: the plan follows the card ──
+
+def test_walking_minutes_grow_a_week_later_and_the_week_follows(planned, clock):  # noqa: F811
+    c = planned.client
+    start(c)  # R0 from today: 10 minutes in its first week, 5 more each week (recovery.yaml)
+    w0 = STAGES["R0"]["walking"]
+    walks = lambda w: {s["cardio"]["minutes"] for s in w["sessions"] if s.get("cardio")}  # noqa: E731
+    assert recovery(c)["walkingMinutes"] == w0["start_min"] and walks(week(c)) == {w0["start_min"]}
+    version = plan(c)["version"]
+    clock.advance(days=7)
+    w = week(c)
+    want = w0["start_min"] + w0["step_min_per_week"]
+    assert recovery(c)["walkingMinutes"] == want
+    assert walks(w) == {want}, w["sessions"]
+    p = plan(c)
+    assert p["version"] == version + 1 and {s["minutes"] for s in p["program"]["cardio"]["sessions"]} == {want}
+    week(c)
+    assert plan(c)["version"] == version + 1  # once
+
+
+# ── A clearance names the stage it moves from: a second tap (or a stale tab) can't skip a stage ──
+
+def test_clear_needs_the_stage_it_moves_from(planned, db):  # noqa: F811
+    c = planned.client
+    rid = start(c)["id"]
+    assert c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon"}).status_code == 422  # fromStage is required
+    first = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon", "fromStage": "R0"})
+    assert first.status_code == 200 and first.json()["stage"] == "R1"
+    again = c.post(f"/api/recovery/{rid}/clear", json={"clearedBy": "surgeon", "fromStage": "R0"})  # the double tap
+    assert again.status_code == 409 and again.json()["detail"] == "stage_changed"
+    got = recovery(c)
+    assert got["stage"] == "R1" and len(got["history"]) == 1
+    db.expire_all()
+    assert len(db.scalars(select(RecoveryStageChange).where(RecoveryStageChange.recovery_id == rid)).all()) == 1
