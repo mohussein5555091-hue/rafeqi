@@ -239,12 +239,12 @@ def recovery_program(p: Person, catalogue: dict[str, ExerciseInfo], weeks_done: 
                     reasons=reasons, cardio=cardio, week=1)
         return ProgramPlan(**(base | kw))
 
+    # Under a hold only the hold's own line is shown, never the stage's prescription (walk N min, lift up to X kg):
+    # urgent keeps its walking (the cardio plan's own line), an emergency has nothing to do at all.
     if r.hold == "emergency":
-        reasons.append(_r(f"recovery.stages.{key}.hold", stage, text["emergency"]))
-        return plan([], None)
+        return plan([], None, reasons=[_r(f"recovery.stages.{key}.hold", stage, text["emergency"])])
     if r.hold == "urgent":
-        reasons.append(_r(f"recovery.stages.{key}.hold", stage, text["urgent"]))
-        return plan([], _walking(r, key, stage, today, set()))
+        return plan([], _walking(r, key, stage, today, set()), reasons=[_r(f"recovery.stages.{key}.hold", stage, text["urgent"])])
 
     if not stage.get("gym"):  # R0, R1: gentle exercises every day of the week
         days = [_rehab_day(i, d, stage["rehab"], key, stage, stage, limited, catalogue) for i, d in enumerate(WEEK)]

@@ -175,6 +175,21 @@ def test_urgent_hold_is_walking_only_and_emergency_is_nothing():
         assert "123" in hold.en and "١٢٣" in hold.ar
 
 
+def test_a_hold_gives_only_the_hold_line_and_emergency_says_nothing_to_do():
+    """Under a hold the stage's prescription (walk N min, lift up to X kg, sit up to N min) is not shown: only the hold's
+    own line. Urgent keeps the walking line (walking only); an emergency has nothing to do at all."""
+    limits = {"max_lift_kg": 5, "max_sitting_min": 30, "walking_min_per_day": 25}
+    for stage in ("R0", "R1", "R2"):
+        for hold in ("urgent", "emergency"):
+            got = plan_for(recovery(stage, limits=limits, hold=hold))
+            assert [r.rule for r in got.reasons] == [f"recovery.stages.{stage}.hold"], (stage, hold)
+            if hold == "emergency":
+                assert got.cardio is None and all_reasons(got) == got.reasons, stage
+            else:
+                assert {r.rule for r in got.cardio.reasons} <= {f"recovery.stages.{stage}.walking", "recovery.limits.walking_min_per_day"}
+                assert any(r.rule == f"recovery.stages.{stage}.walking" for r in got.cardio.reasons), stage
+
+
 SPINE = [s["id"] for s in REC["symptoms"] if "spine" in s["applies"]]
 
 
