@@ -244,3 +244,64 @@ def test_every_recovery_reason_has_en_and_ar_and_a_rule():
 def test_stages_past_r2_are_not_planned_yet():
     with pytest.raises(ValueError, match="Coming in the next update"):
         plan_for(recovery("R3"))
+
+
+# ── Swapping an exercise during the week (the swap screen: training.alternatives) ─────────────────────────────────────
+def _with(r: RecoveryInfo) -> Person:
+    return Person(**{**person().__dict__, "recovery": r})
+
+
+def test_swap_in_r0_offers_only_rehab_moves():
+    from app.engine.training import alternatives
+
+    for stage, hold in (("R0", None), ("R1", None), ("R2", "urgent"), ("R2", "emergency")):
+        p = _with(recovery(stage, hold=hold))
+        rehab = STAGES[stage]["rehab"]
+        alts = alternatives(CAT[rehab[0]], p, CAT, taken={rehab[1]}, today=SURGERY)
+        assert alts, (stage, hold)
+        assert {a.id for a in alts} <= set(rehab) - {rehab[0], rehab[1]}, (stage, hold)
+        assert all(CAT[a.id].type == "mobility" for a in alts)
+        # Even from a strength exercise (a stale session), only the stage's gentle moves are offered.
+        assert {a.id for a in alternatives(CAT["ex_bb_squat"], p, CAT, today=SURGERY)} <= set(rehab)
+    # Before the surgery date the normal swaps apply.
+    planned = _with(recovery(None, status="planned"))
+    assert any(CAT[a.id].type == "strength" for a in alternatives(CAT["ex_leg_press"], planned, CAT, today=SURGERY - dt.timedelta(days=1)))
+
+
+def test_swap_in_r2_never_offers_excluded_or_over_cap_lifts():
+    from app.engine.training import alternatives, lightest_load
+
+    for limits, cap in (({}, 10), ({"max_lift_kg": 5}, 5), ({"max_lift_kg": 200}, 200)):
+        p = _with(recovery("R2", limits=limits))
+        offered = set()
+        for ex in CAT.values():
+            if ex.type != "strength":
+                continue
+            for a in alternatives(ex, p, CAT, today=SURGERY):
+                offered.add(a.id)
+                assert not set(a.spine_loads) & SPINE_LOADS, (ex.id, a.id)
+                assert a.pattern not in ("jump", "locomotion"), (ex.id, a.id)
+                assert lightest_load(a) <= cap, (ex.id, a.id, cap)
+        assert offered and not {"ex_bb_squat", "ex_bb_deadlift", "ex_ohp"} & offered
+    # 10 kg: no barbell lift (the empty bar alone is 20 kg).
+    p = _with(recovery("R2"))
+    assert not any("barbell" in CAT[a.id].equipment for ex in ("ex_bb_bench_press", "ex_db_bench_press", "ex_leg_press")
+                   for a in alternatives(CAT[ex], p, CAT, today=SURGERY))
+
+
+def test_swap_start_weight_respects_the_cap():
+    from app.engine.recovery import recovery_start_weight
+    from app.engine.training import start_weight
+
+    for limits, cap in (({}, 10), ({"max_lift_kg": 5}, 5)):
+        p = _with(recovery("R2", limits=limits))
+        for ex_id in ("ex_db_bench_press", "ex_leg_press", "ex_lat_pulldown", "ex_cs_row"):
+            ex = CAT[ex_id]
+            kg = recovery_start_weight(ex, p, SURGERY)
+            assert 0 < lifted_kg(ex, kg) <= cap < lifted_kg(ex, start_weight(ex, p, 1.0)), (ex_id, kg)
+        assert recovery_start_weight(CAT["ex_bb_bench_press"], p, SURGERY) == 0  # can't be done within the limit at all
+    assert recovery_start_weight(CAT["ex_leg_press"], _with(recovery("R0")), SURGERY) == 0  # no loaded lifts in R0
+    normal = person()
+    assert recovery_start_weight(CAT["ex_leg_press"], normal, SURGERY) == start_weight(CAT["ex_leg_press"], normal, 1.0)
+    assert recovery_start_weight(CAT["ex_leg_press"], _with(recovery("R2", status="finished")), SURGERY) == \
+        start_weight(CAT["ex_leg_press"], normal, 1.0)

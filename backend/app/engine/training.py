@@ -16,6 +16,7 @@ template order until the session length is full (training.yaml `session`); then 
 Every change keeps its reason.
 """
 
+import datetime as dt
 import math
 import re
 from dataclasses import dataclass, field
@@ -608,18 +609,29 @@ def _trained(exercises: list[PlannedExercise], catalogue: dict[str, ExerciseInfo
 
 
 def alternatives(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo], *, preferred: list[str] = (),
-                 taken: set[str] = frozenset(), reason: str = "cantDo", missing: tuple[str, ...] = ()) -> list[ExerciseInfo]:
+                 taken: set[str] = frozenset(), reason: str = "cantDo", missing: tuple[str, ...] = (),
+                 today: dt.date | None = None) -> list[ExerciseInfo]:
     """2–4 exercises to swap `ex` for: the same movement pattern first (then the same muscles), that fit the equipment
     (minus anything missing) and every active injury, and aren't already in the session. The catalogue's own
-    substitutions (`preferred`) come first. "Machine is busy" prefers other equipment."""
+    substitutions (`preferred`) come first. "Machine is busy" prefers other equipment.
+    During a recovery (`p.recovery` active on `today`, engine/recovery.py swap_limits): in R0/R1 or under a hold only
+    the stage's gentle moves; in R2 the stage's back limits and the lifting limit apply too."""
     vocab = get_vocab()
     gone = tuple(p.missing_equipment) + tuple(missing)
     limit = load_rules()["training"]["swaps"]["max_alternatives"]
     pen = load_rules()["training"]["injuries"]["substitute_penalty"]
+    cap = None
+    if p.recovery is not None:
+        from app.engine.recovery import swap_limits  # recovery.py imports this module
+
+        p, cap, only = swap_limits(p, today)
+        if only is not None:
+            return [catalogue[i] for i in only if i in catalogue and i != ex.id and i not in taken
+                    and fits_equipment(catalogue[i], p.location, gone) and allowed(catalogue[i], p.injuries, vocab)][:limit]
 
     def usable(c: ExerciseInfo) -> bool:
         return (c.id != ex.id and c.id not in taken and c.type == "strength" and fits_equipment(c, p.location, gone)
-                and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None)
+                and allowed(c, p.injuries, vocab) and paused_by(c, p.injuries) is None and fits_cap(c, cap))
 
     def score(c: ExerciseInfo) -> tuple:
         same_eq = bool(set(c.equipment) & set(ex.equipment) - {"bodyweight", "bench"})

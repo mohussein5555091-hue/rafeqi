@@ -20,7 +20,8 @@ from dataclasses import replace
 from app.engine.cardio import WEEK, CardioPlan, CardioSession
 from app.engine.injuries import allowed, paused_by
 from app.engine.rules import load_rules
-from app.engine.training import Adjustments, PlannedDay, PlannedExercise, ProgramPlan, build_program, lifting_minutes
+from app.engine.training import (Adjustments, PlannedDay, PlannedExercise, ProgramPlan, build_program, fits_cap, lifting_minutes,
+                                  start_weight)
 from app.engine.types import ExerciseInfo, InjuryInfo, Person, Reason, RecoveryInfo
 from app.vocab import get_vocab
 
@@ -104,6 +105,40 @@ def next_stage(r: RecoveryInfo) -> tuple[str | None, str]:
     if nxt is None or nxt not in SLICE_1:
         return None, "coming_soon"
     return nxt, "clearance"
+
+
+# ── Swaps during the week (the swap screen: training.alternatives, and the start weight of what was swapped in) ─────
+def _on(r: RecoveryInfo | None, today: dt.date | None) -> bool:
+    """Active on `today`; without a date, any recovery marked active counts (never less safe)."""
+    if r is None:
+        return False
+    return is_active(r, today) if today is not None else r.status == "active"
+
+
+def swap_limits(p: Person, today: dt.date | None) -> tuple[Person, float | None, list[str] | None]:
+    """What a swap may offer during a recovery: (the person with the stage's back limits on the recovery's injury, the
+    lifting limit, the only exercises allowed or None). R0/R1 or any hold: only the stage's gentle moves. R2: anything
+    the limits allow. No active recovery: the person as is, no limit."""
+    r = p.recovery
+    if not _on(r, today):
+        return p, None, None
+    stage = _rules()["stages"][stage_for(r, today)]
+    limited = _with_stage_limits(p, r, stage)
+    if r.hold or not stage.get("gym"):
+        return limited, effective_limits(r)["max_lift_kg"], list(stage["rehab"])
+    return limited, effective_limits(r)["max_lift_kg"], None
+
+
+def recovery_start_weight(ex: ExerciseInfo, p: Person, today: dt.date, load_factor: float = 1.0) -> float:
+    """The starting weight of an exercise swapped in during the week: within the lifting limit while a recovery is
+    active (0 when the exercise can't be done that light at all, e.g. a barbell under 20 kg), else the normal one."""
+    r = p.recovery
+    if not _on(r, today):
+        return start_weight(ex, p, load_factor)
+    limited, cap, _ = swap_limits(p, today)
+    if not fits_cap(ex, cap):
+        return 0.0
+    return start_weight(ex, limited, load_factor, cap)
 
 
 # ── The week ──────────────────────────────────────────────────────────────────────────────────────────────────────────
