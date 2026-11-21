@@ -79,8 +79,8 @@ def _check_why(where: str, section: dict) -> list[str]:
         problems.append(f"{where}: a safety rule's source says what it protects, not PLACEHOLDER")
     if kind == "safety" and section.get("ref"):  # a public guideline, not a book
         ref = section["ref"]
-        if not (ref.get("org") and ref.get("title") and ref.get("url") and _bilingual_tree(ref.get("quote"))):
-            problems.append(f"{where}: a guideline `ref` needs org, title, url and a short quote (en and ar)")
+        if not (ref.get("org") and ref.get("title") and ref.get("url") and ref.get("date") and _bilingual_tree(ref.get("quote"))):
+            problems.append(f"{where}: a guideline `ref` needs org, title, url, date and a short quote (en and ar)")
         elif any(_sentences(ref["quote"][k]) > 2 for k in ("en", "ar")):
             problems.append(f"{where}: the quote must be 1–2 sentences")
     if section.get("placeholder") is False and kind != "safety":

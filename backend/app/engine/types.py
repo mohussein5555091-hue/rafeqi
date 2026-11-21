@@ -88,6 +88,7 @@ class ExerciseInfo:
     difficulty: str
     type: str = "strength"  # strength | cardio | mobility | stretch
     muscles: tuple[str, ...] = ()  # primary muscles (body regions)
+    spine_loads: tuple[str, ...] = ()  # how it loads the lower back (vocab spine_loads); the back limits match on it
 
 
 @dataclass(frozen=True)

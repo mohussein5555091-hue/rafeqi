@@ -199,6 +199,7 @@ erDiagram
     text difficulty
     json primary_muscles
     json secondary_muscles
+    json spine_loads "lower-back load ids from vocab, [] when none"
     json instructions "steps, en and ar"
     json cues "3 to 5"
     json mistakes

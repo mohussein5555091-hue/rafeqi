@@ -72,6 +72,7 @@ class Vocab:
         self.check("joints", ex["joints_loaded"], where)
         self.check("ranges_of_motion", ex["range_of_motion"], where)
         self.check("equipment", ex["equipment"], where)
+        self.check("spine_loads", ex["spine_loads"], where)  # every exercise lists them, [] when none
 
 
 def load_vocab(path: Path) -> Vocab:

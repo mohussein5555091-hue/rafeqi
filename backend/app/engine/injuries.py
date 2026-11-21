@@ -5,6 +5,8 @@ exercise tags they rule out (every listed field must match). `joint_of_injury` (
 on most restrictions) limits it to exercises that load the injured area's joints (body area → joints:
 data/rules/safety.yaml region_joints): squatting that hurts a lower back rules out the barbell squat, not the leg press,
 and "no overhead lifting" for a lower back doesn't rule out arm circles.
+The lower-back limits of recovery mode (noBending, noTwisting, noAxialLoad, noLoadedBackExtension) match the exercise's
+`spine_loads` tags instead (data/catalogue/exercises.yaml), whatever the injured area.
 """
 
 from dataclasses import dataclass
@@ -29,7 +31,7 @@ def _matches(excludes: dict, ex: ExerciseInfo, inj: InjuryInfo) -> bool:
         return False
     if "ranges_of_motion" in excludes and ex.rom not in excludes["ranges_of_motion"]:
         return False
-    if "spine_loads" in excludes and not set(getattr(ex, "spine_loads", ()) or ()) & set(excludes["spine_loads"]):
+    if "spine_loads" in excludes and not set(ex.spine_loads) & set(excludes["spine_loads"]):
         return False
     if excludes.get("joint_of_injury") and not loads_injury(ex, inj):
         return False

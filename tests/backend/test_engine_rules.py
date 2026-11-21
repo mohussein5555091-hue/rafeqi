@@ -149,3 +149,26 @@ def test_safety_rule_with_book_less_ref_is_accepted_but_ref_without_url_is_rejec
     assert any("1–2 sentences" in p for p in _check_sources("recovery", {"stop": long_quote}))
     # stages are checked too, one level down
     assert any("url" in p for p in _check_sources("recovery", {"stages": {"R0": no_url}}))
+
+
+def test_guideline_ref_needs_a_date():
+    ref = {"org": "NHS", "title": "Back pain", "url": "https://www.nhs.uk/conditions/back-pain/",
+           "quote": {"en": "Stay active.", "ar": "خليك نشيط."}}
+    section = {"kind": "safety", "placeholder": False, "source": "Rafeqi safety rule: x", "uses": [],
+               "summary": {"en": "a", "ar": "ب"}, "explain": {"en": "a", "ar": "ب"}, "ref": ref}
+    assert any("date" in p for p in _check_sources("recovery", {"stop": section}))
+    assert _check_sources("recovery", {"stop": {**section, "ref": {**ref, "date": "2025-03"}}}) == []
+
+
+def test_recovery_stages_point_at_real_restrictions_fields_and_rehab_moves():
+    from app.vocab import get_vocab
+
+    rec = load_rules()["recovery"]
+    restrictions = get_vocab().ids("restrictions")
+    catalogue = {e["id"] for e in yaml.safe_load((get_settings().catalogue_dir / "exercises.yaml").read_text(encoding="utf-8"))["exercises"]}
+    sections = {f"stages.{k}": s for k, s in rec["stages"].items()} | {"nutrition": rec["nutrition"]}
+    for where, s in sections.items():
+        assert set(s.get("restrictions", [])) <= restrictions, where
+        assert set(s.get("placeholder_fields", [])) <= set(s) - {"placeholder_fields"}, where
+        assert set(s.get("rehab", [])) <= catalogue, where
+    assert all(rec["stages"][k]["rehab"] for k in ("R0", "R1", "R2"))

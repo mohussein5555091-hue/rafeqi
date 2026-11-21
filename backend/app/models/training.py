@@ -91,6 +91,8 @@ class Exercise(Base):
     difficulty: Mapped[str] = mapped_column(String(12))
     primary_muscles: Mapped[list] = mapped_column(default=list)  # body regions, for the body map
     secondary_muscles: Mapped[list] = mapped_column(default=list)
+    # How it loads the lower back (vocab spine_loads: flexionLoaded, rotation, axialLoad, extensionLoaded); [] when none.
+    spine_loads: Mapped[list] = mapped_column(default=list, server_default="[]")
     muscle_names_en: Mapped[str] = mapped_column(String(160), default="")
     muscle_names_ar: Mapped[str] = mapped_column(String(160), default="")
     instructions: Mapped[list] = mapped_column(default=list)  # [{en, ar}]

@@ -96,6 +96,7 @@ def seed_exercises(db: Session, items: list[dict]) -> int:
         row.image_url, row.image_frames, row.video_url = e.get("image_url"), e.get("image_frames", []), e.get("video_url")
         row.media_source, row.source = e.get("media_source"), e.get("source", "")
         row.type = e.get("type", "strength")
+        row.spine_loads = list(e["spine_loads"])
         db.merge(row)
     db.flush()
     # Substitutions are rebuilt from the file each time.
