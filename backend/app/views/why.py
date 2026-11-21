@@ -85,7 +85,10 @@ def source_out(section: dict) -> dict:
     """kind: "book" (from your books), "formula" (a standard published formula, with its original source), "safety"
     (a Rafeqi safety rule: conservative on purpose, not from a book) or "placeholder" (not yet from a book)."""
     if section.get("kind") == "safety" and section.get("placeholder") is False:
-        return {"placeholder": False, "kind": "safety", "text": section["source"]}
+        out = {"placeholder": False, "kind": "safety", "text": section["source"]}
+        if ref := section.get("ref"):  # a public guideline (recovery rules): still labelled "Rafeqi safety rule"
+            out["guideline"] = {k: ref.get(k) for k in ("org", "title", "url", "date", "quote")}
+        return out
     placeholder = section.get("placeholder") is not False or not section.get("ref")
     kind = "placeholder" if placeholder else section.get("kind", "book")
     out = {"placeholder": placeholder, "kind": kind, "text": section["source"]}

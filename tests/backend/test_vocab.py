@@ -132,3 +132,18 @@ def test_seeding_twice_gives_the_same_rows(db):
     assert db.query(ExerciseSubstitution).count() == sum(len(e.get("alternatives", [])) for e in items)
     press = db.get(Exercise, "ex_landmine_press")
     assert press.movement_pattern == "verticalPush" and press.media_source["license"].startswith("Unlicense")
+
+
+def test_vocab_has_spine_loads_and_back_restrictions():
+    v = get_vocab()
+    assert v.ids("spine_loads") == {"flexionLoaded", "rotation", "axialLoad", "extensionLoaded"}
+    expected = {"noBending": "flexionLoaded", "noTwisting": "rotation", "noAxialLoad": "axialLoad",
+                "noLoadedBackExtension": "extensionLoaded"}
+    for rid, load in expected.items():
+        entry = v.data["restrictions"][rid]
+        assert entry["excludes"] == {"spine_loads": [load]}, rid  # never joint_of_injury
+        assert entry["en"] and entry["ar"]
+    data = raw_vocab()
+    data["restrictions"]["noBending"]["excludes"]["spine_loads"] = ["flexionLoadedd"]
+    with pytest.raises(VocabError, match="unknown spine_loads 'flexionLoadedd'"):
+        Vocab(data)
