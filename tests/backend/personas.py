@@ -1,17 +1,17 @@
-"""The 5 test personas from docs/PLAN.md, and a helper that runs the whole plan engine for one of them.
+"""The 6 test personas from docs/PLAN.md, and a helper that runs the whole plan engine for one of them.
 
 Used by test_personas.py (safety checks) and scripts/personas.py (the readable report in docs/personas.md).
 """
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from app.engine.catalogue import grocery_from_catalogue
 from app.engine.grocery import GroceryLine, build_grocery_list
 from app.engine.meals import Targets, WeekMeals, plan_week
 from app.engine.nutrition import NutritionTargets, add_cardio_reason, compute_targets
 from app.engine.training import ProgramPlan, build_program
-from app.engine.types import Health, InjuryInfo, Person
+from app.engine.types import Health, InjuryInfo, Person, RecoveryInfo
 from engine_fixtures import exercise_catalogue, food_catalogue, recipe_infos
 
 NORMAL_WEEK = dt.date(2026, 10, 3)    # a Saturday
@@ -41,7 +41,22 @@ PERSONAS: dict[str, tuple[str, Person, dt.date]] = {
         sex="female", age=36, height_cm=160, weight_kg=68, goal="recomp", pace="steady", experience="intermediate",
         days_per_week=4, session_minutes=60, location="gym", meals_per_day=2, cooking_minutes=60, fasting=("ramadan",),
         daily_activity="onFeet"), RAMADAN_WEEK),
+    "microdiscectomy_man": ("Man planning a lumbar microdiscectomy (surgery on 2026-10-07, path A)", Person(
+        sex="male", age=34, height_cm=178, weight_kg=82, goal="recomp", pace="steady", experience="intermediate",
+        days_per_week=4, session_minutes=60, location="gym", meals_per_day=4, cooking_minutes=30,
+        injuries=(InjuryInfo(id="inj_back", region="lowerBack", status="active", severity=4,
+                             restrictions=("noBending", "noAxialLoad", "noTwisting")),), daily_activity="onFeet"), NORMAL_WEEK),
 }
+
+SURGERY_DATE = dt.date(2026, 10, 7)  # persona 6's surgery: a Wednesday of the plan week
+SURGEON_LIMITS = {"max_lift_kg": 5, "max_sitting_min": 20}
+
+
+def with_recovery(p: Person, stage: str | None, since: dt.date = SURGERY_DATE) -> Person:
+    """Persona 6 with a path-A microdiscectomy recovery at `stage` (the surgeon's limits: 5 kg, 20 minutes sitting)."""
+    r = RecoveryInfo(id="rec_1", injury_id="inj_back", protocol="lumbar_microdiscectomy", path="A", stage=stage,
+                     stage_since=since, start_date=SURGERY_DATE, limits=dict(SURGEON_LIMITS))
+    return replace(p, recovery=r)
 
 
 @dataclass

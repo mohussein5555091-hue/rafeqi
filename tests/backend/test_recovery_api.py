@@ -466,3 +466,17 @@ def test_recovery_lists_its_questions_and_the_healing_nutrition_tip(planned):  #
     assert c.post("/api/recovery/%s/symptoms" % out["id"], json={"source": "session", "answers": {i: False for i in ids}}).status_code == 200
     assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] == REC["nutrition"]["tip"]  # R1
     assert c.post(f"/api/recovery/{out['id']}/clear", json={"clearedBy": "surgeon"}).json()["nutritionTip"] is None  # R2
+
+
+def test_an_all_clear_check_keeps_the_week_and_its_workout_ids(planned):  # noqa: F811
+    """Found by the browser test: a check with nothing wrong rebuilt the week, so the session the person had open (and its
+    Start button) pointed at an id that no longer existed."""
+    c = planned.client
+    rid = start(c)["id"]
+    before = today_session(c)["id"]
+    assert c.post(f"/api/recovery/{rid}/symptoms", json=none_of_these()).json()["result"] == "ok"
+    assert today_session(c)["id"] == before
+    assert c.get(f"/api/workouts/{before}").status_code == 200
+    # A warning sign does change the plan (the hold plan), as before.
+    assert c.post(f"/api/recovery/{rid}/symptoms", json=none_of_these(calf=True)).json()["result"] == "urgent"
+    assert plan(c)["program"]["days"] == []

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { APP_ROUTES, PUBLIC_ROUTES, SIGNED_OUT, expect, resolve, test, waitForContent } from './helpers';
+import { APP_ROUTES, PUBLIC_ROUTES, SIGNED_OUT, TODAY, api, expect, freshUser, resolve, test, waitForContent } from './helpers';
 
 // Money must never appear: people shop at different stores, so Rafeqi shows no prices, costs or budgets.
 // (Careful in Arabic: سعرة/سعرات means *calories*, so the bare word سعر is not matched.)
@@ -35,4 +35,22 @@ test.describe('public pages', () => {
 
 test.describe('signed-in pages', () => {
   for (const route of APP_ROUTES) test(`${route}: theme toggle, no prices`, async ({ page }) => checkPage(page, route));
+});
+
+// Recovery mode: the same scan on an account that has a recovery. One account per page, because checkPage leaves the
+// account in Arabic (the language is saved with the account).
+test.describe('recovery pages', () => {
+  test.use({ storageState: SIGNED_OUT });
+  for (const route of ['/', '/injuries/:injury/recovery', '/workouts/:today', '/nutrition', '/plan/why']) {
+    test(`${route}: theme toggle, no prices`, async ({ page }) => {
+      await freshUser(page);
+      const injury = await page.request.post('/api/injuries', { data: { region: 'lowerBack', side: 'none', type: 'postSurgery', severity: 5, painfulMovements: [], restrictions: [], status: 'active' } });
+      const injuryId = (await injury.json()).id;
+      const started = await page.request.post('/api/recovery', { data: { injuryId, protocol: 'lumbar_microdiscectomy', path: 'A', kind: 'surgery', startDate: TODAY, stage: 'R0', limits: {}, exclusions: [] } });
+      expect(started.status()).toBe(201);
+      const week = await api(page, '/workouts/week');
+      const today = week.sessions.find((s: { kind: string; date: string }) => s.date === TODAY && s.kind !== 'cardio').id;
+      await checkPage(page, route.replace(':injury', injuryId).replace(':today', today));
+    });
+  }
 });

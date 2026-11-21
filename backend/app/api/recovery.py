@@ -196,10 +196,12 @@ def check_symptoms(recovery_id: str, body: SymptomsIn, auth: CurrentAuth, db: Db
         raise HTTPException(422, {"error": "invalid_answers", "unknown": sorted(unknown), "missing": sorted(missing)})
     result = classify_symptoms(body.answers, r.protocol, region)
     db.add(SymptomCheck(user_id=uid, recovery_id=r.id, date=today, source=body.source, answers=dict(body.answers), result=result))
+    before = r.hold
     if result != "ok" and r.hold != "emergency":
         r.hold, r.updated_at = result, clock.now()
     db.flush()
-    rebuild_plan(db, uid, "recovery")
+    if r.hold != before:  # an "all clear" must not rebuild the week: the open screen's workout ids would stop existing
+        rebuild_plan(db, uid, "recovery")
     db.commit()
     return {"result": result, "message": _rules()["messages"][result] if result != "ok" else None, "hold": r.hold}
 
