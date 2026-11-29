@@ -10,6 +10,9 @@ const WEB = `http://localhost:${process.env.E2E_WEB_PORT ?? 5174}`;
 export default defineConfig({
   testDir: './specs',
   fullyParallel: true,
+  // Each test builds plans on one local API; more than ~2 at once overloads a normal PC and gives 500s and timeouts
+  // (seen 2026-11-21 and 2026-11-29). E2E_WORKERS raises it on a bigger machine.
+  workers: Number(process.env.E2E_WORKERS ?? 2),
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   // PW_CHROMIUM_PATH: use an already-installed Chromium instead of Playwright's own download (e.g. a cloud machine).

@@ -282,7 +282,6 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
 - [x] Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2): the surgeon's limits, a daily walk and gentle
       exercises, a warning-sign check that locks or holds the plan, healing nutrition, "my surgeon cleared me"
       (`docs/superpowers/specs/2026-11-22-recovery-mode-design.md`); persona 6 and `tests/e2e/specs/recovery.spec.ts`
-- [ ] Next, before the AI phase (in order; built 2026-11-29): **"nutrition only" plan mode (high priority,
-      `docs/superpowers/specs/2026-11-29-nutrition-only-design.md`)**, choose your split, muscle focus, meal photos part 1
-      (private book photos), the original colour palette back, browser-test stability
+- [x] Before the AI phase (2026-11-29): "nutrition only" plan mode, choose your split, muscle focus, meal photos part 1
+      (private book photos), the original Organic palette back (cream, terracotta, sage)
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

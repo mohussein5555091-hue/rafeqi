@@ -28,10 +28,11 @@ database notes, the engine's rule table).
 - Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2) is built on branch `recovery-slice-1`: spec
   `docs/superpowers/specs/2026-11-22-recovery-mode-design.md`, plan `docs/superpowers/plans/2026-11-22-recovery-mode-slice-1.md`.
   Path B, the generic protocol and R3–R4 are slice 2.
-- **Queue before the AI phase (owner, 2026-11-29):** 1) "nutrition only" plan mode, **high priority**
-  (`docs/superpowers/specs/2026-11-29-nutrition-only-design.md`); 2) choose your split; 3) muscle focus; 4) meal photos
-  part 1; 5) back to the original palette (the Organic cream/terracotta/sage one, before commit `0b072fe`);
-  6) e2e stability. Then the owner uses the app daily for about a month **before** any AI work (Phase C onward).
+- Done 2026-11-29, before the AI phase: "nutrition only" plan mode (`profiles.plan_mode`; spec
+  `docs/superpowers/specs/2026-11-29-nutrition-only-design.md`), choose your split, muscle focus, meal photos part 1
+  (private book photos), and the original Organic palette (cream/terracotta/sage; `on-accent` is dark ink for contrast).
+  **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
+  Still open: meal photos part 2 (needs an image service), recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 
 Update this section and the Status list in README.md at the end of every phase.
 
