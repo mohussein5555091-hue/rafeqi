@@ -84,6 +84,8 @@ class Person:
     daily_activity: str | None = None  # sitting | onFeet | active; None (not answered yet) counts as onFeet
     waist_cm: float | None = None  # latest waist (check-in, else onboarding): body fat from Relative Fat Mass
     recovery: RecoveryInfo | None = None  # an unfinished recovery (engine/recovery.py decides its weeks)
+    program_choice: str | None = None  # a program the person chose (template id); None = Rafeqi's pick. Only set once it's in force
+    program_choice_on: dt.date | None = None  # the day they chose it
 
     @property
     def conservative(self) -> bool:

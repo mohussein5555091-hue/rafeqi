@@ -1,10 +1,14 @@
 """Injuries (engine/injuries.py) and the training program (engine/training.py)."""
 
+import datetime as dt
+
 import pytest
 
 from app.engine.injuries import PainEntry, allowed, load_cuts, red_flag, ruled_out_by
-from app.engine.rules import load_rules
-from app.engine.training import Adjustments, build_program, choose_template, fits_equipment
+from app.engine.rules import load_rules, load_templates
+from app.engine.training import (
+    Adjustments, build_program, choice_starts, choose_template, fits_equipment, program_advice, typical_session_minutes,
+)
 from app.engine.types import Health, InjuryInfo, Person
 from engine_fixtures import exercise_catalogue
 
@@ -177,3 +181,51 @@ def test_review_adjustments():
             if a is not None:
                 assert e.sets == max(1, a.sets - 1) and e.target_rpe == a.target_rpe - 1, e.exercise_id
     assert {e.exercise_id: e.weight_offset_kg for e in all_exercises(adjusted)}["ex_lat_pulldown"] == 2.5
+
+
+# ── Choose your split: a program the person picked ────────────────────────────
+def test_the_chosen_program_wins_over_the_automatic_one():
+    auto, _, _ = choose_template(person(experience="intermediate", days_per_week=4))
+    assert auto["id"] == "sample_upper_lower"
+    t, n, reasons = choose_template(person(experience="intermediate", days_per_week=4, program_choice="sample_full_body",
+                                           program_choice_on=dt.date(2026, 10, 5)))
+    assert (t["id"], n) == ("sample_full_body", 3)  # full body offers 2-3 days: the closest to 4 is 3
+    assert reasons[0].rule == "training.template_choice.user"
+    assert reasons[0].en == "Program: Full body (sample), chosen by you on 2026-10-05."
+    assert "chosen by you" not in reasons[0].ar and "اخترته" in reasons[0].ar
+    assert "3 days a week; you train 4" in reasons[1].en
+
+
+def test_a_chosen_program_keeps_the_days_when_it_offers_them():
+    t, n, reasons = choose_template(person(days_per_week=5, program_choice="sample_upper_lower"))
+    assert (t["id"], n, len(reasons)) == ("sample_upper_lower", 5, 1)
+
+
+def test_an_unknown_program_id_falls_back_to_the_automatic_choice():
+    t, n, reasons = choose_template(person(program_choice="no_such_program"))
+    auto, auto_n, auto_reasons = choose_template(person())
+    assert (t["id"], n, [r.rule for r in reasons]) == (auto["id"], auto_n, [r.rule for r in auto_reasons])
+
+
+def test_the_chosen_program_builds_the_week_with_its_days():
+    plan = build_program(person(days_per_week=3, program_choice="sample_full_body"), CAT)
+    assert plan.template_id == "sample_full_body" and plan.days_per_week == 3
+    assert any(r.rule == "training.template_choice.user" for r in plan.reasons)
+
+
+def test_choice_starts_next_saturday():
+    assert choice_starts(dt.date(2026, 10, 5)) == dt.date(2026, 10, 10)    # a Monday
+    assert choice_starts(dt.date(2026, 10, 10)) == dt.date(2026, 10, 17)   # a Saturday: the week that starts the same day stays
+    assert choice_starts(dt.date(2026, 10, 9)) == dt.date(2026, 10, 10)    # a Friday
+
+
+def test_typical_session_minutes_and_the_books_advice():
+    templates = {t["id"]: t for t in load_templates()}
+    assert typical_session_minutes(templates["sample_upper_lower"]) % 5 == 0 and typical_session_minutes(templates["sample_upper_lower"]) > 20
+    assert program_advice(person(experience="beginner"), templates["sample_upper_lower"]) == load_rules()["training"]["template_choice"]["advice"]
+    assert program_advice(person(experience="intermediate"), templates["sample_upper_lower"]) is None
+    assert program_advice(person(experience="beginner"), templates["sample_full_body"]) is None
+
+
+def test_the_rule_reads_the_program_choice():
+    assert "program_choice" in load_rules()["training"]["template_choice"]["uses"]

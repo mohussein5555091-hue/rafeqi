@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, LogOut, MessageSquare, Trash2, Wrench } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, LogOut, MessageSquare, Trash2, Wrench } from 'lucide-react';
 import {
-  AppShell, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
+  AppShell, Badge, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/theme';
 import { ApiError, api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
-import type { WeeklyReview as Review } from '@/types';
+import type { ProgramCard, WeeklyReview as Review } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
 import { useNavigate } from 'react-router-dom';
 
@@ -216,12 +216,12 @@ export function Profile() {
   const { theme, setTheme } = useTheme();
   const { logout } = useSession();
   const nav = useNavigate();
-  const q = useQuery(() => Promise.all([api.getUser(), api.getInjuries(), api.getEquipment()]));
+  const q = useQuery(() => Promise.all([api.getUser(), api.getInjuries(), api.getEquipment(), api.getProgramChoice().catch(() => null)]));
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <AppShell back hideTabs title={t('nav.profile')}>
       <QueryView query={q}>
-        {([u, injuries, equipment]) => (
+        {([u, injuries, equipment, program]) => (
           <div className="grid max-w-5xl gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-4">
               <Card className="flex-row items-center gap-3.5">
@@ -240,6 +240,12 @@ export function Profile() {
                       <Icon as={ic} size={19} /><span className="flex-1 text-[14.5px]">{t(`onboarding.${step}.title`)}</span><span className="text-[12.5px] text-neutral-700">{v}</span><Icon as={ChevronRight} size={18} flip />
                     </Link></li>
                   ))}
+                  {program?.current && (
+                    <li><Link to="/profile/program" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
+                      <Icon as={CalendarDays} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.program')}</span>
+                      <span className="text-[12.5px] text-neutral-700">{l((program.pending ?? program.current).name)}</span><Icon as={ChevronRight} size={18} flip />
+                    </Link></li>
+                  )}
                   <li><Link to="/profile/equipment" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
                     <Icon as={Wrench} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.equipment')}</span>
                     <span className="text-[12.5px] text-neutral-700">{equipment.items.some((i) => !i.available) ? t('profile.equipmentMissing', { n: equipment.items.filter((i) => !i.available).length }) : t('profile.equipmentAll')}</span><Icon as={ChevronRight} size={18} flip />
@@ -286,6 +292,98 @@ export function Profile() {
             )}
           </div>
         )}
+      </QueryView>
+    </AppShell>
+  );
+}
+
+/** "Your program": the book programs as cards. A switch starts next week, and the training days follow the program. */
+export function ProfileProgram() {
+  const { t, l, date, num } = useI18n();
+  const toast = useToast();
+  const q = useQuery(() => api.getProgramChoice());
+  const [asking, setAsking] = useState<{ card: ProgramCard | null } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const when = (iso: string) => date(iso, { weekday: 'long', day: 'numeric', month: 'short' });
+  const switchTo = async (programId: string | null) => {
+    setSaving(true);
+    try {
+      const after = await api.chooseProgram(programId);
+      q.setData(after);
+      setAsking(null);
+      toast({ message: t('profile.programSaved', { date: when(after.pending?.from ?? after.nextWeek) }), tone: 'success' });
+    } catch { toast({ message: t('profile.programFailed'), tone: 'error' }); }
+    finally { setSaving(false); }
+  };
+  return (
+    <AppShell back hideTabs title={t('profile.program')}>
+      <QueryView query={q}>
+        {(s) => {
+          // What the person will follow: the latest choice, whether or not it has started yet.
+          const followed = s.pending ? s.pending.programId : s.choice;
+          const cardClass = (on: boolean) => cn('flex w-full flex-col items-start gap-1.5 rounded-card border-[1.5px] bg-surface p-4 text-start',
+            on ? 'border-accent-700' : 'border-transparent hover:bg-neutral-200');
+          const tags = (id: string | null) => (
+            <>
+              {s.choice === id && <Badge className="bg-sage-200 text-sage-800">{t('profile.programNow')}</Badge>}
+              {s.pending && s.pending.programId === id && <Badge className="bg-accent-100 text-accent-800">{t('profile.programNext')}</Badge>}
+            </>
+          );
+          return (
+            <div className="flex max-w-xl flex-col gap-4">
+              <p className="m-0 text-[14.5px] text-neutral-800">{t('profile.programIntro')}</p>
+              {!s.current && <p className="m-0 text-[14.5px] text-neutral-800">{t('profile.programNoProgram')}</p>}
+              {s.pending && (
+                <Card tone="accent" data-testid="program-pending">
+                  <strong>{s.pending.programId
+                    ? t('profile.programPending', { date: when(s.pending.from), name: l(s.pending.name), n: num(s.pending.daysPerWeek) })
+                    : t('profile.programPendingAuto', { date: when(s.pending.from), name: l(s.pending.name) })}</strong>
+                  <span className="text-[13px]">{s.pending.dayNames.map((n) => l(n)).join(' · ')}</span>
+                </Card>
+              )}
+              <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="program-cards">
+                <li>
+                  <button type="button" className={cardClass(followed === null)} aria-current={s.choice === null ? 'true' : undefined} data-testid="program-card-auto"
+                    disabled={followed === null} onClick={() => setAsking({ card: null })}>
+                    <span className="flex flex-wrap items-center gap-2"><strong className="text-[16px]">{t('profile.programAuto')}</strong>{tags(null)}</span>
+                    <span className="text-[13.5px] text-neutral-800">{t('profile.programAutoNote', { name: l(s.automatic.name) })}</span>
+                  </button>
+                </li>
+                {s.programs.map((p) => (
+                  <li key={p.id}>
+                    <button type="button" className={cardClass(followed === p.id)} aria-current={s.choice === p.id ? 'true' : undefined} data-testid={`program-card-${p.id}`}
+                      disabled={followed === p.id} onClick={() => setAsking({ card: p })}>
+                      <span className="flex flex-wrap items-center gap-2"><strong className="text-[16px]">{l(p.name)}</strong>{tags(p.id)}</span>
+                      <span className="text-[13px] text-neutral-700">{t('profile.programDaysLine', {
+                        n: p.days.length > 1 ? `${num(p.days[0])}–${num(p.days[p.days.length - 1])}` : num(p.days[0]), min: num(p.sessionMinutes) })}</span>
+                      {p.style && <span className="text-[13.5px] text-neutral-800">{l(p.style)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {asking && (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-neutral-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="prog-title">
+                  <div className="flex w-full max-w-md flex-col gap-3 rounded-card bg-surface p-6 shadow-lg">
+                    <h2 id="prog-title" className="m-0 text-xl">{asking.card ? t('profile.programConfirmTitle', { name: l(asking.card.name) }) : t('profile.programBackTitle')}</h2>
+                    <p className="m-0 text-sm text-neutral-800">{t('profile.programConfirmBody', { name: l(asking.card ? asking.card.name : s.automatic.name), date: when(s.nextWeek) })}</p>
+                    {asking.card && asking.card.daysPerWeek !== s.daysPerWeek && (
+                      <p className="m-0 text-sm font-bold" data-testid="program-days-note">{t('profile.programDaysNote', { n: num(asking.card.daysPerWeek), m: num(s.daysPerWeek) })}</p>
+                    )}
+                    {asking.card?.advice && (
+                      <div className="flex flex-col gap-1 rounded-lg bg-attn-100 p-3 text-attn-800" data-testid="program-advice">
+                        <strong className="text-[13px]">{t('profile.programAdviceTitle')}</strong><span className="text-[13.5px]">{l(asking.card.advice)}</span>
+                      </div>
+                    )}
+                    <div className="mt-2 flex justify-end gap-2">
+                      <Button variant="secondary" onClick={() => setAsking(null)}>{t('common.cancel')}</Button>
+                      <Button disabled={saving} onClick={() => switchTo(asking.card ? asking.card.id : null)}>{asking.card ? t('profile.programSwitch') : t('profile.programBack')}</Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        }}
       </QueryView>
     </AppShell>
   );

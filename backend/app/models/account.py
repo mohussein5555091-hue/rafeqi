@@ -87,6 +87,10 @@ class Profile(Base, UserOwned):
     # Equipment the person said isn't available ("Equipment not available" when swapping an exercise). Plans avoid it.
     missing_equipment: Mapped[list] = mapped_column(default=list, server_default="[]")
     disliked_foods: Mapped[list] = mapped_column(default=list, server_default="[]")  # food ids removed with "I don't like it" / "Always"
+    # "Choose your split": the program the person picked in Profile (a template id; None = Rafeqi's pick) and the day they
+    # picked it. It takes effect from the next week (engine/training.py choice_starts).
+    program_choice: Mapped[str | None] = mapped_column(String(60))
+    program_choice_since: Mapped[dt.date | None]
     updated_at: Mapped[datetime] = timestamp()
 
     __table_args__ = (CheckConstraint("age IS NULL OR age BETWEEN 18 AND 90", name="adult_age"),)
