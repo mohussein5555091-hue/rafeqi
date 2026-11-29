@@ -87,6 +87,10 @@ class Profile(Base, UserOwned):
     # Equipment the person said isn't available ("Equipment not available" when swapping an exercise). Plans avoid it.
     missing_equipment: Mapped[list] = mapped_column(default=list, server_default="[]")
     disliked_foods: Mapped[list] = mapped_column(default=list, server_default="[]")  # food ids removed with "I don't like it" / "Always"
+    # Muscle focus (engine/focus.py): the muscle the person wants to bring up (training.yaml focus.muscles) and the day the
+    # 6–8 week block started. Both empty when there's no focus.
+    focus_muscle: Mapped[str | None] = mapped_column(String(12))
+    focus_since: Mapped[dt.date | None]
     updated_at: Mapped[datetime] = timestamp()
 
     __table_args__ = (CheckConstraint("age IS NULL OR age BETWEEN 18 AND 90", name="adult_age"),)

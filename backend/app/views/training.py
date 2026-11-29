@@ -190,6 +190,8 @@ def _session_exercises(db: Session, user_id: str, day: ProgramDay, d: dt.date, i
                     "fromExerciseId": pe.replaced_exercise_id, "swapId": a.id if a else None}
         elif pe.injury_id and pe.swap_kind in ("swapped", "added") and pe.injury_id in injuries:
             swap = {"injuryId": pe.injury_id, "kind": pe.swap_kind, "region": injuries[pe.injury_id].region}
+        elif pe.swap_kind == "focus" and profile is not None and profile.focus_muscle:
+            swap = {"kind": "focus", "muscle": profile.focus_muscle}
         t = swaps.get(pe.exercise_id)
         if t is not None and db.get(Exercise, t.to_exercise_id) is not None:
             if cat is None:

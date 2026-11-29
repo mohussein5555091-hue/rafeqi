@@ -52,7 +52,8 @@ def recovery_info(r: Recovery | None) -> RecoveryInfo | None:
                         start_date=r.start_date, limits=dict(r.limits or {}), hold=r.hold, status=r.status)
 
 
-def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Person:
+def person_for(db: Session, user_id: str, weight_kg: float | None = None, start: dt.date | None = None) -> Person:
+    """`start`: the first day of the week the plan is for (decides how far into a muscle-focus block it is)."""
     p = db.get(Profile, user_id)
     if p is None or p.completed_at is None:
         raise NotReady
@@ -70,6 +71,8 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Per
         missing_equipment=tuple(p.missing_equipment or ()), disliked_foods=tuple(p.disliked_foods or ()),
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
         recovery=recovery_info(unfinished_recovery(db, user_id)),
+        focus_muscle=p.focus_muscle,
+        focus_week=max(0, ((start or week_start(clock.today())) - p.focus_since).days // 7) if p.focus_muscle and p.focus_since else 0,
     )
 
 
@@ -134,8 +137,8 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     """Builds and saves a new plan version from the saved questionnaire answers (plus any weekly-review changes).
     `keep_meals`: when only the training changed (a swap, an injury), the week's meals and grocery list (with its ticks)
     are carried over as they are, as long as the nutrition targets are the same."""
-    person = person_for(db, user_id, weight_kg)
     start = week_start(today or clock.today())
+    person = person_for(db, user_id, weight_kg, start)
     day = clock.today()  # whether a recovery is under way is decided by the real date (ensure_recovery_current)
     targets = compute_targets(person, calories_override=calories, today=day)
     fiber = healing_fibre_min_g(person, day)

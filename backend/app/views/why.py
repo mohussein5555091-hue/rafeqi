@@ -16,13 +16,13 @@ from app.vocab import get_vocab
 
 # Page sections, in order, and the rules that belong to each. Nutrition reasons are grouped by where the engine
 # stored them (calories, protein, fat, carbs, meals, cardio, review); the training ones by their rule.
-GROUPS = ("calories", "protein", "carbsFat", "water", "program", "schedule", "volume", "startWeights", "progression", "deload",
+GROUPS = ("calories", "protein", "carbsFat", "water", "program", "schedule", "volume", "focus", "startWeights", "progression", "deload",
           "warmup", "cooldown", "cardio", "exercises", "meals", "review")
 BY_BUCKET = {"calories": "calories", "protein": "protein", "fat": "carbsFat", "carbs": "carbsFat", "water": "water", "meals": "meals",
              "cardio": "cardio", "review": "review"}
 BY_RULE = (  # first match wins
     ("training.template_choice", "program"), ("training.schedule", "schedule"), ("training.session", "schedule"),
-    ("training.volume", "volume"), ("safety.conservative", "volume"), ("training.start_load", "startWeights"),
+    ("training.volume", "volume"), ("training.focus", "focus"), ("safety.conservative", "volume"), ("training.start_load", "startWeights"),
     ("progression", "progression"), ("training.deload", "deload"), ("training.review.deload", "deload"),
     ("training.warmup", "warmup"), ("training.cooldown", "cooldown"), ("training.cardio", "cardio"),
     ("nutrition.meals", "meals"),
