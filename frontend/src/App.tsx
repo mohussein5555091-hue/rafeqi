@@ -1,8 +1,9 @@
 import { RecoverySetup } from '@/screens/recovery/RecoverySetup';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { RequireAuth } from '@/data/session';
+import { RequireAuth, useSession } from '@/data/session';
 import { Login, SignUp, ForgotPassword } from '@/screens/auth/AuthScreens';
-import { Onboarding, OnboardingStart } from '@/screens/onboarding/Onboarding';
+import { Onboarding, OnboardingStart, SwitchToFull } from '@/screens/onboarding/Onboarding';
+import { PlanModeScreen } from '@/screens/plan/PlanMode';
 import { PlanGenerating, PlanReady } from '@/screens/onboarding/PlanScreens';
 import { WhyPlan } from '@/screens/plan/WhyPlan';
 import { Dashboard } from '@/screens/home/Dashboard';
@@ -13,6 +14,13 @@ import { CheckIn } from '@/screens/checkin/CheckIn';
 import { WeeklyReview, ReviewHistory, Progress, Profile, ProfileEquipment, ProfileProgram, SendFeedback, ChangePassword } from '@/screens/review/ReviewAndProgress';
 
 const auth = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
+
+/** The workout pages: nutrition only has no workout plan, so they lead Home. */
+function TrainingOnly({ children }: { children: JSX.Element }) {
+  const { user } = useSession();
+  return user?.planMode === 'nutrition' ? <Navigate to="/" replace /> : children;
+}
+const training = (el: JSX.Element) => auth(<TrainingOnly>{el}</TrainingOnly>);
 
 /** Route table — see README for the screen ↔ data map. No chat route by design. */
 export function App() {
@@ -29,9 +37,9 @@ export function App() {
       <Route path="/plan/why" element={auth(<WhyPlan />)} />
 
       <Route path="/" element={auth(<Dashboard />)} />
-      <Route path="/workouts" element={auth(<WorkoutPlan />)} />
-      <Route path="/workouts/:id" element={auth(<Session />)} />
-      <Route path="/workouts/:id/log" element={auth(<WorkoutLogger />)} />
+      <Route path="/workouts" element={training(<WorkoutPlan />)} />
+      <Route path="/workouts/:id" element={training(<Session />)} />
+      <Route path="/workouts/:id/log" element={training(<WorkoutLogger />)} />
       <Route path="/exercises/:id" element={auth(<ExerciseDetail />)} />
 
       <Route path="/nutrition" element={auth(<NutritionPlan />)} />
@@ -55,9 +63,11 @@ export function App() {
       <Route path="/progress" element={auth(<Progress />)} />
       <Route path="/profile" element={auth(<Profile />)} />
       <Route path="/profile/password" element={auth(<ChangePassword />)} />
-      <Route path="/profile/program" element={auth(<ProfileProgram />)} />
-      <Route path="/profile/equipment" element={auth(<ProfileEquipment />)} />
+      <Route path="/profile/program" element={training(<ProfileProgram />)} />
+      <Route path="/profile/equipment" element={training(<ProfileEquipment />)} />
       <Route path="/profile/feedback" element={auth(<SendFeedback />)} />
+      <Route path="/profile/plan-mode" element={auth(<PlanModeScreen />)} />
+      <Route path="/profile/plan-mode/full/:step" element={auth(<SwitchToFull />)} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

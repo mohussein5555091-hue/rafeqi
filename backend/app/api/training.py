@@ -34,10 +34,26 @@ def not_locked(db: Session, user_id: str, cardio: bool = False) -> None:
 
 
 def current_week(db: Session, user_id: str) -> Week:
+    """This week of the plan (404 before the first plan). `program` is None for nutrition only."""
     try:
         return this_week(db, user_id)
     except NoPlan:
         raise HTTPException(404, "no_plan_yet") from None
+
+
+def not_nutrition_only(db: Session, user_id: str) -> None:
+    """409 nutrition_only for the training pages of a person who chose nutrition only (profiles.plan_mode)."""
+    profile = db.get(Profile, user_id)
+    if profile is not None and profile.plan_mode == "nutrition":
+        raise HTTPException(409, "nutrition_only")
+
+
+def training_week(db: Session, user_id: str) -> Week:
+    """This week's training: 409 nutrition_only when the plan has no program."""
+    week = current_week(db, user_id)
+    if week.program is None:
+        raise HTTPException(409, "nutrition_only")
+    return week
 
 
 @router.get("/api/exercises")
@@ -55,7 +71,7 @@ def get_exercise(exercise_id: str, auth: CurrentAuth, db: Db):
 
 @router.get("/api/workouts/week")
 def get_week(auth: CurrentAuth, db: Db):
-    return v.workout_week(db, auth.user.id, current_week(db, auth.user.id))
+    return v.workout_week(db, auth.user.id, training_week(db, auth.user.id))
 
 
 def _day(db: Session, week: Week, day_id: str) -> ProgramDay:
@@ -68,13 +84,13 @@ def _day(db: Session, week: Week, day_id: str) -> ProgramDay:
 
 @router.get("/api/workouts/{day_id}")
 def get_workout(day_id: str, auth: CurrentAuth, db: Db):
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     return v.workout_out(db, auth.user.id, week, _day(db, week, day_id), v.user_injuries(db, auth.user.id))
 
 
 def _log(db: Session, user_id: str, day_id: str, exercise_id: str):
     not_locked(db, user_id)
-    week = current_week(db, user_id)
+    week = training_week(db, user_id)
     day = _day(db, week, day_id)
     if exercise_id not in {se.exercise_id for se in v.session_exercises(db, user_id, day, week.date_of(day), v.user_injuries(db, user_id))}:
         raise HTTPException(404, "not_found")
@@ -111,7 +127,7 @@ def finish(day_id: str, body: FinishWorkoutIn, auth: CurrentAuth, db: Db):
     A red flag (sharp pain, swelling, numbness, pain too high or rising) pauses that body area and rebuilds the plan without it."""
     uid = auth.user.id
     not_locked(db, uid)
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     day = _day(db, week, day_id)
     try:
         log = v.open_log(db, uid, week, day)
@@ -153,14 +169,14 @@ def _tick_log(db: Session, user_id: str, week: Week, day: ProgramDay):
 
 @router.put("/api/workouts/{day_id}/warmup", status_code=status.HTTP_204_NO_CONTENT)
 def tick_warmup(day_id: str, body: DoneIn, auth: CurrentAuth, db: Db):
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     _tick_log(db, auth.user.id, week, _day(db, week, day_id)).warmup_done = body.done
     db.commit()
 
 
 @router.put("/api/workouts/{day_id}/cooldown", status_code=status.HTTP_204_NO_CONTENT)
 def tick_cooldown(day_id: str, body: DoneIn, auth: CurrentAuth, db: Db):
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     _tick_log(db, auth.user.id, week, _day(db, week, day_id)).cooldown_done = body.done
     db.commit()
 
@@ -170,7 +186,7 @@ def tick_cooldown(day_id: str, body: DoneIn, auth: CurrentAuth, db: Db):
 @router.get("/api/cardio/{weekday}")
 def get_cardio_day(weekday: str, auth: CurrentAuth, db: Db):
     """A rest day's cardio session (`/api/workouts/cardio-sat` on the screens)."""
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     session = v.cardio_sessions(week).get(weekday)
     if session is None:
         raise HTTPException(404, "not_found")
@@ -181,7 +197,7 @@ def get_cardio_day(weekday: str, auth: CurrentAuth, db: Db):
 def log_cardio(weekday: str, body: CardioDoneIn, auth: CurrentAuth, db: Db):
     """Marks this week's cardio on that day as done, with the minutes actually done (today or an earlier day)."""
     not_locked(db, auth.user.id, cardio=True)
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     session = v.cardio_sessions(week).get(weekday)
     if session is None or weekday not in WEEKDAYS:
         raise HTTPException(404, "not_found")
@@ -198,7 +214,7 @@ def log_cardio(weekday: str, body: CardioDoneIn, auth: CurrentAuth, db: Db):
 
 @router.delete("/api/cardio/{weekday}", status_code=status.HTTP_204_NO_CONTENT)
 def undo_cardio(weekday: str, auth: CurrentAuth, db: Db):
-    week = current_week(db, auth.user.id)
+    week = training_week(db, auth.user.id)
     if weekday not in WEEKDAYS:
         raise HTTPException(404, "not_found")
     d = week.start + dt.timedelta(days=WEEKDAYS.index(weekday))
@@ -238,7 +254,7 @@ def get_alternatives(day_id: str, exercise_id: str, auth: CurrentAuth, db: Db, r
     """2–4 exercises with the same movement and muscles that fit the equipment and every active injury, each with
     the target it would start at ("find your weight" when there's no history)."""
     uid = auth.user.id
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     day = _day(db, week, day_id)
     se = _session_exercise(db, uid, week, day, exercise_id)
     rows = _names_for(db, [a.id for a in _alternatives(db, uid, week, day, se, reason)])
@@ -268,7 +284,7 @@ def swap_exercise(day_id: str, exercise_id: str, body: SwapExerciseIn, auth: Cur
     Returns the session's id (it changes when the plan is rebuilt)."""
     uid = auth.user.id
     not_locked(db, uid)
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     day = _day(db, week, day_id)
     d = week.date_of(day)
     finished = (log := v.session_log(db, uid, d)) is not None and log.status == "done"
@@ -307,7 +323,7 @@ def swap_exercise(day_id: str, exercise_id: str, body: SwapExerciseIn, auth: Cur
     db.add(swap)
     db.flush()
     rebuild_plan(db, uid, "swap")
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     same_day = next((x for x in week.days if x.weekday == day.weekday), None)
     db.commit()
     return {"workoutId": same_day.id if same_day else None, "swapId": swap.id}
@@ -316,6 +332,7 @@ def swap_exercise(day_id: str, exercise_id: str, body: SwapExerciseIn, auth: Cur
 @router.get("/api/swaps")
 def list_swaps(auth: CurrentAuth, db: Db):
     """The "from now on" swaps in effect (each can be undone from the exercise's page)."""
+    not_nutrition_only(db, auth.user.id)
     rows = active_swaps(db, auth.user.id)
     names = {e.id: e for e in _names_for(db, list({r.from_exercise_id for r in rows} | {r.to_exercise_id for r in rows}))}
     profile = db.get(Profile, auth.user.id)
@@ -330,6 +347,7 @@ def list_swaps(auth: CurrentAuth, db: Db):
 @router.delete("/api/swaps/{swap_id}", status_code=status.HTTP_204_NO_CONTENT)
 def undo_swap(swap_id: str, auth: CurrentAuth, db: Db):
     """Undoes a swap: "from now on" puts the original exercise back (the plan is rebuilt); "just today" ends it."""
+    not_nutrition_only(db, auth.user.id)
     row = db.scalar(select(ExerciseSwap).where(ExerciseSwap.id == swap_id, ExerciseSwap.user_id == auth.user.id, ExerciseSwap.ended_at.is_(None)))
     if row is None:
         raise HTTPException(404, "not_found")
@@ -383,7 +401,7 @@ def move_options(day_id: str, auth: CurrentAuth, db: Db):
     """Where this upcoming session can go this week: each day from today on, ok or why not (another workout that day,
     or too close to a session for the same muscles)."""
     uid = auth.user.id
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     day = _day(db, week, day_id)
     _movable(db, uid, week, day)
     return [_check_out(d, c) for d, c in _move_checks(db, uid, week, day)]
@@ -395,7 +413,7 @@ def move_workout(day_id: str, body: MoveWorkoutIn, auth: CurrentAuth, db: Db):
     back to its own day undoes the move. 409 with why when the day doesn't work."""
     uid = auth.user.id
     not_locked(db, uid)
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     day = _day(db, week, day_id)
     _movable(db, uid, week, day)
     if not week.in_week(body.date):
@@ -414,5 +432,5 @@ def move_workout(day_id: str, body: MoveWorkoutIn, auth: CurrentAuth, db: Db):
     else:
         row.to_date = body.date
     db.commit()
-    week = current_week(db, uid)
+    week = training_week(db, uid)
     return v.workout_out(db, uid, week, _day(db, week, day_id), v.user_injuries(db, uid))

@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.engine.checkin import check_answers
+from app.engine.checkin import check_answers, questions_for
 from app.engine.injuries import PainEntry, red_flag
 from app.models import (
     CheckIn, CheckInAnswer, Exercise, Injury, MealPlanItem, PainLog, Plan, ProgramDay, ProgramExercise, Recipe, SetLog,
@@ -29,7 +29,7 @@ def pain_logs(db: Session, user_id: str, injury_id: str) -> list[PainLog]:
 def injury_out(db: Session, inj: Injury, week: Week | None) -> dict:
     logs = pain_logs(db, inj.user_id, inj.id)
     avoided, seen = [], set()
-    if week is not None:
+    if week is not None and week.program is not None:  # nutrition only: no program, nothing swapped
         names = {e.id: e for e in db.scalars(select(Exercise))}
         rows = db.scalars(select(ProgramExercise).join(ProgramDay, ProgramExercise.program_day_id == ProgramDay.id)
                           .where(ProgramDay.program_id == week.program.id, ProgramExercise.injury_id == inj.id,
@@ -101,14 +101,15 @@ def checkin_draft(db: Session, user_id: str, week: Week, profile_weight: float) 
     recipes = {r.id: r for r in db.scalars(select(Recipe))}
     in_plan = dict.fromkeys(db.scalars(select(MealPlanItem.recipe_id).where(MealPlanItem.meal_plan_id == week.meal_plan.id)
                                        .order_by(MealPlanItem.date, MealPlanItem.time)))
+    planned = week.program.days_per_week if week.program else 0  # nutrition only: no sessions
     draft = {
         "id": "draft", "weekNumber": week.number,
         "body": {"weightKg": _latest_weight(db, user_id) or last_weight, "measurementsCm": dict(measurements), "photos": {}},
-        "training": {"sessionsDone": _sessions_done(db, user_id, week), "sessionsPlanned": week.program.days_per_week,
+        "training": {"sessionsDone": _sessions_done(db, user_id, week), "sessionsPlanned": planned,
                      "difficulty": 3, "soreness": 3, "exerciseFeedback": []},
         "injuries": [], "newPainRegions": [], "redFlags": {"sharpPain": False, "swelling": False, "numbness": False},
         "nutrition": {"adherencePct": 80, "hunger": 3, "mealsToChange": [], "moreOf": [], "lessOf": []},
-        "life": {"sleep": 3, "energy": 3, "stress": 3, "daysAvailable": week.program.days_per_week, "obstacles": []},
+        "life": {"sleep": 3, "energy": 3, "stress": 3, "daysAvailable": planned or 3, "obstacles": []},
     }
     return {"draft": draft, "last": {"weightKg": last_weight, "measurementsCm": measurements},
             "mealOptions": [{"id": rid, "name": bi(recipes[rid].name_en, recipes[rid].name_ar)} for rid in in_plan]}
@@ -139,13 +140,18 @@ class CheckInProblem(Exception):
 
 
 def save_checkin(db: Session, user_id: str, week: Week, answers: dict) -> CheckIn:
-    """Checks the answers against the questions file, then saves the check-in, one row per answer, and the weight."""
+    """Checks the answers against the questions file, then saves the check-in, one row per answer, and the weight.
+    Nutrition only (no program): the questions it doesn't ask (training, injuries) are left out of the answers."""
+    data = questions_for("full" if week.program else "nutrition")
+    asked = {q["id"] for q in data["questions"]}
+    answers = {k: v for k, v in answers.items() if k in asked}
     injuries = set(db.scalars(select(Injury.id).where(Injury.user_id == user_id, Injury.status != "resolved")))
-    exercises = set(db.scalars(select(ProgramExercise.exercise_id).join(ProgramDay, ProgramExercise.program_day_id == ProgramDay.id)
-                               .where(ProgramDay.program_id == week.program.id)))
+    exercises = set() if week.program is None else set(db.scalars(
+        select(ProgramExercise.exercise_id).join(ProgramDay, ProgramExercise.program_day_id == ProgramDay.id)
+        .where(ProgramDay.program_id == week.program.id)))
     recipes = set(db.scalars(select(MealPlanItem.recipe_id).where(MealPlanItem.meal_plan_id == week.meal_plan.id)))
-    if problems := check_answers(answers, sessions_planned=week.program.days_per_week, injury_ids=injuries,
-                                 exercise_ids=exercises, recipe_ids=recipes):
+    if problems := check_answers(answers, sessions_planned=week.program.days_per_week if week.program else 0, injury_ids=injuries,
+                                 exercise_ids=exercises, recipe_ids=recipes, data=data):
         raise CheckInProblem(problems)
     now = clock.now()
     ci = db.scalar(select(CheckIn).where(CheckIn.user_id == user_id, CheckIn.week_start == week.start)) or CheckIn(

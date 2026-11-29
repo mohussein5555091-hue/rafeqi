@@ -54,12 +54,14 @@
     "goal": {
       "title": "Your goal", "intro": "Pick the one that matters most right now.", "pace": "Preferred pace",
       "paceHint": "Steady is easiest to stick with — about 8 kg over 4 months.",
-      "sub": { "loseFat": "Drop weight, keep muscle", "buildMuscle": "Gain size with a small surplus", "recomp": "Lose fat and build muscle slowly", "strength": "Lift more on the main lifts" },
+      "sub": { "loseFat": "Drop weight, keep muscle", "buildMuscle": "Gain size with a small surplus", "recomp": "Lose fat and build muscle slowly", "strength": "Lift more on the main lifts", "maintain": "Keep your weight and eat well" },
+      "mode": "What do you want from Rafeqi?", "modeSub": { "full": "Workouts and meals, built together", "nutrition": "Meals and groceries, no workout plan" },
+      "goalFor": "Your goal",
       "paceRate": { "gentle": "0.25 kg/wk", "steady": "0.5 kg/wk", "faster": "0.75 kg/wk" }
     },
     "training": {
       "title": "Your training", "intro": "So your program fits your week and your gym.", "experience": "Experience", "days": "Days per week", "length": "Session length", "location": "Where do you train?",
-      "daily": "Your day outside training", "dailyPick": "Pick one to continue: it sets your daily calories.",
+      "daily": "Your day outside training", "dailyNutrition": "Your usual day", "titleNutrition": "Your day", "introNutrition": "How much you move in a usual day sets your daily calories.", "dailyPick": "Pick one to continue: it sets your daily calories.",
       "dailySub": { "sitting": "A desk job, studying or driving most of the day.", "onFeet": "Walking or standing for part of the day.", "active": "Physical work: on your feet and moving most of the day." },
       "expPick": "Pick one to continue: it sets your program and starting weights.", "expHint": { "beginner": "New to lifting or back after a long break.", "intermediate": "1–3 years of regular lifting.", "advanced": "3+ years, comfortable with heavy compound lifts." }
     },
@@ -88,6 +90,7 @@
       "buildNote": "Takes about a minute. You can change answers any time.",
       "aboutValue": "{sex} · {age} · {height} cm · {weight} kg · waist {waist} cm",
       "trainingValue": "{exp} · {days} days · {min} min · {where}",
+      "goalValueNutrition": "Nutrition only · {goal}",
       "noInjuries": "None", "healthClear": "All clear", "healthFlag": "Doctor's approval recommended — conservative plan",
       "foodValue": "{meals} meals a day", "ramadanNote": "During Ramadan your meals move to iftar and suhoor automatically.",
       "changeLater": "You can edit these later in Profile & settings."
@@ -107,7 +110,7 @@
   "planReady": {
     "ready": "Ready", "title": "Here's your plan, {name}", "sub": "Built for {goal}, {days} training days a week, and your injuries.",
     "dailyTarget": "Daily target", "why": "Why:", "program": "Your program", "whyFits": "Why it fits:", "upper": "Upper", "lower": "Lower", "full": "Full", "rest": "Rest",
-    "changedFor": "Changed for your {area}", "seeWorkouts": "See my workout plan", "seeMeals": "See my meal plan"
+    "changedFor": "Changed for your {area}", "seeWorkouts": "See my workout plan", "seeMeals": "See my meal plan", "subNutrition": "Built for {goal}: your meals and groceries, no workout plan.", "seeGroceries": "See my grocery list"
   },
   "dashboard": {
     "greeting": "Good morning, {name}", "offline": "Can't reach Rafeqi. Showing what we saved earlier.",
@@ -235,7 +238,7 @@
       "title": "One last thing", "label": "Anything else your coach should know?", "hint": "Short notes only — no chat.",
       "count": "{n} / {max}", "summary": "Summary",
       "summary1": "{kg} kg · {done} of {total} sessions · pain {pain}/10, {trend}",
-      "summary2": "Meals {pct}% · hunger {hunger}/5 · sleep {sleep}/5"
+      "summary2": "Meals {pct}% · hunger {hunger}/5 · sleep {sleep}/5", "summaryWeight": "{kg} kg"
     }
   },
   "scales": {
@@ -280,6 +283,9 @@
     "programSaved": "Saved. It starts on {date}.", "programFailed": "Couldn't switch your program. Please try again.",
     "equipmentSaved": "Saved. Your plan now fits your equipment.", "equipmentWhere": "Where you train: {place}",
     "feedback": "Send feedback", "feedbackIntro": "Something confusing, broken or missing? Tell the people building Rafeqi. This goes to them, not to the AI coach.",
+    "mode": "What you want from Rafeqi", "modeIntro": "Switch between a full plan and nutrition only. Your history, progress and meals so far are kept.",
+    "modeCurrent": "Now", "modeToNutrition": "Switch to nutrition only", "modeToNutritionNote": "Your workout plan stops. Your training answers are kept in case you come back.",
+    "modeToFull": "Next: your training", "modeToFullNote": "We'll ask about your training and any injuries, then build your new plan.", "modeBuild": "Build my full plan", "modeSaved": "Done. Your new plan is ready.",
     "feedbackLabel": "Your message", "feedbackSend": "Send", "feedbackSent": "Thanks! Your message was sent."
   },
   "body": {
@@ -292,9 +298,10 @@
   },
   "enums": {
     "sex": { "male": "Male", "female": "Female" },
-    "goal": { "loseFat": "Lose fat", "buildMuscle": "Build muscle", "recomp": "Body recomposition", "strength": "Get stronger" },
+    "goal": { "loseFat": "Lose fat", "buildMuscle": "Build muscle", "recomp": "Body recomposition", "strength": "Get stronger", "maintain": "Keep my weight" },
     "pace": { "gentle": "Gentle", "steady": "Steady", "faster": "Faster" },
     "experience": { "beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced" },
+    "planMode": { "full": "Full plan", "nutrition": "Nutrition only" },
     "dailyActivity": { "sitting": "Mostly sitting", "onFeet": "On my feet part of the day", "active": "Physically active job" },
     "location": { "gym": "Full gym", "homeDumbbells": "Home with dumbbells", "bodyweight": "Bodyweight only" },
     "side": { "left": "Left", "right": "Right", "both": "Both" },

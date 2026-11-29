@@ -12,7 +12,11 @@ STEPS = ("about", "goal", "training", "injuries", "health", "food")  # then "rev
 FOODS = ("liver", "eggplant", "okra", "fish", "mushrooms", "lentils", "beef", "dairy")
 ALLERGIES = ("none", "nuts", "lactose", "gluten", "eggs", "shellfish", "sesame")
 
-Goal = Literal["loseFat", "buildMuscle", "recomp", "strength"]
+Goal = Literal["loseFat", "buildMuscle", "recomp", "strength", "maintain"]
+# What the person wants from Rafeqi: a full plan (training + nutrition) or nutrition only (no workout plan).
+PlanMode = Literal["full", "nutrition"]
+# Nutrition only has no training, so only the goals that don't need it (the others are built by lifting).
+GOALS_BY_MODE = {"full": ("loseFat", "buildMuscle", "recomp", "strength"), "nutrition": ("loseFat", "maintain")}
 Pace = Literal["gentle", "steady", "faster"]
 Experience = Literal["beginner", "intermediate", "advanced"]
 Location = Literal["gym", "homeDumbbells", "bodyweight"]
@@ -39,8 +43,23 @@ class AboutIn(ApiModel):
 
 
 class GoalIn(ApiModel):
+    """`plan_mode` is the step's first question; left out (None) it keeps the saved mode. The goal must suit the mode
+    (onboarding.save_step checks it against the mode it ends up with)."""
+
+    plan_mode: PlanMode | None = None
     goal: Goal
     pace: Pace
+
+
+class GoalOut(ApiModel):
+    goal: Goal
+    pace: Pace
+
+
+class ActivityIn(ApiModel):
+    """Nutrition only: the training step is just the daily-activity question (it sets the activity factor)."""
+
+    daily_activity: DailyActivity
 
 
 class TrainingIn(ApiModel):
@@ -124,12 +143,32 @@ class OnboardingOut(ApiModel):
 
     step: str  # the next step to show
     completed: bool
+    plan_mode: PlanMode  # "full" (training + nutrition) or "nutrition" (no workout plan)
     missing: list[str]  # steps that must be answered before completing
     conservative: bool  # any health answer "yes": lighter loads, lower effort, more rest
     about: AboutIn | None
-    goal: GoalIn | None
+    goal: GoalOut | None
     training: TrainingOut | None
+    activity: ActivityIn | None  # the daily-activity answer on its own (all a nutrition-only person answers there)
     injuries: list[InjuryOut]
     injuries_answered: bool
     health: HealthIn | None
     food: FoodIn | None
+
+
+class PlanModeIn(ApiModel):
+    """Profile & settings, "What you want from Rafeqi": switch between a full plan and nutrition only, in one go.
+    To full: the training answers and the injuries list are needed (the questions nutrition only skipped).
+    To nutrition only: the goal must be loseFat or maintain; the daily-activity answer can be updated."""
+
+    plan_mode: PlanMode
+    goal: Goal
+    pace: Pace
+    daily_activity: DailyActivity | None = None
+    training: TrainingIn | None = None
+    injuries: list[InjuryIn] | None = Field(default=None, max_length=10)
+
+    @field_validator("injuries")
+    @classmethod
+    def _one_per_region(cls, v: list[InjuryIn] | None) -> list[InjuryIn] | None:
+        return v if v is None else InjuriesIn._one_per_region(v)

@@ -102,6 +102,25 @@ activity:
     en: "Maintenance about {tdee} kcal: resting burn × {factor} for lifting {days} days a week. Until you answer the daily-activity question in your profile, we count you as {level}."
     ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor} لـ {days} أيام حديد في الأسبوع. لحد ما تجاوب على سؤال نشاطك اليومي في ملفك، بنحسبك {level}."
 
+activity_standard:
+  # Nutrition only (no workout plan): the activity factor comes from the day alone, with the common published
+  # multipliers used with Mifflin-St Jeor (sedentary 1.2, lightly active 1.375, moderately active 1.55). Table 5B
+  # above is for people lifting 3-6 times a week, so it doesn't apply without training. Not yet checked against the
+  # books: see data/REVIEW.md "Nutrition only".
+  placeholder: true
+  source: "PLACEHOLDER: Standard formula"
+  uses: [daily_activity]
+  summary:
+    en: "Without a workout plan, your resting burn is multiplied by a standard activity factor from your day alone: 1.2 if you mostly sit, 1.375 if you're on your feet part of the day, 1.55 with a physically active job."
+    ar: "من غير خطة تمرين، الحرق وقت الراحة بيتضرب في معامل نشاط ثابت حسب يومك بس: ١٫٢ لو قاعد أغلب الوقت، و١٫٣٧٥ لو واقف جزء من اليوم، و١٫٥٥ لو شغلك فيه مجهود بدني."
+  levels: {sitting: 1.2, onFeet: 1.375, active: 1.55}
+  explain:
+    en: "Maintenance about {tdee} kcal: resting burn × {factor}, for a day {level} (no workout plan)."
+    ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor}، ليوم {level} (من غير خطة تمرين)."
+  explain_default:
+    en: "Maintenance about {tdee} kcal: resting burn × {factor} (no workout plan). Until you answer the daily-activity question in your profile, we count you as {level}."
+    ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor} (من غير خطة تمرين). لحد ما تجاوب على سؤال نشاطك اليومي في ملفك، بنحسبك {level}."
+
 goal:
   # Table 5A: calories as a percentage of maintenance. Lose fat ~20% under; obese (men above ~25% body fat, women above
   # ~35%) 20-30% under (p. 67); build muscle 25% / 15-20% / 10-15% over for beginner / intermediate / advanced (the
@@ -115,6 +134,7 @@ goal:
     buildMuscle: [goal, experience, sex, age, weight_kg, height_cm, waist_cm]
     recomp: [goal]
     strength: [goal, experience, sex, age, weight_kg, height_cm, waist_cm]
+    maintain: [goal]
     final: [goal]
   summary:
     loseFat:
@@ -129,6 +149,9 @@ goal:
     strength:
       en: To get stronger, eat the same surplus as for building muscle (25%, 15% or 10% over maintenance by experience), so you recover from heavy training. Above the moderate body fat range (18% men, 28% women) you eat at maintenance instead.
       ar: عشان تبقى أقوى، كُل نفس زيادة بناء العضل (٢٥٪ أو ١٥٪ أو ١٠٪ فوق الثبات حسب خبرتك)، عشان تتعافى من التمرين التقيل. ولو الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدلها.
+    maintain:
+      en: To keep your weight (nutrition only), eat at maintenance, the same as the book's "both goals equally" setting, with enough protein to keep your muscle.
+      ar: عشان تحافظ على وزنك (تغذية بس)، كُل على سعرات الثبات، زي إعداد الكتاب لما الهدفين بنفس الأهمية، ومعاه بروتين كفاية يحافظ على عضلك.
     final:
       en: The calorie target after every safety limit has been applied.
       ar: هدف السعرات بعد ما كل حدود الأمان اتطبقت.
@@ -165,6 +188,9 @@ goal:
     strength:
       en: "Target {calories} kcal: {pct}% over maintenance (+{surplus} kcal), the surplus for {level} lifters, to recover from heavy training."
       ar: "الهدف {calories} سعرة: {pct}% فوق الثبات (+{surplus} سعرة)، الزيادة المناسبة لـ{level}، عشان تتعافى من التمرين التقيل."
+    maintain:
+      en: "Target {calories} kcal: your maintenance, to keep your weight."
+      ar: "الهدف {calories} سعرة: سعرات الثبات بتاعتك، عشان تحافظ على وزنك."
     surplus_skipped:
       en: "Target {calories} kcal: your maintenance, because your estimated body fat (about {bf}%) is above {limit}%; a surplus would mostly add fat, so you build muscle at maintenance."
       ar: "الهدف {calories} سعرة: سعرات الثبات بتاعتك، لأن نسبة الدهون المتقدّرة عندك (حوالي {bf}%) فوق {limit}%؛ الزيادة وقتها أغلبها هيبقى دهون، فهتبني العضل على سعرات الثبات."
@@ -435,6 +461,7 @@ review:
   too_fast_factor: 1.5           # app setting: changing more than 1.5 × expected (plus noise) → move back
   too_slow_factor: 0.5           # app setting: changing less than half of expected → move on
   slack_kg: 0.2                  # app setting: daily weight noise
+  maintain_drift_kg: 0.3         # app setting (nutrition only, goal "maintain"): a weekly change beyond this moves calories back
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 6: The art of self-coaching"
@@ -452,6 +479,9 @@ review:
     low_adherence:
       en: "Calories stay at {calories} kcal: you followed {adherence}% of meals, so let's get closer to the plan first."
       ar: "السعرات تفضل {calories} سعرة: التزمت بـ {adherence}% من الوجبات، فخلّينا نقرّب من الخطة الأول."
+    maintain:
+      en: "{before} → {after} kcal: your weekly average changed {actual} kg, and to keep your weight it should stay about the same."
+      ar: "{before} ← {after} سعرة: متوسط وزنك الأسبوعي اتغيّر {actual} كجم، وعشان تحافظ على وزنك المفروض يفضل زي ما هو تقريبًا."
     wait:
       en: "Calories stay at {calories} kcal for now: they're reviewed every 2 weeks, so the next check is in about {days} days."
       ar: "السعرات تفضل {calories} سعرة دلوقتي: بتتراجع كل أسبوعين، فالمراجعة الجاية بعد حوالي {days} أيام."

@@ -31,7 +31,7 @@ CATALOGUE_READS = {  # login required, but they only read the shared catalogue (
 }
 SELF_ONLY = {  # no id in the URL: they act on the logged-in user by construction
     ("POST", "/api/auth/logout"), ("POST", "/api/auth/change-password"),
-    ("GET", "/api/me"), ("PATCH", "/api/me"), ("DELETE", "/api/me"), ("GET", "/api/me/equipment"), ("PUT", "/api/me/equipment"), ("POST", "/api/me/feedback"),
+    ("GET", "/api/me"), ("PATCH", "/api/me"), ("DELETE", "/api/me"), ("GET", "/api/me/equipment"), ("PUT", "/api/me/equipment"), ("PUT", "/api/me/plan-mode"), ("POST", "/api/me/feedback"),
     ("GET", "/api/me/program"), ("PUT", "/api/me/program"),  # the choice is on your own profile (test_choose_split.py)
     ("GET", "/api/weights"), ("POST", "/api/weights"),
     ("GET", "/api/onboarding"), ("POST", "/api/onboarding/complete"),
@@ -43,7 +43,7 @@ SELF_ONLY = {  # no id in the URL: they act on the logged-in user by constructio
     ("GET", "/api/cardio/{weekday}"), ("PUT", "/api/cardio/{weekday}"), ("DELETE", "/api/cardio/{weekday}"),  # a weekday, not a row id
     ("GET", "/api/swaps"),
     ("GET", "/api/recovery"), ("POST", "/api/recovery"),  # the body's injuryId must be your own (test_recovery_api.py)
-    *(("PUT", f"/api/onboarding/{step}") for step in ("about", "goal", "training", "injuries", "health", "food")),
+    *(("PUT", f"/api/onboarding/{step}") for step in ("about", "goal", "training", "activity", "injuries", "health", "food")),
 }
 RESULT = {"sets": 3, "reps": 10, "weightKg": 20, "struggled": False}
 INJURY = {"region": "shoulderL", "side": "left", "type": "tendon", "severity": 2, "painfulMovements": [], "restrictions": [],

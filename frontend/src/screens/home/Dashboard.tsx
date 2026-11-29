@@ -47,6 +47,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
   const swapped = (d.today?.exercises ?? []).flatMap((e) => (e.swap && e.swap.kind !== 'user' ? [e.swap] : []));
   const swaps = swapped.length;
   const shoulder = d.injuries[0];
+  const nutritionOnly = d.user.planMode === 'nutrition'; // no workout plan: no session card
 
   return (
     <>
@@ -65,8 +66,8 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
 
       <RecoveryCard />
 
-      <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr_.9fr]">
-        {d.today ? (
+      <div className={cn('grid gap-4', nutritionOnly ? 'lg:grid-cols-[1.25fr_.9fr]' : 'lg:grid-cols-[1.25fr_1fr_.9fr]')}>
+        {nutritionOnly ? null : d.today ? (
           <Card>
             <div className="flex items-center justify-between"><Kicker>{t('dashboard.todaySession')}</Kicker><span className="text-[12.5px] text-neutral-700">{t('dashboard.weekOf', { week: d.plan.program.currentWeek, total: d.plan.program.totalWeeks })}</span></div>
             <h2 className="m-0 text-2xl">{l(d.today.name)}</h2>

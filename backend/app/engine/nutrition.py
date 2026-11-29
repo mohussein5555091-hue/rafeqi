@@ -67,9 +67,16 @@ def activity_level(p: Person) -> str:
     return p.daily_activity or load_rules()["nutrition"]["activity"]["default_level"]
 
 
+def nutrition_only(p: Person) -> bool:
+    return p.plan_mode == "nutrition"
+
+
 def activity_factor(p: Person) -> float:
     """The recomposition guide's Table 5B: the person's lifestyle row, from its low end at 3 training days a week to its
-    high end at 6 (2 days use the low end)."""
+    high end at 6 (2 days use the low end). Nutrition only (no training): the standard factor for the day alone
+    (nutrition.yaml activity_standard)."""
+    if nutrition_only(p):
+        return load_rules()["nutrition"]["activity_standard"]["levels"][activity_level(p)]
     a = load_rules()["nutrition"]["activity"]
     low, high = a["levels"][activity_level(p)]
     d0, d1 = a["days_range"]
@@ -120,8 +127,9 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
     tdee = bmr * factor
     maintenance = round_to(tdee, 10)
     level = activity_level(p)
-    template = n["activity"]["explain"] if p.daily_activity else n["activity"]["explain_default"]
-    cal_lines.append(_reason(n["activity"], "nutrition.activity", template, tdee=maintenance, factor=factor, days=p.days_per_week,
+    section, rule = (n["activity_standard"], "nutrition.activity_standard") if nutrition_only(p) else (n["activity"], "nutrition.activity")
+    template = section["explain"] if p.daily_activity else section["explain_default"]
+    cal_lines.append(_reason(section, rule, template, tdee=maintenance, factor=f"{factor:g}", days=p.days_per_week,
                              level=n["activity"]["level_names"][level]))
 
     goal = n["goal"]
@@ -142,6 +150,9 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
         cal_lines.append(explain(goal, "nutrition.goal.loseFat", goal["explain"]["loseFat"], calories=round_to(calories, 10),
                                  pct=pct, deficit=round_to(deficit, 10), rate=round(deficit * 7 / goal["kcal_per_kg"], 2),
                                  pace=p.pace))
+    elif p.goal == "maintain":  # nutrition only: keep the weight
+        calories = tdee
+        cal_lines.append(explain(goal, "nutrition.goal.maintain", goal["explain"]["maintain"], calories=round_to(calories, 10)))
     elif p.goal == "recomp":
         pct = goal["recomp"]["deficit_pct"]
         calories = tdee * (1 - pct / 100)

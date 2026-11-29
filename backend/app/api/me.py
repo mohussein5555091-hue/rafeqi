@@ -1,15 +1,17 @@
 """The logged-in person's account: read, update, delete."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app import accounts, clock
+from app import accounts, clock, onboarding
+from app.ai import hooks as ai
 from app.api.deps import CurrentAuth, Db, clear_session_cookie
 from app.engine.catalogue import exercises_from_db
 from app.engine.rules import load_rules
 from app.models import Feedback, Profile, User
-from app.plans import active_swaps, current_plan, rebuild_plan
+from app.plans import active_swaps, current_plan, generate_plan, rebuild_plan
 from app.schemas.account import EquipmentIn, FeedbackIn, MeOut, MePatch
+from app.schemas.onboarding import ActivityIn, GoalIn, InjuriesIn, OnboardingOut, PlanModeIn
 from app.vocab import get_vocab
 
 router = APIRouter(prefix="/api/me", tags=["me"])
@@ -43,6 +45,42 @@ def delete_me(auth: CurrentAuth, response: Response, db: Db):
     clear_session_cookie(response)
 
 
+# ── What you want from Rafeqi: a full plan or nutrition only ──
+
+@router.put("/plan-mode", response_model=OnboardingOut)
+def switch_plan_mode(body: PlanModeIn, auth: CurrentAuth, db: Db, background: BackgroundTasks):
+    """Switches between a full plan and nutrition only, then builds a new plan version (trigger "mode").
+    Switching to full needs the training answers and the injuries list (training_and_injuries_needed otherwise); the
+    goal must suit the mode (goal_needs_training / maintain_is_nutrition_only). Nothing is saved when anything fails.
+    409 onboarding_incomplete before the questionnaire is finished; 409 recovery_exists when the injuries list leaves
+    out an injury with an unfinished recovery."""
+    uid = auth.user.id
+    profile = db.get(Profile, uid)
+    if profile is None or profile.completed_at is None:
+        raise HTTPException(409, "onboarding_incomplete")
+    try:
+        onboarding.check_goal(body.plan_mode, body.goal)
+    except onboarding.GoalNotForMode as e:
+        raise HTTPException(422, str(e)) from e
+    if body.plan_mode == "full":
+        if body.training is None or body.injuries is None:
+            raise HTTPException(422, "training_and_injuries_needed")
+        onboarding.save_step(db, uid, "training", body.training)
+        try:
+            onboarding.save_injuries(db, uid, InjuriesIn(injuries=body.injuries))
+        except onboarding.RecoveryExists as e:
+            db.rollback()
+            raise HTTPException(409, "recovery_exists") from e
+    elif body.daily_activity is not None:
+        onboarding.save_step(db, uid, "activity", ActivityIn(daily_activity=body.daily_activity))
+    onboarding.save_step(db, uid, "goal", GoalIn(plan_mode=body.plan_mode, goal=body.goal, pace=body.pace))
+    plan = generate_plan(db, uid, "mode")
+    db.commit()
+    if ai.enabled():  # the new plan's summary for "Why this plan"
+        background.add_task(ai.after_plan, db.get_bind(), plan.id)
+    return onboarding.state(db, uid)
+
+
 # ── Equipment: what the training place has, and what the person said isn't available ──
 
 def _equipment_out(profile: Profile) -> dict:
@@ -57,6 +95,8 @@ def _equipment_out(profile: Profile) -> dict:
 def get_equipment(auth: CurrentAuth, db: Db):
     """The equipment where the person trains (bodyweight is always there), each marked available or missing."""
     profile = db.get(Profile, auth.user.id)
+    if profile is not None and profile.plan_mode == "nutrition":
+        raise HTTPException(409, "nutrition_only")
     if profile is None or profile.location is None:
         raise HTTPException(409, "onboarding_incomplete")
     return _equipment_out(profile)
@@ -67,6 +107,8 @@ def save_equipment(body: EquipmentIn, auth: CurrentAuth, db: Db):
     """Saves what's missing and rebuilds the plan around it (the week's meals stay). Equipment that's available again
     also ends the "from now on" swaps made because it was missing, so those exercises come back."""
     profile = db.get(Profile, auth.user.id)
+    if profile is not None and profile.plan_mode == "nutrition":
+        raise HTTPException(409, "nutrition_only")
     if profile is None or profile.location is None:
         raise HTTPException(409, "onboarding_incomplete")
     offered = set(load_rules()["training"]["equipment_by_location"][profile.location]) - {"bodyweight"}

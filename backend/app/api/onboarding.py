@@ -6,7 +6,7 @@ from sqlalchemy import select
 from app import clock, onboarding
 from app.api.deps import CurrentAuth, Db
 from app.models import Profile, WeightLog
-from app.schemas.onboarding import AboutIn, FoodIn, GoalIn, HealthIn, InjuriesIn, OnboardingOut, TrainingIn
+from app.schemas.onboarding import AboutIn, ActivityIn, FoodIn, GoalIn, HealthIn, InjuriesIn, OnboardingOut, TrainingIn
 from app.weights import record_weight
 
 router = APIRouter(prefix="/api/onboarding", tags=["onboarding"])
@@ -19,7 +19,10 @@ def get_onboarding(auth: CurrentAuth, db: Db):
 
 
 def _save(db, user_id: str, step: str, body) -> OnboardingOut:
-    onboarding.save_step(db, user_id, step, body)
+    try:
+        onboarding.save_step(db, user_id, step, body)
+    except onboarding.GoalNotForMode as e:
+        raise HTTPException(422, str(e)) from e
     db.commit()
     return onboarding.state(db, user_id)
 
@@ -37,6 +40,12 @@ def save_goal(body: GoalIn, auth: CurrentAuth, db: Db):
 @router.put("/training", response_model=OnboardingOut)
 def save_training(body: TrainingIn, auth: CurrentAuth, db: Db):
     return _save(db, auth.user.id, "training", body)
+
+
+@router.put("/activity", response_model=OnboardingOut)
+def save_activity(body: ActivityIn, auth: CurrentAuth, db: Db):
+    """Nutrition only: the training step is just the daily-activity question (the injuries step is skipped)."""
+    return _save(db, auth.user.id, "activity", body)
 
 
 @router.put("/injuries", response_model=OnboardingOut)

@@ -68,10 +68,10 @@ class Person:
     weight_kg: float
     goal: str
     pace: str
-    experience: str
-    days_per_week: int
-    session_minutes: int
-    location: str
+    experience: str | None
+    days_per_week: int | None
+    session_minutes: int | None
+    location: str | None
     meals_per_day: int
     cooking_minutes: int
     health: Health = field(default_factory=Health)
@@ -86,6 +86,9 @@ class Person:
     recovery: RecoveryInfo | None = None  # an unfinished recovery (engine/recovery.py decides its weeks)
     program_choice: str | None = None  # a program the person chose (template id); None = Rafeqi's pick. Only set once it's in force
     program_choice_on: dt.date | None = None  # the day they chose it
+    # "full" (training + nutrition) or "nutrition" (nutrition only: no program, so experience, days_per_week,
+    # session_minutes and location are None and the activity factor comes from daily_activity alone)
+    plan_mode: str = "full"
 
     @property
     def conservative(self) -> bool:

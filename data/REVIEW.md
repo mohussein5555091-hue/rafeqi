@@ -135,6 +135,15 @@ Books: (1) Upper Lower Strength and Size, (2) The Ultimate Guide to Body Recompo
   **Decided (2026-11-21):** keep as it is (the current behaviour).
 - [x] **N7. Check-in trigger for a lighter week** (difficulty 5/5, soreness 4/5 or effort RPE 9+): the app's thresholds.
   **Decided (2026-11-21):** keep as it is (the current behaviour).
+- [ ] **N8. Nutrition only: the activity factor without training** (added 2026-11-29, `nutrition.activity_standard`).
+  Table 5B ((2) p. 69) is for people who lift 3–6 times a week, so it doesn't fit someone with no workout plan.
+  **Now:** the common published multipliers used with Mifflin-St Jeor, from the daily-activity answer alone: mostly
+  sitting 1.2, on your feet part of the day 1.375, a physically active job 1.55 (not answered yet: 1.375). Marked
+  "Not yet from a book", source "Standard formula". Do the books give multipliers for people who don't train? If not,
+  keep these, or use the low end of each Table 5B row (1.2 / 1.5 / 1.8)?
+- [ ] **N9. The "maintain" goal (nutrition only).** Calories at maintenance, like the book's "both goals equally"
+  setting (Table 5A, (2) p. 65), with the same protein, fat and carb rules. **Now:** built that way, under the goal
+  rule's book reference. Is that the reading you want, or should maintain have its own rule?
 
 ### After B2: what came from the programs, and what stays an app setting
 

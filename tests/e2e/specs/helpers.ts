@@ -93,7 +93,7 @@ export const APP_ROUTES = [
   '/nutrition', '/nutrition?view=week', `/nutrition/day/${TODAY}`, '/nutrition/recipes/:recipe', '/groceries', '/groceries/pantry',
   '/injuries', '/injuries/:injury', '/injuries/new', '/injuries/:injury/edit', '/injuries/:injury/warning',
   ...['body', 'training', 'injuries', 'nutrition', 'life', 'note'].map((s) => `/check-in/${s}`),
-  '/reviews', '/reviews/:review', '/progress', '/profile', '/profile/password', '/profile/program',
+  '/reviews', '/reviews/:review', '/progress', '/profile', '/profile/password', '/profile/program', '/profile/plan-mode',
 ];
 
 /** Fills in the `:name` parts of a route with real ids from the account. */
@@ -114,4 +114,25 @@ export async function resolve(page: Page, route: string): Promise<string> {
   let out = route;
   for (const name of route.match(/:\w+/g) ?? []) out = out.replace(name, await values[name.slice(1)]());
   return out;
+}
+
+/** The nutrition-only questionnaire (no training or injuries): goal "keep my weight", mostly sitting. */
+export const NUTRITION_ANSWERS = {
+  about: ANSWERS.about,
+  goal: { planMode: 'nutrition', goal: 'maintain', pace: 'steady' },
+  activity: { dailyActivity: 'sitting' },
+  health: ANSWERS.health,
+  food: ANSWERS.food,
+};
+
+/** A new nutrition-only account with its first plan, logged in on this page. */
+export async function freshNutritionUser(page: Page) {
+  const email = `nutrition-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await ok(await page.request.post('/api/auth/signup', { data: { firstName: TEST_USER.firstName, email, password: TEST_USER.password, adultConfirmed: true } }));
+  for (const [step, body] of Object.entries(NUTRITION_ANSWERS)) await ok(await page.request.put(`/api/onboarding/${step}`, { data: body }));
+  await ok(await page.request.post('/api/onboarding/complete'));
+  await ok(await page.request.post('/api/plan'));
+  await page.goto('/');
+  await waitForContent(page);
+  return { email, password: TEST_USER.password };
 }

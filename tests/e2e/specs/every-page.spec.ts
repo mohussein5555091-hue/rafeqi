@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { APP_ROUTES, PUBLIC_ROUTES, SIGNED_OUT, TODAY, api, expect, freshUser, resolve, test, waitForContent } from './helpers';
+import { APP_ROUTES, PUBLIC_ROUTES, SIGNED_OUT, TODAY, api, expect, freshNutritionUser, freshUser, resolve, test, waitForContent } from './helpers';
 
 // Money must never appear: people shop at different stores, so Rafeqi shows no prices, costs or budgets.
 // (Careful in Arabic: سعرة/سعرات means *calories*, so the bare word سعر is not matched.)
@@ -51,6 +51,18 @@ test.describe('recovery pages', () => {
       const week = await api(page, '/workouts/week');
       const today = week.sessions.find((s: { kind: string; date: string }) => s.date === TODAY && s.kind !== 'cardio').id;
       await checkPage(page, route.replace(':injury', injuryId).replace(':today', today));
+    });
+  }
+});
+
+// Nutrition only (no workout plan): the same scan on a nutrition-only account, one account per page (see above).
+test.describe('nutrition-only pages', () => {
+  test.use({ storageState: SIGNED_OUT });
+  for (const route of ['/', '/plan-ready', '/plan/why', '/nutrition', '/groceries', '/progress', '/reviews', '/injuries', '/profile',
+    '/profile/plan-mode', '/profile/plan-mode/full/goal', '/onboarding/training', '/onboarding/review', '/check-in/body', '/check-in/life', '/check-in/note']) {
+    test(`${route}: theme toggle, no prices`, async ({ page }) => {
+      await freshNutritionUser(page);
+      await checkPage(page, route);
     });
   }
 });

@@ -46,6 +46,11 @@ def validate_questions(data: dict) -> list[str]:
             problems.append(f"{where}: needs options (or options_from)")
         if q.get("type") == "text" and not q.get("max_length"):
             problems.append(f"{where}: needs max_length")
+    skip = data.get("nutrition_only_skip") or {}
+    if bad := [x for x in skip.get("steps") or [] if x not in steps]:
+        problems.append(f"nutrition_only_skip: unknown steps {bad}")
+    if bad := [x for x in skip.get("questions") or [] if x not in seen]:
+        problems.append(f"nutrition_only_skip: unknown questions {bad}")
     if "note" in seen and next(q for q in data["questions"] if q["id"] == "note").get("max_length", 0) > 300:
         problems.append("question note: the note is at most 300 characters")
     return problems
@@ -57,6 +62,18 @@ def load_questions() -> dict:
     if problems := validate_questions(data):
         raise QuestionsError("\n".join(problems))
     return data
+
+
+def questions_for(plan_mode: str, data: dict | None = None) -> dict:
+    """The questions a person is asked: nutrition only leaves out `nutrition_only_skip` (the training and injuries
+    steps, and "days you can train")."""
+    data = data or load_questions()
+    if plan_mode != "nutrition":
+        return data
+    skip = data.get("nutrition_only_skip") or {}
+    steps, ids = set(skip.get("steps") or ()), set(skip.get("questions") or ())
+    return {**data, "steps": [s for s in data["steps"] if s not in steps],
+            "questions": [q for q in data["questions"] if q["step"] not in steps and q["id"] not in ids]}
 
 
 def check_answers(answers: dict, *, sessions_planned: int, injury_ids: set[str], exercise_ids: set[str],
