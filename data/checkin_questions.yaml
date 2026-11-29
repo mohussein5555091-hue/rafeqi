@@ -13,6 +13,10 @@
 # red_flag: a "yes" (or any listed value) skips the normal review and shows "see a doctor or physiotherapist".
 version: 1
 steps: [body, training, injuries, nutrition, life, note]
+# Nutrition only (no workout plan): these steps and questions aren't asked (body, nutrition, life and the note stay).
+nutrition_only_skip:
+  steps: [training, injuries]
+  questions: [days_available]
 questions:
 - id: weight_kg
   step: body

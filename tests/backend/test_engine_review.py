@@ -188,3 +188,25 @@ def test_review_never_moves_calories_in_r0_r1():
         line = [c for c in res.changes if c.rule == "recovery.nutrition.review"]
         assert len(line) == 1 and "2250" in line[0].what["en"] and line[0].why["en"] and line[0].why["ar"] and line[0].source
         assert not any(c.kind == "calories" and c.rule == "nutrition.review" for c in res.changes)
+
+
+def test_maintain_moves_calories_back_against_a_clear_drift():
+    """Nutrition only, goal "maintain": the plan expects no change, so a clear weekly drift moves calories back."""
+    from dataclasses import replace as _replace
+    base = _maintain_input()
+    gaining = review_week(_replace(base, weights_this_week=(81.0,), weights_last_week=(80.0,)), {})
+    assert gaining.calories is not None and gaining.calories < base.calories
+    assert "keep your weight" in gaining.changes[0].why["en"] and gaining.changes[0].why["ar"]
+    losing = review_week(_replace(base, weights_this_week=(79.0,), weights_last_week=(80.0,)), {})
+    assert losing.calories is not None and losing.calories > base.calories
+    steady = review_week(_replace(base, weights_this_week=(80.2,), weights_last_week=(80.0,)), {})
+    assert steady.calories is None
+
+
+def _maintain_input():
+    from app.engine.types import Person
+    p = Person(sex="male", age=30, height_cm=178, weight_kg=80, goal="maintain", pace="steady", experience=None, days_per_week=None,
+               session_minutes=None, location=None, meals_per_day=4, cooking_minutes=30, plan_mode="nutrition")
+    return ReviewInput(person=p, calories=2400, maintenance=2400, expected_weekly_change_kg=0.0, weights_this_week=(80.0,),
+                       weights_last_week=(80.0,), answers={"adherence_pct": 90}, avg_effort=None, program_exercise_ids=(),
+                       previous_pain={})

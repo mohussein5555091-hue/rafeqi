@@ -154,3 +154,21 @@ class OnboardingOut(ApiModel):
     injuries_answered: bool
     health: HealthIn | None
     food: FoodIn | None
+
+
+class PlanModeIn(ApiModel):
+    """Profile & settings, "What you want from Rafeqi": switch between a full plan and nutrition only, in one go.
+    To full: the training answers and the injuries list are needed (the questions nutrition only skipped).
+    To nutrition only: the goal must be loseFat or maintain; the daily-activity answer can be updated."""
+
+    plan_mode: PlanMode
+    goal: Goal
+    pace: Pace
+    daily_activity: DailyActivity | None = None
+    training: TrainingIn | None = None
+    injuries: list[InjuryIn] | None = Field(default=None, max_length=10)
+
+    @field_validator("injuries")
+    @classmethod
+    def _one_per_region(cls, v: list[InjuryIn] | None) -> list[InjuryIn] | None:
+        return v if v is None else InjuriesIn._one_per_region(v)

@@ -461,6 +461,7 @@ review:
   too_fast_factor: 1.5           # app setting: changing more than 1.5 × expected (plus noise) → move back
   too_slow_factor: 0.5           # app setting: changing less than half of expected → move on
   slack_kg: 0.2                  # app setting: daily weight noise
+  maintain_drift_kg: 0.3         # app setting (nutrition only, goal "maintain"): a weekly change beyond this moves calories back
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 6: The art of self-coaching"
@@ -478,6 +479,9 @@ review:
     low_adherence:
       en: "Calories stay at {calories} kcal: you followed {adherence}% of meals, so let's get closer to the plan first."
       ar: "السعرات تفضل {calories} سعرة: التزمت بـ {adherence}% من الوجبات، فخلّينا نقرّب من الخطة الأول."
+    maintain:
+      en: "{before} → {after} kcal: your weekly average changed {actual} kg, and to keep your weight it should stay about the same."
+      ar: "{before} ← {after} سعرة: متوسط وزنك الأسبوعي اتغيّر {actual} كجم، وعشان تحافظ على وزنك المفروض يفضل زي ما هو تقريبًا."
     wait:
       en: "Calories stay at {calories} kcal for now: they're reviewed every 2 weeks, so the next check is in about {days} days."
       ar: "السعرات تفضل {calories} سعرة دلوقتي: بتتراجع كل أسبوعين، فالمراجعة الجاية بعد حوالي {days} أيام."

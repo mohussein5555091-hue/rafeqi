@@ -113,11 +113,17 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
         res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),
                                   _bi(t["en"].format(calories=inp.calories), t["ar"].format(calories=inp.calories)),
                                   "recovery.nutrition.review", rec["source"]))
-    elif now is not None and before is not None and abs(expected) > 0.01:
+    elif now is not None and before is not None and (abs(expected) > 0.01 or inp.person.goal == "maintain"):
         actual = round(now - before, 2)
-        direction = 1 if expected > 0 else -1  # +1 gaining, −1 losing
-        too_fast = direction * actual > direction * expected * nut["too_fast_factor"] + nut["slack_kg"]
-        too_slow = direction * actual < direction * expected * nut["too_slow_factor"]
+        maintain = abs(expected) <= 0.01  # nutrition only, "maintain": the weight should stay about the same
+        if maintain:
+            # A clear drift either way counts as "too fast" in that direction, so calories move back against it.
+            direction = 1 if actual > 0 else -1
+            too_fast, too_slow = abs(actual) > nut["maintain_drift_kg"], False
+        else:
+            direction = 1 if expected > 0 else -1  # +1 gaining, −1 losing
+            too_fast = direction * actual > direction * expected * nut["too_fast_factor"] + nut["slack_kg"]
+            too_slow = direction * actual < direction * expected * nut["too_slow_factor"]
         vals = dict(before=inp.calories, actual=f"{actual:+.2f}", expected=f"{expected:+.2f}", adherence=adherence)
         waiting = nut["min_days_between_changes"] - inp.days_since_calorie_change
         if waiting > 0 and (too_fast or too_slow):
@@ -138,7 +144,7 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
             low, high = nut["step_up" if up else "step_down"]
             step = int(10 * round(min(max(gap, low), high) / 10))
             after = inp.calories + step if up else inp.calories - step
-            t = nut["explain"]["too_fast" if too_fast else "too_slow"]
+            t = nut["explain"]["maintain" if maintain else "too_fast" if too_fast else "too_slow"]
             vals["after"] = after
             res.calories = after
             res.changes.append(Change("calories", _bi(f"{inp.calories} → {after} kcal", f"{inp.calories} ← {after} سعرة"),

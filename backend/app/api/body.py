@@ -8,7 +8,7 @@ from app import clock
 from app.ai import hooks as ai
 from app.api.deps import CurrentAuth, Db
 from app.api.training import current_week
-from app.engine.checkin import load_questions
+from app.engine.checkin import questions_for
 from app.engine.meals import NoMealPlan
 from app.models import CheckIn, Injury, Profile, Recovery, WeeklyReview
 from app.photos import MAX_BYTES, PhotoProblem, read_photo, save_photo
@@ -112,10 +112,12 @@ def delete_injury(injury_id: str, auth: CurrentAuth, db: Db):
 # ── Weekly check-in ──
 
 @router.get("/api/checkins/questions")
-def checkin_questions(auth: CurrentAuth):
+def checkin_questions(auth: CurrentAuth, db: Db):
     """The check-in's fixed questions from data/checkin_questions.yaml: wording (en, ar), type, ranges and options.
-    The screens show this wording, so changing the file changes the questions without a code change."""
-    data = load_questions()
+    The screens show this wording, so changing the file changes the questions without a code change. Nutrition only:
+    without the training and injuries steps (`nutrition_only_skip`)."""
+    profile = db.get(Profile, auth.user.id)
+    data = questions_for(profile.plan_mode if profile else "full")
     keys = {"min": "min", "max": "max", "max_from": "maxFrom", "step_size": "stepSize", "options": "options", "max_length": "maxLength",
             "trend_options": "trendOptions"}
     return {"steps": data["steps"],

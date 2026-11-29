@@ -76,6 +76,13 @@ def plan_template(f: dict) -> dict:
     t, p = f["daily_targets"], f["program"]
     name = p["name"] or {"en": "your program", "ar": "برنامجك"}
     minutes = max((s["minutes"] for s in p["sessions"]), default=0)
+    if not p["days_per_week"]:  # nutrition only: no workout plan
+        return {
+            "en": (f"Your plan: {t['calories_kcal']} kcal a day with {t['protein_g']} g protein, {t['carbs_g']} g carbs and {t['fat_g']} g fat. "
+                   "Nutrition only, no workout plan. Every number below comes with its reason."),
+            "ar": (f"خطتك: {t['calories_kcal']} سعرة في اليوم، فيها {t['protein_g']} جم بروتين و{t['carbs_g']} جم كربوهيدرات و{t['fat_g']} جم دهون. "
+                   "تغذية بس، من غير خطة تمرين. كل رقم تحت معاه السبب بتاعه."),
+        }
     return {
         "en": (f"Your plan: {t['calories_kcal']} kcal a day with {t['protein_g']} g protein, {t['carbs_g']} g carbs and {t['fat_g']} g fat. "
                f"{name['en']}: {p['days_per_week']} training days a week, about {minutes} minutes each. Every number below comes with its reason."),

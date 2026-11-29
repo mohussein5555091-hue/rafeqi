@@ -9,6 +9,8 @@ plan was built for an earlier one, the first screen that asks for "this week" bu
 plan version, keeping the meals, calories and the weekly reviews' changes (plans.rebuild_plan, trigger "newWeek").
 Recovery mode works the same way: on the surgery date, or when the plan was built for another recovery stage or hold,
 the first screen that asks rebuilds the current week (plans.ensure_recovery_current, trigger "recovery").
+Nutrition only: the plan has no program, so `Week.program` is None, there are no sessions, and the week number counts
+the weeks since the first plan.
 """
 
 import datetime as dt
@@ -42,12 +44,12 @@ class Week:
     """The logged-in person's current plan, and this week's dates."""
 
     plan: Plan
-    program: TrainingProgram
+    program: TrainingProgram | None  # None: nutrition only (no workout plan)
     days: list[ProgramDay]
     meal_plan: MealPlan
     today: dt.date
     start: dt.date  # Saturday
-    number: int  # week of the program, 1…total_weeks
+    number: int  # week of the program, 1…total_weeks (nutrition only: weeks since the first plan, from 1)
     moves: dict[str, dt.date] = field(default_factory=dict)  # program weekday → the date it was moved to this week
 
     @property
@@ -84,6 +86,12 @@ def program_week_number(db: Session, user_id: str, start: dt.date, total_weeks: 
     return max(0, (start - first).days // 7) % total_weeks + 1
 
 
+def nutrition_week_number(db: Session, user_id: str, start: dt.date) -> int:
+    """Nutrition only: weeks since the first plan was built, from 1."""
+    first = db.scalar(select(func.min(Plan.created_at)).where(Plan.user_id == user_id))
+    return max(0, (start - week_start(first.date())).days // 7) + 1 if first else 1
+
+
 def _needs_new_week(db: Session, user_id: str, plan: Plan, tp: TrainingProgram, number: int) -> bool:
     """A real program (one with its weeks written out) whose current plan was built for an earlier program week."""
     if not deload_in_tables(template_by_id(tp.template_id)):
@@ -110,11 +118,13 @@ def this_week(db: Session, user_id: str, _rebuilt: bool = False) -> Week:
         raise NoPlan
     tp = db.scalar(select(TrainingProgram).where(TrainingProgram.plan_id == plan.id, TrainingProgram.user_id == user_id))
     mp = db.scalar(select(MealPlan).where(MealPlan.plan_id == plan.id, MealPlan.user_id == user_id))
-    if tp is None or mp is None:
+    if mp is None:
         raise NoPlan
-    days = list(db.scalars(select(ProgramDay).where(ProgramDay.program_id == tp.id).order_by(ProgramDay.day_index)))
     today = clock.today()
     start = week_start(today)
+    if tp is None:  # nutrition only
+        return Week(plan, None, [], mp, today, start, nutrition_week_number(db, user_id, start))
+    days = list(db.scalars(select(ProgramDay).where(ProgramDay.program_id == tp.id).order_by(ProgramDay.day_index)))
     moves = {m.from_weekday: m.to_date for m in db.scalars(select(WorkoutMove).where(WorkoutMove.user_id == user_id,
                                                                                      WorkoutMove.week_start == start))}
     number = program_week_number(db, user_id, start, tp.total_weeks)
