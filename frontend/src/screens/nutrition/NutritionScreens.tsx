@@ -195,7 +195,7 @@ function SwapSheet({ date, meal, onClose, onSwapped }: { date: string; meal: Mea
             </div>
           )}
         </QueryView>
-        <Button size="lg" disabled={!chosen} onClick={async () => { if (chosen) await api.swapMeal(date, meal.id, chosen).then(onSwapped, () => toast({ message: t('common.saveFailed'), tone: 'error' })); }}>{chosen ? t('nutrition.swapTo', { name: l(chosen.name) }) : t('nutrition.swap')}</Button>
+        <Button size="lg" disabled={!chosen} aria-label={chosen ? t('nutrition.swapTo', { name: l(chosen.name) }) : undefined} onClick={async () => { if (chosen) await api.swapMeal(date, meal.id, chosen).then(onSwapped, () => toast({ message: t('common.saveFailed'), tone: 'error' })); }}>{t('nutrition.swap')}</Button>
         <span className="text-center text-xs text-neutral-700">{t('nutrition.groceryUpdates')}</span>
       </div>
     </div>

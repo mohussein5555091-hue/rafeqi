@@ -247,7 +247,7 @@ export function SwapSheet({ w, e, exMap, injuries, onClose, onSwapped }: {
             <span className="text-xs text-neutral-700">{t(scope === 'today' ? 'swap.todayHint' : 'swap.alwaysHint')}</span>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => { setReason(undefined); setPick(undefined); }}>{t('swap.back')}</Button>
-              <Button size="lg" icon={Repeat} className="flex-1" disabled={!pick || busy} onClick={confirm}>{pick ? t('swap.confirm', { name: l(pick.name) }) : t('swap.button')}</Button>
+              <Button size="lg" icon={Repeat} className="flex-1" disabled={!pick || busy} aria-label={pick ? t('swap.confirm', { name: l(pick.name) }) : undefined} onClick={confirm}>{t('swap.button')}</Button>
             </div>
           </>
         )}
