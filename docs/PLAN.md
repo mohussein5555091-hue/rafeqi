@@ -77,6 +77,13 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
 - Colour palette 1b.
 - Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2): `recoveries`, `recovery_stage_changes` and
   `symptom_checks`, `data/rules/recovery.yaml`, `backend/app/engine/recovery.py`. Design: `docs/superpowers/specs/2026-11-22-recovery-mode-design.md`.
+- "Nutrition only" plan mode (2026-11-29): `profiles.plan_mode` ("full" | "nutrition", existing people "full"), asked
+  first in the goal step and switchable in Profile & settings ("What you want from Rafeqi"; switching to full asks the
+  training and injury questions, then builds a new plan version). Nutrition only skips the training step (except the
+  daily-activity question) and the injuries step, offers only "Lose fat" and "Keep my weight" (`maintain`), uses the
+  standard activity factor `nutrition.activity_standard` (placeholder, `data/REVIEW.md` N8–N9), builds no program, and
+  hides Workouts, the session cards, the workout parts of "Why this plan" and the check-in's training and injuries
+  steps. Design: `docs/superpowers/specs/2026-11-29-nutrition-only-design.md`.
 
 ### Workout plan changes (requested after Phase 5; these stay as built)
 
