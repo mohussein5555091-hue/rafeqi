@@ -146,3 +146,80 @@ def test_frontend_food_options_match():
         return tuple(re.findall(r"'([^']+)'", re.search(rf"export const {const} = \[(.*?)\]", src, re.S).group(1)))
 
     assert ids("FOODS") == FOODS and ids("ALLERGIES") == ALLERGIES
+
+
+# ── "Nutrition only" plan mode (docs/superpowers/specs/2026-11-29-nutrition-only-design.md) ──
+
+NUTRITION_GOAL = {"planMode": "nutrition", "goal": "maintain", "pace": "steady"}
+ACTIVITY = {"dailyActivity": "sitting"}
+
+
+def answer_nutrition_only(client, goal: dict | None = None) -> dict:
+    """The nutrition-only questionnaire: about, goal, daily activity, health, food (no training, no injuries)."""
+    for path, body in (("about", ABOUT), ("goal", goal or NUTRITION_GOAL), ("activity", ACTIVITY), ("health", HEALTH), ("food", FOOD)):
+        r = client.put(f"/api/onboarding/{path}", json=body)
+        assert r.status_code == 200, (path, r.text)
+    return r.json()
+
+
+def test_new_accounts_are_full_plans_until_they_choose(make_user):
+    assert make_user().client.get("/api/onboarding").json()["planMode"] == "full"
+
+
+def test_nutrition_only_is_saved_with_the_goal(make_user):
+    c = make_user().client
+    c.put("/api/onboarding/about", json=ABOUT)
+    s = c.put("/api/onboarding/goal", json=NUTRITION_GOAL).json()
+    assert s["planMode"] == "nutrition" and s["goal"] == {"goal": "maintain", "pace": "steady"}
+    # Saving the goal again without a mode keeps the mode.
+    assert c.put("/api/onboarding/goal", json={"goal": "loseFat", "pace": "gentle"}).json()["planMode"] == "nutrition"
+    assert c.put("/api/onboarding/goal", json=GOAL | {"planMode": "full"}).json()["planMode"] == "full"
+
+
+@pytest.mark.parametrize("body", [
+    {"planMode": "nutrition", "goal": "buildMuscle", "pace": "steady"},
+    {"planMode": "nutrition", "goal": "strength", "pace": "steady"},
+    {"planMode": "nutrition", "goal": "recomp", "pace": "steady"},
+    {"planMode": "full", "goal": "maintain", "pace": "steady"},
+    {"goal": "maintain", "pace": "steady"},  # a new account is a full plan
+])
+def test_nutrition_only_offers_only_lose_fat_and_maintain(make_user, body):
+    c = make_user().client
+    r = c.put("/api/onboarding/goal", json=body)
+    assert r.status_code == 422 and ("goal_needs_training" in r.text or "maintain_is_nutrition_only" in r.text), r.text
+
+
+def test_switching_the_goal_step_to_full_with_maintain_is_refused(make_user):
+    c = make_user().client
+    c.put("/api/onboarding/goal", json=NUTRITION_GOAL)
+    r = c.put("/api/onboarding/goal", json={"goal": "buildMuscle", "pace": "steady"})  # mode kept: nutrition
+    assert r.status_code == 422 and "goal_needs_training" in r.text
+
+
+def test_nutrition_only_skips_training_and_injuries(make_user):
+    c = make_user().client
+    c.put("/api/onboarding/about", json=ABOUT)
+    s = c.put("/api/onboarding/goal", json=NUTRITION_GOAL).json()
+    assert s["missing"] == ["training", "health", "food"]
+    s = c.put("/api/onboarding/activity", json=ACTIVITY).json()
+    assert s["step"] == "health" and s["activity"] == ACTIVITY and s["training"] is None
+    assert s["missing"] == ["health", "food"]
+    s = answer_nutrition_only(c)
+    assert s["step"] == "review" and s["missing"] == []
+    done = c.post("/api/onboarding/complete").json()
+    assert done["completed"] is True and done["planMode"] == "nutrition" and done["injuries"] == []
+
+
+def test_the_activity_step_needs_an_answer(make_user):
+    c = make_user().client
+    assert c.put("/api/onboarding/activity", json={}).status_code == 422
+    assert c.put("/api/onboarding/activity", json={"dailyActivity": "standing"}).status_code == 422
+
+
+def test_old_resume_point_skips_injuries_in_nutrition_mode(make_user):
+    c = make_user().client
+    c.put("/api/onboarding/about", json=ABOUT)
+    c.put("/api/onboarding/goal", json=GOAL)
+    assert c.put("/api/onboarding/training", json=TRAINING).json()["step"] == "injuries"
+    s = c.put("/api/onboarding/goal", json=NUTRITION_GOAL).json()  # changed their mind
+    assert s["step"] == "health" and s["missing"] == ["health", "food"]  # the training answers include daily activity

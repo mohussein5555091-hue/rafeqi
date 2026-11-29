@@ -64,6 +64,8 @@ class Profile(Base, UserOwned):
     height_cm: Mapped[float | None]
     weight_kg: Mapped[float | None]
     waist_cm: Mapped[float | None]
+    # What the person wants from Rafeqi: "full" (training + nutrition) or "nutrition" (nutrition only: no program).
+    plan_mode: Mapped[str] = mapped_column(String(10), default="full", server_default="full")
     goal: Mapped[str | None] = mapped_column(String(20))
     pace: Mapped[str | None] = mapped_column(String(10))
     experience: Mapped[str | None] = mapped_column(String(12))

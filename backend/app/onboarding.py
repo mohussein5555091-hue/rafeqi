@@ -3,6 +3,8 @@
 - Each step can be saved again; `profiles.onboarding_step` remembers the furthest step reached, to resume there.
 - Any health answer "yes" makes the plan conservative (lighter loads, lower effort targets, more rest).
 - Completing needs every step answered. The plan itself is built by the plan engine (Phase 4).
+- Nutrition only (`plan_mode` "nutrition", the goal step's first question): the training step is only the daily-activity
+  question (PUT /api/onboarding/activity), the injuries step is skipped, and the goal is loseFat or maintain.
 """
 
 from pydantic import BaseModel
@@ -12,7 +14,8 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.models import Injury, Profile, Recovery
 from app.schemas.onboarding import (
-    STEPS, AboutIn, FoodIn, GoalIn, HealthIn, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn, TrainingOut,
+    GOALS_BY_MODE, STEPS, AboutIn, ActivityIn, FoodIn, GoalIn, GoalOut, HealthIn, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn,
+    TrainingOut,
 )
 
 ORDER = (*STEPS, "review")
@@ -21,15 +24,33 @@ FIELDS = {
     "about": ("sex", "age", "height_cm", "weight_kg", "waist_cm"),
     "goal": ("goal", "pace"),
     "training": ("experience", "days_per_week", "session_minutes", "location", "daily_activity"),
+    "activity": ("daily_activity",),
     "health": HEALTH_FIELDS,
     "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes"),
 }
-MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "training": TrainingIn, "health": HealthIn, "food": FoodIn}
+MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "training": TrainingIn, "activity": ActivityIn,
+                                      "health": HealthIn, "food": FoodIn}
 # What a finished step must have. daily_activity is required when the training step is saved (TrainingIn), but not
 # here: people who finished before the question existed keep their plan and answer it on their next edit.
 REQUIRED = {"about": ("sex", "age", "height_cm", "weight_kg"), "food": ("meals_per_day", "cooking_minutes"),
             "training": ("experience", "days_per_week", "session_minutes", "location")}
-OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "training": TrainingOut}
+OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "goal": GoalOut, "training": TrainingOut}
+NUTRITION_STEPS = ("about", "goal", "training", "health", "food")  # nutrition only: no injuries step
+
+
+class GoalNotForMode(ValueError):
+    """The goal doesn't suit the plan mode: goal_needs_training (buildMuscle, recomp or strength with nutrition only)
+    or maintain_is_nutrition_only."""
+
+
+def check_goal(plan_mode: str, goal: str) -> None:
+    if goal not in GOALS_BY_MODE[plan_mode]:
+        raise GoalNotForMode("goal_needs_training" if plan_mode == "nutrition" else "maintain_is_nutrition_only")
+
+
+def steps_for(plan_mode: str) -> tuple[str, ...]:
+    """The questionnaire steps that must be answered for this plan mode."""
+    return NUTRITION_STEPS if plan_mode == "nutrition" else STEPS
 
 
 class RecoveryExists(Exception):
@@ -64,13 +85,21 @@ def _advance(p: Profile, step: str) -> None:
 
 
 def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profile:
-    """Saves one step's answers (about, goal, training, health or food)."""
+    """Saves one step's answers (about, goal, training, activity, health or food). GoalNotForMode (nothing saved)
+    when the goal doesn't suit the plan mode."""
     p = _profile(db, user_id)
+    if step == "goal":
+        mode = answers.plan_mode or p.plan_mode or "full"
+        check_goal(mode, answers.goal)
+        p.plan_mode = mode
     for field in FIELDS[step]:
         setattr(p, field, getattr(answers, field))
     if step == "health":
         p.conservative = any(getattr(answers, f) for f in HEALTH_FIELDS)
-    _advance(p, step)
+    # The activity step is the nutrition-only training step: it also skips the injuries step.
+    _advance(p, "injuries" if step == "activity" else step)
+    if p.plan_mode == "nutrition" and p.onboarding_step == "injuries":
+        p.onboarding_step = "health"
     db.flush()
     return p
 
@@ -107,8 +136,11 @@ def injuries(db: Session, user_id: str) -> list[Injury]:
 
 def missing_steps(db: Session, p: Profile) -> list[str]:
     missing = []
-    for step in STEPS:
-        if step == "injuries":
+    for step in steps_for(p.plan_mode):
+        if step == "training" and p.plan_mode == "nutrition":
+            if p.daily_activity is None:
+                missing.append(step)
+        elif step == "injuries":
             if not _reached(p, "injuries"):
                 missing.append(step)
         elif any(getattr(p, f) is None for f in REQUIRED.get(step, FIELDS[step])):
@@ -136,8 +168,8 @@ def state(db: Session, user_id: str) -> OnboardingOut:
         return OUT_MODELS[name].model_validate({f: getattr(p, f) for f in FIELDS[name]})
 
     return OnboardingOut(
-        step=p.onboarding_step, completed=p.completed_at is not None, missing=missing_steps(db, p),
-        conservative=p.conservative, about=step("about"), goal=step("goal"), training=step("training"),
+        step=p.onboarding_step, completed=p.completed_at is not None, plan_mode=p.plan_mode or "full", missing=missing_steps(db, p),
+        conservative=p.conservative, about=step("about"), goal=step("goal"), training=step("training"), activity=step("activity"),
         injuries=[InjuryOut.model_validate(i) for i in injuries(db, user_id)], injuries_answered=_reached(p, "injuries"),
         health=step("health"), food=step("food"),
     )

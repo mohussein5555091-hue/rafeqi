@@ -42,7 +42,7 @@ SELF_ONLY = {  # no id in the URL: they act on the logged-in user by constructio
     ("GET", "/api/cardio/{weekday}"), ("PUT", "/api/cardio/{weekday}"), ("DELETE", "/api/cardio/{weekday}"),  # a weekday, not a row id
     ("GET", "/api/swaps"),
     ("GET", "/api/recovery"), ("POST", "/api/recovery"),  # the body's injuryId must be your own (test_recovery_api.py)
-    *(("PUT", f"/api/onboarding/{step}") for step in ("about", "goal", "training", "injuries", "health", "food")),
+    *(("PUT", f"/api/onboarding/{step}") for step in ("about", "goal", "training", "activity", "injuries", "health", "food")),
 }
 RESULT = {"sets": 3, "reps": 10, "weightKg": 20, "struggled": False}
 INJURY = {"region": "shoulderL", "side": "left", "type": "tendon", "severity": 2, "painfulMovements": [], "restrictions": [],
