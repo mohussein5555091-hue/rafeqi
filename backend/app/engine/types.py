@@ -68,10 +68,10 @@ class Person:
     weight_kg: float
     goal: str
     pace: str
-    experience: str
-    days_per_week: int
-    session_minutes: int
-    location: str
+    experience: str | None
+    days_per_week: int | None
+    session_minutes: int | None
+    location: str | None
     meals_per_day: int
     cooking_minutes: int
     health: Health = field(default_factory=Health)
@@ -84,6 +84,9 @@ class Person:
     daily_activity: str | None = None  # sitting | onFeet | active; None (not answered yet) counts as onFeet
     waist_cm: float | None = None  # latest waist (check-in, else onboarding): body fat from Relative Fat Mass
     recovery: RecoveryInfo | None = None  # an unfinished recovery (engine/recovery.py decides its weeks)
+    # "full" (training + nutrition) or "nutrition" (nutrition only: no program, so experience, days_per_week,
+    # session_minutes and location are None and the activity factor comes from daily_activity alone)
+    plan_mode: str = "full"
 
     @property
     def conservative(self) -> bool:

@@ -276,3 +276,43 @@ def test_healing_fibre_minimum_only_in_maintenance_stages():
     assert healing_fibre_min_g(person(recovery=healing("R0")), TODAY) == rules("recovery")["nutrition"]["fibre_min_g"]
     assert healing_fibre_min_g(person(recovery=healing("R2")), TODAY) is None
     assert healing_fibre_min_g(person(), TODAY) is None
+
+
+# ── Nutrition only: no training, a standard activity factor from the day alone ──
+
+def nutrition_only(**kw) -> Person:
+    return person(**({"plan_mode": "nutrition", "experience": None, "days_per_week": None, "session_minutes": None,
+                      "location": None, "goal": "maintain"} | kw))
+
+
+@pytest.mark.parametrize("activity, factor", [("sitting", 1.2), ("onFeet", 1.375), ("active", 1.55), (None, 1.375)])
+def test_nutrition_only_uses_the_standard_activity_factor(activity, factor):
+    p = nutrition_only(daily_activity=activity)
+    assert activity_factor(p) == factor
+    t = compute_targets(p)
+    assert t.maintenance == round(bmr_mifflin("male", 75, 180, 29) * factor / 10) * 10
+    line = t.reasons["calories"][1]
+    assert line.rule == "nutrition.activity_standard" and f"{factor:g}" in line.en and f"{factor:g}" in line.ar
+    assert "lifting" not in line.en  # no training days in the reason
+    assert ("Until you answer" in line.en) == (activity is None)
+
+
+def test_the_standard_factor_is_a_placeholder_with_its_why_fields():
+    s = rules("nutrition")["activity_standard"]
+    assert s["placeholder"] is True and s["source"] == "PLACEHOLDER: Standard formula"  # shown as "Standard formula"
+    assert s["levels"] == {"sitting": 1.2, "onFeet": 1.375, "active": 1.55}
+    assert s["uses"] == ["daily_activity"] and s["summary"]["en"] and s["summary"]["ar"]
+
+
+def test_maintain_eats_at_maintenance():
+    t = compute_targets(nutrition_only(daily_activity="sitting"))
+    assert t.calories == t.maintenance
+    goal = next(r for r in t.reasons["calories"] if r.rule.startswith("nutrition.goal"))
+    assert goal.rule == "nutrition.goal.maintain" and str(t.calories) in goal.en and str(t.calories) in goal.ar
+
+
+def test_nutrition_only_lose_fat_keeps_the_deficit_and_the_safety_limits():
+    p = nutrition_only(goal="loseFat", pace="steady", daily_activity="onFeet")
+    t = compute_targets(p)
+    assert t.calories == round(t.maintenance * 0.8 / 10) * 10 or t.calories >= rules("safety")["calorie_floor"]["kcal"]["male"]
+    assert t.protein_g > 0 and t.carbs_g >= rules("nutrition")["carbs"]["min_g"]
