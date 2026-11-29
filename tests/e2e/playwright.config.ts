@@ -4,7 +4,8 @@ import { AUTH_FILE } from './specs/helpers';
 // Starts its own copy of the app (backend + frontend) on ports 8001/5174 with a fresh, seeded
 // test database in tests/e2e/.data/ (see scripts/e2e-server.mjs). Your `npm run dev` on 5173
 // and data/rafeqi.db are never touched, and both can run at the same time.
-const WEB = 'http://localhost:5174';
+// E2E_WEB_PORT (and E2E_API_PORT in the server script) change the ports, so two checkouts can run at once.
+const WEB = `http://localhost:${process.env.E2E_WEB_PORT ?? 5174}`;
 
 export default defineConfig({
   testDir: './specs',

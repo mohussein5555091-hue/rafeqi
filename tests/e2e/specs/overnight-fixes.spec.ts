@@ -170,7 +170,7 @@ test('weekly check-in: the questions come from the questions file, and a progres
   expect(mine.status()).toBe(200);
   expect(mine.headers()['cache-control']).toBe('private, no-store');
   // Someone else (a new account in a fresh browser context) can't see it.
-  const other = await page.context().browser()!.newContext({ baseURL: 'http://localhost:5174' });
+  const other = await page.context().browser()!.newContext({ baseURL: `http://localhost:${process.env.E2E_WEB_PORT ?? 5174}` });
   await createUser(other.request, { plan: false });
   expect((await other.request.get(photo.url)).status()).toBe(404);
   await other.close();

@@ -9,8 +9,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const API_PORT = 8001;
-const WEB_PORT = 5174;
+// E2E_API_PORT / E2E_WEB_PORT let two checkouts (e.g. git worktrees) run their browser tests at the same time.
+const API_PORT = Number(process.env.E2E_API_PORT ?? 8001);
+const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 5174);
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dataDir = fileURLToPath(new URL('../tests/e2e/.data/', import.meta.url));
