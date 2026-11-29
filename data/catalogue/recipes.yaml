@@ -100,7 +100,7 @@ recipes:
   - {food: paprika, grams: 7, en: 1 tbsp, ar: معلقة كبيرة}
   - {food: tortilla, grams: 45, essential: true, en: 1 tortilla · your plan sets it, ar: رغيف تورتيلا · حسب خطتك, base_amount: rafeqi}
   - {food: greek_yogurt, grams: 15, en: 1 tbsp, ar: معلقة كبيرة}
-  - {food: light_cheese_slices, grams: 40, en: 2 slices, ar: شريحتين}
+  - {food: light_cheese_slices, grams: 40, en: 40 g, ar: 40 جم}
   steps:
   - {en: 'Sear the chicken in a sprayed pan with salt, pepper and cajun seasoning.', ar: شوّح الفراخ في طاسة مرشوشة بالزيت مع الملح والفلفل والكاجون.}
   - {en: Add the bell peppers and stir-fry for 5 minutes., ar: ضيف الفلفل الألوان وقلّب 5 دقايق., timer_sec: 300}
@@ -332,7 +332,7 @@ recipes:
   - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
   - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
   - {food: cumin, grams: 1, en: 1 pinch, ar: رشة}
-  - {food: light_cheese_slices, grams: 40, en: 2 slices, ar: شريحتين}
+  - {food: light_cheese_slices, grams: 40, en: 40 g, ar: 40 جم}
   - {food: oat_bread, grams: 60, essential: true, en: 2 slices · your plan sets it, ar: شريحتين · حسب خطتك, base_amount: rafeqi}
   steps:
   - {en: 'In a hot sprayed pan, cook the onion with the balsamic vinegar on low heat until caramelised; set aside.', ar: في طاسة سخنة مرشوشة بالزيت شوّح البصل مع الخل البلسمي على نار هادية لحد ما يتكرمل، وبعدين شيله.}
@@ -584,7 +584,7 @@ recipes:
   - {food: black_pepper, grams: 1, en: 1 pinch, ar: رشة}
   - {food: cooking_spray, grams: 1, en: a quick spray, ar: رشة زيت}
   - {food: mushrooms, grams: 50, en: about 50 g, ar: حوالي 50 جم}
-  - {food: light_cheese_slices, grams: 20, en: 1 slice, ar: شريحة}
+  - {food: light_cheese_slices, grams: 20, en: 20 g, ar: 20 جم}
   steps:
   - {en: Whisk the egg whites with salt and pepper until foamy., ar: اخفق بياض البيض مع الملح والفلفل لحد ما يبقى رغوة.}
   - {en: Pour into a sprayed non-stick pan., ar: صبّه في طاسة تيفال مرشوشة بالزيت.}
@@ -758,7 +758,7 @@ recipes:
   - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
   - {food: bell_pepper, grams: 50, en: about 50 g, ar: حوالي 50 جم}
   - {food: tortilla, grams: 45, essential: true, en: 1 tortilla · your plan sets it, ar: رغيف تورتيلا · حسب خطتك, base_amount: rafeqi}
-  - {food: light_cheese_slices, grams: 20, en: about 20 g, ar: حوالي 20 جم}
+  - {food: light_cheese_slices, grams: 20, en: 20 g, ar: 20 جم}
   steps:
   - {en: 'Stir-fry the chicken in a sprayed pan with salt and spices for 2 minutes, then add the bell peppers.', ar: شوّح الفراخ في طاسة مرشوشة مع الملح والبهارات دقيقتين، وبعدين ضيف الفلفل الألوان., timer_sec: 120}
   - {en: Fold the tortilla into sambousek shapes and fill with the chicken and cheddar (or beef)., ar: لفّ التورتيلا على شكل سمبوسة واحشيها بالفراخ والجبنة الشيدر (أو اللحمة).}
@@ -910,7 +910,7 @@ recipes:
   batch: 1
   ingredients:
   - {food: strawberries, grams: 100, essential: true, en: 100 g, ar: 100 جم}
-  - {food: cottage_cheese, grams: 50, essential: true, en: 1 piece, ar: حتة}
+  - {food: cottage_cheese, grams: 50, essential: true, en: 50 g, ar: 50 جم}
   - {food: sweetener, grams: 4, en: 3 to 5 sachets, ar: من 3 لـ 5 أكياس}
   steps:
   - {en: 'Blend everything, adding water as needed.', ar: اضرب كل المكونات في الخلاط، وضيف مية حسب الحاجة.}
@@ -1181,7 +1181,7 @@ recipes:
   - {food: bay_leaf, grams: 0.4, en: 2 leaves, ar: ورقتين}
   - {food: tomato, grams: 100, en: about 100 g, ar: حوالي 100 جم}
   - {food: oat_pasta, grams: 120, essential: true, en: about 120 g cooked sheets · your plan sets it, ar: حوالي 120 جم مسلوقة · حسب خطتك, base_amount: rafeqi}
-  - {food: light_cheese_slices, grams: 30, en: about 30 g, ar: حوالي 30 جم}
+  - {food: light_cheese_slices, grams: 30, en: 30 g, ar: 30 جم}
   steps:
   - {en: 'Soften the onion in a sprayed pan, then cook the minced beef through.', ar: شوّح البصل في طاسة مرشوشة، وبعدين ضيف اللحمة المفرومة لحد ما تستوي.}
   - {en: 'Add salt, the spices, 2 bay leaves and tomato juice; simmer until thick.', ar: ضيف الملح والبهارات وورقتين لورا وعصير الطماطم، وسيبيها لحد ما تتسبك.}
@@ -1324,7 +1324,7 @@ recipes:
   - {food: basil, grams: 1, en: 1 pinch, ar: رشة}
   - {food: paprika, grams: 1, en: 1 pinch, ar: رشة}
   - {food: italian_seasoning, grams: 1, en: 1 pinch, ar: رشة}
-  - {food: mozzarella, grams: 40, en: about 40 g, ar: حوالي 40 جم}
+  - {food: mozzarella, grams: 40, en: 40 g, ar: 40 جم}
   steps:
   - {en: 'Mix the flour, yeast, salt and lukewarm water; knead for 15 minutes.', ar: اخلط الدقيق والخميرة والملح والمية الفاترة واعجنه 15 دقيقة., timer_sec: 900}
   - {en: Cover and let rise for 4 hours., ar: غطّ العجين 4 ساعات لحد ما يختمر., timer_sec: 14400}
@@ -1503,8 +1503,8 @@ recipes:
   fridge_days: 1
   batch: 1
   ingredients:
-  - {food: cottage_cheese, grams: 100, essential: true, en: 1 piece areesh, ar: قطعة قريش}
-  - {food: white_cheese, grams: 30, en: 1 slice white cheese, ar: شريحة جبنة بيضا}
+  - {food: cottage_cheese, grams: 100, essential: true, en: 100 g, ar: 100 جم}
+  - {food: white_cheese, grams: 30, en: 30 g, ar: 30 جم}
   - {food: baladi_bread, grams: 90, en: 1 loaf, ar: رغيف}
   - {food: tomato, grams: 60, en: ½ tomato, ar: نص طماطماية}
   - {food: cucumber, grams: 60, en: ½ cucumber, ar: نص خيارة}

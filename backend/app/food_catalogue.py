@@ -144,6 +144,10 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
             problems.append(f"{where}: grocery item {g.get('item')} doesn't exist")
         if not isinstance(g.get("ratio"), (int, float)) or g["ratio"] <= 0:
             problems.append(f"{where}: grocery ratio must be a positive number")
+    grams_only = {f.get("id"): f.get("amount_in_grams") is True for f in foods}  # amounts written as "40 g" only
+    for f in foods:
+        if f.get("amount_in_grams", False) not in (True, False):
+            problems.append(f"food {f.get('id')}: amount_in_grams must be true or false")
     for r in recipes:
         where = f"recipe {r.get('id')}"
         _forbidden(where, r, problems)
@@ -176,6 +180,10 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
                 problems.append(f"{where}: ingredient {ing.get('food')}: essential must be true or false")
             if not (ing.get("en") and ing.get("ar")):
                 problems.append(f"{where}: ingredient {ing.get('food')} needs an en and ar amount")
+            if grams_only.get(ing.get("food")) and isinstance(ing.get("grams"), (int, float)) and (ing.get("en"), ing.get("ar")) != (
+                    f"{round(ing['grams'])} g", f"{round(ing['grams'])} جم"):
+                # Owner, 2026-11-30: cheese is shown in grams, never "1 piece" or "2 slices".
+                problems.append(f"{where}: ingredient {ing.get('food')} must be written in grams: en '{round(ing['grams'])} g', ar '{round(ing['grams'])} جم'")
             if ing.get("base_amount") is not None and ing["base_amount"] not in BASE_AMOUNTS:
                 problems.append(f"{where}: ingredient {ing.get('food')}: base_amount must be rafeqi")
         foods_in = [i.get("food") for i in ings]
