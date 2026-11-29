@@ -1,11 +1,11 @@
-// Draws the home-screen icons in frontend/public/icons/: the brand mark (Caprasimo "R", white on the indigo accent),
+// Draws the home-screen icons in frontend/public/icons/: the brand mark (Caprasimo "R", white on the terracotta accent),
 // with the test browser (Chromium from `npm run setup`). Needs internet once, for the font. Run: node scripts/make-icons.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(new URL('../tests/e2e/package.json', import.meta.url))('@playwright/test');
 const out = fileURLToPath(new URL('../frontend/public/icons/', import.meta.url));
-const ACCENT = '#4B55A8'; // --color-accent in frontend/src/index.css
+const ACCENT = '#C67139'; // --color-accent in frontend/src/index.css
 
 // Google Fonts sends just the one letter when asked with text=R.
 const css = await (await fetch('https://fonts.googleapis.com/css2?family=Caprasimo&text=R', { headers: { 'User-Agent': 'Mozilla/5.0 Chrome/120' } })).text();

@@ -23,7 +23,7 @@ function CallLink({ className }: { className?: string }) {
   const { t, num } = useI18n();
   return (
     <a href={`tel:${EMERGENCY_NUMBER}`} data-testid="call-123"
-      className={`inline-flex h-[54px] items-center justify-center gap-2 rounded-pill bg-warn-600 px-6 font-heading text-[17px] text-white no-underline hover:text-white hover:opacity-90 ${className ?? ''}`}>
+      className={`inline-flex h-[54px] items-center justify-center gap-2 rounded-pill bg-warn-600 px-6 font-heading text-[17px] text-bg no-underline hover:text-bg hover:opacity-90 ${className ?? ''}`}>
       <Icon as={Phone} />{t('recovery.callNow', { n: num(Number(EMERGENCY_NUMBER)).replace(/,/g, '') })}
     </a>
   );
@@ -43,7 +43,7 @@ export function EmergencyScreen({ recovery, onResolved }: { recovery: Recovery; 
     <div role="alertdialog" aria-modal="true" aria-labelledby="emergency-title" data-testid="emergency-screen" className="fixed inset-0 z-50 overflow-auto bg-warn-100 text-warn-800">
       <div className="mx-auto flex min-h-full max-w-xl flex-col gap-5 px-6 pb-10 pt-4">
         <div className="flex justify-end"><PageControls /></div>
-        <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-warn-600 text-white"><Icon as={OctagonAlert} size={40} /></span>
+        <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-warn-600 text-bg"><Icon as={OctagonAlert} size={40} /></span>
         <h1 id="emergency-title" className="m-0 text-[32px]">{t('recovery.emergencyTitle')}</h1>
         <p className="m-0 text-[17px] leading-relaxed" data-testid="emergency-message">{l(recovery.messages.emergency)}</p>
         <CallLink className="self-start" />
@@ -71,7 +71,7 @@ export function UrgentNotice({ recovery, onResolved }: { recovery: Recovery; onR
   return (
     <Card tone="warn" role="alert" data-testid="urgent-notice" className="gap-3 ring-2 ring-inset ring-warn-300">
       <div className="flex items-start gap-3">
-        <span className="grid h-tap w-tap shrink-0 place-items-center rounded-full bg-warn-600 text-white"><Icon as={ShieldAlert} /></span>
+        <span className="grid h-tap w-tap shrink-0 place-items-center rounded-full bg-warn-600 text-bg"><Icon as={ShieldAlert} /></span>
         <div className="flex flex-col gap-1"><strong>{t('recovery.urgentTitle')}</strong><p className="m-0 text-[14.5px]">{l(recovery.messages.urgent)}</p></div>
       </div>
       <Button variant="danger" disabled={busy} onClick={contacted} className="self-start">{t('recovery.contacted')}</Button>

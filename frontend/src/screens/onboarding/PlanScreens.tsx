@@ -87,7 +87,7 @@ export function PlanReady() {
                   <h2 className="m-0 text-2xl">{l(plan.program.name)}</h2>
                   <div className="grid grid-cols-7 gap-1 text-center text-[11px]">
                     {plan.program.schedule.map((d) => (
-                      <span key={d.day} className={d.sessionId ? 'rounded-md bg-sage-600 py-2 font-bold text-bg' : 'rounded-md bg-bg py-2'}>
+                      <span key={d.day} className={d.sessionId ? 'rounded-md bg-sage-700 py-2 font-bold text-bg' : 'rounded-md bg-bg py-2'}>
                         {t(`enums.weekdayShort.${d.day}`)}<br />{d.sessionId ? t(`planReady.${d.kind ?? 'full'}`) : t('planReady.rest')}
                       </span>
                     ))}
