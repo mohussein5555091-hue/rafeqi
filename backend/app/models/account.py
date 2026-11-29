@@ -93,6 +93,10 @@ class Profile(Base, UserOwned):
     # picked it. It takes effect from the next week (engine/training.py choice_starts).
     program_choice: Mapped[str | None] = mapped_column(String(60))
     program_choice_since: Mapped[dt.date | None]
+    # Muscle focus (engine/focus.py): the muscle the person wants to bring up (training.yaml focus.muscles) and the day the
+    # 6–8 week block started. Both empty when there's no focus.
+    focus_muscle: Mapped[str | None] = mapped_column(String(12))
+    focus_since: Mapped[dt.date | None]
     updated_at: Mapped[datetime] = timestamp()
 
     __table_args__ = (CheckConstraint("age IS NULL OR age BETWEEN 18 AND 90", name="adult_age"),)

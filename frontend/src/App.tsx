@@ -12,6 +12,7 @@ import { NutritionPlan, NutritionDay, RecipeDetail, Groceries, Pantry } from '@/
 import { Injuries, InjuryDetail, InjuryEdit, InjuryWarning } from '@/screens/injuries/InjuryScreens';
 import { CheckIn } from '@/screens/checkin/CheckIn';
 import { WeeklyReview, ReviewHistory, Progress, Profile, ProfileEquipment, ProfileProgram, SendFeedback, ChangePassword } from '@/screens/review/ReviewAndProgress';
+import { ProfileFocus } from '@/screens/focus/FocusScreens';
 
 const auth = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
@@ -65,6 +66,7 @@ export function App() {
       <Route path="/profile/password" element={auth(<ChangePassword />)} />
       <Route path="/profile/program" element={training(<ProfileProgram />)} />
       <Route path="/profile/equipment" element={training(<ProfileEquipment />)} />
+      <Route path="/profile/focus" element={training(<ProfileFocus />)} />
       <Route path="/profile/feedback" element={auth(<SendFeedback />)} />
       <Route path="/profile/plan-mode" element={auth(<PlanModeScreen />)} />
       <Route path="/profile/plan-mode/full/:step" element={auth(<SwitchToFull />)} />

@@ -689,3 +689,129 @@ recovery:
     capped:
       en: "{name}: starting weight {weight} kg so the whole load stays within your {kg} kg lifting limit."
       ar: "{name}: وزن البداية {weight} كجم عشان الوزن كله يفضل جوه حد الرفع بتاعك {kg} كجم."
+
+# ── Muscle focus ─────────────────────────────────────────────────────
+# One muscle the person wants to bring up, on top of their program (docs/superpowers/specs/2026-11-22-muscle-focus-design.md).
+# A heavy lift for it on 2 days (early in the session) and one extra growth exercise, trimmed from other muscles to keep
+# the chosen session length. backend/app/engine/focus.py
+# Only the weekly cap is from a book (Upper/Lower, p. 72: 10-20 sets per body part per week for intermediate-advanced
+# lifters); the block length, the extra sets, the reps and the maintenance volume are placeholders (data/REVIEW.md Part F).
+# `regions`: the catalogue's body regions (the injury check, and which sets count for the muscle); `patterns`: the
+# movement patterns whose sets count as the muscle's; `side`: which days (upper | lower | full) can carry it;
+# `strength` / `growth`: exercise ids, best first; the engine takes the first that fits equipment, injuries and level.
+focus:
+  placeholder: true
+  source: "PLACEHOLDER: block length, extra sets, rep ranges and maintenance volume (not in your books). The weekly cap is from Upper/Lower Size and Strength, Volume, p. 72: 10-20 sets per body part per week for intermediate-advanced lifters"
+  uses: [experience, injuries, session_minutes, focus_muscle]
+  summary:
+    en: "If you pick a muscle to bring up, it gets one heavy lift (4-6 reps) on two days and one extra growth exercise (10-15 reps), about 8 extra sets a week and never more than 20 for that muscle. Other muscles give up a few sets to keep your session length, never below their maintenance volume. Beginners, an injured area and recovery stages skip it. A block lasts 6-8 weeks."
+    ar: "لو اخترت عضلة تقوّيها، بتاخد تمرين تقيل واحد (٤-٦ عدات) في يومين وتمرين تضخيم زيادة (١٠-١٥ عدة)، حوالي ٨ مجموعات زيادة في الأسبوع ومش أكتر من ٢٠ للعضلة دي. العضلات التانية بتتنازل عن شوية مجموعات عشان مدة التمرينة تفضل زي ما هي، ومش أقل من حجم الصيانة. المبتدئين والمنطقة المصابة ومراحل التعافي بيتخطوها. والفترة من ٦ لـ ٨ أسابيع."
+  levels: [intermediate, advanced]
+  block_weeks: {min: 6, max: 8}
+  strength: {sets: 3, reps: "4–6", rpe: 8, rest_sec: 150, days: 2}
+  growth: {sets: 2, reps: "10–15", rpe: 8, rest_sec: 75, days: 1}
+  max_weekly_sets: 20
+  maintenance_sets: 4
+  min_sets_per_exercise: 2
+  muscles:
+    shoulders:
+      name: {en: shoulders, ar: الأكتاف}
+      regions: [shoulderL, shoulderR]
+      patterns: [verticalPush, shoulderAbduction]
+      side: upper
+      strength: [ex_db_shoulder_press, ex_machine_shoulder_press, ex_ohp, ex_arnold_press, ex_landmine_press]
+      growth: [ex_lateral_raise, ex_cable_lateral_raise, ex_machine_lateral_raise]
+    chest:
+      name: {en: chest, ar: الصدر}
+      regions: [chest]
+      patterns: [horizontalPush]
+      side: upper
+      strength: [ex_bb_bench_press, ex_db_bench_press, ex_machine_chest_press, ex_db_incline_press, ex_db_floor_press]
+      growth: [ex_cable_flye, ex_pec_deck, ex_machine_incline_press, ex_db_incline_press]
+    back:
+      name: {en: back, ar: الضهر}
+      regions: [upperBack, lowerBack]
+      patterns: [verticalPull, horizontalPull]
+      side: upper
+      strength: [ex_bb_row, ex_pull_up, ex_lat_pulldown, ex_tbar_row, ex_machine_row, ex_one_arm_db_row, ex_cs_row]
+      growth: [ex_cable_row, ex_wide_pulldown, ex_straight_arm_pulldown, ex_cs_row, ex_inverted_row]
+    biceps:
+      name: {en: biceps, ar: البايسبس}
+      regions: [armL, armR]
+      patterns: [elbowFlexion]
+      side: upper
+      strength: [ex_ez_curl, ex_db_curl, ex_cable_curl]
+      growth: [ex_incline_curl, ex_preacher_curl, ex_hammer_curl, ex_spider_curl]
+    triceps:
+      name: {en: triceps, ar: الترايسبس}
+      regions: [armL, armR]
+      patterns: [elbowExtension]
+      side: upper
+      strength: [ex_close_grip_bench, ex_smith_close_grip_press, ex_floor_skull_crusher, ex_db_skull_crusher, ex_bench_dip]
+      growth: [ex_overhead_triceps_extension, ex_pushdown, ex_single_arm_rope_extension, ex_cable_kickback]
+    quads:
+      name: {en: quads, ar: الفخذ الأمامي}
+      regions: [thighL, thighR, kneeL, kneeR]
+      patterns: [squat, lunge, kneeExtension]
+      side: lower
+      strength: [ex_bb_squat, ex_leg_press, ex_front_squat, ex_goblet_squat, ex_bulgarian_split_squat, ex_split_squat]
+      growth: [ex_leg_extension, ex_single_leg_extension, ex_sissy_squat]
+    hamstrings:
+      name: {en: hamstrings, ar: الفخذ الخلفي}
+      regions: [thighL, thighR, kneeL, kneeR]
+      patterns: [hinge, kneeFlexion]
+      side: lower
+      strength: [ex_bb_rdl, ex_db_rdl, ex_stiff_leg_deadlift]
+      growth: [ex_seated_leg_curl, ex_lying_leg_curl, ex_db_leg_curl, ex_swiss_ball_leg_curl, ex_sliding_leg_curl]
+    glutes:
+      name: {en: glutes, ar: الجلوتس}
+      regions: [hipL, hipR]
+      patterns: [hinge, hipAbduction]
+      side: lower
+      strength: [ex_hip_thrust, ex_bulgarian_split_squat, ex_split_squat, ex_db_rdl]
+      growth: [ex_cable_hip_abduction, ex_hip_abduction, ex_cable_pull_through, ex_single_leg_hip_thrust, ex_glute_bridge]
+    calves:
+      name: {en: calves, ar: السمانة}
+      regions: [shinL, shinR, ankleL, ankleR]
+      patterns: [plantarFlexion]
+      side: lower
+      strength: [ex_calf_raise, ex_db_calf_raise]
+      growth: [ex_seated_calf_raise, ex_db_calf_raise, ex_calf_raise]
+  explain:
+    week:
+      en: "Muscle focus: {muscle}. About {extra} extra sets a week ({before} → {after} sets a week for it), inside the {cap} sets a week the books give as the ceiling."
+      ar: "تركيز على عضلة: {muscle}. حوالي {extra} مجموعات زيادة في الأسبوع ({before} ← {after} مجموعة في الأسبوع ليها)، وده جوه حد الـ {cap} مجموعة في الأسبوع اللي الكتب بتحطه."
+    heavy:
+      en: "{name} on {day}: {sets} × {reps}, heavy and early in the session, to make your {muscle} stronger."
+      ar: "{name} يوم {day}: {sets} × {reps}، تقيل ومن أول التمرينة، عشان تقوّي {muscle}."
+    growth:
+      en: "{name} on {day}: {sets} × {reps}, an extra exercise to make your {muscle} bigger."
+      ar: "{name} يوم {day}: {sets} × {reps}، تمرين زيادة عشان تكبّر {muscle}."
+    capped:
+      en: "Your {muscle} already gets {before} sets a week, so the extra work is cut to {extra} sets to stay within {cap}."
+      ar: "{muscle} بتاخد فعلًا {before} مجموعة في الأسبوع، فالشغل الزيادة اتقلل لـ {extra} مجموعات عشان نفضل في حدود {cap}."
+    trimmed:
+      en: "{name} on {day}: {before} → {after} sets, to keep your {minutes}-minute session. Its muscles stay at or above their maintenance volume."
+      ar: "{name} يوم {day}: {before} ← {after} مجموعات، عشان التمرينة تفضل {minutes} دقيقة. عضلاته فاضلة على حجم الصيانة أو أكتر."
+    dropped:
+      en: "The extra {muscle} exercise was left out of {day}: the session would run over {minutes} minutes and nothing else can give up sets without going under maintenance volume."
+      ar: "تمرين {muscle} الزيادة اتشال من {day}: التمرينة كانت هتعدّي {minutes} دقيقة، ومفيش حاجة تانية تتنازل عن مجموعات من غير ما تنزل عن حجم الصيانة."
+    refused:
+      beginner:
+        en: "Muscle focus is for intermediate and advanced lifters. In your first months the whole program already grows every muscle, so your plan stays as it is."
+        ar: "تركيز العضلة للمتوسطين والمتقدمين. في أول شهور التمرين البرنامج كله بيكبّر كل العضلات، فخطتك فاضلة زي ما هي."
+      injury:
+        en: "Your plan skips the {muscle} focus because of your injury ({area}). It comes back when the injury is resolved."
+        ar: "خطتك مش هتركّز على {muscle} بسبب إصابتك ({area}). هترجع لما الإصابة تخف."
+      recovery:
+        en: "Muscle focus ({muscle}) is paused while you're in a recovery stage. Your plan follows your recovery instead."
+        ar: "تركيز {muscle} متوقف طول ما إنت في مرحلة تعافي. خطتك بتمشي على التعافي بدل كده."
+      nothing:
+        en: "Your plan skips the {muscle} focus: none of its exercises fit your equipment and injuries."
+        ar: "خطتك مش هتركّز على {muscle}: مفيش تمرين ليها يناسب أدواتك وإصاباتك."
+      noday:
+        en: "Your plan skips the {muscle} focus: none of your training days can carry it."
+        ar: "خطتك مش هتركّز على {muscle}: مفيش يوم من أيام تمرينك يقدر ياخدها."
+      ended:
+        en: "Your {muscle} focus block is over ({weeks} weeks). The plan is back to normal until you pick a muscle again."
+        ar: "فترة تركيزك على {muscle} خلصت ({weeks} أسابيع). الخطة رجعت عادية لحد ما تختار عضلة تاني."

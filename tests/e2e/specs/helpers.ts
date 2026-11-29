@@ -93,7 +93,7 @@ export const APP_ROUTES = [
   '/nutrition', '/nutrition?view=week', `/nutrition/day/${TODAY}`, '/nutrition/recipes/:recipe', '/groceries', '/groceries/pantry',
   '/injuries', '/injuries/:injury', '/injuries/new', '/injuries/:injury/edit', '/injuries/:injury/warning',
   ...['body', 'training', 'injuries', 'nutrition', 'life', 'note'].map((s) => `/check-in/${s}`),
-  '/reviews', '/reviews/:review', '/progress', '/profile', '/profile/password', '/profile/program', '/profile/plan-mode',
+  '/reviews', '/reviews/:review', '/progress', '/profile', '/profile/password', '/profile/program', '/profile/plan-mode', '/profile/focus',
 ];
 
 /** Fills in the `:name` parts of a route with real ids from the account. */

@@ -25,6 +25,7 @@ export function InfoLink({ id, name }: { id: string; name: string }) {
 export function useSwapLabel() {
   const { t, l } = useI18n();
   return (s: ExerciseSwapInfo) => (s.kind === 'user' ? t('swap.badge', { why: l(s.why) })
+    : s.kind === 'focus' ? t('workouts.focusBadge', { muscle: t(`focus.muscles.${s.muscle}`) })
     : t(s.kind === 'added' ? 'workouts.addedFor' : 'workouts.swappedFor', { area: t(`body.${s.region}`) }));
 }
 

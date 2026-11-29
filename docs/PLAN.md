@@ -164,3 +164,17 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
   page and meal cards then show the whole photo (never cropped) in the existing image box, and look as before without
   one. Part 2 (AI illustrations for everyone) waits for an image service. Spec:
   `docs/superpowers/specs/2026-11-22-meal-photos-design.md`.
+
+### Muscle focus (approved 2026-11-21; spec `docs/superpowers/specs/2026-11-22-muscle-focus-design.md`, plan `docs/superpowers/plans/2026-11-29-muscle-focus.md`)
+
+An intermediate or advanced lifter can pick one muscle (shoulders, chest, back, biceps, triceps, quads, hamstrings,
+glutes, calves) in Profile → Muscle focus (`profiles.focus_muscle`, `focus_since`; `GET/PUT /api/me/focus`). The plan then
+adds, on top of the program, one heavy lift for it (3 × 4–6) on two days, early in the session, and one extra growth
+exercise (2 × 10–15): about 8 extra sets a week, never taking the muscle over 20 sets a week (Upper/Lower p. 72). To keep
+each session's length, other exercises give up sets (last first), never below 2 sets an exercise or their muscles'
+maintenance volume; if that isn't enough the growth exercise (then the heavy lift) is left out of that day, with a
+reason. Injuries filter the exercises as usual. A beginner and an injured area are refused with the reason, and a recovery
+stage pauses it. A block lasts 6–8 weeks: from week 6 Home asks "keep going, pick another muscle, or back to normal", and
+after week 8 the plan stops applying it. The rule is `training.yaml` `focus` (a placeholder, except the weekly ceiling; every
+number in `data/REVIEW.md` Part F); the engine is `backend/app/engine/focus.py`; "Why this plan" has a "Muscle focus"
+section; the session's extra exercises carry a "Focus: …" badge. It works with any program (it only reads the days' kinds).

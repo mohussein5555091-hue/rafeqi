@@ -89,6 +89,8 @@ class Person:
     # "full" (training + nutrition) or "nutrition" (nutrition only: no program, so experience, days_per_week,
     # session_minutes and location are None and the activity factor comes from daily_activity alone)
     plan_mode: str = "full"
+    focus_muscle: str | None = None  # the muscle to bring up (training.yaml focus.muscles), None = no focus
+    focus_week: int = 0  # whole weeks of the focus block done when this plan's week starts
 
     @property
     def conservative(self) -> bool:

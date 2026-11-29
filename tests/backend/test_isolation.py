@@ -33,6 +33,7 @@ SELF_ONLY = {  # no id in the URL: they act on the logged-in user by constructio
     ("POST", "/api/auth/logout"), ("POST", "/api/auth/change-password"),
     ("GET", "/api/me"), ("PATCH", "/api/me"), ("DELETE", "/api/me"), ("GET", "/api/me/equipment"), ("PUT", "/api/me/equipment"), ("PUT", "/api/me/plan-mode"), ("POST", "/api/me/feedback"),
     ("GET", "/api/me/program"), ("PUT", "/api/me/program"),  # the choice is on your own profile (test_choose_split.py)
+    ("GET", "/api/me/focus"), ("PUT", "/api/me/focus"),  # the logged-in person's own muscle focus (test_focus_api.py)
     ("GET", "/api/weights"), ("POST", "/api/weights"),
     ("GET", "/api/onboarding"), ("POST", "/api/onboarding/complete"),
     ("GET", "/api/plan"), ("POST", "/api/plan"), ("GET", "/api/plan/why"),

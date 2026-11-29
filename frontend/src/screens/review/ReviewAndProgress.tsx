@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, LogOut, MessageSquare, Trash2, Wrench, Salad, Footprints } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, LogOut, MessageSquare, Trash2, Wrench, Crosshair, Salad, Footprints } from 'lucide-react';
 import {
   AppShell, Badge, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
@@ -220,13 +220,13 @@ export function Profile() {
   // Nutrition only has no training place, so no equipment to list.
   const q = useQuery(async () => {
     const u = await api.getUser();
-    return Promise.all([u, api.getInjuries(), u.planMode === 'nutrition' ? null : api.getEquipment(), u.planMode === 'nutrition' ? null : api.getProgramChoice().catch(() => null)] as const);
+    return Promise.all([u, api.getInjuries(), u.planMode === 'nutrition' ? null : api.getEquipment(), u.planMode === 'nutrition' ? null : api.getProgramChoice().catch(() => null), u.planMode === 'nutrition' ? null : api.getFocus().catch(() => null)] as const);
   });
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <AppShell back hideTabs title={t('nav.profile')}>
       <QueryView query={q}>
-        {([u, injuries, equipment, program]) => { const nutrition = u.planMode === 'nutrition'; return (
+        {([u, injuries, equipment, program, focus]) => { const nutrition = u.planMode === 'nutrition'; return (
           <div className="grid max-w-5xl gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-4">
               <Card className="flex-row items-center gap-3.5">
@@ -259,6 +259,10 @@ export function Profile() {
                   {equipment && <li><Link to="/profile/equipment" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
                     <Icon as={Wrench} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.equipment')}</span>
                     <span className="text-[12.5px] text-neutral-700">{equipment.items.some((i) => !i.available) ? t('profile.equipmentMissing', { n: equipment.items.filter((i) => !i.available).length }) : t('profile.equipmentAll')}</span><Icon as={ChevronRight} size={18} flip />
+                  </Link></li>}
+                  {focus && <li><Link to="/profile/focus" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
+                    <Icon as={Crosshair} size={19} /><span className="flex-1 text-[14.5px]">{t('focus.title')}</span>
+                    <span className="text-[12.5px] text-neutral-700">{focus.muscle ? t('focus.value', { muscle: t(`focus.muscles.${focus.muscle}`), n: focus.weeksDone + 1 }) : t('focus.off')}</span><Icon as={ChevronRight} size={18} flip />
                   </Link></li>}
                 </ul>
                 <WhyPlanLink className="mt-1.5" />

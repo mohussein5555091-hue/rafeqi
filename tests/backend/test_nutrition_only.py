@@ -112,7 +112,7 @@ def test_rebuild_without_a_program(planned, db):
 
 # ── Screens ──
 
-@pytest.mark.parametrize("path", ["/api/workouts/week", "/api/swaps", "/api/me/equipment"])
+@pytest.mark.parametrize("path", ["/api/workouts/week", "/api/swaps", "/api/me/equipment", "/api/me/focus", "/api/me/program"])
 def test_training_endpoints_say_nutrition_only(planned, path):
     r = planned.client.get(path)
     assert r.status_code == 409 and r.json()["detail"] == "nutrition_only"
@@ -219,3 +219,15 @@ def test_switching_is_private(planned, make_user, db):
     other.client.put("/api/me/plan-mode", json={"planMode": "nutrition", "goal": "maintain", "pace": "steady"})
     assert planned.client.get("/api/onboarding").json()["planMode"] == "nutrition"
     assert db.scalar(select(func.count()).select_from(ProgramDay).where(ProgramDay.user_id == planned.id)) == 0
+
+
+def test_muscle_focus_cannot_be_set_for_nutrition_only(planned, db):
+    r = planned.client.put("/api/me/focus", json={"muscle": "shoulders"})
+    assert r.status_code == 409 and r.json()["detail"] == "nutrition_only"
+    db.expire_all()
+    assert programs(db, planned.id) == 0
+
+
+def test_program_cannot_be_chosen_for_nutrition_only(planned):
+    r = planned.client.put("/api/me/program", json={"programId": None})
+    assert r.status_code == 409 and r.json()["detail"] == "nutrition_only"

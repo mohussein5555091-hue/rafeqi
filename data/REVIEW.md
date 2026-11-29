@@ -475,3 +475,30 @@ The foods table now has 150 foods (52 added for the recipes), all from USDA Food
   solver's relative gap never closes, so it searched until its 10 s limit (the 5-meal persona took 14 s a week, the
   backend tests hours). **Fixed:** a constant added to the cost makes the 2% gap work as a small absolute tolerance
   (a few kcal), so every day ends on the gap, in under a second, with the same result on any machine (tested).
+
+---
+
+## Part F: muscle focus (`data/rules/training.yaml` `focus`)
+
+Built from the approved design (`docs/superpowers/specs/2026-11-22-muscle-focus-design.md`). The rule section is a
+**placeholder** apart from one number; each item says what the app does now.
+
+- [ ] **F1. Weekly ceiling: 20 sets per muscle (from a book).** (1) p. 72 and (3) p. 92: 10–20 sets per body part per week
+  "for intermediate-advanced trainees". **Now:** the focus never takes the chosen muscle over 20 counted sets a week.
+- [ ] **F2. Extra sets, reps and rest (placeholder).** The books don't give a specialization dose. **Now:** the heavy lift is
+  3 sets of 4–6 at RPE 8 with 150 s rest on 2 days, the growth exercise 2 sets of 10–15 at RPE 8 with 75 s rest on 1 day:
+  8 extra sets a week. The design said "about 6–8".
+- [ ] **F3. Block length (placeholder).** 6–8 weeks as the design says. **Now:** Home suggests a decision from week 6; the plan
+  stops applying the focus after week 8.
+- [ ] **F4. Maintenance volume (placeholder).** No book gives the least sets that keep a muscle. **Now:** other muscles are
+  never trimmed below 4 sets a week, nor an exercise below 2 sets.
+- [ ] **F5. The experience gate.** (4) p. 87 talks about "beginners and early intermediates" and 10–15 sets; the design says
+  intermediate and advanced only. **Now:** beginners are refused with a plain reason (no book quote yet).
+- [ ] **F6. Which exercise for which muscle.** The catalogue only knows body regions (arms are one region, calves are
+  "shin"), so each muscle lists its own exercises, best first, in the rule. **Instead:** tell me a different first choice
+  for any muscle. The exercise must be one the person's equipment and injuries allow and not harder than their level.
+- [ ] **F7. When the session is already full.** If no other exercise can give up sets without going under maintenance volume,
+  the extra growth exercise is left out of that day (then the heavy lift), and the plan says so. In a 45-minute session of
+  the sample program that happens on most days.
+- [ ] **F8. Chest and back refusals.** A chest focus is refused only when the chest itself is injured; a shoulder injury just
+  filters the pressing exercises (as it does for the whole program). Back counts the upper and lower back.

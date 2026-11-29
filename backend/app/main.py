@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
-from app.api import auth, body, me, nutrition, onboarding, plans, program, recovery, training, weights
+from app.api import auth, body, focus, me, nutrition, onboarding, plans, program, recovery, training, weights
 from app.config import get_settings
 
 get_settings().check_production()
@@ -48,7 +48,7 @@ def health() -> dict[str, str]:
     return {"status": "ok", "env": get_settings().env}
 
 
-for module in (auth, me, onboarding, plans, weights, training, nutrition, body, recovery, program):
+for module in (auth, me, focus, onboarding, plans, weights, training, nutrition, body, recovery, program):
     app.include_router(module.router)
 
 

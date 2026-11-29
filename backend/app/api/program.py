@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app import clock
 from app.api.deps import CurrentAuth, Db
+from app.api.training import not_nutrition_only
 from app.engine.rules import load_rules, load_templates
 from app.engine.training import choice_starts, choose_template, closest_days, program_advice, typical_session_minutes
 from app.engine.types import Person
@@ -71,6 +72,7 @@ def program_state(db: Session, user_id: str) -> dict:
 @router.get("")
 def get_program(auth: CurrentAuth, db: Db):
     """The programs to choose from, what the plan follows now and any choice waiting for next week."""
+    not_nutrition_only(db, auth.user.id)  # nutrition only has no program to choose
     return program_state(db, auth.user.id)
 
 
@@ -78,6 +80,7 @@ def get_program(auth: CurrentAuth, db: Db):
 def choose_program(body: ProgramChoiceIn, auth: CurrentAuth, db: Db):
     """Saves the choice (from next week) and moves the training days to the closest the program offers. null = back to
     Rafeqi's pick (the days stay). Choosing what is already chosen changes nothing."""
+    not_nutrition_only(db, auth.user.id)
     profile = db.get(Profile, auth.user.id)
     if profile is None or profile.completed_at is None:
         raise HTTPException(409, "onboarding_incomplete")

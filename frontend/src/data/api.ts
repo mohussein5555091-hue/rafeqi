@@ -2,7 +2,7 @@
 // (the Vite dev server forwards /api to it, so the session cookie stays on one origin).
 // The function names and types are the same ones the screens were designed against.
 import type {
-  CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
+  CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
   Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
@@ -225,6 +225,10 @@ export const api = {
   getProgramChoice(): Promise<ProgramChoiceState> { return get<ProgramChoiceState>('/me/program'); },
   /** Chooses a program (from next week; the training days follow it), or null for Rafeqi's own pick. */
   chooseProgram(programId: string | null): Promise<ProgramChoiceState> { return send<ProgramChoiceState>('PUT', '/me/program', { programId }); },
+  /** Muscle focus: the current block and which muscles can be chosen. */
+  getFocus(): Promise<FocusState> { return get<FocusState>('/me/focus'); },
+  /** Starts a block on this muscle (or ends the focus with null); the plan is rebuilt. Rejects with an ApiError (422 focus_refused). */
+  setFocus(muscle: FocusMuscle | null): Promise<FocusState> { return send<FocusState>('PUT', '/me/focus', { muscle }); },
   async getPlan(): Promise<Plan> { return toPlan(await get<PlanOut>('/plan')); },
   /** "Why this plan": every decision with the answers used, the rule, its source and the result. */
   getWhy(): Promise<WhyPlan> { return get<WhyPlan>('/plan/why'); },

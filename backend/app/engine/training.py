@@ -62,7 +62,7 @@ class PlannedExercise:
     weight_offset_kg: float = 0.0
     replaced_exercise_id: str | None = None
     injury_id: str | None = None
-    swap_kind: str | None = None  # swapped (injury) | added (full-body legs) | equipment | review (marked uncomfortable) | user (the person's swap)
+    swap_kind: str | None = None  # swapped (injury) | added (full-body legs) | equipment | review (marked uncomfortable) | user (the person's swap) | focus (muscle focus)
     user_reason: str | None = None  # user swaps: equipment | busy | cantDo | pain
     reasons: list[Reason] = field(default_factory=list)
 
@@ -565,12 +565,14 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
         day_reasons += warm.reasons + cool.reasons
         if dropped_reason:
             day_reasons.append(dropped_reason)
-        day_reasons.append(Reason("training.session", s["explain"]["en"].format(minutes=est, warmup=warm.minutes, exercises=len(kept), lifting=round(lift),
-                                                                                cooldown=cool.minutes),
-                                  s["explain"]["ar"].format(minutes=est, warmup=warm.minutes, exercises=len(kept), lifting=round(lift), cooldown=cool.minutes),
-                                  s["source"]))
+        day_reasons.append(session_reason(est, warm.minutes, len(kept), lift, cool.minutes))
         day_reasons.append(volume_reason(tday["name"], kept))
         planned_days.append(PlannedDay(index, weekday, key, tday["name"], est, warm.minutes, kept, kind, warm.as_dict(), cool.as_dict(), day_reasons))
+
+    if p.focus_muscle:  # muscle focus: extra work for one muscle, trimmed elsewhere to keep the session length
+        from app.engine.focus import apply_focus
+
+        plan_reasons += apply_focus(planned_days, p, catalogue, deload=adjust.deload, max_load_kg=cap)
 
     cardio = build_cardio(p, [(d.weekday, d.kind) for d in planned_days], catalogue)
     plan_reasons.insert(1, schedule_reason(p, weekdays))
@@ -582,6 +584,33 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
 
 
 SEP = {"en": ", ", "ar": "، "}
+
+
+def session_reason(est: int, warm_minutes: int, exercises: int, lift: float, cool_minutes: int) -> Reason:
+    s = load_rules()["training"]["session"]
+    e = s["explain"]
+    values = dict(minutes=est, warmup=warm_minutes, exercises=exercises, lifting=round(lift), cooldown=cool_minutes)
+    return Reason("training.session", e["en"].format(**values), e["ar"].format(**values), s["source"])
+
+
+DAY_RULES = ("training.warmup", "training.cooldown", "training.session", "training.volume")
+
+
+def refresh_day(day: PlannedDay, p: Person, catalogue: dict[str, ExerciseInfo]) -> None:
+    """Works the day's warm-up, cool-down, time estimate and their reasons out again after its exercises changed (the
+    ramp-up sets go on the first main lift; the stretches follow the muscles trained)."""
+    exercises = day.exercises
+    for n, e in enumerate(exercises, start=1):
+        e.position = n
+    first_main = next((e for e in exercises if e.weight_step_kg > 0 and e.start_weight_kg > 0 and is_compound(catalogue[e.exercise_id])), None)
+    warm = build_warmup(day.kind, p, catalogue, first_main.exercise_id if first_main else None, first_main.start_weight_kg if first_main else 0)
+    cool = build_cooldown(_trained(exercises, catalogue), p, catalogue)
+    lift = lifting_minutes(exercises)
+    est = round(warm.minutes + lift + cool.minutes)
+    others = [r for r in day.reasons if not (r.rule in DAY_RULES or r.rule.startswith(("training.warmup.", "training.cooldown.")))]
+    day.reasons = (warm.reasons + cool.reasons + others
+                   + [session_reason(est, warm.minutes, len(exercises), lift, cool.minutes), volume_reason(day.name, exercises)])
+    day.est_minutes, day.warmup_minutes, day.warmup, day.cooldown = est, warm.minutes, warm.as_dict(), cool.as_dict()
 
 
 def schedule_reason(p: Person, weekdays: list[str]) -> Reason:

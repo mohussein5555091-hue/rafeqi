@@ -100,6 +100,8 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None, start:
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
         recovery=recovery_info(unfinished_recovery(db, user_id)),
         **dict(zip(("program_choice", "program_choice_on"), choice_in_force(p, start or week_start(clock.today())))),
+        focus_muscle=p.focus_muscle,
+        focus_week=max(0, ((start or week_start(clock.today())) - p.focus_since).days // 7) if p.focus_muscle and p.focus_since else 0,
     )
 
 
