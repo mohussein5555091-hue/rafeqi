@@ -161,7 +161,7 @@ export function InjuryWarning() {
     <div role="alertdialog" aria-labelledby="warn-title" className="min-h-screen bg-warn-100 text-warn-800">
       <div className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 px-6 pb-10 pt-4">
         <div className="flex justify-end"><PageControls /></div>
-        <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-warn-600 text-white"><Icon as={OctagonAlert} size={40} /></span>
+        <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-warn-600 text-bg"><Icon as={OctagonAlert} size={40} /></span>
         <h1 id="warn-title" className="m-0 text-[32px]">{t('warning.title')}</h1>
         <p className="m-0 text-[15.5px]">{t('warning.body', { area: q.data ? t(`body.${q.data.region}`) : '' })}</p>
         <Card tone="plain" className="text-ink">
@@ -172,7 +172,7 @@ export function InjuryWarning() {
         </Card>
         <p className="m-0 text-[13.5px]">{t('warning.emergency')}</p>
         <div className="mt-auto flex flex-col gap-2.5">
-          <button className="h-[54px] rounded-pill bg-warn-600 font-heading text-base text-white hover:opacity-90" onClick={() => nav('/', { replace: true })}>{t('warning.understand')}</button>
+          <button className="h-[54px] rounded-pill bg-warn-600 font-heading text-base text-bg hover:opacity-90" onClick={() => nav('/', { replace: true })}>{t('warning.understand')}</button>
           <Button variant="danger" size="lg" onClick={() => nav(`/injuries/${id}/edit`)}>{t('warning.checked')}</Button>
         </div>
       </div>

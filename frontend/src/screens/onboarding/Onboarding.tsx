@@ -110,7 +110,7 @@ function AboutStep({ a, set }: StepProps) {
         <Field label={t('onboarding.about.height')}><NumberStepper label={t('onboarding.about.height')} value={a.heightCm} min={R.heightCm[0]} max={R.heightCm[1]} placeholder={170} onChange={(heightCm) => set({ heightCm })} unit={t('units.cm')} /></Field>
         <Field label={t('onboarding.about.weight')}><NumberStepper label={t('onboarding.about.weight')} value={a.weightKg} step={0.5} digits={1} min={R.weightKg[0]} max={R.weightKg[1]} placeholder={80} onChange={(weightKg) => set({ weightKg })} unit={t('units.kg')} /></Field>
       </div>
-      <Field label={<>{t('onboarding.about.waist')} <span className="text-neutral-600">· {t('common.optional')}</span></>} hint={<span className="flex gap-1.5"><Icon as={Ruler} size={14} />{t('onboarding.about.waistHint')}</span>}>
+      <Field label={<>{t('onboarding.about.waist')} <span className="text-neutral-700">· {t('common.optional')}</span></>} hint={<span className="flex gap-1.5"><Icon as={Ruler} size={14} />{t('onboarding.about.waistHint')}</span>}>
         <NumberStepper label={t('onboarding.about.waist')} value={a.waistCm} min={R.waistCm[0]} max={R.waistCm[1]} placeholder={90} onChange={(waistCm) => set({ waistCm })} unit={t('units.cm')} />
       </Field>
     </>

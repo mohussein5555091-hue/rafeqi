@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Rafeqi colour tokens (palette 1b · Soft indigo) on Organic type/spacing. Values live as CSS variables in src/index.css
+// Organic design-system tokens. Values live as CSS variables in src/index.css
 // (:root = light, .dark = dark) so every utility switches theme automatically.
 const ramp = (name: string, steps = [100, 200, 300, 400, 500, 600, 700, 800, 900]) =>
   Object.fromEntries(steps.map((s) => [s, `var(--color-${name}-${s})`]));
@@ -15,12 +15,12 @@ export default {
         surface: 'var(--color-surface)',
         ink: 'var(--color-text)',
         divider: 'var(--color-divider)',
-        'on-accent': 'var(--color-on-accent)', // white text/icons on accent fills (both themes)
-        accent: { DEFAULT: 'var(--color-accent)', ...ramp('accent') }, // indigo — main buttons, selected tab, today
-        sage: { DEFAULT: 'var(--color-accent-2)', ...ramp('accent-2') }, // green — progress, "on track"
-        attn: ramp('attn', [100, 200, 300, 500, 600, 700, 800]), // amber — "needs attention"
+        'on-accent': 'var(--color-on-accent)', // dark text/icons on accent fills (white fails contrast on terracotta)
+        accent: { DEFAULT: 'var(--color-accent)', ...ramp('accent') }, // terracotta — actions, "needs attention" (via attn)
+        sage: { DEFAULT: 'var(--color-accent-2)', ...ramp('accent-2') }, // sage — progress, "on track"
+        attn: ramp('attn', [100, 200, 300, 500, 600, 700, 800]), // same values as accent: in the Organic palette "needs attention" is terracotta
         neutral: ramp('neutral'),
-        warn: ramp('warn', [100, 200, 300, 600, 700, 800]), // red — warnings, pain, health flags
+        warn: ramp('warn', [100, 200, 300, 600, 700, 800]), // clay red — warnings, pain, health flags
       },
       fontFamily: {
         heading: 'var(--font-heading)',
