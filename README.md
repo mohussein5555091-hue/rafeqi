@@ -192,6 +192,7 @@ only writes the explanations and the weekly-review text. Each number keeps a one
 | `RAFEQI_DATABASE_URL` | Optional. Defaults to SQLite at `data/rafeqi.db`. PostgreSQL: paste the connection string (`postgres://…` from Neon/Supabase works as is). |
 | `RAFEQI_INVITE_CODE` | Optional. When set, sign-up needs this code. |
 | `RAFEQI_PHOTO_STORAGE` | `disk` (default, `data/uploads/`) or `database` (hosts that wipe the disk on deploy, like Render's free plan). |
+| `RAFEQI_PRIVATE_PHOTOS` / `RAFEQI_RECIPE_PHOTOS_DIR` | Book dish photos on your own PC (default on in development, always off in production; folder `data/private/recipe_photos`). Made by `scripts/recipe_photos.py`; never committed. |
 | `RAFEQI_AI_ENABLED`, `ANTHROPIC_API_KEY` | AI texts (plan summary, weekly review). Off unless both are set. Limits: `RAFEQI_AI_RUNS_PER_WEEK`, `RAFEQI_AI_MONTHLY_LIMIT_USD`; models: `RAFEQI_AI_MODEL_PLAN`, `RAFEQI_AI_MODEL_REVIEW`. |
 | `RAFEQI_TODAY` | Testing only, e.g. `2026-10-05`: the app acts as if today were that date (the browser tests use it). Ignored in production. |
 

@@ -305,6 +305,8 @@ export interface Meal {
   carbsG: number;
   fatG: number;
   recipeId?: string;
+  /** The book's photo of the dish: only on the owner's PC (RAFEQI_PRIVATE_PHOTOS), see backend/app/recipe_photos.py. */
+  photoUrl?: string;
   eaten?: boolean;
   /** What the meal is made of, after the person's removals and replacements (at this meal's portion). */
   ingredients?: MealIngredient[];

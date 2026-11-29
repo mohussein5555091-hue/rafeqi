@@ -3,9 +3,11 @@
 import datetime as dt
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 
 from app.api.deps import CurrentAuth, Db
 from app.api.training import current_week
+from app.recipe_photos import photo_path
 from app.schemas.screens import GroceryPatchIn, RemoveIngredientIn, SwapIn
 from app.views import ingredients as ing
 from app.views import nutrition as v
@@ -116,6 +118,15 @@ def get_recipe(recipe_id: str, auth: CurrentAuth, db: Db, meal: str | None = Non
     if out is None:
         raise HTTPException(404, "not_found")
     return out
+
+
+@router.get("/api/recipes/{recipe_id}/photo")
+def get_recipe_photo(recipe_id: str, auth: CurrentAuth):
+    """The book's photo of this dish: only when the file exists and private photos are on (the owner's PC, never production)."""
+    path = photo_path(recipe_id)
+    if path is None:
+        raise HTTPException(404, "not_found")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.get("/api/groceries")

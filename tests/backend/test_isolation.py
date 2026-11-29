@@ -26,7 +26,7 @@ NOT_USER_DATA = {"login_attempts"}  # keyed by email hash and IP; may not belong
 # Every endpoint, and how it's kept to the logged-in user.
 PUBLIC = {("GET", "/api/health"), ("POST", "/api/auth/signup"), ("POST", "/api/auth/login"), ("GET", "/api/auth/config")}
 CATALOGUE_READS = {  # login required, but they only read the shared catalogue (the recipe is scaled to your own plan)
-    ("GET", "/api/exercises"), ("GET", "/api/exercises/{exercise_id}"), ("GET", "/api/recipes/{recipe_id}"),
+    ("GET", "/api/exercises"), ("GET", "/api/exercises/{exercise_id}"), ("GET", "/api/recipes/{recipe_id}"), ("GET", "/api/recipes/{recipe_id}/photo"),
     ("GET", "/api/checkins/questions"),  # the fixed questions from data/checkin_questions.yaml
 }
 SELF_ONLY = {  # no id in the URL: they act on the logged-in user by construction

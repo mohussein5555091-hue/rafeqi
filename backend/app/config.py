@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     catalogue_dir: Path = DATA_DIR / "catalogue"
     # Production: the built React app (npm run build → frontend/dist), served by the backend at the same address.
     frontend_dist: Path = ROOT_DIR / "frontend" / "dist"
+    # Meal photos, part 1: the book's dish photos, cropped on the owner's PC into data/private/recipe_photos/<recipe_id>.jpg
+    # (git-ignored, never deployed). Served only while RAFEQI_PRIVATE_PHOTOS is on, and never in production mode.
+    recipe_photos_dir: Path = DATA_DIR / "private" / "recipe_photos"
+    private_photos: bool = True
     # Invite-only sign-up: when set, signing up needs this code (give it to your friends). Empty = open sign-up.
     invite_code: str = ""
     # Where progress photos live: "disk" (data/uploads/<user_id>/) or "database" (for hosts whose disk is wiped on
@@ -52,6 +56,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.env == "production"
+
+    @property
+    def private_photos_on(self) -> bool:
+        return self.private_photos and not self.is_production
 
     def check_production(self) -> None:
         """Refuse to start in production without a real secret key (it must come from the environment)."""

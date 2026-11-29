@@ -110,7 +110,9 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
         {day.meals.map((m) => (
           <Card key={m.id} className="p-3.5" data-testid="meal-card">
             <div className="flex gap-3.5">
-              <div className="washed grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 text-neutral-800"><Icon as={mealIcon[m.slot]} size={26} /></div>
+              {m.photoUrl
+                ? <img src={m.photoUrl} alt="" loading="lazy" data-testid="meal-photo" className="h-[84px] w-[84px] shrink-0 rounded-lg bg-white object-contain ring-1 ring-inset ring-neutral-300" />
+                : <div className="washed grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 text-neutral-800"><Icon as={mealIcon[m.slot]} size={26} /></div>}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="text-xs text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.time}</span><strong className="text-base leading-snug">{l(m.name)}</strong><span className="text-[12.5px] text-neutral-800">{l(m.portions)}</span></div>
             </div>
             <div className="flex flex-wrap gap-1.5 text-xs">
@@ -216,9 +218,9 @@ export function RecipeDetail() {
         {(r) => (
           <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
             <div className="flex flex-col gap-4">
-              <div className="washed grid h-56 place-items-center overflow-hidden rounded-card bg-sage-300">
-                {r.photoUrl ? <img src={r.photoUrl} alt={l(r.name)} className="h-full w-full object-cover" /> : <span className="flex items-center gap-2 text-[12.5px] font-semibold text-sage-900"><Icon as={Image} size={18} />{t('nutrition.photo')}</span>}
-              </div>
+              {r.photoUrl
+                ? <RecipePhoto url={r.photoUrl} alt={l(r.name)} />
+                : <div className="washed grid h-56 place-items-center overflow-hidden rounded-card bg-sage-300"><span className="flex items-center gap-2 text-[12.5px] font-semibold text-sage-900"><Icon as={Image} size={18} />{t('nutrition.photo')}</span></div>}
               <div className="grid grid-cols-4 gap-2 text-center">
                 {([[Timer, t('units.minutesShort', { n: r.prepMin }), t('nutrition.prep')], [Flame, t('units.minutesShort', { n: r.cookMin }), t('nutrition.cook')], [Refrigerator, t('nutrition.days', { n: r.fridgeDays }), t('nutrition.fridge')], [Zap, num(r.kcal * batch), t('units.kcal')]] as const).map(([ic, v, k]) => (
                   <div key={k} className="flex flex-col items-center rounded-md bg-surface px-0.5 py-2.5"><Icon as={ic} size={18} /><span className="text-sm font-bold">{v}</span><span className="text-[11px]">{k}</span></div>
@@ -378,5 +380,16 @@ export function Pantry() {
       </QueryView>
       <Button variant="secondary" icon={Plus} className="self-start">{t('groceries.addStaple')}</Button>
     </AppShell>
+  );
+}
+
+/** The recipe's photo, whole and never cropped (like the exercise photos): the box takes the photo's own proportions. */
+function RecipePhoto({ url, alt }: { url: string; alt: string }) {
+  const [ratio, setRatio] = useState(4 / 3);
+  return (
+    <figure className="m-0 w-full overflow-hidden rounded-card bg-white" style={{ aspectRatio: ratio }} data-testid="recipe-photo">
+      <img src={url} alt={alt} onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); }}
+        className="h-full w-full object-contain" />
+    </figure>
   );
 }

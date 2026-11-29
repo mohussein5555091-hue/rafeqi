@@ -12,6 +12,7 @@ from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
 from app.meal_changes import changes_by_item, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import Food, GroceryItem, GroceryList, GroceryListItem, MealIngredientChange, MealPlanItem, PantryItem, Recipe, RecipeStep
+from app.recipe_photos import photo_url
 from app.plans import person_for, regenerate_grocery_list
 from app.views.ingredients import ingredient_rows, recompute_day
 from app.views.training import bi
@@ -50,6 +51,8 @@ def meal_out(item: MealPlanItem, ctx: MealContext) -> dict:
            "portions": portions_text(item_ingredients(item, ctx.ingredients, ctx.rows(item)), item.portion, ctx.foods),
            "kcal": item.kcal, "proteinG": item.protein_g, "carbsG": item.carbs_g, "fatG": item.fat_g, "recipeId": r.id, "eaten": item.eaten,
            "ingredients": ingredient_rows(item, ctx.ingredients, ctx.rows(item), ctx.infos)}
+    if url := photo_url(r.id):
+        out["photoUrl"] = url
     if item.planned_portion is not None and item.portion != item.planned_portion:
         out["portionChange"] = {"from": item.planned_portion, "to": item.portion}
     return out
@@ -244,8 +247,8 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
                   for s in db.scalars(select(RecipeStep).where(RecipeStep.recipe_id == r.id).order_by(RecipeStep.position))],
         "storage": bi(r.storage_en, r.storage_ar), "reheating": bi(r.reheating_en, r.reheating_ar),
     }
-    if r.photo_url:
-        out["photoUrl"] = r.photo_url
+    if url := photo_url(r.id) or r.photo_url:
+        out["photoUrl"] = url
     if r.video_url:
         out["videoUrl"] = r.video_url
     if r.kind == "treat":
