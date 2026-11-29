@@ -456,3 +456,23 @@ def test_every_recipe_has_a_valid_visual_and_a_bad_one_is_rejected():
         if bad is None:
             del recipes[0]["visual"]
         assert any("visual" in p for p in validate_food_catalogue(data["foods"], data["grocery_items"], recipes)), bad
+
+
+CHEESES = {"white_cheese", "cottage_cheese", "light_cheese", "light_cheese_slices", "mozzarella"}
+
+
+def test_cheese_is_always_written_in_grams():
+    """Owner, 2026-11-30: cheese in a recipe shows grams ("40 g"), never a piece or a slice."""
+    from app.food_catalogue import validate_food_catalogue
+    data = food_catalogue()
+    assert {f["id"] for f in data["foods"] if f.get("amount_in_grams")} == CHEESES
+    lines = [(r["id"], i) for r in data["recipes"] for i in r["ingredients"] if i["food"] in CHEESES]
+    assert lines, "the recipes use cheese"
+    for rid, i in lines:
+        g = round(i["grams"])
+        assert (i["en"], i["ar"]) == (f"{g} g", f"{g} جم"), rid
+    # The loader refuses a cheese in pieces.
+    recipes = [dict(r, ingredients=[dict(i, en="1 piece", ar="حتة") if i["food"] in CHEESES else i for i in r["ingredients"]])
+               for r in data["recipes"]]
+    problems = validate_food_catalogue(data["foods"], data["grocery_items"], recipes)
+    assert any("must be written in grams" in p for p in problems)
