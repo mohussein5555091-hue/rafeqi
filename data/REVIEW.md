@@ -502,3 +502,47 @@ Built from the approved design (`docs/superpowers/specs/2026-11-22-muscle-focus-
   the sample program that happens on most days.
 - [ ] **F8. Chest and back refusals.** A chest focus is refused only when the chest itself is injured; a shoulder injury just
   filters the pressing exercises (as it does for the whole program). Back counts the upper and lower back.
+
+---
+
+## Part S: external sources for nutrition rules
+
+Every nutrition number was checked against public guidelines, position stands and original papers. The full details
+(citations, DOIs, exact quotes, verdicts) and a proposed `sources:` YAML field for "Why this plan" are in
+[`docs/research/2026-11-30-nutrition-sources.md`](../docs/research/2026-11-30-nutrition-sources.md). Out of 24 rules
+or values: 11 match a source, 4 sit inside a source's range, 6 differ, and 3 have no source (they're app settings).
+Nothing has been changed. These are the decisions:
+
+- [ ] **S1. Activity factor without training (also N8).** FAO/WHO/UNU 2004 and EFSA 2013 never go below **1.4** for a
+  sedentary adult. The app uses 1.2 / 1.375 / 1.55, so `maintain` eats about 14 % under maintenance until the review
+  catches up. **Instead:** 1.4 / 1.6 / 1.8 (EFSA's steps), citing FAO + EFSA, which removes the placeholder.
+- [ ] **S2. Pregnancy and breastfeeding (safety).** EFSA: +260 kcal (2nd trimester), +500 (3rd) and +500 while
+  breastfeeding, on top of maintenance. The app gives maintenance only. **Instead:** no nutrition plan, with "follow
+  your doctor or midwife", or ask the stage and add EFSA's extra.
+- [ ] **S3. Carb floor 50 g.** That's the "prevents ketosis" level (EFSA). The adult RDA is **130 g** (US DRI), and
+  carbs are often under the 45 % AMDR with the app's protein. **Instead:** `min_g: 130`, taking the room from fat (to
+  20 %) and then protein (to about 1.6 g/kg).
+- [ ] **S4. Protein above every range at maintenance or in a surplus.** Lean men get 2.5–3.0 g/kg body weight. ISSN
+  1.4–2.0, Morton 2018 "no further gain above 1.62", ACSM 1.2–2.0. While dieting the book's slide matches Helms/ISSN
+  (2.3–3.1 g/kg lean mass). **Instead:** about 1.6–2.2 g/kg body weight outside a deficit, or keep it as it is (C1) and
+  show the sources as context.
+- [ ] **S5. Kidney disease is not asked (safety).** KDIGO 2024: 0.8 g/kg/day for chronic kidney disease stages 3–5.
+  The app's protein is 2–4 times that. **Instead:** a health-check question that sends the person to their doctor and
+  doesn't raise protein.
+- [ ] **S6. The calorie floor can be above maintenance.** A small, older, mostly-sitting woman (50 kg, 150 cm, 60 y)
+  has a maintenance of about 1,170 kcal, so "lose fat" gives her 1,400, which is a surplus. **Instead:** cap the floor at
+  maintenance and say a dietitian should set her deficit.
+- [ ] **S7. Ramadan with diabetes (safety).** WHO EMRO and IDF-DAR 2021: people with diabetes need a doctor's fasting
+  plan before Ramadan. The app shows only the general health-check line. **Instead:** a specific EN + AR message, plus a
+  "drink water between iftar and suhoor" tip on Ramadan days.
+- [ ] **S8. Beginner surplus 25 %.** Iraki et al. 2019: about 10–20 % for novices and intermediates. **Instead:** 20 %,
+  or keep the book's 25 % and add a weekly-gain check (0.25–0.5 % of body weight).
+- [ ] **S9. Water for small eaters.** 1 ml/kcal gives 1.5 L at 1,400 kcal. IOM's drinks share is about 2.2 L for
+  women, and both IOM and EFSA say heat needs more. **Instead:** a minimum of 2.0 L (women) / 2.5 L (men).
+- [ ] **S10. Healing protein source.** 1.5 g/kg is in ESPEN **2017** ("per kg ideal body weight"), not in the 2025
+  update the rule cites. **Instead:** cite 2017 for the number and drop `protein_floor_g_per_kg` from
+  `placeholder_fields`. Fibre 30 g is inside IOM/EFSA/WHO (25–38 g) and could cite them.
+- [ ] **S11. Show the sources in the app?** The proposal is a `sources:` list per rule with a "Matches / Within range /
+  Differs" badge on "Why this plan" (research doc section 6). I'd show only matches and ranges until S1–S10 are decided.
+- [ ] **S12. Egypt's own guidelines.** The National Nutrition Institute's food-based dietary guidelines exist (FAO
+  confirms) but aren't online. A copy from the NNI would be the best local source.
