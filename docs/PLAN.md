@@ -147,3 +147,10 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
    ±5%, else ±8%), or a snack is suggested, and the day says what changed. The grocery list is rebuilt from what's
    really cooked. Removed and replaced ingredients are struck through with Undo (undo reverses the whole choice,
    including the dislike). Rules: `nutrition.yaml` `ingredients` (placeholder).
+- **Meal photos, part 1 (private).** `scripts/recipe_photos.py` crops each book recipe's dish photo from the page images
+  into `data/private/recipe_photos/<recipe_id>.jpg` (git-ignored, never deployed; `scripts/recipe_photo_boxes.json` holds
+  the crop box and the recipes left out, `MISSING.md` lists them with the reason). `GET /api/recipes/{id}/photo` serves a
+  file only when it exists and `RAFEQI_PRIVATE_PHOTOS` is on (default on in dev, always off in production); the recipe
+  page and meal cards then show the whole photo (never cropped) in the existing image box, and look as before without
+  one. Part 2 (AI illustrations for everyone) waits for an image service. Spec:
+  `docs/superpowers/specs/2026-11-22-meal-photos-design.md`.

@@ -1,0 +1,12 @@
+{
+  "_about": "Where the dish photo sits on each book page (pixels of the 2208x1818 page images), and which recipes get no photo. Only numbers and reasons: no book content.",
+  "box": [278, 666, 752, 1002],
+  "first_on_shared_page": ["r_oven_fries", "r_egg_cottage_salad"],
+  "skip": {
+    "r_diet_chicken_strips": "the picture is a gloved hand, the dish is not visible",
+    "r_beef_foil_parcel": "the picture is a hand, the dish is not visible",
+    "r_stuffed_pigeon": "the picture is a hand holding something unclear",
+    "r_diet_sambousek": "the picture is a blurred hand, the dish is not visible",
+    "r_vine_leaves": "the picture is blurred, the dish is not visible"
+  }
+}
