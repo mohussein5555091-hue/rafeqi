@@ -49,7 +49,7 @@ def meal_out(item: MealPlanItem, ctx: MealContext) -> dict:
     r = ctx.recipes[item.recipe_id]
     out = {"id": item.id, "slot": item.slot, "time": item.time, "name": bi(r.name_en, r.name_ar),
            "portions": portions_text(item_ingredients(item, ctx.ingredients, ctx.rows(item)), item.portion, ctx.foods),
-           "kcal": item.kcal, "proteinG": item.protein_g, "carbsG": item.carbs_g, "fatG": item.fat_g, "recipeId": r.id, "eaten": item.eaten,
+           "kcal": item.kcal, "proteinG": item.protein_g, "carbsG": item.carbs_g, "fatG": item.fat_g, "recipeId": r.id, "visual": r.visual, "eaten": item.eaten,
            "ingredients": ingredient_rows(item, ctx.ingredients, ctx.rows(item), ctx.infos)}
     if url := photo_url(r.id):
         out["photoUrl"] = url
@@ -240,7 +240,7 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
         total = {k: sum(getattr(infos[i.food_id], k) * i.grams / 100 for i in ings) for k in ("kcal", "protein", "carbs", "fat")}
 
     out = {
-        "id": r.id, "name": bi(r.name_en, r.name_ar), "prepMin": r.prep_min, "cookMin": r.cook_min, "fridgeDays": r.fridge_days,
+        "id": r.id, "visual": r.visual, "name": bi(r.name_en, r.name_ar), "prepMin": r.prep_min, "cookMin": r.cook_min, "fridgeDays": r.fridge_days,
         "kcal": round(total["kcal"]), "proteinG": round(total["protein"]), "carbsG": round(total["carbs"]), "fatG": round(total["fat"]),
         "ingredients": ingredients,
         "steps": [{"text": bi(s.text_en, s.text_ar), **({"timerSec": s.timer_sec} if s.timer_sec else {})}

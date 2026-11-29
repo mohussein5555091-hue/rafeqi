@@ -352,6 +352,8 @@ export interface Meal {
   carbsG: number;
   fatG: number;
   recipeId?: string;
+  /** Which MealArt illustration to show when there is no photo (the recipe's `visual` in the catalogue). */
+  visual?: MealVisual;
   /** The book's photo of the dish: only on the owner's PC (RAFEQI_PRIVATE_PHOTOS), see backend/app/recipe_photos.py. */
   photoUrl?: string;
   eaten?: boolean;
@@ -400,8 +402,12 @@ export interface MealWeekDay {
   others: LocalizedText;
 }
 
+/** The meal illustration categories (RECIPE_VISUALS in backend/app/food_catalogue.py); drawn by components/MealArt.tsx. */
+export type MealVisual = 'chicken' | 'meat' | 'fish' | 'eggs' | 'beans' | 'dairy' | 'rice_pasta' | 'bread' | 'veg' | 'oats' | 'soup' | 'sweet' | 'plate';
+
 export interface Recipe {
   id: string;
+  visual?: MealVisual;
   name: LocalizedText;
   photoUrl?: string;
   prepMin: number;

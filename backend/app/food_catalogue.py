@@ -25,6 +25,8 @@ SLOTS = {"breakfast", "lunch", "snack", "dinner", "suhoor", "iftar"}
 NUTRIENTS = ("kcal", "protein", "carbs", "fat", "fiber")
 ROLES = {"protein", "eggsDairy", "legume", "carb", "fat", "vegetable", "fruit", "flavour"}
 FORBIDDEN_KEYS = {"price", "cost", "brand", "budget"}
+RECIPE_VISUALS = {"chicken", "meat", "fish", "eggs", "beans", "dairy", "rice_pasta", "bread", "veg", "oats", "soup", "sweet",
+                  "plate"}  # the meal illustration (frontend MealArt); "plate" is the generic one
 RECIPE_KINDS = {"meal", "treat"}  # a treat (the book's cheat desserts) is never put on a plan
 BASE_AMOUNTS = {"rafeqi"}  # the book leaves the amount to "your diet plan"; Rafeqi chose a base serving
 
@@ -150,6 +152,8 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
                 problems.append(f"{where}: {field} needs en and ar")
         if r.get("kind", "meal") not in RECIPE_KINDS:
             problems.append(f"{where}: kind must be meal or treat")
+        if r.get("visual") not in RECIPE_VISUALS:
+            problems.append(f"{where}: visual must be one of {sorted(RECIPE_VISUALS)}")
         problems += _recipe_source_problems(where, r.get("source"))
         if r.get("video_url") is not None and not str(r["video_url"]).startswith("https://"):
             problems.append(f"{where}: video_url must be an https:// link")
@@ -203,7 +207,7 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
                         storage_en=r["storage"]["en"], storage_ar=r["storage"]["ar"],
                         reheating_en=r["reheating"]["en"], reheating_ar=r["reheating"]["ar"],
                         tags=sorted(set().union(*(tags[i["food"]] for i in r["ingredients"]))), source=recipe_source_text(r["source"]),
-                        kind=r.get("kind", "meal"), video_url=r.get("video_url")))
+                        kind=r.get("kind", "meal"), visual=r["visual"], video_url=r.get("video_url")))
         db.flush()
         db.execute(delete(RecipeIngredient).where(RecipeIngredient.recipe_id == r["id"]))
         db.execute(delete(RecipeStep).where(RecipeStep.recipe_id == r["id"]))

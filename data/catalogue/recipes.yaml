@@ -16,6 +16,7 @@
 recipes:
 - id: r_oat_bread_shawarma
   kind: meal
+  visual: chicken
   name: {en: Oat flatbread with chicken shawarma, ar: عيش شوفان بشاورما فراخ}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -49,6 +50,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 4}
 - id: r_diet_chicken_strips
   kind: meal
+  visual: chicken
   name: {en: Crispy oven chicken strips, ar: ستريبس فراخ دايت في الفرن}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -77,6 +79,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 5}
 - id: r_chicken_quesadilla
   kind: meal
+  visual: bread
   name: {en: Chicken quesadilla, ar: كاساديا فراخ}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -110,6 +113,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 6}
 - id: r_chicken_marinade_cajun_peppers
   kind: meal
+  visual: chicken
   name: {en: Cajun chicken with peppers and smoked paprika, ar: فراخ متبلة كاجون وفلفل ألوان}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -136,6 +140,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 7}
 - id: r_chicken_marinade_herb_yogurt_skewers
   kind: meal
+  visual: chicken
   name: {en: Herb and yogurt chicken skewers, ar: أسياخ فراخ بالأعشاب والزبادي}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -162,6 +167,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 7}
 - id: r_chicken_marinade_tandoori
   kind: meal
+  visual: chicken
   name: {en: Tandoori chicken, ar: فراخ تندوري}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -184,6 +190,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 7}
 - id: r_chicken_marinade_italian_balsamic
   kind: meal
+  visual: chicken
   name: {en: Italian herb and balsamic chicken, ar: فراخ بالأعشاب الإيطالي والخل البلسمي}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -211,6 +218,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 7}
 - id: r_chicken_kofta_oats
   kind: meal
+  visual: chicken
   name: {en: Chicken kofta with oats, ar: كفتة فراخ بالشوفان}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -238,6 +246,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 8}
 - id: r_chicken_burger_cajun
   kind: meal
+  visual: chicken
   name: {en: Cajun chicken burger patty, ar: برجر فراخ كاجون}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -258,6 +267,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 8}
 - id: r_chicken_cubes_spiced_tomato
   kind: meal
+  visual: chicken
   name: {en: Spiced chicken cubes with tomato and onion, ar: مكعبات فراخ متبلة بالطماطم والبصل}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -283,6 +293,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 8}
 - id: r_chicken_strips_worcestershire_mustard
   kind: meal
+  visual: chicken
   name: {en: Chicken strips with Worcestershire and mustard, ar: شرائح فراخ بالورشستر والمستردة}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -305,6 +316,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 8}
 - id: r_philly_cheese_steak
   kind: meal
+  visual: bread
   name: {en: Philly cheese steak sandwich, ar: سندوتش فيلي تشيز ستيك}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -332,6 +344,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 9}
 - id: r_smoked_beef_eggplant
   kind: meal
+  visual: meat
   name: {en: Smoky beef with roasted eggplant mash, ar: لحمة مدخنة بهريسة الباذنجان}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -360,6 +373,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 10}
 - id: r_sausage_liver_pasta
   kind: meal
+  visual: rice_pasta
   name: {en: Diet sausage and liver with pasta in tomato sauce, ar: سجق وكبدة دايت بالمكرونة}
   slots: [lunch, dinner, iftar]
   prep_min: 20
@@ -395,6 +409,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 11}
 - id: r_beef_foil_parcel
   kind: meal
+  visual: meat
   name: {en: Beef and vegetable foil parcel (wara2et lahma), ar: ورقة لحمة دايت}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -425,6 +440,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 12}
 - id: r_okra_with_beef
   kind: meal
+  visual: meat
   name: {en: Okra with beef (tagine), ar: طاجن بامية باللحمة}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -459,6 +475,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 13}
 - id: r_diet_mahshi
   kind: meal
+  visual: rice_pasta
   name: {en: Diet stuffed vegetables (mahshi), ar: محشي دايت}
   slots: [lunch, dinner, iftar]
   prep_min: 30
@@ -490,6 +507,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 14}
 - id: r_fish_potato_tagine
   kind: meal
+  visual: fish
   name: {en: Tilapia and potato tagine, ar: طاجن سمك بالبطاطس}
   slots: [lunch, dinner, iftar]
   prep_min: 20
@@ -524,6 +542,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 15}
 - id: r_egg_cottage_salad
   kind: meal
+  visual: eggs
   name: {en: Egg and cottage cheese salad with mustard-yogurt dressing, ar: سلطة بيض وجبنة قريش بصوص المستردة}
   slots: [breakfast, suhoor, dinner]
   prep_min: 10
@@ -552,6 +571,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 16}
 - id: r_egg_white_mushroom_omelette
   kind: meal
+  visual: eggs
   name: {en: Fluffy egg-white omelette with mushrooms and cheese, ar: أومليت بياض بالمشروم والجبنة}
   slots: [breakfast, suhoor, dinner]
   prep_min: 5
@@ -575,6 +595,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 16}
 - id: r_stuffed_pepper_egg_white
   kind: meal
+  visual: eggs
   name: {en: 'Bell pepper stuffed with egg whites, turkey and mushrooms', ar: فلفل رومي محشي بياض ورومي ومشروم}
   slots: [breakfast, suhoor, lunch, dinner]
   prep_min: 10
@@ -602,6 +623,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 16}
 - id: r_egg_cheese_sandwich
   kind: meal
+  visual: bread
   name: {en: 'Egg, cheese and turkey sandwich', ar: سندوتش بيض بالجبنة والرومي}
   slots: [breakfast, suhoor]
   prep_min: 5
@@ -626,6 +648,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 17}
 - id: r_oat_pasta_bolognese
   kind: meal
+  visual: rice_pasta
   name: {en: Oat pasta with minced-beef tomato sauce, ar: مكرونة شوفان باللحمة المفرومة والصلصة}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -662,6 +685,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 18}
 - id: r_oat_pasta_white_sauce
   kind: meal
+  visual: rice_pasta
   name: {en: Oat pasta in cauliflower white sauce with mushrooms, ar: مكرونة شوفان وايت صوص بالقرنبيط والمشروم}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -688,6 +712,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 19}
 - id: r_stuffed_pigeon
   kind: meal
+  visual: chicken
   name: {en: Diet stuffed pigeon with spiced rice, ar: حمام محشي دايت}
   slots: [lunch, dinner, iftar]
   prep_min: 25
@@ -716,6 +741,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 20}
 - id: r_diet_sambousek
   kind: meal
+  visual: chicken
   name: {en: 'Diet sambousek (chicken or beef, air-fried)', ar: سمبوسك دايت}
   slots: [snack, lunch, dinner, iftar]
   prep_min: 15
@@ -743,6 +769,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 21}
 - id: r_protein_pancake
   kind: meal
+  visual: oats
   name: {en: Protein oat pancakes, ar: بان كيك بروتين بالشوفان}
   slots: [breakfast, suhoor, snack]
   prep_min: 5
@@ -771,6 +798,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 22}
 - id: r_chocolate_pancake
   kind: meal
+  visual: oats
   name: {en: Mocha oat pancake with chocolate peanut butter, ar: بان كيك شوفان بالقهوة وزبدة الفول السوداني بالشوكولاتة}
   slots: [breakfast, suhoor, snack]
   prep_min: 5
@@ -797,6 +825,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 23}
 - id: r_diet_brownies
   kind: treat
+  visual: sweet
   name: {en: Diet brownies, ar: براونيز دايت}
   slots: [snack]
   prep_min: 10
@@ -823,6 +852,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 24}
 - id: r_oat_biscuits
   kind: treat
+  visual: sweet
   name: {en: Oat biscuits, ar: بسكويت الشوفان}
   slots: [snack]
   prep_min: 15
@@ -845,6 +875,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 25}
 - id: r_diet_cheesecake
   kind: treat
+  visual: sweet
   name: {en: Baked yogurt cheesecake with strawberries, ar: تشيز كيك زبادي بالفراولة}
   slots: [snack]
   prep_min: 10
@@ -870,6 +901,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 26}
 - id: r_strawberry_milkshake
   kind: treat
+  visual: sweet
   name: {en: Strawberry cottage-cheese milkshake, ar: ميلك شيك فراولة بالجبنة القريش}
   slots: [snack]
   prep_min: 5
@@ -888,6 +920,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 27}
 - id: r_cupcake
   kind: treat
+  visual: sweet
   name: {en: Oat protein cupcakes with dark chocolate centre, ar: كب كيك شوفان بقلب شوكولاتة دارك}
   slots: [snack]
   prep_min: 10
@@ -917,6 +950,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 28}
 - id: r_qatayef
   kind: treat
+  visual: sweet
   name: {en: Oat qatayef, ar: قطايف شوفان}
   slots: [snack, iftar]
   prep_min: 15
@@ -941,6 +975,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 29}
 - id: r_tiramisu
   kind: treat
+  visual: sweet
   name: {en: Oat tiramisu, ar: تيراميسو شوفان}
   slots: [snack, suhoor]
   prep_min: 10
@@ -964,6 +999,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 30}
 - id: r_vine_leaves
   kind: meal
+  visual: rice_pasta
   name: {en: Stuffed vine leaves, ar: ورق عنب}
   slots: [lunch, dinner, iftar]
   prep_min: 45
@@ -995,6 +1031,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 31}
 - id: r_oven_fries
   kind: meal
+  visual: veg
   name: {en: Oven fries / potato chips, ar: بطاطس في الفرن}
   slots: [lunch, dinner, snack, iftar]
   prep_min: 10
@@ -1019,6 +1056,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 32}
 - id: r_potato_spinach_egg_pan
   kind: meal
+  visual: eggs
   name: {en: 'Potato, spinach and egg pan', ar: طاسة بطاطس وسبانخ وبيض}
   slots: [breakfast, suhoor, dinner]
   prep_min: 5
@@ -1047,6 +1085,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 32}
 - id: r_sauteed_vegetables
   kind: meal
+  visual: veg
   name: {en: Oven-roasted mixed vegetables, ar: خضار سوتيه في الفرن}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -1071,6 +1110,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 33}
 - id: r_yellow_basmati_rice
   kind: meal
+  visual: rice_pasta
   name: {en: Yellow basmati rice, ar: رز بسمتي أصفر}
   slots: [lunch, dinner, iftar]
   prep_min: 2
@@ -1092,6 +1132,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 34}
 - id: r_biryani_rice
   kind: meal
+  visual: rice_pasta
   name: {en: Biryani rice, ar: رز برياني}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -1121,6 +1162,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 34}
 - id: r_oat_lasagna
   kind: meal
+  visual: rice_pasta
   name: {en: Oat lasagna with minced beef, ar: لازانيا شوفان باللحمة المفرومة}
   slots: [lunch, dinner, iftar]
   prep_min: 20
@@ -1151,6 +1193,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 35}
 - id: r_tuna_salad
   kind: meal
+  visual: fish
   name: {en: Tuna salad with grilled eggplant, ar: سلطة تونة بالباذنجان المشوي}
   slots: [lunch, dinner, suhoor]
   prep_min: 10
@@ -1176,6 +1219,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 36}
 - id: r_cottage_cheese_salad
   kind: meal
+  visual: dairy
   name: {en: Cottage cheese salad with mint and nigella, ar: سلطة جبنة قريش بالنعناع وحبة البركة}
   slots: [breakfast, suhoor, dinner]
   prep_min: 10
@@ -1201,6 +1245,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 36}
 - id: r_oat_soup
   kind: meal
+  visual: soup
   name: {en: Oat and vegetable soup, ar: شوربة شوفان بالخضار}
   slots: [dinner, iftar, suhoor]
   prep_min: 10
@@ -1233,6 +1278,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 37}
 - id: r_molokhia
   kind: meal
+  visual: soup
   name: {en: Molokhia, ar: ملوخية}
   slots: [lunch, dinner, iftar]
   prep_min: 5
@@ -1261,6 +1307,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 38}
 - id: r_diet_pizza
   kind: meal
+  visual: bread
   name: {en: Whole-wheat diet pizza, ar: بيتزا دايت بالدقيق الأسمر}
   slots: [lunch, dinner, iftar]
   prep_min: 255
@@ -1290,6 +1337,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 39}
 - id: r_chickpea_soup
   kind: meal
+  visual: beans
   name: {en: Hot spiced chickpea drink (hummus el-sham), ar: حمص الشام}
   slots: [snack, dinner, iftar]
   prep_min: 120
@@ -1316,6 +1364,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 40}
 - id: r_lentil_soup
   kind: meal
+  visual: soup
   name: {en: Blended lentil and vegetable soup, ar: شوربة عدس بالخضار}
   slots: [dinner, iftar, suhoor]
   prep_min: 10
@@ -1345,6 +1394,7 @@ recipes:
   source: {book: Diet & Cheat Book 1, page: 40}
 - id: r_ful_eggs
   kind: meal
+  visual: beans
   name: {en: 'Ful medames, eggs & baladi bread', ar: فول مدمس وبيض وعيش بلدي}
   slots: [breakfast, suhoor]
   prep_min: 5
@@ -1369,6 +1419,7 @@ recipes:
   source: "Rafeqi"
 - id: r_koshary
   kind: meal
+  visual: beans
   name: {en: 'Koshary, lighter plate', ar: كشري، طبق أخف}
   slots: [lunch, dinner, iftar]
   prep_min: 15
@@ -1395,6 +1446,7 @@ recipes:
   source: "Rafeqi"
 - id: r_lentil_soup_chicken
   kind: meal
+  visual: soup
   name: {en: 'Lentil soup, bread & grilled chicken', ar: شوربة عدس وعيش وفراخ مشوية}
   slots: [lunch, dinner, iftar]
   prep_min: 10
@@ -1419,6 +1471,7 @@ recipes:
   source: "Rafeqi"
 - id: r_shakshuka
   kind: meal
+  visual: eggs
   name: {en: Shakshuka & baladi bread, ar: شكشوكة وعيش بلدي}
   slots: [breakfast, dinner, suhoor]
   prep_min: 5
@@ -1442,6 +1495,7 @@ recipes:
   source: "Rafeqi"
 - id: r_cheese_sandwich
   kind: meal
+  visual: bread
   name: {en: White cheese & areesh sandwich with salad, ar: ساندوتش جبنة بيضا وقريش بالسلطة}
   slots: [breakfast, snack, suhoor]
   prep_min: 5
@@ -1461,6 +1515,7 @@ recipes:
   source: "Rafeqi"
 - id: r_zabadi_oats
   kind: meal
+  visual: oats
   name: {en: 'Zabadi, banana & oats', ar: زبادي وموز وشوفان}
   slots: [snack, breakfast, suhoor]
   prep_min: 3
