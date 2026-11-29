@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Hourglass, Lock, CircleCheck, Dumbbell, Salad, Shield, ArrowRight } from 'lucide-react';
+import { Hourglass, Lock, CircleCheck, Dumbbell, Salad, Shield, ArrowRight, ShoppingBasket } from 'lucide-react';
 import { Breathing, Button, Card, Disclaimer, Icon, Kicker, LinkButton, PageControls, QueryView, StepList } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
@@ -10,6 +10,8 @@ import type { PlanGenerationStep } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
 
 const STEPS: PlanGenerationStep[] = ['calories', 'program', 'injuries', 'meals'];
+/** Nutrition only: no program to choose and no injuries to work around. */
+const NUTRITION_STEPS: PlanGenerationStep[] = ['calories', 'meals'];
 
 /** Calm wait screen while the local model builds the plan (30–90 s). */
 export function PlanGenerating() {
@@ -19,10 +21,11 @@ export function PlanGenerating() {
   const [done, setDone] = useState<PlanGenerationStep[]>([]);
   const [failed, setFailed] = useState(false);
   const started = useRef(false);
+  const steps = user?.planMode === 'nutrition' ? NUTRITION_STEPS : STEPS;
 
   const run = () => {
     setFailed(false); setDone([]);
-    api.generatePlan((s) => setDone((d) => [...d, s]))
+    api.generatePlan((s) => setDone((d) => [...d, s]), steps)
       .then(() => refresh().catch(() => undefined))
       .then(() => nav('/plan-ready', { replace: true }))
       .catch(() => setFailed(true));
@@ -40,13 +43,13 @@ export function PlanGenerating() {
     );
   }
 
-  const active = STEPS.find((s) => !done.includes(s));
+  const active = steps.find((s) => !done.includes(s));
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col gap-7 px-7 py-6">
       <div className="flex justify-end"><PageControls /></div>
       <div className="grid h-56 place-items-center"><Breathing mark={t('brand.mark')} /></div>
       <div><h1 className="m-0 mb-2 text-3xl">{t('generating.title', { name: user ? l(user.firstName) : '' })}</h1><p className="m-0 text-neutral-800">{t('generating.body')}</p></div>
-      <StepList steps={STEPS.map((s) => ({ label: t(`generating.steps.${s}`), state: done.includes(s) ? 'done' : s === active ? 'active' : 'todo' }))} />
+      <StepList steps={steps.map((s) => ({ label: t(`generating.steps.${s}`), state: done.includes(s) ? 'done' : s === active ? 'active' : 'todo' }))} />
       <p className="m-0 mt-auto flex gap-1.5 text-xs text-neutral-700"><Icon as={Lock} size={14} />{t('generating.private')}</p>
     </div>
   );
@@ -59,12 +62,13 @@ export function PlanReady() {
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-5 px-5 py-6 lg:py-12">
       <div className="flex justify-end"><PageControls /></div>
       <QueryView query={q}>
-        {([plan, user, exercises]) => (
+        {([plan, user, exercises]) => { const nutrition = user.planMode === 'nutrition'; return (
           <>
             <div>
               <span className="flex items-center gap-1.5 text-[13px] font-bold text-sage-800"><Icon as={CircleCheck} size={16} />{t('planReady.ready')}</span>
               <h1 className="m-0 my-1.5 text-[34px] lg:text-5xl">{t('planReady.title', { name: l(user.firstName) })}</h1>
-              <p className="m-0 text-neutral-800">{t('planReady.sub', { goal: t(`enums.goal.${user.goal}`), days: user.daysPerWeek })}</p>
+              <p className="m-0 text-neutral-800">{nutrition ? t('planReady.subNutrition', { goal: t(`enums.goal.${user.goal}`) })
+                : t('planReady.sub', { goal: t(`enums.goal.${user.goal}`), days: user.daysPerWeek })}</p>
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
               <Card className="gap-3.5 p-6">
@@ -81,7 +85,7 @@ export function PlanReady() {
                   </div>
                 ))}
               </Card>
-              <div className="flex flex-col gap-4">
+              {!nutrition && <div className="flex flex-col gap-4">
                 <Card tone="sage" className="p-6">
                   <Kicker className="text-sage-800">{t('planReady.program')}</Kicker>
                   <h2 className="m-0 text-2xl">{l(plan.program.name)}</h2>
@@ -106,16 +110,21 @@ export function PlanReady() {
                     ))}
                   </Card>
                 )}
-              </div>
+              </div>}
             </div>
             <WhyPlanLink />
             <div className="flex flex-col gap-2.5 lg:flex-row">
-              <LinkButton to="/workouts" size="lg" icon={Dumbbell} className="lg:flex-1">{t('planReady.seeWorkouts')}</LinkButton>
-              <LinkButton to="/nutrition" variant="secondary" size="lg" icon={Salad} className="lg:flex-1">{t('planReady.seeMeals')}</LinkButton>
+              {nutrition ? <>
+                <LinkButton to="/nutrition" size="lg" icon={Salad} className="lg:flex-1">{t('planReady.seeMeals')}</LinkButton>
+                <LinkButton to="/groceries" variant="secondary" size="lg" icon={ShoppingBasket} className="lg:flex-1">{t('planReady.seeGroceries')}</LinkButton>
+              </> : <>
+                <LinkButton to="/workouts" size="lg" icon={Dumbbell} className="lg:flex-1">{t('planReady.seeWorkouts')}</LinkButton>
+                <LinkButton to="/nutrition" variant="secondary" size="lg" icon={Salad} className="lg:flex-1">{t('planReady.seeMeals')}</LinkButton>
+              </>}
             </div>
             <Disclaimer />
           </>
-        )}
+        ); }}
       </QueryView>
     </div>
   );

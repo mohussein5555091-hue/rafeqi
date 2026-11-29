@@ -17,7 +17,10 @@ export type BodyRegion =
   | 'shinL' | 'shinR' | 'ankleL' | 'ankleR';
 
 // ── User & questionnaire ─────────────────────────────────────────────
-export type Goal = 'loseFat' | 'buildMuscle' | 'recomp' | 'strength';
+/** `maintain` is for nutrition only (keep the weight); the others are for a full plan. */
+export type Goal = 'loseFat' | 'buildMuscle' | 'recomp' | 'strength' | 'maintain';
+/** What the person wants from Rafeqi: a full plan (training + nutrition) or nutrition only (no workout plan). */
+export type PlanMode = 'full' | 'nutrition';
 export type Pace = 'gentle' | 'steady' | 'faster';
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 export type TrainingLocation = 'gym' | 'homeDumbbells' | 'bodyweight';
@@ -51,6 +54,7 @@ export interface User {
   heightCm: number;
   weightKg: number;
   waistCm?: number;
+  planMode: PlanMode;
   goal: Goal;
   pace: Pace;
   experience: Experience;
@@ -72,7 +76,7 @@ export interface User {
 
 /** What the onboarding questionnaire produces (also used to regenerate). The numbers start empty until typed. */
 export type QuestionnaireAnswers = Pick<User,
-  'sex' | 'waistCm' | 'goal' | 'pace' |
+  'sex' | 'waistCm' | 'planMode' | 'goal' | 'pace' |
   'daysPerWeek' | 'sessionMinutes' | 'location' | 'dailyActivity' | 'health' | 'food'> & {
     age?: number; heightCm?: number; weightKg?: number; injuries: InjuryInput[];
     /** Required: nothing is picked until the person chooses (it decides the program and the starting weights). */

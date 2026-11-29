@@ -3,7 +3,7 @@
 // The function names and types are the same ones the screens were designed against.
 import type {
   CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, InjuryStatus, LocalizedText,
-  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, Progress, QuestionnaireAnswers,
+  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
 
@@ -45,10 +45,12 @@ interface MeOut {
   memberSince: string; onboardingComplete: boolean; hasPlan: boolean;
 }
 interface OnboardingOut {
-  step: OnboardingStep; completed: boolean; missing: string[]; conservative: boolean;
+  step: OnboardingStep; completed: boolean; missing: string[]; conservative: boolean; planMode: PlanMode;
   about: Pick<QuestionnaireAnswers, 'sex' | 'age' | 'heightCm' | 'weightKg'> & { waistCm: number | null } | null;
   goal: Pick<QuestionnaireAnswers, 'goal' | 'pace'> | null;
   training: Pick<QuestionnaireAnswers, 'experience' | 'daysPerWeek' | 'sessionMinutes' | 'location'> & { dailyActivity: QuestionnaireAnswers['dailyActivity'] | null } | null;
+  /** The daily-activity answer on its own (nutrition only answers just that in the training step). */
+  activity: { dailyActivity: NonNullable<QuestionnaireAnswers['dailyActivity']> } | null;
   injuries: (InjuryInput & { id: string; status: InjuryStatus })[];
   injuriesAnswered: boolean;
   health: QuestionnaireAnswers['health'] | null;
@@ -73,7 +75,7 @@ const CARDIO = 'cardio-';
 
 /** Shown in the questionnaire until the person changes them. Age, height and weight start empty (typed in). */
 const DEFAULT_ANSWERS: QuestionnaireAnswers = {
-  sex: 'male', goal: 'loseFat', pace: 'steady', experience: undefined, daysPerWeek: 4,
+  sex: 'male', planMode: 'full', goal: 'loseFat', pace: 'steady', experience: undefined, daysPerWeek: 4,
   sessionMinutes: 60, location: 'gym', injuries: [],
   health: { heartCondition: false, diabetes: false, pregnancy: false, recentSurgery: false, exerciseMedication: false },
   food: { mealsPerDay: 4, dislikes: [], allergies: ['none'], fasting: [], cookingMinutes: 30 },
@@ -83,7 +85,8 @@ function toAnswers(o: OnboardingOut): QuestionnaireAnswers {
   const d = DEFAULT_ANSWERS;
   const about = o.about ? { ...o.about, waistCm: o.about.waistCm ?? undefined } : {};
   return {
-    ...d, ...about, ...(o.goal ?? {}), ...(o.training ? { ...o.training, dailyActivity: o.training.dailyActivity ?? undefined } : {}),
+    ...d, ...about, planMode: o.planMode ?? 'full', ...(o.goal ?? {}), ...(o.training ? { ...o.training, dailyActivity: o.training.dailyActivity ?? undefined } : {}),
+    ...(o.activity ? { dailyActivity: o.activity.dailyActivity } : {}),
     injuries: o.injuries.map(({ region, side, type, severity, painfulMovements, restrictions }) => ({ region, side, type, severity, painfulMovements, restrictions })),
     health: o.health ?? d.health,
     food: o.food ?? d.food,
@@ -134,7 +137,7 @@ function toPlan(p: PlanOut): Plan {
 
 const ONBOARDING_BODY: Record<Exclude<OnboardingStep, 'review'>, (a: QuestionnaireAnswers) => unknown> = {
   about: (a) => ({ sex: a.sex, age: a.age, heightCm: a.heightCm, weightKg: a.weightKg, waistCm: a.waistCm ?? null }),
-  goal: (a) => ({ goal: a.goal, pace: a.pace }),
+  goal: (a) => ({ planMode: a.planMode, goal: a.goal, pace: a.pace }),
   training: (a) => ({ experience: a.experience, daysPerWeek: a.daysPerWeek, sessionMinutes: a.sessionMinutes, location: a.location, dailyActivity: a.dailyActivity }),
   injuries: (a) => ({ injuries: a.injuries.map(injuryBody) }),
   health: (a) => a.health,
@@ -161,6 +164,9 @@ async function shrinkPhoto(file: Blob, max = 1600): Promise<Blob> {
     return file;
   }
 }
+
+/** Nutrition only has no workout plan: an empty week stands in for it. */
+const NO_WORKOUTS = Promise.resolve({ sessions: [] } as unknown as WorkoutWeek);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -222,8 +228,7 @@ export const api = {
    * Builds a new plan version from the saved answers (POST /api/plan). The engine answers in a second or two;
    * onStep marks each stage on the wait screen as it goes, and the last one only once the plan is saved.
    */
-  async generatePlan(onStep?: (step: PlanGenerationStep) => void): Promise<Plan> {
-    const steps: PlanGenerationStep[] = ['calories', 'program', 'injuries', 'meals'];
+  async generatePlan(onStep?: (step: PlanGenerationStep) => void, steps: PlanGenerationStep[] = ['calories', 'program', 'injuries', 'meals']): Promise<Plan> {
     let shown = 0;
     let finished = false;
     const pace = (async () => {
@@ -245,15 +250,31 @@ export const api = {
   /** Saves one step (PUT /api/onboarding/{step}); the backend checks every answer again. */
   async saveOnboardingStep(step: Exclude<OnboardingStep, 'review'>, answers: QuestionnaireAnswers): Promise<OnboardingState> {
     if (step === 'about' && (answers.age === undefined || answers.age < 18)) throw new Error('must_be_adult');
+    // Nutrition only: the training step is just the daily-activity question (PUT /api/onboarding/activity).
+    if (step === 'training' && answers.planMode === 'nutrition') {
+      return toState(await send<OnboardingOut>('PUT', '/onboarding/activity', { dailyActivity: answers.dailyActivity }));
+    }
     return toState(await send<OnboardingOut>('PUT', `/onboarding/${step}`, ONBOARDING_BODY[step](answers)));
+  },
+  /**
+   * Profile & settings: switch between a full plan and nutrition only (PUT /api/me/plan-mode), then a new plan
+   * version is built. To full, the training answers and the injuries list go with it.
+   */
+  async switchPlanMode(a: QuestionnaireAnswers): Promise<OnboardingState> {
+    const full = a.planMode === 'full';
+    return toState(await send<OnboardingOut>('PUT', '/me/plan-mode', {
+      planMode: a.planMode, goal: a.goal, pace: a.pace, dailyActivity: a.dailyActivity ?? null,
+      ...(full ? { training: ONBOARDING_BODY.training(a), injuries: a.injuries.map(injuryBody) } : {}),
+    }));
   },
   /** POST /api/onboarding/complete: every step must be answered. */
   async completeOnboarding(): Promise<OnboardingState> { return toState(await send<OnboardingOut>('POST', '/onboarding/complete')); },
 
   // ── Dashboard (put together from the endpoints below) ──
   async getDashboard(): Promise<Dashboard> {
-    const [user, plan, week, mealDay, injuries, reviews, weights, nextCheckIn] = await Promise.all([
-      api.getUser(), api.getPlan(), api.getWorkoutWeek(), api.getMealDay(), api.getInjuries(), api.getReviews(),
+    const user = await api.getUser();
+    const [plan, week, mealDay, injuries, reviews, weights, nextCheckIn] = await Promise.all([
+      api.getPlan(), user.planMode === 'nutrition' ? NO_WORKOUTS : api.getWorkoutWeek(), api.getMealDay(), api.getInjuries(), api.getReviews(),
       get<WeightLog[]>('/weights'), api.getNextCheckIn(),
     ]);
     const today = mealDay.date;

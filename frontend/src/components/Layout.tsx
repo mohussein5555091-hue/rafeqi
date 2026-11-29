@@ -41,6 +41,8 @@ const MAIN_TABS: { to: string; key: string; icon: LucideIcon }[] = [
   { to: '/groceries', key: 'groceries', icon: ShoppingBasket },
   { to: '/progress', key: 'progress', icon: ChartLine },
 ];
+/** Nutrition only has no workout plan: no Workouts tab. */
+const tabsFor = (planMode?: string) => (planMode === 'nutrition' ? MAIN_TABS.filter((tab) => tab.key !== 'workouts') : MAIN_TABS);
 const EXTRA: { to: string; key: string; icon: LucideIcon }[] = [
   { to: '/check-in', key: 'checkIn', icon: ClipboardCheck },
   { to: '/reviews', key: 'reviews', icon: NotebookPen },
@@ -51,10 +53,11 @@ const EXTRA: { to: string; key: string; icon: LucideIcon }[] = [
 /** Mobile bottom navigation. No chat, no "Ask" tab. */
 export function TabBar() {
   const { t } = useI18n();
-  const { checkInDue } = useSession();
+  const { checkInDue, user } = useSession();
+  const tabs = tabsFor(user?.planMode);
   return (
-    <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-divider bg-surface px-2 pb-[max(env(safe-area-inset-bottom),14px)] pt-2 lg:hidden">
-      {MAIN_TABS.map((tab) => (
+    <nav aria-label={t('nav.main')} className={cn('fixed inset-x-0 bottom-0 z-40 grid border-t border-divider bg-surface px-2 pb-[max(env(safe-area-inset-bottom),14px)] pt-2 lg:hidden', tabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4')}>
+      {tabs.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end={tab.to === '/'}
           className={({ isActive }) => cn('flex min-h-[52px] flex-col items-center gap-0.5 text-[11.5px] no-underline', isActive ? 'font-bold text-accent-700' : 'font-medium text-neutral-700 hover:text-ink')}>
           {({ isActive }) => (
@@ -83,7 +86,7 @@ export function Sidebar() {
         <span className="font-heading text-[22px]">{t('brand.name')}</span>
       </Link>
       <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-        {[...MAIN_TABS, ...EXTRA].map((item) => (
+        {[...tabsFor(user?.planMode), ...EXTRA].map((item) => (
           <NavLink key={item.to} to={item.to} end={item.to === '/'}
             className={({ isActive }) => cn('flex min-h-tap items-center gap-3 rounded-pill px-3.5 text-[14.5px] no-underline', isActive ? 'bg-accent-200 font-bold text-accent-800' : 'font-medium text-ink hover:bg-neutral-200 hover:text-ink')}>
             <Icon as={item.icon} />
@@ -97,7 +100,7 @@ export function Sidebar() {
         {user && (
           <Link to="/profile" className="flex items-center gap-2.5 rounded-pill bg-bg p-2 text-ink no-underline">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-sage-200 font-heading text-lg text-sage-800">{l(user.firstName).charAt(0)}</span>
-            <span className="flex flex-col leading-tight"><strong className="text-sm">{l(user.firstName)} {l(user.lastName)}</strong><span className="text-xs text-neutral-700">{t(`enums.experience.${user.experience}`)} · {t('common.daysPerWeek', { n: user.daysPerWeek })}</span></span>
+            <span className="flex flex-col leading-tight"><strong className="text-sm">{l(user.firstName)} {l(user.lastName)}</strong><span className="text-xs text-neutral-700">{user.planMode === 'nutrition' ? t('enums.planMode.nutrition') : <>{t(`enums.experience.${user.experience}`)} · {t('common.daysPerWeek', { n: user.daysPerWeek })}</>}</span></span>
           </Link>
         )}
         <Disclaimer className="px-2" />

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
   Flame, BicepsFlexed, RefreshCw, Dumbbell, Building2, House, PersonStanding, CircleCheck, HeartHandshake, Ruler, X, Sparkles,
-  User as UserIcon, Target, Bandage, HeartPulse, Utensils, Lock, MoonStar, Armchair, Footprints, HardHat,
+  User as UserIcon, Target, Bandage, HeartPulse, Utensils, Lock, MoonStar, Armchair, Footprints, HardHat, Scale, Salad,
 } from 'lucide-react';
 import {
   BodyMap, Button, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, cn, inRange, useToast, type RegionState,
@@ -12,13 +12,17 @@ import { useI18n } from '@/i18n';
 import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
-import type { BodyRegion, Experience, InjuryInput, QuestionnaireAnswers } from '@/types';
-import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS, HEALTH_KEYS, INJURY_TYPES, LOCATIONS, MOVEMENTS, PACES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
+import type { BodyRegion, Experience, InjuryInput, PlanMode, QuestionnaireAnswers } from '@/types';
+import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MOVEMENTS, PACES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
 
 export const ONBOARDING_STEPS = ['about', 'goal', 'training', 'injuries', 'health', 'food', 'review'] as const;
 type StepId = (typeof ONBOARDING_STEPS)[number];
+/** Nutrition only skips the injuries step (and its training step is just the daily-activity question). */
+export const stepsFor = (mode: PlanMode): readonly StepId[] => (mode === 'nutrition' ? ONBOARDING_STEPS.filter((s) => s !== 'injuries') : ONBOARDING_STEPS);
+/** Switching from nutrition only to a full plan in Profile asks only these, then builds the new plan. */
+const SWITCH_STEPS: readonly StepId[] = ['goal', 'training', 'injuries'];
 
-type StepProps = { a: QuestionnaireAnswers; set: (patch: Partial<QuestionnaireAnswers>) => void };
+type StepProps = { a: QuestionnaireAnswers; set: (patch: Partial<QuestionnaireAnswers>) => void; switching?: boolean };
 
 /** /onboarding: picks up at the step the person reached last time. */
 export function OnboardingStart() {
@@ -32,24 +36,41 @@ export function Onboarding() {
   return q.data ? <OnboardingFlow initial={q.data.answers} /> : <div className="p-5"><QueryView query={q}>{() => null}</QueryView></div>;
 }
 
-function OnboardingFlow({ initial }: { initial: QuestionnaireAnswers }) {
-  const { step = 'about' } = useParams<{ step: StepId }>();
+/** Profile → "What you want from Rafeqi" → full plan: the goal, training and injuries questions, then the new plan. */
+export function SwitchToFull() {
+  const q = useQuery(() => api.getOnboarding());
+  if (!q.data) return <div className="p-5"><QueryView query={q}>{() => null}</QueryView></div>;
+  const a = q.data.answers;
+  return <OnboardingFlow initial={{ ...a, planMode: 'full', goal: GOALS_BY_MODE.full.includes(a.goal) ? a.goal : 'loseFat' }} switching />;
+}
+
+function OnboardingFlow({ initial, switching = false }: { initial: QuestionnaireAnswers; switching?: boolean }) {
+  const { step = switching ? 'goal' : 'about' } = useParams<{ step: StepId }>();
   const nav = useNavigate();
   const { t } = useI18n();
   const toast = useToast();
   const { refresh, user } = useSession();
   const [a, setA] = useState<QuestionnaireAnswers>(initial);
   const [saving, setSaving] = useState(false);
-  const idx = ONBOARDING_STEPS.indexOf(step as StepId);
-  if (idx < 0) return <Navigate to="/onboarding/about" replace />;
+  const steps = switching ? SWITCH_STEPS : stepsFor(a.planMode);
+  const base = switching ? '/profile/plan-mode/full' : '/onboarding';
+  const idx = steps.indexOf(step as StepId);
+  // Nutrition only has no injuries step: an old resume point there goes on to the health step.
+  if (idx < 0) return <Navigate to={`${base}/${step === 'injuries' && !switching ? 'health' : steps[0]}`} replace />;
   const set = (patch: Partial<QuestionnaireAnswers>) => setA((prev) => ({ ...prev, ...patch }));
-  const go = (i: number) => nav(`/onboarding/${ONBOARDING_STEPS[i]}`);
-  const isLast = idx === ONBOARDING_STEPS.length - 1;
+  const go = (i: number) => nav(`${base}/${steps[i]}`);
+  const isLast = idx === steps.length - 1;
+  const nutritionTraining = step === 'training' && a.planMode === 'nutrition';
   const Step = { about: AboutStep, goal: GoalStep, training: TrainingStep, injuries: InjuriesStep, health: HealthStep, food: FoodStep, review: ReviewStep }[step as StepId];
   const next = async () => {
     setSaving(true);
     try {
-      if (isLast) { await api.completeOnboarding(); await refresh(); nav('/onboarding/generating'); }
+      if (switching && isLast) { // nothing is saved until here: the answers and the new plan go together
+        await api.switchPlanMode(a); await refresh();
+        toast({ message: t('profile.modeSaved'), tone: 'success' });
+        nav('/plan-ready', { replace: true });
+      } else if (switching) go(idx + 1);
+      else if (isLast) { await api.completeOnboarding(); await refresh(); nav('/onboarding/generating'); }
       else {
         await api.saveOnboardingStep(step as Exclude<StepId, 'review'>, a);
         // Editing from Profile with a lower back "after surgery" and no recovery yet: go straight to the surgery setup
@@ -73,15 +94,17 @@ function OnboardingFlow({ initial }: { initial: QuestionnaireAnswers }) {
 
   return (
     <FlowShell
-      title={t(`onboarding.${step}.title`)} intro={t(`onboarding.${step}.intro`)}
-      step={idx + 1} total={ONBOARDING_STEPS.length}
-      onBack={idx > 0 ? () => go(idx - 1) : undefined}
+      title={t(nutritionTraining ? 'onboarding.training.titleNutrition' : `onboarding.${step}.title`)}
+      intro={t(nutritionTraining ? 'onboarding.training.introNutrition' : `onboarding.${step}.intro`)}
+      step={idx + 1} total={steps.length}
+      onBack={idx > 0 ? () => go(idx - 1) : switching ? () => nav('/profile/plan-mode') : undefined}
       onNext={next}
-      nextLabel={isLast ? t('onboarding.review.build') : undefined}
-      nextDisabled={saving || (step === 'about' && !aboutValid(a)) || (step === 'training' && (!a.experience || !a.dailyActivity))}
-      footerNote={isLast ? t('onboarding.review.buildNote') : undefined}
+      nextLabel={switching && isLast ? t('profile.modeBuild') : isLast ? t('onboarding.review.build') : undefined}
+      nextDisabled={saving || (step === 'about' && !aboutValid(a))
+        || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
+      footerNote={isLast && !switching ? t('onboarding.review.buildNote') : undefined}
     >
-      <Step a={a} set={set} />
+      <Step a={a} set={set} switching={switching} />
     </FlowShell>
   );
 }
@@ -128,14 +151,45 @@ function OptionCard({ selected, onClick, icon, title, sub }: { selected: boolean
   );
 }
 
-function GoalStep({ a, set }: StepProps) {
+/** A full plan or nutrition only. */
+export function PlanModeChoice({ value, onChange }: { value: PlanMode; onChange: (mode: PlanMode) => void }) {
   const { t } = useI18n();
-  const icons: Record<string, LucideIcon> = { loseFat: Flame, buildMuscle: BicepsFlexed, recomp: RefreshCw, strength: Dumbbell };
+  const icons: Record<PlanMode, LucideIcon> = { full: Dumbbell, nutrition: Salad };
+  return (
+    <div role="radiogroup" aria-label={t('onboarding.goal.mode')} className="flex flex-col gap-2.5" data-testid="plan-mode">
+      {PLAN_MODES.map((m) => <OptionCard key={m} selected={value === m} onClick={() => onChange(m)} icon={icons[m]} title={t(`enums.planMode.${m}`)} sub={t(`onboarding.goal.modeSub.${m}`)} />)}
+    </div>
+  );
+}
+
+/** The plan mode is the first question, at sign-up only: afterwards it changes in Profile ("What you want from Rafeqi"). */
+export function GoalStep({ a, set, switching }: StepProps) {
+  const { t } = useI18n();
+  const { user } = useSession();
+  const icons: Record<string, LucideIcon> = { loseFat: Flame, buildMuscle: BicepsFlexed, recomp: RefreshCw, strength: Dumbbell, maintain: Scale };
+  const modeShown = !switching && !user?.onboardingComplete;
+  const setMode = (planMode: PlanMode) => set({ planMode, ...(GOALS_BY_MODE[planMode].includes(a.goal) ? {} : { goal: 'loseFat' as const }) });
   return (
     <>
+      {modeShown && (
+        <>
+          <h2 className="m-0 text-base">{t('onboarding.goal.mode')}</h2>
+          <PlanModeChoice value={a.planMode} onChange={setMode} />
+          <h2 className="m-0 mt-2 text-base">{t('onboarding.goal.goalFor')}</h2>
+        </>
+      )}
       <div role="radiogroup" aria-label={t('onboarding.goal.title')} className="flex flex-col gap-2.5">
-        {GOALS.map((g) => <OptionCard key={g} selected={a.goal === g} onClick={() => set({ goal: g })} icon={icons[g]} title={t(`enums.goal.${g}`)} sub={t(`onboarding.goal.sub.${g}`)} />)}
+        {GOALS_BY_MODE[a.planMode].map((g) => <OptionCard key={g} selected={a.goal === g} onClick={() => set({ goal: g })} icon={icons[g]} title={t(`enums.goal.${g}`)} sub={t(`onboarding.goal.sub.${g}`)} />)}
       </div>
+      {a.goal !== 'maintain' && <PaceChoice a={a} set={set} />}
+    </>
+  );
+}
+
+function PaceChoice({ a, set }: StepProps) {
+  const { t } = useI18n();
+  return (
+    <>
       <h2 className="m-0 mt-2 text-base">{t('onboarding.goal.pace')}</h2>
       <div role="radiogroup" aria-label={t('onboarding.goal.pace')} className="grid grid-cols-3 gap-2">
         {PACES.map((p) => (
@@ -150,10 +204,26 @@ function GoalStep({ a, set }: StepProps) {
   );
 }
 
+const dayIcons: Record<string, LucideIcon> = { sitting: Armchair, onFeet: Footprints, active: HardHat };
+
+/** "Your day outside training" (nutrition only: "Your usual day", the whole training step). */
+export function DailyActivityField({ a, set }: StepProps) {
+  const { t } = useI18n();
+  const label = t(a.planMode === 'nutrition' ? 'onboarding.training.dailyNutrition' : 'onboarding.training.daily');
+  return (
+    <Field label={label} hint={a.dailyActivity ? undefined : t('onboarding.training.dailyPick')}>
+      <div role="radiogroup" aria-label={label} className="flex flex-col gap-2.5">
+        {DAILY_ACTIVITY.map((d) => <OptionCard key={d} selected={a.dailyActivity === d} onClick={() => set({ dailyActivity: d })} icon={dayIcons[d]}
+          title={t(`enums.dailyActivity.${d}`)} sub={t(`onboarding.training.dailySub.${d}`)} />)}
+      </div>
+    </Field>
+  );
+}
+
 function TrainingStep({ a, set }: StepProps) {
   const { t } = useI18n();
   const locIcons: Record<string, LucideIcon> = { gym: Building2, homeDumbbells: House, bodyweight: PersonStanding };
-  const dayIcons: Record<string, LucideIcon> = { sitting: Armchair, onFeet: Footprints, active: HardHat };
+  if (a.planMode === 'nutrition') return <DailyActivityField a={a} set={set} />;
   return (
     <>
       <Field label={t('onboarding.training.experience')} hint={a.experience ? t(`onboarding.training.expHint.${a.experience}`) : t('onboarding.training.expPick')}>
@@ -176,12 +246,7 @@ function TrainingStep({ a, set }: StepProps) {
           ))}
         </div>
       </Field>
-      <Field label={t('onboarding.training.daily')} hint={a.dailyActivity ? undefined : t('onboarding.training.dailyPick')}>
-        <div role="radiogroup" aria-label={t('onboarding.training.daily')} className="flex flex-col gap-2.5">
-          {DAILY_ACTIVITY.map((d) => <OptionCard key={d} selected={a.dailyActivity === d} onClick={() => set({ dailyActivity: d })} icon={dayIcons[d]}
-            title={t(`enums.dailyActivity.${d}`)} sub={t(`onboarding.training.dailySub.${d}`)} />)}
-        </div>
-      </Field>
+      <DailyActivityField a={a} set={set} />
     </>
   );
 }
@@ -305,24 +370,33 @@ function FoodStep({ a, set }: StepProps) {
   );
 }
 
+/** "Lose fat · Steady", "Nutrition only · Keep my weight" (maintain has no pace). */
+export function goalText(t: ReturnType<typeof useI18n>['t'], a: Pick<QuestionnaireAnswers, 'planMode' | 'goal' | 'pace'>): string {
+  const goal = a.goal === 'maintain' ? t('enums.goal.maintain') : `${t(`enums.goal.${a.goal}`)} · ${t(`enums.pace.${a.pace}`)}`;
+  return a.planMode === 'nutrition' ? t('onboarding.review.goalValueNutrition', { goal }) : goal;
+}
+
 function ReviewStep({ a }: StepProps) {
   const { t, num } = useI18n();
   const nav = useNavigate();
   const anyYes = HEALTH_KEYS.some((k) => a.health[k]);
-  const rows: { step: StepId; icon: LucideIcon; value: string }[] = [
+  const nutrition = a.planMode === 'nutrition';
+  const all: { step: StepId; icon: LucideIcon; value: string }[] = [
     { step: 'about', icon: UserIcon, value: t('onboarding.review.aboutValue', { sex: t(`enums.sex.${a.sex}`), age: a.age ?? '—', height: a.heightCm ?? '—', weight: a.weightKg === undefined ? '—' : num(a.weightKg, 1), waist: a.waistCm ?? '—' }) },
-    { step: 'goal', icon: Target, value: `${t(`enums.goal.${a.goal}`)} · ${t(`enums.pace.${a.pace}`)}` },
-    { step: 'training', icon: Dumbbell, value: t('onboarding.review.trainingValue', { exp: t(`enums.experience.${a.experience}`), days: a.daysPerWeek, min: a.sessionMinutes, where: t(`enums.location.${a.location}`) }) },
+    { step: 'goal', icon: Target, value: goalText(t, a) },
+    { step: 'training', icon: nutrition ? Footprints : Dumbbell, value: nutrition ? t(`enums.dailyActivity.${a.dailyActivity}`)
+      : t('onboarding.review.trainingValue', { exp: t(`enums.experience.${a.experience}`), days: a.daysPerWeek, min: a.sessionMinutes, where: t(`enums.location.${a.location}`) }) },
     { step: 'injuries', icon: Bandage, value: a.injuries.length ? a.injuries.map((i) => `${t(`body.${i.region}`)} · ${t(`enums.injuryType.${i.type}`)} · ${i.severity}/5`).join(' — ') : t('onboarding.review.noInjuries') },
     { step: 'health', icon: HeartPulse, value: t(anyYes ? 'onboarding.review.healthFlag' : 'onboarding.review.healthClear') },
     { step: 'food', icon: Utensils, value: t('onboarding.review.foodValue', { meals: a.food.mealsPerDay }) },
   ];
+  const rows = nutrition ? all.filter((r) => r.step !== 'injuries') : all;
   return (
     <div className="flex flex-col gap-2.5">
       {rows.map((r) => (
         <div key={r.step} className="flex items-center gap-3 rounded-lg bg-surface py-3 pe-2 ps-4">
           <Icon as={r.icon} className="text-accent-700" />
-          <div className="min-w-0 flex-1"><strong className="block text-sm">{t(`onboarding.${r.step}.title`)}</strong><span className="text-[13px] text-neutral-800">{r.value}</span></div>
+          <div className="min-w-0 flex-1"><strong className="block text-sm">{t(nutrition && r.step === 'training' ? 'onboarding.training.titleNutrition' : `onboarding.${r.step}.title`)}</strong><span className="text-[13px] text-neutral-800">{r.value}</span></div>
           <Button variant="ghost" size="sm" onClick={() => nav(`/onboarding/${r.step}`)}>{t('common.edit')}</Button>
         </div>
       ))}

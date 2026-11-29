@@ -4,6 +4,7 @@ import { AppShell, Badge, Card, Icon, Kicker, ProgressBar, QueryView, cn } from 
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
+import { useSession } from '@/data/session';
 import type { LocalizedText, WhyAnswer, WhyDecision } from '@/types';
 
 type Injury = { region: string; status: string; severity: number; painful_movements?: string[]; restrictions?: string[] };
@@ -165,9 +166,14 @@ function byRule(ds: WhyDecision[]): WhyDecision[][] {
   return [...out.values()];
 }
 
+/** The workout sections: a nutrition-only plan has none (the engine writes no training reasons), and never shows them. */
+const TRAINING_GROUPS = new Set(['program', 'schedule', 'volume', 'startWeights', 'progression', 'deload', 'warmup', 'cooldown', 'cardio', 'exercises']);
+
 export function WhyPlan() {
   const { t, l, num } = useI18n();
+  const { user } = useSession();
   const q = useQuery(() => api.getWhy());
+  const shown = (g: { id: string }) => user?.planMode !== 'nutrition' || !TRAINING_GROUPS.has(g.id);
   return (
     <AppShell back hideTabs title={t('why.title')}>
       <QueryView query={q}>
@@ -188,13 +194,13 @@ export function WhyPlan() {
               <p className="m-0">{why.aiSummary ? l(why.aiSummary) : t('why.aiSlot')}</p>
             </section>
             <nav aria-label={t('why.jump')} className="flex flex-wrap gap-2">
-              {why.groups.map((g) => (
+              {why.groups.filter(shown).map((g) => (
                 <a key={g.id} href={`#why-${g.id}`} className="inline-flex min-h-tap items-center rounded-pill border-[1.5px] border-divider px-4 text-sm text-ink no-underline hover:bg-neutral-200 hover:text-ink">
                   {t(`why.group.${g.id}`)} <span className="ms-1.5 text-neutral-700">{num(g.decisions.length)}</span>
                 </a>
               ))}
             </nav>
-            {why.groups.map((g) => (
+            {why.groups.filter(shown).map((g) => (
               <section key={g.id} id={`why-${g.id}`} className="flex scroll-mt-20 flex-col gap-2.5" aria-labelledby={`why-${g.id}-h`}>
                 <h2 id={`why-${g.id}-h`} className="m-0 text-xl">{t(`why.group.${g.id}`)}</h2>
                 <ul className="m-0 flex list-none flex-col gap-2.5 p-0">

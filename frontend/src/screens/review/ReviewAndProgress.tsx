@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, LogOut, MessageSquare, Trash2, Wrench } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, LogOut, MessageSquare, Trash2, Wrench, Salad, Footprints } from 'lucide-react';
 import {
   AppShell, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
@@ -12,6 +12,7 @@ import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import type { WeeklyReview as Review } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
+import { goalText } from '@/screens/onboarding/Onboarding';
 import { useNavigate } from 'react-router-dom';
 
 const MEASURES = ['waist', 'hips', 'chest', 'arm', 'thigh'] as const;
@@ -59,7 +60,7 @@ export function WeeklyReview() {
                   <div className="flex flex-1 flex-col gap-2.5"><span className="lg:hidden"><StatusBadge status={r.status} /></span><p className="m-0 text-base leading-relaxed">{l(r.summary)}</p></div>
                   <div className="grid grid-cols-3 gap-2 text-center lg:flex">
                     <div className="rounded-lg bg-bg px-4 py-3"><span className="block font-heading text-2xl" dir="ltr">{r.stats.weightChangeKg > 0 ? '+' : ''}{num(r.stats.weightChangeKg, 1)}</span><span className="text-xs">{t('review.kgWeek')}</span></div>
-                    <div className={cn('rounded-lg px-4 py-3', r.stats.sessionsDone < r.stats.sessionsPlanned ? 'bg-accent-100' : 'bg-bg')}><span className="block font-heading text-2xl">{r.stats.sessionsDone}/{r.stats.sessionsPlanned}</span><span className="text-xs">{t('review.sessions')}</span></div>
+                    {r.stats.sessionsPlanned > 0 && <div className={cn('rounded-lg px-4 py-3', r.stats.sessionsDone < r.stats.sessionsPlanned ? 'bg-accent-100' : 'bg-bg')}><span className="block font-heading text-2xl">{r.stats.sessionsDone}/{r.stats.sessionsPlanned}</span><span className="text-xs">{t('review.sessions')}</span></div>}
                     {r.stats.pain !== undefined && <div className="rounded-lg bg-bg px-4 py-3"><span className="block font-heading text-2xl">{r.stats.pain}/10</span><span className="text-xs">{t('review.pain')}</span></div>}
                   </div>
                 </Card>
@@ -216,12 +217,16 @@ export function Profile() {
   const { theme, setTheme } = useTheme();
   const { logout } = useSession();
   const nav = useNavigate();
-  const q = useQuery(() => Promise.all([api.getUser(), api.getInjuries(), api.getEquipment()]));
+  // Nutrition only has no training place, so no equipment to list.
+  const q = useQuery(async () => {
+    const u = await api.getUser();
+    return Promise.all([u, api.getInjuries(), u.planMode === 'nutrition' ? null : api.getEquipment()] as const);
+  });
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <AppShell back hideTabs title={t('nav.profile')}>
       <QueryView query={q}>
-        {([u, injuries, equipment]) => (
+        {([u, injuries, equipment]) => { const nutrition = u.planMode === 'nutrition'; return (
           <div className="grid max-w-5xl gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-4">
               <Card className="flex-row items-center gap-3.5">
@@ -231,19 +236,24 @@ export function Profile() {
               <section className="flex flex-col gap-1.5">
                 <h2 className="m-0 px-1.5 text-xs font-bold uppercase tracking-[.08em] rtl:normal-case">{t('profile.plan')}</h2>
                 <ul className="m-0 flex list-none flex-col overflow-hidden rounded-lg bg-surface p-0">
+                  <li><Link to="/profile/plan-mode" data-testid="plan-mode-link" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
+                    <Icon as={Salad} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.mode')}</span><span className="text-[12.5px] text-neutral-700">{t(`enums.planMode.${u.planMode}`)}</span><Icon as={ChevronRight} size={18} flip />
+                  </Link></li>
                   {([
-                    ['about', UserIcon, t('profile.aboutValue', { age: u.age, h: u.heightCm })], ['goal', Target, `${t(`enums.goal.${u.goal}`)} · ${t(`enums.pace.${u.pace}`)}`],
-                    ['training', Dumbbell, `${t('common.daysPerWeek', { n: u.daysPerWeek })} · ${t(`enums.location.${u.location}`)}`], ['injuries', Bandage, t('profile.injuriesValue', { n: injuries.filter((i) => i.status !== 'resolved').length })],
-                    ['health', HeartPulse, t('onboarding.review.healthClear')], ['food', Utensils, t('profile.foodValue', { n: u.food.mealsPerDay })],
-                  ] as const).map(([step, ic, v]) => (
+                    ['about', UserIcon, t('profile.aboutValue', { age: u.age, h: u.heightCm }), 'onboarding.about.title'], ['goal', Target, goalText(t, u), 'onboarding.goal.title'],
+                    nutrition ? ['training', Footprints, t(`enums.dailyActivity.${u.dailyActivity ?? 'onFeet'}`), 'onboarding.training.titleNutrition']
+                      : ['training', Dumbbell, `${t('common.daysPerWeek', { n: u.daysPerWeek })} · ${t(`enums.location.${u.location}`)}`, 'onboarding.training.title'],
+                    ...(nutrition ? [] : [['injuries', Bandage, t('profile.injuriesValue', { n: injuries.filter((i) => i.status !== 'resolved').length }), 'onboarding.injuries.title'] as [string, LucideIcon, string, string]]),
+                    ['health', HeartPulse, t('onboarding.review.healthClear'), 'onboarding.health.title'], ['food', Utensils, t('profile.foodValue', { n: u.food.mealsPerDay }), 'onboarding.food.title'],
+                  ] as [string, LucideIcon, string, string][]).map(([step, ic, v, title]) => (
                     <li key={step}><Link to={`/onboarding/${step}`} className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
-                      <Icon as={ic} size={19} /><span className="flex-1 text-[14.5px]">{t(`onboarding.${step}.title`)}</span><span className="text-[12.5px] text-neutral-700">{v}</span><Icon as={ChevronRight} size={18} flip />
+                      <Icon as={ic} size={19} /><span className="flex-1 text-[14.5px]">{t(title)}</span><span className="text-[12.5px] text-neutral-700">{v}</span><Icon as={ChevronRight} size={18} flip />
                     </Link></li>
                   ))}
-                  <li><Link to="/profile/equipment" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
+                  {equipment && <li><Link to="/profile/equipment" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
                     <Icon as={Wrench} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.equipment')}</span>
                     <span className="text-[12.5px] text-neutral-700">{equipment.items.some((i) => !i.available) ? t('profile.equipmentMissing', { n: equipment.items.filter((i) => !i.available).length }) : t('profile.equipmentAll')}</span><Icon as={ChevronRight} size={18} flip />
-                  </Link></li>
+                  </Link></li>}
                 </ul>
                 <WhyPlanLink className="mt-1.5" />
                 <Button size="lg" icon={Sparkles} className="mt-1.5" onClick={() => nav('/onboarding/generating')}>{t('profile.regenerate')}</Button>
@@ -285,7 +295,7 @@ export function Profile() {
               </div>
             )}
           </div>
-        )}
+        ); }}
       </QueryView>
     </AppShell>
   );

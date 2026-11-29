@@ -21,6 +21,8 @@ type Ctx = {
   exercises: Exercise[]; injuries: Injury[];
   /** A question's wording from data/checkin_questions.yaml, and its range. */
   q: (id: string) => string; range: (id: string, fallback: [number, number]) => [number, number];
+  /** Whether this person is asked the question (nutrition only isn't asked "days you can train"). */
+  has: (id: string) => boolean;
   /** The photos picked this time (kept in memory until the check-in is sent). */
   photos: Partial<Record<PhotoView, File>>; setPhoto: (view: PhotoView, file: File) => void;
 };
@@ -35,6 +37,7 @@ function questionText(qs: CheckInQuestions | undefined, l: (x: LocalizedText) =>
       return x?.min !== undefined && x?.max !== undefined ? [x.min, x.max] : fallback;
     },
     maxLength: (id: string, fallback: number) => by.get(id)?.maxLength ?? fallback,
+    has: (id: string) => !qs || by.has(id),
   };
 }
 
@@ -46,7 +49,10 @@ export function CheckIn() {
   const toast = useToast();
   const { refresh } = useSession();
   const [sending, setSending] = useState(false);
-  const q = useQuery(() => Promise.all([api.getCheckInDraft(), api.getExercises(), api.getInjuries(), api.getWorkoutWeek(), api.getCheckInQuestions()]));
+  const { user } = useSession();
+  const nutritionOnly = user?.planMode === 'nutrition'; // no workout plan: no training or injuries steps
+  const q = useQuery(() => Promise.all([api.getCheckInDraft(), api.getExercises(), api.getInjuries(),
+    nutritionOnly ? Promise.resolve({ sessions: [] as { exercises: { exerciseId: string }[] }[] }) : api.getWorkoutWeek(), api.getCheckInQuestions()]));
   // After a reload the picked photo files are gone (only their names were kept): they're asked for again.
   const [c, setC] = useState<CheckInData | null>(() => {
     const raw = sessionStorage.getItem(STORAGE);
@@ -54,7 +60,6 @@ export function CheckIn() {
   });
   const photos = useRef<Partial<Record<PhotoView, File>>>({});
   // Recovery mode: the warning-sign check comes first, once per check-in (kept with the draft until it is sent).
-  const { user } = useSession();
   const rq = useQuery(loadRecovery); // an error blocks the check-in (below) instead of skipping the check
   const signsKey = `${STORAGE}.signs.${user?.id ?? ''}`; // per person, stamped with today's date
   const [recovery, setRecovery] = useState<Recovery | null>();
@@ -64,10 +69,13 @@ export function CheckIn() {
   useEffect(() => { if (!c && q.data) setC(q.data[0].draft); }, [q.data, c]);
   useEffect(() => { if (c) sessionStorage.setItem(STORAGE, JSON.stringify(c)); }, [c]);
 
-  const idx = CHECKIN_STEPS.indexOf(step as StepId);
+  // The steps the questions file asks this person (nutrition only: body, nutrition, life, note).
+  const asked = q.data?.[4].steps;
+  const steps = CHECKIN_STEPS.filter((s) => (asked ? asked.includes(s) : !nutritionOnly || (s !== 'training' && s !== 'injuries')));
+  const idx = steps.indexOf(step as StepId);
   if (idx < 0) return <Navigate to="/check-in/body" replace />;
-  const go = (i: number) => nav(`/check-in/${CHECKIN_STEPS[i]}`);
-  const isLast = idx === CHECKIN_STEPS.length - 1;
+  const go = (i: number) => nav(`/check-in/${steps[i]}`);
+  const isLast = idx === steps.length - 1;
 
   const submit = async () => {
     if (!c) return;
@@ -83,7 +91,7 @@ export function CheckIn() {
   };
 
   return (
-    <FlowShell title={t(`checkIn.${step}.title`)} step={idx + 1} total={CHECKIN_STEPS.length}
+    <FlowShell title={t(`checkIn.${step}.title`)} step={idx + 1} total={steps.length}
       onBack={idx > 0 ? () => go(idx - 1) : undefined} backLabel={idx === 0 ? undefined : t('common.back')}
       onNext={isLast ? submit : () => go(idx + 1)} nextLabel={isLast ? t('checkIn.submit') : undefined} nextDisabled={!c || sending || rq.loading || !!rq.error || checkInSymptomsPending(rec, signsDone) || (step === 'body' && !bodyStepValid(c, qt.range))}
       footerNote={isLast ? t('checkIn.reviewTime') : undefined}>
@@ -97,7 +105,7 @@ export function CheckIn() {
           const inProgram = new Set(week.sessions.flatMap((s) => s.exercises.map((e) => e.exerciseId)));
           const exercises = catalogue.filter((e) => inProgram.has(e.id));
           const ctx: Ctx = { c, set: (p) => setC({ ...c, ...p }), last: draft.last, mealOptions: draft.mealOptions, exercises, injuries: injuries.filter((i) => i.status !== 'resolved'),
-            q: qt.q, range: qt.range, photos: photos.current,
+            q: qt.q, range: qt.range, has: qt.has, photos: photos.current,
             setPhoto: (view, file) => { photos.current = { ...photos.current, [view]: file }; setC({ ...c, body: { ...c.body, photos: { ...c.body.photos, [view]: file.name } } }); } };
           const Step = { body: BodyStep, training: TrainingStep, injuries: InjuriesStep, nutrition: NutritionStep, life: LifeStep, note: NoteStep }[step as StepId];
           return <Step {...ctx} />;
@@ -267,7 +275,7 @@ function NutritionStep({ c, set, mealOptions, q }: Ctx) {
   );
 }
 
-function LifeStep({ c, set, q }: Ctx) {
+function LifeStep({ c, set, q, has }: Ctx) {
   const { t } = useI18n();
   const life = c.life;
   const setL = (p: Partial<CheckInData['life']>) => set({ life: { ...life, ...p } });
@@ -278,13 +286,13 @@ function LifeStep({ c, set, q }: Ctx) {
           <ScalePicker label={t('checkIn.life.scale', { q: q(k), n: life[k] })} values={[1, 2, 3, 4, 5]} value={life[k]} onChange={(v) => setL({ [k]: v as Scale5 })} />
         </Field>
       ))}
-      <Field label={q('days_available')}><ScalePicker label={q('days_available')} values={[2, 3, 4, 5, 6]} value={life.daysAvailable} onChange={(daysAvailable) => setL({ daysAvailable })} /></Field>
+      {has('days_available') && <Field label={q('days_available')}><ScalePicker label={q('days_available')} values={[2, 3, 4, 5, 6]} value={life.daysAvailable} onChange={(daysAvailable) => setL({ daysAvailable })} /></Field>}
       <Field label={q('obstacles')}><ChipGroup label={q('obstacles')} options={OBSTACLES.map((o) => ({ id: o, label: t(`enums.obstacle.${o}`) }))} value={life.obstacles} onChange={(obstacles) => setL({ obstacles })} /></Field>
     </>
   );
 }
 
-function NoteStep({ c, set, q }: Ctx) {
+function NoteStep({ c, set, q, has }: Ctx) {
   const { t, num } = useI18n();
   const len = c.note?.length ?? 0;
   return (
@@ -296,7 +304,7 @@ function NoteStep({ c, set, q }: Ctx) {
       </Field>
       <Card className="gap-1.5 text-[13.5px]">
         <strong className="text-[14.5px]">{t('checkIn.note.summary')}</strong>
-        <span>{t('checkIn.note.summary1', { kg: c.body.weightKg === undefined ? '—' : num(c.body.weightKg, 1), done: c.training.sessionsDone, total: c.training.sessionsPlanned, pain: c.injuries[0]?.pain ?? 0, trend: t(`enums.trend.${c.injuries[0]?.trend ?? 'same'}`) })}</span>
+        <span>{!has('sessions_done') ? t('checkIn.note.summaryWeight', { kg: c.body.weightKg === undefined ? '—' : num(c.body.weightKg, 1) }) : t('checkIn.note.summary1', { kg: c.body.weightKg === undefined ? '—' : num(c.body.weightKg, 1), done: c.training.sessionsDone, total: c.training.sessionsPlanned, pain: c.injuries[0]?.pain ?? 0, trend: t(`enums.trend.${c.injuries[0]?.trend ?? 'same'}`) })}</span>
         <span>{t('checkIn.note.summary2', { pct: c.nutrition.adherencePct, hunger: c.nutrition.hunger, sleep: c.life.sleep })}</span>
       </Card>
     </>

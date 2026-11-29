@@ -1,7 +1,10 @@
 // Option ids used by forms. Labels live in the translation files under `enums.*`.
-import type { BodyRegion, DailyActivity, Goal, Pace, Experience, TrainingLocation, InjuryType, Obstacle } from '@/types';
+import type { BodyRegion, DailyActivity, Goal, PlanMode, Pace, Experience, TrainingLocation, InjuryType, Obstacle } from '@/types';
 
 export const GOALS: Goal[] = ['loseFat', 'buildMuscle', 'recomp', 'strength'];
+/** The goals each plan mode offers (backend/app/schemas/onboarding.py GOALS_BY_MODE): nutrition only has no training. */
+export const GOALS_BY_MODE: Record<PlanMode, Goal[]> = { full: GOALS, nutrition: ['loseFat', 'maintain'] };
+export const PLAN_MODES: PlanMode[] = ['full', 'nutrition'];
 export const PACES: Pace[] = ['gentle', 'steady', 'faster'];
 export const EXPERIENCE: Experience[] = ['beginner', 'intermediate', 'advanced'];
 export const LOCATIONS: TrainingLocation[] = ['gym', 'homeDumbbells', 'bodyweight'];
