@@ -102,7 +102,7 @@ class Exercise(Base):
     image_frames: Mapped[list] = mapped_column(default=list)
     video_url: Mapped[str | None] = mapped_column(String(500))
     media_source: Mapped[dict | None]  # {name, url, license, note}
-    source: Mapped[str] = mapped_column(String(200), default="")  # book and page
+    source: Mapped[str] = mapped_column(String(500), default="")  # book and page (several programs and a video list: up to ~240 chars)
 
 
 class ExerciseSubstitution(Base):

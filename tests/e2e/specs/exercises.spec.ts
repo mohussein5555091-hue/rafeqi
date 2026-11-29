@@ -68,9 +68,19 @@ test('an exercise swapped for the injury says so on its page', async ({ page }) 
 
 /** Where the photo actually shows inside its <img> box with object-fit: contain, compared with the box around it. */
 async function photoFit(img: Locator) {
+  // Under load the page can re-render between finding the <img> and measuring it, leaving a detached element with no
+  // parent (seen 2026-11-29/30 in full runs only). Measure again, so the locator finds the photo that is on screen now.
+  let fit: Awaited<ReturnType<typeof measure>> = null;
+  await expect.poll(async () => (fit = await measure(img).catch(() => null)) !== null).toBe(true);
+  return fit!;
+}
+
+function measure(img: Locator) {
   return img.evaluate((i: HTMLImageElement) => {
+    const parent = i.closest('figure') ?? i.parentElement;
+    if (!i.isConnected || !parent) return null;
     const box = i.getBoundingClientRect();
-    const frame = (i.closest('figure') ?? i.parentElement!).getBoundingClientRect();
+    const frame = parent.getBoundingClientRect();
     const scale = Math.min(box.width / i.naturalWidth, box.height / i.naturalHeight);
     const w = i.naturalWidth * scale, h = i.naturalHeight * scale;
     const left = box.left + (box.width - w) / 2, top = box.top + (box.height - h) / 2;
