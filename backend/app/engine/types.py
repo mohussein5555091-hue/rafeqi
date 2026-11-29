@@ -84,6 +84,8 @@ class Person:
     daily_activity: str | None = None  # sitting | onFeet | active; None (not answered yet) counts as onFeet
     waist_cm: float | None = None  # latest waist (check-in, else onboarding): body fat from Relative Fat Mass
     recovery: RecoveryInfo | None = None  # an unfinished recovery (engine/recovery.py decides its weeks)
+    focus_muscle: str | None = None  # the muscle to bring up (training.yaml focus.muscles), None = no focus
+    focus_week: int = 0  # whole weeks of the focus block done when this plan's week starts
 
     @property
     def conservative(self) -> bool:
