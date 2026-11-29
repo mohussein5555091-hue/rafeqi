@@ -101,8 +101,12 @@ const BEFORE_PLAN = /^\/(onboarding|profile)(\/|$)/;
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, ready } = useSession();
+  const { t } = useI18n();
   const loc = useLocation();
-  if (!user && !ready) return null; // checking the cookie: a moment on the first visit only
+  // Checking the cookie: a moment on the first visit only, longer on a slow connection. The page looks as before (plain
+  // background) but says it's loading, for screen readers and for the browser tests' waitForContent (a blank page
+  // with no aria-busy let a test read the page too early, 2026-11-30).
+  if (!user && !ready) return <div aria-busy="true" aria-label={t('common.loading')} className="min-h-dvh bg-bg" />;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
   // First the questionnaire, then the plan; every other page needs both.
   if (!user.onboardingComplete && !loc.pathname.startsWith('/onboarding')) return <Navigate to="/onboarding" replace />;
