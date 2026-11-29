@@ -36,6 +36,7 @@ function useAnswerText() {
         ...(i.painful_movements ?? []).map((m) => t(`enums.movement.${m}`)), ...(i.restrictions ?? []).map((r) => t(`enums.restriction.${r}`)),
       ].join(' · ')), (x) => x);
       case 'missing_equipment': return list((value as LocalizedText[]).map((x) => l(x)), (x) => x);
+      case 'focus_muscle': return value ? t(`focus.muscles.${value}`) : t('why.value.none');
       case 'checkin': case 'swaps': return t(`why.value.${key}`);
       default: return String(value);
     }

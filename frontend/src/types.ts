@@ -189,6 +189,7 @@ export interface SessionExercise {
 export type SwapReason = 'equipment' | 'busy' | 'cantDo' | 'pain';
 export type ExerciseSwapInfo =
   | { kind: 'swapped' | 'added'; injuryId: string; region: BodyRegion }
+  | { kind: 'focus'; muscle: FocusMuscle }
   | { kind: 'user'; scope: 'today' | 'always'; reason: SwapReason; why: LocalizedText; fromExerciseId: string; swapId?: string };
 
 /** An exercise to swap to: same movement and muscles, fits the equipment and injuries, with the target it starts at. */
@@ -260,6 +261,23 @@ export interface WorkoutLog {
   /** "How hard was today's workout?" 1–10, asked once at the end. */
   effort: number;
   results: Record<string, ExerciseResult>; // by exerciseId; an exercise that was skipped has no entry
+}
+
+/** The muscles one can focus on (training.yaml focus.muscles). */
+export type FocusMuscle = 'shoulders' | 'chest' | 'back' | 'biceps' | 'triceps' | 'quads' | 'hamstrings' | 'glutes' | 'calves';
+
+/** Muscle focus (GET /api/me/focus): the current block and every muscle with whether it can be chosen now.
+ *  status: off | active | suggestEnd (6+ weeks done: Home asks) | ended (8 weeks: the plan is back to normal) |
+ *  paused (a recovery stage) | refused (an injury, or a beginner). */
+export interface FocusState {
+  muscle: FocusMuscle | null;
+  since: ISODate | null;
+  weeksDone: number;
+  blockWeeks: { min: number; max: number };
+  level: QuestionnaireAnswers['experience'];
+  status: 'off' | 'active' | 'suggestEnd' | 'ended' | 'paused' | 'refused';
+  why?: LocalizedText;
+  options: { id: FocusMuscle; name: LocalizedText; refused: 'beginner' | 'injury' | null; why: LocalizedText | null }[];
 }
 
 /** The equipment where the person trains (bodyweight is always there), each available or missing. */

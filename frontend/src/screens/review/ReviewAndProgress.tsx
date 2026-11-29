@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, LogOut, MessageSquare, Trash2, Wrench } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, LogOut, MessageSquare, Trash2, Wrench, Crosshair } from 'lucide-react';
 import {
   AppShell, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
@@ -216,12 +216,12 @@ export function Profile() {
   const { theme, setTheme } = useTheme();
   const { logout } = useSession();
   const nav = useNavigate();
-  const q = useQuery(() => Promise.all([api.getUser(), api.getInjuries(), api.getEquipment()]));
+  const q = useQuery(() => Promise.all([api.getUser(), api.getInjuries(), api.getEquipment(), api.getFocus()]));
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <AppShell back hideTabs title={t('nav.profile')}>
       <QueryView query={q}>
-        {([u, injuries, equipment]) => (
+        {([u, injuries, equipment, focus]) => (
           <div className="grid max-w-5xl gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-4">
               <Card className="flex-row items-center gap-3.5">
@@ -243,6 +243,10 @@ export function Profile() {
                   <li><Link to="/profile/equipment" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
                     <Icon as={Wrench} size={19} /><span className="flex-1 text-[14.5px]">{t('profile.equipment')}</span>
                     <span className="text-[12.5px] text-neutral-700">{equipment.items.some((i) => !i.available) ? t('profile.equipmentMissing', { n: equipment.items.filter((i) => !i.available).length }) : t('profile.equipmentAll')}</span><Icon as={ChevronRight} size={18} flip />
+                  </Link></li>
+                  <li><Link to="/profile/focus" className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
+                    <Icon as={Crosshair} size={19} /><span className="flex-1 text-[14.5px]">{t('focus.title')}</span>
+                    <span className="text-[12.5px] text-neutral-700">{focus.muscle ? t('focus.value', { muscle: t(`focus.muscles.${focus.muscle}`), n: focus.weeksDone + 1 }) : t('focus.off')}</span><Icon as={ChevronRight} size={18} flip />
                   </Link></li>
                 </ul>
                 <WhyPlanLink className="mt-1.5" />

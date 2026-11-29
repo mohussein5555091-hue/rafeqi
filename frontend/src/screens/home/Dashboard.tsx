@@ -12,6 +12,7 @@ import { useQuery } from '@/data/useQuery';
 import type { Dashboard as DashboardData, MealSlot, WeightLog } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
 import { RecoveryCard } from '@/screens/recovery/RecoveryCard';
+import { FocusCard } from '@/screens/focus/FocusScreens';
 
 export const mealIcon: Record<MealSlot, LucideIcon> = { breakfast: Egg, lunch: Soup, snack: Apple, dinner: Drumstick, suhoor: MoonStar, iftar: Sunset };
 
@@ -44,7 +45,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
   const eaten = d.mealDay.meals.filter((m) => m.eaten);
   const sum = (k: 'kcal' | 'proteinG' | 'carbsG' | 'fatG') => eaten.reduce((a, m) => a + m[k], 0);
   // Exercises changed for an injury (the person's own swaps have their own badge on the session).
-  const swapped = (d.today?.exercises ?? []).flatMap((e) => (e.swap && e.swap.kind !== 'user' ? [e.swap] : []));
+  const swapped = (d.today?.exercises ?? []).flatMap((e) => (e.swap && (e.swap.kind === 'swapped' || e.swap.kind === 'added') ? [e.swap] : []));
   const swaps = swapped.length;
   const shoulder = d.injuries[0];
 
@@ -64,6 +65,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
       )}
 
       <RecoveryCard />
+      <FocusCard />
 
       <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr_.9fr]">
         {d.today ? (
