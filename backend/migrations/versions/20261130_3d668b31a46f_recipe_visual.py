@@ -1,7 +1,7 @@
 """recipe visual
 
 Revision ID: 3d668b31a46f
-Revises: 3998b2be8dad
+Revises: 6bb4e3e0b471
 Create Date: 2026-11-30 00:32:19.943564
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = '3d668b31a46f'
-down_revision: Union[str, Sequence[str], None] = '3998b2be8dad'
+down_revision: Union[str, Sequence[str], None] = '6bb4e3e0b471'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
