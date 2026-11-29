@@ -73,6 +73,7 @@ class Recipe(Base):
     photo_url: Mapped[str | None] = mapped_column(String(300))
     source: Mapped[str] = mapped_column(String(200), default="")  # "Diet & Cheat Book 1, p. 12" or "Rafeqi"
     kind: Mapped[str] = mapped_column(String(10), default="meal", server_default="meal")  # meal | treat (never put on a plan)
+    visual: Mapped[str] = mapped_column(String(20), default="plate", server_default="plate")  # meal illustration category
     video_url: Mapped[str | None] = mapped_column(String(300))
 
 

@@ -178,3 +178,13 @@ stage pauses it. A block lasts 6–8 weeks: from week 6 Home asks "keep going, p
 after week 8 the plan stops applying it. The rule is `training.yaml` `focus` (a placeholder, except the weekly ceiling; every
 number in `data/REVIEW.md` Part F); the engine is `backend/app/engine/focus.py`; "Why this plan" has a "Muscle focus"
 section; the session's extra exercises carry a "Focus: …" badge. It works with any program (it only reads the days' kinds).
+
+### Meal art (2026-11-30; plan `docs/superpowers/plans/2026-11-30-meal-art.md`)
+
+Where a meal has no private book photo, a small flat animated illustration now fills the image box (the 84 px box on meal
+cards, the recipe page's box, and the Home "Today's meals" icons; the photo still wins when there is one). Every recipe in
+`data/catalogue/recipes.yaml` has a `visual:` from a fixed list of 13 (`RECIPE_VISUALS` in `backend/app/food_catalogue.py`: chicken,
+meat, fish, eggs, beans, dairy, rice_pasta, bread, veg, oats, soup, sweet, plate); a missing or unknown one fails the loader,
+`npm run db:seed` and the tests. It is stored in `recipes.visual` and returned as `visual` on each meal card and on the recipe.
+The drawings are inline SVG in `frontend/src/components/MealArt.tsx` (colour tokens only, so light and dark both work;
+`aria-hidden`; gentle CSS loops that stop under `prefers-reduced-motion`). No new dependency, no external image.

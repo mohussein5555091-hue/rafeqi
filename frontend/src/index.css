@@ -53,6 +53,15 @@
   ::selection { background: var(--color-accent-300); }
 }
 
+/* Meal illustrations (components/MealArt.tsx): gentle 2-4 s loops, off for people who prefer reduced motion. */
+@keyframes ma-steam { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes ma-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes ma-spark { 0%, 100% { opacity: .15; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
+.ma-steam { animation: ma-steam 3s ease-in-out infinite; transform-box: fill-box; }
+.ma-bob { animation: ma-bob 3.4s ease-in-out infinite; }
+.ma-spark { animation: ma-spark 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .ma-steam, .ma-bob, .ma-spark { animation: none; } .ma-steam { opacity: .7; } .ma-spark { opacity: 1; } }
+
 @layer utilities {
   .washed { filter: saturate(0.6) contrast(0.85) brightness(1.1) opacity(0.94); }
   .tabular { font-variant-numeric: tabular-nums; }

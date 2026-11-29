@@ -1,20 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { LucideIcon } from 'lucide-react';
-import { ClipboardCheck, Check, Utensils, Soup, Apple, Drumstick, Egg, NotebookPen, Sprout, Weight, WifiOff, MoonStar, Sunset } from 'lucide-react';
+import { ClipboardCheck, Check, NotebookPen, Sprout, Weight, WifiOff } from 'lucide-react';
 import {
-  AppShell, Button, Card, CitationChip, Disclaimer, EmptyState, Icon, Kicker, LineChart, LinkButton, MacroBars, MacroRing, QueryView, Skeleton, StatusBadge, SwapBadge,
+  AppShell, Button, Card, CitationChip, Disclaimer, EmptyState, Icon, Kicker, LineChart, LinkButton, MacroBars, MacroRing, MealArt, QueryView, Skeleton, StatusBadge, SwapBadge,
   TextInput, cn, parseNumber, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
-import type { Dashboard as DashboardData, MealSlot, WeightLog } from '@/types';
+import type { Dashboard as DashboardData, WeightLog } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
 import { RecoveryCard } from '@/screens/recovery/RecoveryCard';
 import { FocusCard } from '@/screens/focus/FocusScreens';
 
-export const mealIcon: Record<MealSlot, LucideIcon> = { breakfast: Egg, lunch: Soup, snack: Apple, dinner: Drumstick, suhoor: MoonStar, iftar: Sunset };
 
 function DashboardSkeleton() {
   return (
@@ -97,7 +95,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {d.mealDay.meals.map((m) => (
               <li key={m.id} className="flex min-h-[52px] items-center gap-3 rounded-pill bg-bg py-1.5 pe-4 ps-1.5">
-                <span className={cn('grid h-10 w-10 place-items-center rounded-full', m.eaten ? 'bg-sage-600 text-bg' : 'bg-surface')}><Icon as={m.eaten ? Check : mealIcon[m.slot] ?? Utensils} size={17} /></span>
+                <span className={cn('grid h-10 w-10 place-items-center overflow-hidden rounded-full', m.eaten ? 'bg-sage-600 text-bg' : 'bg-surface p-1')}>{m.eaten ? <Icon as={Check} size={17} /> : <MealArt kind={m.visual} />}</span>
                 <div className="min-w-0 flex-1 leading-tight"><span className="block text-[11.5px] text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.eaten ? t('dashboard.eaten') : m.time}</span><strong className="text-sm">{l(m.name)}</strong></div>
                 <span className="whitespace-nowrap text-[13px] font-semibold">{t('units.kcalN', { n: num(m.kcal) })}</span>
               </li>

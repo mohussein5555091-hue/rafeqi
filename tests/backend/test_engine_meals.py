@@ -443,3 +443,16 @@ def test_a_fibre_constrained_week_still_solves_to_the_gap_and_as_fast(key, fibre
     took = time.perf_counter() - t0
     assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
     assert took <= 3 * base + 1.5, (took, base)
+
+
+def test_every_recipe_has_a_valid_visual_and_a_bad_one_is_rejected():
+    from app.food_catalogue import RECIPE_VISUALS, validate_food_catalogue
+    data = food_catalogue()
+    assert validate_food_catalogue(data["foods"], data["grocery_items"], data["recipes"]) == []
+    assert {r["visual"] for r in data["recipes"]} <= RECIPE_VISUALS
+    assert len(RECIPE_VISUALS) >= 10 and "plate" in RECIPE_VISUALS
+    for bad in ("chiken", None, ""):
+        recipes = [dict(data["recipes"][0], visual=bad), *data["recipes"][1:]]
+        if bad is None:
+            del recipes[0]["visual"]
+        assert any("visual" in p for p in validate_food_catalogue(data["foods"], data["grocery_items"], recipes)), bad

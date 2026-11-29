@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Repeat, ChefHat, Image, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse } from 'lucide-react';
+import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse } from 'lucide-react';
 import {
-  AppShell, Button, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
+  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
-import { mealIcon } from '@/screens/home/Dashboard';
 import type { GroceryCategory, GroceryItem, GroceryList, Meal, MealDay, MealWeekDay, Plan } from '@/types';
 import { DayNoteCard, IngredientList } from './Ingredients';
 
@@ -112,7 +111,7 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
             <div className="flex gap-3.5">
               {m.photoUrl
                 ? <img src={m.photoUrl} alt="" loading="lazy" data-testid="meal-photo" className="h-[84px] w-[84px] shrink-0 rounded-lg bg-white object-contain ring-1 ring-inset ring-neutral-300" />
-                : <div className="washed grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 text-neutral-800"><Icon as={mealIcon[m.slot]} size={26} /></div>}
+                : <div className="grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 p-1.5" data-testid="meal-art"><MealArt kind={m.visual} /></div>}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="text-xs text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.time}</span><strong className="text-base leading-snug">{l(m.name)}</strong><span className="text-[12.5px] text-neutral-800">{l(m.portions)}</span></div>
             </div>
             <div className="flex flex-wrap gap-1.5 text-xs">
@@ -220,7 +219,7 @@ export function RecipeDetail() {
             <div className="flex flex-col gap-4">
               {r.photoUrl
                 ? <RecipePhoto url={r.photoUrl} alt={l(r.name)} />
-                : <div className="washed grid h-56 place-items-center overflow-hidden rounded-card bg-sage-300"><span className="flex items-center gap-2 text-[12.5px] font-semibold text-sage-900"><Icon as={Image} size={18} />{t('nutrition.photo')}</span></div>}
+                : <div className="grid h-56 place-items-center overflow-hidden rounded-card bg-sage-200 p-4" data-testid="recipe-art"><MealArt kind={r.visual} className="max-h-full" /></div>}
               <div className="grid grid-cols-4 gap-2 text-center">
                 {([[Timer, t('units.minutesShort', { n: r.prepMin }), t('nutrition.prep')], [Flame, t('units.minutesShort', { n: r.cookMin }), t('nutrition.cook')], [Refrigerator, t('nutrition.days', { n: r.fridgeDays }), t('nutrition.fridge')], [Zap, num(r.kcal * batch), t('units.kcal')]] as const).map(([ic, v, k]) => (
                   <div key={k} className="flex flex-col items-center rounded-md bg-surface px-0.5 py-2.5"><Icon as={ic} size={18} /><span className="text-sm font-bold">{v}</span><span className="text-[11px]">{k}</span></div>

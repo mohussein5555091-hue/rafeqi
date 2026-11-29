@@ -454,3 +454,14 @@ def test_targets_are_held_at_the_recovery_lifting_limit(planned, db):  # noqa: F
         assert e["target"]["weightKg"] * (2 if dumbbells else 1) <= 10, e["exerciseId"]
         held += e["target"]["reason"] == "heldAtLimit"
     assert held  # the normal program's starting weights are over 10 kg for this person
+
+
+def test_meals_and_recipes_carry_their_visual(planned):
+    """The illustration category used where there is no book photo: on each meal card and on the recipe."""
+    from app.food_catalogue import RECIPE_VISUALS
+    c = planned.client
+    meals = c.get("/api/meals/day/2026-09-28").json()["meals"]
+    assert meals and all(m["visual"] in RECIPE_VISUALS for m in meals)
+    assert c.get(f"/api/recipes/{meals[0]['recipeId']}").json()["visual"] == meals[0]["visual"]
+    assert c.get("/api/recipes/r_diet_brownies").json()["visual"] == "sweet"
+    assert c.get("/api/recipes/r_chicken_marinade_tandoori").json()["visual"] == "chicken"
