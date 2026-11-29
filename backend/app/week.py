@@ -18,11 +18,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.models import MealPlan, Plan, ProgramDay, TrainingProgram, WorkoutMove
+from app.models import MealPlan, Plan, ProgramDay, Profile, TrainingProgram, WorkoutMove
 from sqlalchemy.exc import IntegrityError
 
 from app.engine.rules import deload_in_tables, template_by_id
-from app.plans import current_plan, ensure_recovery_current, rebuild_plan, week_start
+from app.plans import choice_in_force, choice_pending, current_plan, ensure_recovery_current, program_origin, rebuild_plan, week_start
 
 WEEKDAYS = ("sat", "sun", "mon", "tue", "wed", "thu", "fri")
 # The weekly check-in opens this many days before the week ends (Friday): Thursday and Friday.
@@ -80,12 +80,16 @@ class Week:
 def program_week_number(db: Session, user_id: str, start: dt.date, total_weeks: int) -> int:
     """Weeks since the first plan's program started (plan versions continue the count), 1…total_weeks, then from 1
     again: the books suggest running a program again once it's finished."""
-    first = db.scalar(select(func.min(TrainingProgram.start_date)).where(TrainingProgram.user_id == user_id)) or start
+    first = program_origin(db, user_id, start) or start
     return max(0, (start - first).days // 7) % total_weeks + 1
 
 
 def _needs_new_week(db: Session, user_id: str, plan: Plan, tp: TrainingProgram, number: int) -> bool:
-    """A real program (one with its weeks written out) whose current plan was built for an earlier program week."""
+    """A plan built for a program the person no longer follows this week (a chosen program, or "back to Rafeqi's pick",
+    that has come into force), or a real program (one with its weeks written out) built for an earlier program week."""
+    profile, today = db.get(Profile, user_id), clock.today()
+    if not choice_pending(profile, week_start(today)) and (plan.inputs or {}).get("person", {}).get("program_choice") != choice_in_force(profile, week_start(today))[0]:
+        return True
     if not deload_in_tables(template_by_id(tp.template_id)):
         return False
     built_for = program_week_number(db, user_id, week_start(plan.created_at.date()), tp.total_weeks)

@@ -11,7 +11,7 @@ template_choice:
   # hypertrophy program; Upper/Lower adds strength, so it's chosen for the strength goal (data/programs/program_meta.yaml).
   placeholder: false
   source: "Intermediate Advanced LPP Program, What this program isn't, p. 8; Upper Lower Strength and Size Program, pp. 10–12 and FAQ 15, p. 28"
-  uses: [experience, days_per_week, goal, location]
+  uses: [experience, days_per_week, goal, location, program_choice]
   summary:
     en: Beginners follow the Fundamentals program; intermediate and advanced lifters who train 5–6 days follow the Legs/Push/Pull or Upper/Lower program (Upper/Lower for strength), and anyone training 2–4 days the Fundamentals program for that many days.
     ar: المبتدئين بيمشوا على برنامج الأساسيات؛ والمتوسطين والمتقدمين اللي بيتمرنوا ٥–٦ أيام بيمشوا على برنامج رجل/دفع/سحب أو علوي/سفلي (علوي/سفلي للقوة)، واللي بيتمرن ٢–٤ أيام على برنامج الأساسيات بنفس عدد الأيام.
@@ -29,6 +29,34 @@ template_choice:
   explain_days:
     en: "This program runs {program_days} days a week; you chose {days}, the closest the books offer for your level."
     ar: "البرنامج ده {program_days} أيام في الأسبوع؛ أنت اخترت {days}، وده أقرب حاجة الكتب بتقدمها لمستواك."
+  # A program the person picked themselves in Profile ("Your program"): it replaces the automatic choice from next week.
+  explain_user:
+    en: "Program: {name}, chosen by you on {date}."
+    ar: "البرنامج: {name}، انت اللي اخترته يوم {date}."
+  explain_days_user:
+    en: "This program runs {program_days} days a week; you train {days}, so the sessions follow the program's days."
+    ar: "البرنامج ده {program_days} أيام في الأسبوع؛ وانت بتتمرن {days}، فالتمارين ماشية على أيام البرنامج."
+  # Shown before a beginner confirms a program made for more experienced lifters (it informs, it doesn't block).
+  advice:
+    en: "The books suggest starting with the Fundamentals program, and about 2 years of training before this one. You can still choose it."
+    ar: "الكتب بتنصح تبدأ ببرنامج الأساسيات، ولما يبقى عندك حوالي سنتين تمرين تيجي للبرنامج ده. وتقدر تختاره برضه لو عايز."
+  # One line on each program's style for its card.
+  styles:
+    fundamentals_full_body:
+      en: "The whole body in every session, 2–3 days a week. The simplest way to start."
+      ar: "الجسم كله في كل تمرينة، من ٢ لـ ٣ أيام في الأسبوع. أسهل بداية."
+    fundamentals_upper_lower:
+      en: "Upper body and lower body on alternate days, 4 days a week."
+      ar: "الجزء العلوي والسفلي بالتبادل، ٤ أيام في الأسبوع."
+    fundamentals_body_part:
+      en: "One or two muscle groups a day, 5 days a week, made for beginners."
+      ar: "عضلة أو اتنين في اليوم، ٥ أيام في الأسبوع، ومعمول للمبتدئين."
+    lpp_legs_push_pull:
+      en: "Legs, push and pull days, 6 days a week, over 16 weeks to build muscle."
+      ar: "أيام رجل ودفع وسحب، ٦ أيام في الأسبوع، على ١٦ أسبوع لبناء العضل."
+    upper_lower_size_strength:
+      en: "Upper and lower days for size and strength together, 5–6 days a week."
+      ar: "أيام علوي وسفلي للحجم والقوة مع بعض، من ٥ لـ ٦ أيام في الأسبوع."
 
 # Training days for each number of days a week (the Egyptian week starts on Saturday; Friday stays free).
 schedules:

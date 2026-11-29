@@ -271,6 +271,8 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
 - [x] Books plan (`docs/PLAN-AI.md`) Phase A: the eight books read into `data/private/books/` (text, OCR, tables, links)
 - [x] Books plan Phase B1: rule values from the books (calories, macros, warm-up, cardio, progression, deload, injuries,
       safety), with book and page; open questions in `data/REVIEW.md`
+- [x] Choose your split: Profile → "Your program" lets you pick one of the five book programs (or Rafeqi's pick); it
+      starts next week and your training days follow it (see "Added since" in `docs/PLAN.md`)
 - [x] Books plan Phase B2: the three Nippard programs (five programs, every week) and the full exercise catalogue
       (photos, the books' video links and substitutions, home versions); open questions in `data/REVIEW.md` Part B2
 - [x] Books plan Phase B3: the foods table from USDA FoodData Central (150 foods, a source on every row) and the

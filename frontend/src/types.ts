@@ -268,6 +268,31 @@ export interface EquipmentState {
   items: { id: string; name: LocalizedText; available: boolean }[];
 }
 
+/** Profile → "Your program": the book programs to choose from, what the plan follows and a choice waiting for next week. */
+export interface ProgramCard {
+  id: string;
+  name: LocalizedText;
+  /** The days a week the program offers, and the one closest to what the person trains now. */
+  days: number[];
+  daysPerWeek: number;
+  sessionMinutes: number;
+  style: LocalizedText | null;
+  /** The books' advice when the program is made for more experienced lifters (it informs, it doesn't block). */
+  advice: LocalizedText | null;
+}
+export interface ProgramChoiceState {
+  /** What the plan follows this week; null before a plan exists or when there is no training program. */
+  current: { templateId: string; name: LocalizedText; daysPerWeek: number } | null;
+  /** The chosen program in force this week; null = Rafeqi's pick. */
+  choice: string | null;
+  automatic: { id: string; name: LocalizedText };
+  /** The days a week they train now, and the Saturday a choice made today starts. */
+  daysPerWeek: number;
+  nextWeek: string;
+  pending: { programId: string | null; name: LocalizedText; from: string; daysPerWeek: number; dayNames: LocalizedText[] } | null;
+  programs: ProgramCard[];
+}
+
 /** A day this week an upcoming session could move to, or why not. */
 export interface MoveOption {
   date: ISODate;

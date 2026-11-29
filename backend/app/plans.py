@@ -20,7 +20,7 @@ from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fib
 from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
 from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
-from app.engine.training import Adjustments, build_program
+from app.engine.training import Adjustments, build_program, choice_starts
 from app.engine.types import Health, InjuryInfo, Person, Reason, RecoveryInfo
 from app.meal_changes import changes_by_item, copy_changes, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import (
@@ -52,7 +52,31 @@ def recovery_info(r: Recovery | None) -> RecoveryInfo | None:
                         start_date=r.start_date, limits=dict(r.limits or {}), hold=r.hold, status=r.status)
 
 
-def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Person:
+def choice_in_force(p: Profile | None, start: dt.date) -> tuple[str | None, dt.date | None]:
+    """The program the person chose ("Choose your split") for the week that starts on `start`, and the day they chose it.
+    A choice starts the week after the one it was made in, so the current week never changes under them."""
+    if p is not None and p.program_choice and p.program_choice_since and choice_starts(p.program_choice_since) <= start:
+        return p.program_choice, p.program_choice_since
+    return None, None
+
+
+def choice_pending(p: Profile | None, start: dt.date) -> bool:
+    """A choice (or "back to Rafeqi's pick") made but not yet in force for the week that starts on `start`."""
+    return p is not None and p.program_choice_since is not None and choice_starts(p.program_choice_since) > start
+
+
+def program_origin(db: Session, user_id: str, start: dt.date) -> dt.date | None:
+    """The day the program the person follows in the week of `start` began: the first plan, or the week a changed
+    choice (a program or back to Rafeqi's pick) came into force, so a new program starts at its week 1."""
+    p = db.get(Profile, user_id)
+    if p is not None and p.program_choice_since and choice_starts(p.program_choice_since) <= start:
+        return choice_starts(p.program_choice_since)
+    return db.scalar(select(func.min(TrainingProgram.start_date)).where(TrainingProgram.user_id == user_id))
+
+
+def person_for(db: Session, user_id: str, weight_kg: float | None = None, start: dt.date | None = None) -> Person:
+    """The engine's view of the person. `start` is the week being planned: a program they chose is passed to the
+    engine only once it is in force for that week (default: this week)."""
     p = db.get(Profile, user_id)
     if p is None or p.completed_at is None:
         raise NotReady
@@ -70,12 +94,13 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None) -> Per
         missing_equipment=tuple(p.missing_equipment or ()), disliked_foods=tuple(p.disliked_foods or ()),
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
         recovery=recovery_info(unfinished_recovery(db, user_id)),
+        **dict(zip(("program_choice", "program_choice_on"), choice_in_force(p, start or week_start(clock.today())))),
     )
 
 
 def weeks_done(db: Session, user_id: str, start: dt.date) -> int:
     """Whole weeks since the person's first program started (0 for the first plan): picks the program's week."""
-    first = db.scalar(select(func.min(TrainingProgram.start_date)).where(TrainingProgram.user_id == user_id))
+    first = program_origin(db, user_id, start)
     return max(0, (start - first).days // 7) if first else 0
 
 
@@ -114,7 +139,10 @@ def _r(reasons: list[Reason]) -> list[dict]:
 
 def _person_inputs(person: Person) -> dict:
     """The answers saved with a plan version (plans.inputs["person"]): the recovery (with its dates) is saved apart."""
-    return {k: v for k, v in asdict(person).items() if k not in ("injuries", "recovery")}
+    out = {k: v for k, v in asdict(person).items() if k not in ("injuries", "recovery")}
+    if person.program_choice_on:
+        out["program_choice_on"] = person.program_choice_on.isoformat()
+    return out
 
 
 def _recovery_inputs(person: Person, day: dt.date, fiber_min_g: float | None) -> dict:
@@ -134,8 +162,15 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     """Builds and saves a new plan version from the saved questionnaire answers (plus any weekly-review changes).
     `keep_meals`: when only the training changed (a swap, an injury), the week's meals and grocery list (with its ticks)
     are carried over as they are, as long as the nutrition targets are the same."""
-    person = person_for(db, user_id, weight_kg)
     start = week_start(today or clock.today())
+    person = person_for(db, user_id, weight_kg, start)
+    if keep_meals and choice_pending(db.get(Profile, user_id), start) and (now_plan := current_plan(db, user_id)) is not None:
+        # A program chosen for next week also moves the training days (Profile: "Your program"); this week keeps the
+        # program and the days it was built with.
+        was = (now_plan.inputs or {}).get("person") or {}
+        on = was.get("program_choice_on")
+        person = replace(person, days_per_week=was.get("days_per_week") or person.days_per_week, program_choice=was.get("program_choice"),
+                         program_choice_on=dt.date.fromisoformat(on) if on else None)
     day = clock.today()  # whether a recovery is under way is decided by the real date (ensure_recovery_current)
     targets = compute_targets(person, calories_override=calories, today=day)
     fiber = healing_fibre_min_g(person, day)

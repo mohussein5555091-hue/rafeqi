@@ -105,8 +105,20 @@ def _reason(rule: str, source: str, template: dict, **v) -> Reason:
     return Reason(rule=rule, en=t["en"], ar=t["ar"], source=source)
 
 
+def closest_days(template: dict, wanted: int) -> int:
+    """The days a week this program offers that are closest to `wanted` (the smaller one when two are equally close)."""
+    offered = template["days_per_week"]
+    return wanted if wanted in offered else min(offered, key=lambda d: (abs(d - wanted), d))
+
+
+def choice_starts(chosen_on: dt.date) -> dt.date:
+    """The Saturday a program chosen on `chosen_on` starts: next week (the Egyptian week runs Saturday to Friday)."""
+    return chosen_on - dt.timedelta(days=(chosen_on.weekday() - 5) % 7) + dt.timedelta(days=7)
+
+
 def choose_template(p: Person, templates: tuple[dict, ...] | None = None) -> tuple[dict, int, list[Reason]]:
-    """The best-matching template and the number of days to use from it."""
+    """The best-matching template and the number of days to use from it. A program the person chose themselves
+    (`p.program_choice`) wins when it exists; an unknown id is ignored (the automatic choice)."""
     rules = load_rules()["training"]["template_choice"]
     pts = rules["points"]
 
@@ -115,16 +127,40 @@ def choose_template(p: Person, templates: tuple[dict, ...] | None = None) -> tup
                 + pts["goal"] * (p.goal in t["goals"]) + pts["location"] * (p.location in t["locations"]))
 
     templates = templates or load_templates()
+    chosen = next((t for t in templates if t["id"] == p.program_choice), None) if p.program_choice else None
+    if chosen is not None:
+        days = closest_days(chosen, p.days_per_week)
+        reasons = [_reason("training.template_choice.user", rules["source"], rules["explain_user"], name=chosen["name"],
+                           date=p.program_choice_on.isoformat() if p.program_choice_on else "")]
+        if days != p.days_per_week:
+            reasons.append(_reason("training.template_choice.user", rules["source"], rules["explain_days_user"], program_days=days, days=p.days_per_week))
+        return chosen, days, reasons
     # Only templates made for where they train (any template if none is).
     candidates = [t for t in templates if p.location in t["locations"]] or list(templates)
     # Highest score, then the program whose days are closest to theirs (max() keeps the first of what's still equal).
     best = max(candidates, key=lambda t: (score(t), -min(abs(d - p.days_per_week) for d in t["days_per_week"])))
-    days = p.days_per_week if p.days_per_week in best["days_per_week"] else min(best["days_per_week"], key=lambda d: (abs(d - p.days_per_week), d))
+    days = closest_days(best, p.days_per_week)
     reasons = [_reason("training.template_choice", rules["source"], rules["explain"], name=best["name"],
                        experience=EXPERIENCE[p.experience], days=days)]
     if days != p.days_per_week:
         reasons.append(_reason("training.template_choice", rules["source"], rules["explain_days"], program_days=days, days=p.days_per_week))
     return best, days, reasons
+
+
+def typical_session_minutes(template: dict) -> int:
+    """The program's usual lifting time in minutes (to the nearest 5): the average day of its first week, every set's
+    work and rest plus changing exercise (training.yaml `session`). The warm-up and cool-down come on top."""
+    s = load_rules()["training"]["session"]
+    first = template["weeks"][0]["days"] if "weeks" in template else {d["key"]: d["exercises"] for d in template["days"]}
+    mins = [sum(e["sets"] * (s["work_sec_per_set"] + e["rest_sec"]) + s["change_exercise_sec"] for e in ex) / 60 for ex in first.values() if ex]
+    return int(round(sum(mins) / len(mins) / 5)) * 5 if mins else 0
+
+
+def program_advice(p: Person, template: dict) -> dict | None:
+    """The books' advice for someone choosing a program made for more experienced lifters: it informs, never blocks."""
+    if p.experience in template["experience"]:
+        return None
+    return load_rules()["training"]["template_choice"]["advice"]
 
 
 def available_equipment(location: str, missing: tuple[str, ...] = ()) -> set[str]:

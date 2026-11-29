@@ -251,7 +251,8 @@ def recovery_program(p: Person, catalogue: dict[str, ExerciseInfo], weeks_done: 
         return plan(days, _walking(r, key, stage, today, set()))
 
     # R2: the program within the stage's back limits and the lifting limit.
-    program = build_program(limited, catalogue, adjust=replace(adjust, max_load_kg=limits["max_lift_kg"]), weeks_done=weeks_done)
+    # R0-R2 ignore a program the person chose ("Choose your split"): the R2 week is Rafeqi's own pick within the limits.
+    program = build_program(replace(limited, program_choice=None, program_choice_on=None), catalogue, adjust=replace(adjust, max_load_kg=limits["max_lift_kg"]), weeks_done=weeks_done)
     gentle = rules["stages"]["R1"]
     for i, d in enumerate(program.days):
         if not d.exercises:

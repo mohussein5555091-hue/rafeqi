@@ -87,3 +87,9 @@ class FeedbackIn(ApiModel):
         if not v.strip():
             raise ValueError("message_required")
         return v.strip()
+
+
+class ProgramChoiceIn(ApiModel):
+    """"Your program" in Profile: a program's template id, or null for Rafeqi's own pick."""
+
+    program_id: str | None = Field(default=None, max_length=60)

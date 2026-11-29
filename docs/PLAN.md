@@ -77,6 +77,9 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
 - Colour palette 1b.
 - Recovery mode, slice 1 (path A, lumbar microdiscectomy, stages R0–R2): `recoveries`, `recovery_stage_changes` and
   `symptom_checks`, `data/rules/recovery.yaml`, `backend/app/engine/recovery.py`. Design: `docs/superpowers/specs/2026-11-22-recovery-mode-design.md`.
+- Choose your split: Profile → "Your program" cards for the five book programs; a switch starts next week
+  (`profiles.program_choice`, `program_choice_since`; `GET/PUT /api/me/program`; reason `training.template_choice.user`).
+  Design: `docs/superpowers/specs/2026-11-22-choose-split-design.md`; plan: `docs/superpowers/plans/2026-11-29-choose-split.md`.
 
 ### Workout plan changes (requested after Phase 5; these stay as built)
 
