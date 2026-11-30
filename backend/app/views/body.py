@@ -17,6 +17,7 @@ from app.photos import VIEWS, photo_url
 from app.plans import week_start
 from app.views.training import bi
 from app.week import CHECKIN_OPENS_DAYS_BEFORE_END, Week
+from app.measurements import all_measurements, latest_measurements
 from app.weights import record_weight
 
 # ── Injuries ─────────────────────────────────────────────────────────
@@ -96,8 +97,7 @@ def checkin_draft(db: Session, user_id: str, week: Week, profile_weight: float) 
     last_ci = db.scalars(select(CheckIn).where(CheckIn.user_id == user_id, CheckIn.status == "submitted")
                          .order_by(CheckIn.week_start.desc())).first()
     last_weight = (last_ci.weight_kg if last_ci and last_ci.weight_kg else None) or _latest_weight(db, user_id, week.start) or profile_weight
-    measurements = {k: getattr(last_ci, f"{k}_cm") for k in ("waist", "hips", "chest", "arm", "thigh")} if last_ci else {}
-    measurements = {k: v for k, v in measurements.items() if v is not None}
+    measurements = latest_measurements(db, user_id)  # the last check-in's, or newer ones added from Progress
     recipes = {r.id: r for r in db.scalars(select(Recipe))}
     in_plan = dict.fromkeys(db.scalars(select(MealPlanItem.recipe_id).where(MealPlanItem.meal_plan_id == week.meal_plan.id)
                                        .order_by(MealPlanItem.date, MealPlanItem.time)))
@@ -232,13 +232,9 @@ MAX_LIFTS = 3
 
 
 def progress_out(db: Session, user_id: str, since: dt.date) -> dict:
-    weights = [{"date": w.date.isoformat(), "kg": w.weight_kg}
+    weights = [{"id": w.id, "date": w.date.isoformat(), "kg": w.weight_kg, "source": w.source}
                for w in db.scalars(select(WeightLog).where(WeightLog.user_id == user_id).order_by(WeightLog.date))]
-    measurements = []
-    for ci in db.scalars(select(CheckIn).where(CheckIn.user_id == user_id, CheckIn.status == "submitted").order_by(CheckIn.week_start)):
-        row = {k: getattr(ci, f"{k}_cm") for k in ("waist", "hips", "chest", "arm", "thigh")}
-        if any(v is not None for v in row.values()):
-            measurements.append({"date": ci.week_start.isoformat(), **{k: v for k, v in row.items() if v is not None}})
+    measurements = [m | {"date": m["date"].isoformat()} for m in all_measurements(db, user_id)]
 
     # Strength: the heaviest set of each finished workout, per exercise.
     rows = db.execute(select(WorkoutLog.date, SetLog.exercise_id, SetLog.weight_kg, SetLog.reps)

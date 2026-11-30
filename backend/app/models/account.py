@@ -215,6 +215,26 @@ class WeightLog(Base, UserOwned):
     )
 
 
+class BodyMeasurement(Base, UserOwned):
+    """Measurements (cm) added from the Progress tab between check-ins: one row per person per day, only what was
+    measured. The check-in keeps its own on `checkins`; the newest of the two is "the latest" (app/measurements.py)."""
+
+    __tablename__ = "body_measurements"
+
+    id: Mapped[str] = uuid_pk()
+    user_id: Mapped[str] = owner()
+    date: Mapped[dt.date]
+    waist_cm: Mapped[float | None]
+    hips_cm: Mapped[float | None]
+    chest_cm: Mapped[float | None]
+    arm_cm: Mapped[float | None]
+    thigh_cm: Mapped[float | None]
+    created_at: Mapped[datetime] = timestamp()
+    updated_at: Mapped[datetime] = timestamp()
+
+    __table_args__ = (UniqueConstraint("user_id", "date"),)
+
+
 
 class Feedback(Base, UserOwned):
     """"Send feedback" from Profile & settings: a short message to the people running the app (not to the AI; it is

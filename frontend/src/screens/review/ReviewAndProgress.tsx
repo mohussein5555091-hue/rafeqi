@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, LogOut, MessageSquare, Trash2, Wrench, Crosshair, Salad, Footprints } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, ClipboardCheck, LogOut, Pencil, Plus, MessageSquare, Trash2, Wrench, Crosshair, Salad, Footprints } from 'lucide-react';
 import {
-  AppShell, Badge, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
+  AppShell, Badge, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Field, Icon, TextInput, parseNumber, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/theme';
 import { ApiError, api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
-import type { ProgramCard, WeeklyReview as Review } from '@/types';
+import type { ProgramCard, Progress as ProgressData, WeeklyReview as Review } from '@/types';
+import { todayIso } from '@/screens/workouts/SessionExtras';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
 import { goalText } from '@/screens/onboarding/Onboarding';
 import { useNavigate } from 'react-router-dom';
@@ -126,6 +127,166 @@ export function ReviewHistory() {
   );
 }
 
+/** The weekly check-in's state, with the way in and the past reviews. Phones have no Check-in or Reviews tab, so the
+ *  Progress tab is where they're reached; the card is the same as Home's. */
+function CheckInCard() {
+  const { t, date } = useI18n();
+  const q = useQuery(() => api.getNextCheckIn());
+  if (!q.data) return null;
+  const n = q.data;
+  return (
+    <Card tone={n.due ? 'attn' : undefined} data-testid="progress-checkin" className={cn('lg:flex-row lg:items-center', n.due && 'ring-2 ring-inset ring-attn-300')}>
+      <div className="flex flex-1 items-center gap-3">
+        <span className={cn('grid h-tap w-tap shrink-0 place-items-center rounded-full', n.due ? 'bg-attn-600 text-bg' : 'bg-bg')}><Icon as={ClipboardCheck} /></span>
+        {n.due
+          ? <div><strong className="block">{t('dashboard.checkInDue')}</strong><span className="text-[13px]">{t('dashboard.checkInDueSub')}</span></div>
+          : <span className="text-sm">{t('dashboard.nextCheckIn', { date: date(n.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</span>}
+      </div>
+      <div className="flex gap-2">
+        {n.due && <LinkButton to="/check-in/body" className="flex-1">{t('dashboard.startCheckIn')}</LinkButton>}
+        <LinkButton to="/reviews" variant="secondary" className={n.due ? undefined : 'flex-1'}>{t('review.past')}</LinkButton>
+      </div>
+    </Card>
+  );
+}
+
+type Weights = ProgressData['weights'];
+type Measures = ProgressData['measurements'];
+const SHOWN = 5; // entries listed before "Show all"
+
+/** One entry row: date, what was logged, and Edit / Delete when it can change. */
+function EntryRow({ date: d, children, locked, onEdit, onDelete }: { date: string; children: ReactNode; locked?: string; onEdit?: () => void; onDelete?: () => void }) {
+  const { t, date } = useI18n();
+  return (
+    <li className="flex min-h-tap items-center gap-2 border-b border-divider py-1 text-sm">
+      <span className="w-[86px] shrink-0 text-neutral-700">{date(d, { day: 'numeric', month: 'short' })}</span>
+      <span className="min-w-0 flex-1">{children}</span>
+      {locked ? <span title={t('progress.checkInLocked')}><Badge className="bg-sage-200 text-sage-800">{locked}</Badge></span> : <>
+        <Button variant="ghost" size="icon" icon={Pencil} aria-label={`${t('common.edit')} ${date(d, { day: 'numeric', month: 'short' })}`} onClick={onEdit} />
+        <Button variant="ghost" size="icon" icon={Trash2} aria-label={`${t('common.delete')} ${date(d, { day: 'numeric', month: 'short' })}`} onClick={onDelete} />
+      </>}
+    </li>
+  );
+}
+
+/** Newest first, the first few unless "Show all". */
+function EntryList<T extends { id: string }>({ items, render, label }: { items: T[]; render: (x: T) => ReactNode; label: string }) {
+  const { t, num } = useI18n();
+  const [all, setAll] = useState(false);
+  if (items.length === 0) return null;
+  const newest = [...items].reverse();
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="m-0 text-[13px] font-bold text-neutral-800">{label}</h3>
+      <ul className="m-0 flex list-none flex-col p-0">{(all ? newest : newest.slice(0, SHOWN)).map((x) => <Fragment key={x.id}>{render(x)}</Fragment>)}</ul>
+      {items.length > SHOWN && <button type="button" className="min-h-tap self-start text-[13px] font-semibold text-accent-700 hover:underline" onClick={() => setAll(!all)}>
+        {all ? t('progress.showLess') : t('progress.showAll', { n: num(items.length) })}</button>}
+    </div>
+  );
+}
+
+/** Add a weight for any day up to today, or fix / delete one. One weight a day: saving a day again replaces it. */
+function WeightEditor({ weights, onChange }: { weights: Weights; onChange: () => void }) {
+  const { t, num } = useI18n();
+  const toast = useToast();
+  const [form, setForm] = useState<{ id?: string; date: string; kg: string } | null>(null);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const open = (f: { id?: string; date: string; kg: string }) => { setForm(f); setError(undefined); };
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    const kg = parseNumber(form.kg);
+    if (!Number.isFinite(kg) || kg < 30 || kg > 300) return setError(t('progress.weightRange'));
+    setBusy(true);
+    try {
+      const saved = await api.logWeight(kg, form.date);
+      if (form.id && form.id !== saved.id) await api.deleteWeight(form.id); // moved to another day
+      setForm(null);
+      toast({ message: t('progress.saved'), tone: 'success' });
+      onChange();
+    } catch { setError(t('progress.failed')); } finally { setBusy(false); }
+  };
+  const remove = async (id: string) => {
+    try { await api.deleteWeight(id); toast({ message: t('progress.deleted'), tone: 'success' }); onChange(); }
+    catch { toast({ message: t('progress.failed'), tone: 'error' }); }
+  };
+  return (
+    <div className="flex flex-col gap-3" data-testid="weight-editor">
+      {form ? (
+        <form onSubmit={save} noValidate className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Field label={t('progress.date')} htmlFor="w-date"><TextInput id="w-date" type="date" dir="ltr" max={todayIso()} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
+            <Field label={t('progress.weightKg')} htmlFor="w-kg"><TextInput id="w-kg" inputMode="decimal" dir="ltr" autoFocus value={form.kg} invalid={!!error} onChange={(e) => setForm({ ...form, kg: e.target.value })} /></Field>
+          </div>
+          {error && <span role="alert" className="text-[13px] text-warn-700">{error}</span>}
+          <div className="flex gap-2"><Button type="submit" disabled={busy || !form.date} className="flex-1">{t('common.save')}</Button><Button variant="secondary" onClick={() => setForm(null)}>{t('common.cancel')}</Button></div>
+        </form>
+      ) : <Button variant="secondary" size="sm" icon={Plus} className="self-start" onClick={() => open({ date: todayIso(), kg: '' })}>{t('progress.addWeight')}</Button>}
+      <EntryList items={weights} label={t('progress.entries')} render={(w) => (
+        <EntryRow date={w.date} onEdit={() => open({ id: w.id, date: w.date, kg: String(w.kg) })} onDelete={() => remove(w.id)}>
+          <span dir="ltr">{num(w.kg, 1)}</span> {t('units.kg')}
+        </EntryRow>
+      )} />
+    </div>
+  );
+}
+
+/** Add measurements on any day between check-ins, or fix / delete them. A check-in's stay as they were sent. */
+function MeasurementEditor({ measurements, onChange }: { measurements: Measures; onChange: () => void }) {
+  const { t, num } = useI18n();
+  const toast = useToast();
+  const empty = Object.fromEntries(MEASURES.map((k) => [k, ''])) as Record<MeasureKey, string>;
+  const [form, setForm] = useState<{ id?: string; date: string; cm: Record<MeasureKey, string> } | null>(null);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    const cm = Object.fromEntries(MEASURES.filter((k) => form.cm[k].trim()).map((k) => [k, parseNumber(form.cm[k])]));
+    if (Object.keys(cm).length === 0) return setError(t('progress.measureNone'));
+    if (Object.values(cm).some((v) => !Number.isFinite(v))) return setError(t('progress.measureRange'));
+    setBusy(true);
+    try {
+      await api.saveMeasurements(form.date, cm);
+      const old = measurements.find((m) => m.id === form.id);
+      if (old && old.date !== form.date) await api.deleteMeasurements(old.id); // moved to another day
+      setForm(null);
+      toast({ message: t('progress.saved'), tone: 'success' });
+      onChange();
+    } catch (err) { setError(t(err instanceof ApiError && err.status === 422 ? 'progress.measureRange' : 'progress.failed')); } finally { setBusy(false); }
+  };
+  const remove = async (id: string) => {
+    try { await api.deleteMeasurements(id); toast({ message: t('progress.deleted'), tone: 'success' }); onChange(); }
+    catch { toast({ message: t('progress.failed'), tone: 'error' }); }
+  };
+  return (
+    <div className="flex flex-col gap-3" data-testid="measurement-editor">
+      {form ? (
+        <form onSubmit={save} noValidate className="flex flex-col gap-2.5">
+          <Field label={t('progress.date')} htmlFor="m-date"><TextInput id="m-date" type="date" dir="ltr" max={todayIso()} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></Field>
+          <div className="grid grid-cols-2 gap-2.5">
+            {MEASURES.map((k) => (
+              <Field key={k} label={`${t(`checkIn.body.m.${k}`)} (${t('units.cm')})`} htmlFor={`m-${k}`}>
+                <TextInput id={`m-${k}`} inputMode="decimal" dir="ltr" value={form.cm[k]} onChange={(e) => setForm({ ...form, cm: { ...form.cm, [k]: e.target.value } })} />
+              </Field>
+            ))}
+          </div>
+          {error && <span role="alert" className="text-[13px] text-warn-700">{error}</span>}
+          <div className="flex gap-2"><Button type="submit" disabled={busy || !form.date} className="flex-1">{t('common.save')}</Button><Button variant="secondary" onClick={() => setForm(null)}>{t('common.cancel')}</Button></div>
+        </form>
+      ) : <Button variant="secondary" size="sm" icon={Plus} className="self-start" onClick={() => { setForm({ date: todayIso(), cm: empty }); setError(undefined); }}>{t('progress.addMeasurements')}</Button>}
+      <EntryList items={measurements} label={t('progress.entries')} render={(m) => (
+        <EntryRow date={m.date} locked={m.source === 'checkin' ? t('progress.fromCheckIn') : undefined}
+          onEdit={() => { setForm({ id: m.id, date: m.date, cm: { ...empty, ...Object.fromEntries(MEASURES.filter((k) => m[k] !== undefined).map((k) => [k, String(m[k])])) } }); setError(undefined); }}
+          onDelete={() => remove(m.id)}>
+          {MEASURES.filter((k) => m[k] !== undefined).map((k) => `${t(`checkIn.body.m.${k}`)} ${num(m[k]!, 1)}`).join(' · ')}
+        </EntryRow>
+      )} />
+    </div>
+  );
+}
+
 /** Weight (entries + 7-day average), measurements, strength per lift, records, photo compare. */
 export function Progress() {
   const { t, l, num, date } = useI18n();
@@ -134,6 +295,7 @@ export function Progress() {
   const [view, setView] = useState<'front' | 'side' | 'back'>('front');
   return (
     <AppShell title={t('nav.progress')} sub={q.data ? t('progress.since', { date: date(q.data.since, { day: 'numeric', month: 'long' }) }) : undefined}>
+      <CheckInCard />
       <QueryView query={q}>
         {(p) => {
           const w = p.weights.map((x) => x.kg);
@@ -151,6 +313,7 @@ export function Progress() {
                 <div className="flex items-baseline justify-between"><h2 className="m-0 text-xl">{t('progress.weight')}</h2>{w.length > 0 && <span className="text-[13px] font-bold text-sage-800">{num(w[0], 1)} → {num(w.at(-1)!, 1)} {t('units.kg')}</span>}</div>
                 {w.length < 2 ? noData : <LineChart ariaLabel={t('progress.weight')} labels={pick(p.weights)} height={180} axisWidth={34}
                   series={[{ values: w, tone: 'muted', dots: true, line: false, label: t('progress.weighIns') }, { values: rollingAverage(w), tone: 'ok', area: true, label: t('progress.avg7') }]} />}
+                <WeightEditor weights={p.weights} onChange={q.reload} />
               </Card>
               <Card>
                 <h2 className="m-0 text-xl">{t('progress.measurements')}</h2>
@@ -163,6 +326,7 @@ export function Progress() {
                     })}</tbody>
                   </table>
                 )}
+                <MeasurementEditor measurements={p.measurements} onChange={q.reload} />
               </Card>
               <Card>
                 <h2 className="m-0 text-xl">{t('progress.strength')}</h2>

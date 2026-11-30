@@ -13,7 +13,7 @@ from app.models import (
     CardioLog, CheckIn, Feedback, PhotoBlob, WorkoutMove, CheckInAnswer, Exercise, ExerciseSwap, Food, GroceryItem, GroceryList, GroceryListItem, Injury, LlmCall,
     MealIngredientChange, MealPlan,
     MealPlanItem, PainLog, PantryItem, Plan, ProgramDay, ProgramExercise, Recipe, Recovery, RecoveryStageChange, SetLog, SymptomCheck, TrainingProgram, WeeklyReview,
-    WeightLog, WorkoutLog,
+    BodyMeasurement, WeightLog, WorkoutLog,
 )
 
 
@@ -71,6 +71,7 @@ def populate(db: Session, user_id: str) -> dict[str, str]:
     add(CheckInAnswer(user_id=user_id, checkin_id=checkin.id, question_id="sleep", value={"value": 4}))
     add(PainLog(user_id=user_id, injury_id=injury.id, region="shoulderL", pain=3, source="workout", workout_log_id=workout.id))
     add(WeightLog(user_id=user_id, date=today, weight_kg=88.0, source="checkin"))
+    add(BodyMeasurement(user_id=user_id, date=today, waist_cm=92.0))
     meal_plan = add(MealPlan(user_id=user_id, plan_id=plan.id, week_start=today))
     meal = add(MealPlanItem(user_id=user_id, meal_plan_id=meal_plan.id, date=today, slot="lunch", time="14:00",
                             recipe_id="r_test", kcal=600, protein_g=40, carbs_g=70, fat_g=15))

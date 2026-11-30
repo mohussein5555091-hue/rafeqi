@@ -2,7 +2,7 @@
 // (the Vite dev server forwards /api to it, so the session cookie stays on one origin).
 // The function names and types are the same ones the screens were designed against.
 import type {
-  CheckIn, CheckInDraft, CheckInQuestions, Dashboard, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
+  CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
   Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
@@ -303,9 +303,17 @@ export const api = {
 
   // ── Body weight ──
   /** Saves today's weight (or corrects it: one entry per day). Backend: POST /api/weights. */
-  async logWeight(weightKg: number): Promise<WeightLog> {
-    return send<WeightLog>('POST', '/weights', { weightKg: Math.round(weightKg * 10) / 10 });
+  async logWeight(weightKg: number, date?: ISODate): Promise<WeightLog> {
+    return send<WeightLog>('POST', '/weights', { weightKg: Math.round(weightKg * 10) / 10, ...(date ? { date } : {}) });
   },
+  async deleteWeight(id: string): Promise<void> { await send('DELETE', `/weights/${encodeURIComponent(id)}`); },
+
+  // ── Body measurements added from Progress (the check-in has its own) ──
+  /** Saves that day's measurements in cm; sending the same day again replaces it. Backend: POST /api/measurements. */
+  async saveMeasurements(date: ISODate, cm: Partial<Record<'waist' | 'hips' | 'chest' | 'arm' | 'thigh', number>>): Promise<void> {
+    await send('POST', '/measurements', { date, ...Object.fromEntries(Object.entries(cm).map(([k, v]) => [`${k}Cm`, v])) });
+  },
+  async deleteMeasurements(id: string): Promise<void> { await send('DELETE', `/measurements/${encodeURIComponent(id)}`); },
 
   // ── Training ──
   async getWorkoutWeek(): Promise<WorkoutWeek> { return get<WorkoutWeek>('/workouts/week'); },

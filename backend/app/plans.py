@@ -124,10 +124,9 @@ def calories_since(db: Session, user_id: str, plan: Plan) -> dt.date:
 
 
 def latest_waist(db: Session, user_id: str, p: Profile) -> float | None:
-    """The newest waist measurement: from the latest submitted check-in that has one, else the onboarding answer."""
-    w = db.scalar(select(CheckIn.waist_cm).where(CheckIn.user_id == user_id, CheckIn.waist_cm.is_not(None),
-                                                 CheckIn.status == "submitted")
-                  .order_by(CheckIn.week_start.desc()).limit(1))
+    """The newest waist measurement (a check-in's or one added from the Progress tab), else the onboarding answer."""
+    from app.measurements import latest_measurements  # imported here: app.measurements reads the check-in questions
+    w = latest_measurements(db, user_id).get("waist")
     return w if w is not None else p.waist_cm
 
 

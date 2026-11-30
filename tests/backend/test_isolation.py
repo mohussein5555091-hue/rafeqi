@@ -14,7 +14,7 @@ from app.catalogue import read_exercises, seed_exercises
 from app.config import get_settings
 from app.engine.rules import load_rules
 from app.food_catalogue import read_food_catalogue, seed_food_catalogue
-from app.models import Base, ExerciseSwap, Injury, MealIngredientChange, WeightLog
+from app.models import Base, BodyMeasurement, ExerciseSwap, Injury, MealIngredientChange, WeightLog
 from app.vocab import get_vocab
 from populate import populate
 from test_onboarding import answer_all
@@ -35,6 +35,7 @@ SELF_ONLY = {  # no id in the URL: they act on the logged-in user by constructio
     ("GET", "/api/me/program"), ("PUT", "/api/me/program"),  # the choice is on your own profile (test_choose_split.py)
     ("GET", "/api/me/focus"), ("PUT", "/api/me/focus"),  # the logged-in person's own muscle focus (test_focus_api.py)
     ("GET", "/api/weights"), ("POST", "/api/weights"),
+    ("GET", "/api/measurements"), ("POST", "/api/measurements"),  # measurements added from the Progress tab
     ("GET", "/api/onboarding"), ("POST", "/api/onboarding/complete"),
     ("GET", "/api/plan"), ("POST", "/api/plan"), ("GET", "/api/plan/why"),
     ("GET", "/api/workouts/week"), ("GET", "/api/meals/week"), ("GET", "/api/meals/day/{date}"),  # a date, not a row id
@@ -52,6 +53,7 @@ INJURY = {"region": "shoulderL", "side": "left", "type": "tendon", "severity": 2
 NO_WARNING_SIGNS = {s["id"]: False for s in load_rules()["recovery"]["symptoms"]}
 BY_ID = {  # id in the URL: tested below with another user's id → (the table the id comes from, a valid request body)
     ("DELETE", "/api/weights/{weight_id}"): ("weight_logs", None),
+    ("DELETE", "/api/measurements/{measurement_id}"): ("body_measurements", None),
     ("GET", "/api/workouts/{day_id}"): ("program_days", None),
     ("PUT", "/api/workouts/{day_id}/exercises/{exercise_id}"): ("program_days", RESULT),
     ("DELETE", "/api/workouts/{day_id}/exercises/{exercise_id}"): ("program_days", None),
@@ -122,6 +124,7 @@ def test_user_a_cannot_touch_user_b_rows_by_id(make_user, db):
     # B's rows are all still there.
     db.expire_all()
     assert db.scalar(select(func.count()).select_from(WeightLog).where(WeightLog.user_id == b.id)) == 1
+    assert db.scalar(select(func.count()).select_from(BodyMeasurement).where(BodyMeasurement.user_id == b.id)) == 1
     assert db.scalar(select(func.count()).select_from(Injury).where(Injury.user_id == b.id)) == 1
     assert db.scalar(select(func.count()).select_from(ExerciseSwap).where(ExerciseSwap.user_id == b.id, ExerciseSwap.ended_at.is_(None))) == 1
     assert db.scalar(select(func.count()).select_from(MealIngredientChange).where(MealIngredientChange.user_id == b.id)) == 1
@@ -158,4 +161,7 @@ def test_a_cannot_change_b_through_self_endpoints(make_user, db):
     me_b = b.client.get("/api/me").json()
     assert (me_b["firstName"], me_b["language"]) == ("Omar", "en")
     assert b.client.get("/api/weights").json() == []
+    a.client.post("/api/measurements", json={"waistCm": 90})
+    assert b.client.get("/api/measurements").json() == []
+    assert [m["waistCm"] for m in a.client.get("/api/measurements").json()] == [90]
     assert inspect(db.get_bind()).has_table("users")

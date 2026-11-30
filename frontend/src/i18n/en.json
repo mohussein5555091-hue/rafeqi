@@ -264,7 +264,12 @@
     "since": "Since {date}", "weight": "Weight", "weighIns": "Weigh-ins", "avg7": "7-day average", "measurements": "Measurements", "waistCm": "Waist, cm",
     "strength": "Strength", "topSet": "Top set, {unit}", "records": "Personal records", "photos": "Before & after", "private": "Private",
     "drag": "Drag to compare", "noPhotos": "Add photos in your weekly check-in to compare.", "onePhoto": "Add another next week to compare.",
-    "noData": "Not enough entries yet. Your chart appears here as you log.", "noLifts": "Finish a workout and your strength shows here."
+    "noData": "Not enough entries yet. Your chart appears here as you log.", "noLifts": "Finish a workout and your strength shows here.",
+    "addWeight": "Add a weight", "addMeasurements": "Add measurements", "date": "Date", "weightKg": "Weight, kg", "entries": "Your entries",
+    "showAll": "Show all ({n})", "showLess": "Show less", "saved": "Saved", "deleted": "Deleted", "fromCheckIn": "Check-in",
+    "weightRange": "Enter a weight between 30 and 300 kg.", "measureNone": "Enter at least one measurement.",
+    "measureRange": "One of the numbers is outside the usual range. Check it and try again.", "failed": "Couldn't save. Please try again.",
+    "checkInLocked": "Measurements from a check-in stay as they were sent."
   },
   "focus": {
     "title": "Muscle focus", "off": "Off", "value": "{muscle} · week {n}",
