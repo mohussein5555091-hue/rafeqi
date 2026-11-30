@@ -1,7 +1,8 @@
 # External sources for the nutrition rules
 
-Compiled 2026-11-30 on branch `feat/nutrition-sources`. **Research only.** No rule value, YAML file or line of code was
-changed. You decide every item; the open decisions are listed in `data/REVIEW.md` Part S.
+Compiled 2026-11-30 on branch `feat/nutrition-sources`. It was research only; **the owner then decided S1–S11 the same
+day and they were built** (branch `feat/apply-sources`; what changed is listed in `data/REVIEW.md` Part S, "Done").
+The verdicts below describe the values *before* those changes.
 
 What was checked: every number in `data/rules/nutrition.yaml`, the calorie and pregnancy parts of
 `data/rules/safety.yaml`, and `recovery.nutrition` in `data/rules/recovery.yaml`. Each one was compared with public

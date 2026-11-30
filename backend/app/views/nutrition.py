@@ -74,6 +74,12 @@ def meal_day(db: Session, week: Week, d: dt.date) -> dict:
            "meals": [meal_out(i, ctx) for i in items]}
     if note := (week.meal_plan.day_notes or {}).get(week.meal_date(d).isoformat()):
         out["note"] = note  # what the engine changed after an ingredient was removed
+    if any(i.slot in ("suhoor", "iftar") for i in items):  # a Ramadan day: the water tip, and the diabetes warning
+        rr = load_rules()["nutrition"]["ramadan"]
+        health = (((week.plan.inputs or {}).get("person") or {}).get("health") or {})
+        out["ramadanTip"] = rr["tip"]
+        if health.get("diabetes") is True:
+            out["ramadanWarning"] = rr["explain_diabetes"]
     return out
 
 

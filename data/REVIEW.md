@@ -135,7 +135,7 @@ Books: (1) Upper Lower Strength and Size, (2) The Ultimate Guide to Body Recompo
   **Decided (2026-11-21):** keep as it is (the current behaviour).
 - [x] **N7. Check-in trigger for a lighter week** (difficulty 5/5, soreness 4/5 or effort RPE 9+): the app's thresholds.
   **Decided (2026-11-21):** keep as it is (the current behaviour).
-- [ ] **N8. Nutrition only: the activity factor without training** (added 2026-11-29, `nutrition.activity_standard`).
+- [x] **N8. Nutrition only: the activity factor without training** (decided with S1: 1.4 / 1.6 / 1.8, EFSA 2013) (added 2026-11-29, `nutrition.activity_standard`).
   Table 5B ((2) p. 69) is for people who lift 3–6 times a week, so it doesn't fit someone with no workout plan.
   **Now:** the common published multipliers used with Mifflin-St Jeor, from the daily-activity answer alone: mostly
   sitting 1.2, on your feet part of the day 1.375, a physically active job 1.55 (not answered yet: 1.375). Marked
@@ -363,7 +363,7 @@ The foods table now has 150 foods (52 added for the recipes), all from USDA Food
 
 ### Spoon sizes (the book says "spoon" without saying which)
 
-- [ ] **S1.** A plain "spoon" (معلقة/ملعقة) is read as a **tablespoon** (15 ml: dried spice 7 g, dried herbs 4 g, tomato
+- [x] **S1.** A plain "spoon" (معلقة/ملعقة) is read as a **tablespoon** (15 ml: dried spice 7 g, dried herbs 4 g, tomato
   paste 16 g, mustard and hot sauce 15 g, Worcestershire 17 g, balsamic 16 g) and "small spoon" as a teaspoon. For the
   leaveners (pp. 4, 22, 24, 29, 39) a teaspoon is more likely (R2, R6, R7, R11, R16). Only the sauces and spices change
   calories, and only by a few kcal.
@@ -511,38 +511,65 @@ Every nutrition number was checked against public guidelines, position stands an
 (citations, DOIs, exact quotes, verdicts) and a proposed `sources:` YAML field for "Why this plan" are in
 [`docs/research/2026-11-30-nutrition-sources.md`](../docs/research/2026-11-30-nutrition-sources.md). Out of 24 rules
 or values: 11 match a source, 4 sit inside a source's range, 6 differ, and 3 have no source (they're app settings).
-Nothing has been changed. These are the decisions:
+These are the decisions. **Decided 2026-11-30: the owner said "do every suggestion" for S1–S11** (what was
+built is under "Done" below). S12 waits for a copy of the guidelines.
 
 - [ ] **S1. Activity factor without training (also N8).** FAO/WHO/UNU 2004 and EFSA 2013 never go below **1.4** for a
   sedentary adult. The app uses 1.2 / 1.375 / 1.55, so `maintain` eats about 14 % under maintenance until the review
   catches up. **Instead:** 1.4 / 1.6 / 1.8 (EFSA's steps), citing FAO + EFSA, which removes the placeholder.
-- [ ] **S2. Pregnancy and breastfeeding (safety).** EFSA: +260 kcal (2nd trimester), +500 (3rd) and +500 while
+- [x] **S2. Pregnancy and breastfeeding (safety).** EFSA: +260 kcal (2nd trimester), +500 (3rd) and +500 while
   breastfeeding, on top of maintenance. The app gives maintenance only. **Instead:** no nutrition plan, with "follow
   your doctor or midwife", or ask the stage and add EFSA's extra.
-- [ ] **S3. Carb floor 50 g.** That's the "prevents ketosis" level (EFSA). The adult RDA is **130 g** (US DRI), and
+- [x] **S3. Carb floor 50 g.** That's the "prevents ketosis" level (EFSA). The adult RDA is **130 g** (US DRI), and
   carbs are often under the 45 % AMDR with the app's protein. **Instead:** `min_g: 130`, taking the room from fat (to
   20 %) and then protein (to about 1.6 g/kg).
-- [ ] **S4. Protein above every range at maintenance or in a surplus.** Lean men get 2.5–3.0 g/kg body weight. ISSN
+- [x] **S4. Protein above every range at maintenance or in a surplus.** Lean men get 2.5–3.0 g/kg body weight. ISSN
   1.4–2.0, Morton 2018 "no further gain above 1.62", ACSM 1.2–2.0. While dieting the book's slide matches Helms/ISSN
   (2.3–3.1 g/kg lean mass). **Instead:** about 1.6–2.2 g/kg body weight outside a deficit, or keep it as it is (C1) and
   show the sources as context.
-- [ ] **S5. Kidney disease is not asked (safety).** KDIGO 2024: 0.8 g/kg/day for chronic kidney disease stages 3–5.
+- [x] **S5. Kidney disease is not asked (safety).** KDIGO 2024: 0.8 g/kg/day for chronic kidney disease stages 3–5.
   The app's protein is 2–4 times that. **Instead:** a health-check question that sends the person to their doctor and
   doesn't raise protein.
-- [ ] **S6. The calorie floor can be above maintenance.** A small, older, mostly-sitting woman (50 kg, 150 cm, 60 y)
+- [x] **S6. The calorie floor can be above maintenance.** A small, older, mostly-sitting woman (50 kg, 150 cm, 60 y)
   has a maintenance of about 1,170 kcal, so "lose fat" gives her 1,400, which is a surplus. **Instead:** cap the floor at
   maintenance and say a dietitian should set her deficit.
-- [ ] **S7. Ramadan with diabetes (safety).** WHO EMRO and IDF-DAR 2021: people with diabetes need a doctor's fasting
+- [x] **S7. Ramadan with diabetes (safety).** WHO EMRO and IDF-DAR 2021: people with diabetes need a doctor's fasting
   plan before Ramadan. The app shows only the general health-check line. **Instead:** a specific EN + AR message, plus a
   "drink water between iftar and suhoor" tip on Ramadan days.
-- [ ] **S8. Beginner surplus 25 %.** Iraki et al. 2019: about 10–20 % for novices and intermediates. **Instead:** 20 %,
+- [x] **S8. Beginner surplus 25 %.** Iraki et al. 2019: about 10–20 % for novices and intermediates. **Instead:** 20 %,
   or keep the book's 25 % and add a weekly-gain check (0.25–0.5 % of body weight).
-- [ ] **S9. Water for small eaters.** 1 ml/kcal gives 1.5 L at 1,400 kcal. IOM's drinks share is about 2.2 L for
+- [x] **S9. Water for small eaters.** 1 ml/kcal gives 1.5 L at 1,400 kcal. IOM's drinks share is about 2.2 L for
   women, and both IOM and EFSA say heat needs more. **Instead:** a minimum of 2.0 L (women) / 2.5 L (men).
-- [ ] **S10. Healing protein source.** 1.5 g/kg is in ESPEN **2017** ("per kg ideal body weight"), not in the 2025
+- [x] **S10. Healing protein source.** 1.5 g/kg is in ESPEN **2017** ("per kg ideal body weight"), not in the 2025
   update the rule cites. **Instead:** cite 2017 for the number and drop `protein_floor_g_per_kg` from
   `placeholder_fields`. Fibre 30 g is inside IOM/EFSA/WHO (25–38 g) and could cite them.
-- [ ] **S11. Show the sources in the app?** The proposal is a `sources:` list per rule with a "Matches / Within range /
+- [x] **S11. Show the sources in the app?** The proposal is a `sources:` list per rule with a "Matches / Within range /
   Differs" badge on "Why this plan" (research doc section 6). I'd show only matches and ranges until S1–S10 are decided.
 - [ ] **S12. Egypt's own guidelines.** The National Nutrition Institute's food-based dietary guidelines exist (FAO
   confirms) but aren't online. A copy from the NNI would be the best local source.
+
+**Done 2026-11-30 (S1–S11, branch `feat/apply-sources`).** Where a decision offered two options, the first (safer) one
+was built unless noted:
+- S1: `nutrition.activity_standard` is 1.4 / 1.6 / 1.8 (EFSA 2013), `kind: formula`, no longer a placeholder.
+- S2: the health step asks the stage when pregnant (1st / 2nd / 3rd trimester, breastfeeding, gave birth and not
+  breastfeeding; `profiles.pregnancy_stage`). Calories are maintenance + EFSA's extra (+70 / +260 / +500 / +500 / 0),
+  whatever the goal, and the plan always says to follow the doctor or midwife. **The second option was built** (ask
+  the stage and add the extra) rather than "no plan", so pregnant and breastfeeding women still get their meals.
+  Without a stage (answered before 2026-11-30) calories stay at maintenance and the plan asks for it.
+- S3: `carbs.min_g` 130; fat makes room first (to 20 % of calories), then protein (to 1.6 g/kg, `protein_min_g_per_kg`).
+  If there's still no room, carbs are what's left and the plan says to ask a dietitian.
+- S4: protein is at most 2.2 g per kg of body weight when calories aren't under maintenance
+  (`protein.max_g_per_kg_outside_deficit`). In a deficit the book's slide stays (it matches Helms and the ISSN).
+- S5: a "Kidney disease" health question (`profiles.kidney_disease`, `safety.kidney`): protein at most 0.8 g/kg
+  (KDIGO 2024), and the plan sends the person to their doctor or a kidney dietitian. It counts as a health "yes".
+- S6: the calorie floor is never above maintenance; then calories stay at maintenance and the plan says a dietitian
+  should set the deficit (`calorie_floor.explain_cap`).
+- S7: Ramadan + diabetes adds its own line to the plan (`nutrition.ramadan.diabetes`), and every Ramadan day on the
+  Nutrition screen shows the water tip (and the diabetes warning when it applies).
+- S8: beginners' surplus is 20 % (buildMuscle and strength). The weekly-gain check (the second option) wasn't built.
+- S9: the water guide is never under 2.0 L (women) / 2.5 L (men) (`water.min_l`).
+- S10: `recovery.nutrition` cites ESPEN 2017 for 1.5 g/kg and lists EFSA and WHO for the fibre; no
+  `placeholder_fields` left.
+- S11: every rule in research doc section 6.2 has its `sources` (checked by the rule loader). "Why this plan" shows a
+  folded "Checked against N published sources" list with a **Matches** / **Within range** badge, a link and the quote.
+  Sources marked `conflicts` (Hall 2008 for 7,700 kcal per kg) stay in the file and are never shown.

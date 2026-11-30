@@ -1,8 +1,10 @@
 """Daily calories and macros (data/rules/nutrition.yaml, bounded by data/rules/safety.yaml).
 
 Order: resting burn (Mifflin-St Jeor) → maintenance (× activity) → goal adjustment (a % of maintenance) →
-health-flag limits → pregnancy (no deficit) → maximum weekly loss → calorie floor → estimated body fat →
-protein (from lean mass) → fat (a % of calories) → carbs from the remainder.
+health-flag limits → pregnancy (maintenance + the stage's extra) → maximum weekly loss → calorie floor (never above
+maintenance) → estimated body fat → protein (from lean mass; at most 2.2 g/kg outside a deficit; at most 0.8 g/kg with
+kidney disease) → fat (a % of calories) → carbs from the remainder (at least 130 g: fat, then protein, make room).
+The external checks behind S1-S11 are in data/REVIEW.md Part S and docs/research/2026-11-30-nutrition-sources.md.
 Every step that sets or changes a number adds a reason line.
 """
 
@@ -27,11 +29,12 @@ class NutritionTargets:
     fat_g: int
     carbs_g: int
     reasons: dict[str, list[Reason]] = field(default_factory=dict)
+    sex: str | None = None  # for the water guide's minimum
 
     @property
     def water_l(self) -> float:
         """The daily water guide in litres (advice only)."""
-        return water_litres(self.calories)
+        return water_litres(self.calories, self.sex)
 
     @property
     def expected_weekly_change_kg(self) -> float:
@@ -55,11 +58,18 @@ def body_fat_pct(sex: str, weight_kg: float, height_cm: float, age: int, waist_c
     return min(max(bf, r["min_pct"]), r["max_pct"])
 
 
-def water_litres(calories: int) -> float:
-    """About 1 ml of water per kcal of the day's target (book 2 p. 162), rounded to the nearest 0.25 L. Advice only."""
+def water_litres(calories: int, sex: str | None = None) -> float:
+    """About 1 ml of water per kcal of the day's target (book 2 p. 162), rounded to the nearest 0.25 L, and never under
+    the minimum for the person's sex (EFSA: 2.0 L women, 2.5 L men). Advice only."""
     w = load_rules()["nutrition"]["water"]
     step = w["round_to_l"]
-    return round(round(calories * w["ml_per_kcal"] / 1000 / step) * step, 2)
+    litres = round(round(calories * w["ml_per_kcal"] / 1000 / step) * step, 2)
+    return max(litres, w["min_l"][sex]) if sex in w["min_l"] else litres
+
+
+def water_at_minimum(calories: int, sex: str | None) -> bool:
+    w = load_rules()["nutrition"]["water"]
+    return sex in w["min_l"] and water_litres(calories) < w["min_l"][sex]
 
 
 def activity_level(p: Person) -> str:
@@ -181,10 +191,18 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
         cal_lines.append(_reason(c, "safety.conservative", detail=detail))
         calories = bounded
 
-    # Pregnant or recently gave birth: no deficit.
-    if p.health.pregnancy and calories < tdee:
-        calories = tdee
-        cal_lines.append(explain(s["pregnancy"], "safety.pregnancy", calories=round_to(calories, 10)))
+    # Pregnant or gave birth in the last 6 months: no deficit, whatever the goal, plus EFSA's extra for the stage; the
+    # plan always says to follow the doctor or midwife. Without a stage: maintenance, and the plan asks for it.
+    if p.health.pregnancy:
+        pg = s["pregnancy"]
+        stage = p.health.pregnancy_stage if p.health.pregnancy_stage in pg["extra_kcal"] else None
+        extra = pg["extra_kcal"][stage] if stage else 0
+        calories = tdee + extra
+        if stage is None:
+            cal_lines.append(_reason(pg, "safety.pregnancy", pg["explain_no_stage"], calories=round_to(calories, 10)))
+        else:
+            cal_lines.append(_reason(pg, "safety.pregnancy", pg["explain"] if extra else pg["explain_no_extra"],
+                                     calories=round_to(calories, 10), extra=extra, stage=pg["stage_names"][stage]))
 
     # Never lose faster than the maximum weekly rate.
     mx = s["max_weekly_loss"]
@@ -194,11 +212,18 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
         calories = lowest
         cal_lines.append(explain(mx, "safety.max_weekly_loss", calories=round_to(calories, 10), max_kg=max_kg))
 
-    # Never below the calorie floor.
-    floor = s["calorie_floor"]["kcal"][p.sex]
+    # Never below the calorie floor, but the floor is never above maintenance: when maintenance itself is under the
+    # floor, a deficit isn't safe without a dietitian, so calories stay at maintenance (safety.yaml calorie_floor).
+    cf = s["calorie_floor"]
+    floor = cf["kcal"][p.sex]
     if calories < floor:
-        calories = floor
-        cal_lines.append(explain(s["calorie_floor"], "safety.calorie_floor", floor=floor))
+        if tdee < floor:
+            if calories < tdee:
+                calories = tdee
+                cal_lines.append(_reason(cf, "safety.calorie_floor", cf["explain_cap"], calories=round_to(calories, 10), floor=floor))
+        else:
+            calories = floor
+            cal_lines.append(explain(cf, "safety.calorie_floor", floor=floor))
 
     calories_i = round_to(calories, 10)
     if any(r.rule.startswith("safety.") for r in cal_lines) or (calories_override is not None and not healing):
@@ -216,6 +241,13 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
     per_lb = round(slide(bf, pr["body_fat_range"][p.sex], [g["lean"], g["high_fat"]]), 2)
     lean_kg = p.weight_kg * (1 - bf / 100)
     protein = round(per_lb * lean_kg / pr["kg_per_lb"])
+    protein_line = explain(pr, "nutrition.protein", protein=protein, per_lb=per_lb, lean=round(lean_kg, 1), bf=round(bf))
+    # Not eating under maintenance: at most 2.2 g per kg of body weight (ISSN 2017, Morton et al. 2018).
+    cap_g = round(pr["max_g_per_kg_outside_deficit"] * p.weight_kg)
+    if calories_i >= maintenance and protein > cap_g:
+        protein_line = explain(pr, "nutrition.protein", pr["explain_capped"], protein=cap_g,
+                               per_kg=f"{pr['max_g_per_kg_outside_deficit']:g}", from_book=protein)
+        protein = cap_g
     protein_extra: list[Reason] = []
     if is_active(p.recovery, today):  # healing needs protein: never below the floor, at any stage of the recovery
         floor_g = round(rec["protein_floor_g_per_kg"] * p.weight_kg)
@@ -225,6 +257,12 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
                                         en=rec["explain_protein"]["en"].format(protein_g=floor_g, per_kg=rec["protein_floor_g_per_kg"]),
                                         ar=rec["explain_protein"]["ar"].format(protein_g=floor_g, per_kg=rec["protein_floor_g_per_kg"]),
                                         source=rec["source"]))
+    # Kidney disease: protein is never raised (at most 0.8 g/kg, KDIGO 2024); this wins over the recovery floor.
+    kidney = p.health.kidney_disease
+    if kidney:
+        kd = s["kidney"]
+        protein = min(protein, round(kd["max_protein_g_per_kg"] * p.weight_kg))
+        protein_extra.append(explain(kd, "safety.kidney", protein=protein, per_kg=f"{kd['max_protein_g_per_kg']:g}"))
 
     fr = n["fat"]
     fat_pct = max(fr["min_pct_of_calories"], round(slide(bf, fr["body_fat_range"][p.sex], fr["pct_range"])))
@@ -233,24 +271,36 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
 
     cr = n["carbs"]
     carbs = math.floor((calories_i - 4 * protein - 9 * fat) / 4)
-    carb_lines = []
+    carb_template = cr["explain"]
     if carbs < cr["min_g"]:
-        # Not enough room: keep the carb minimum and trim fat (never below 20% of calories).
+        # Not enough room for the adult minimum (130 g): trim fat first (never below 20% of calories), then protein
+        # (never below protein_min_g_per_kg; never with kidney disease, where it is already low).
         carbs = cr["min_g"]
         fat = max(fat_min, math.floor((calories_i - 4 * protein - 4 * carbs) / 9))
+        if 4 * protein + 9 * fat + 4 * carbs > calories_i and not kidney:
+            lowest_g = round(cr["protein_min_g_per_kg"] * p.weight_kg)
+            trimmed = max(lowest_g, math.floor((calories_i - 9 * fat - 4 * carbs) / 4))
+            if trimmed < protein:
+                protein = trimmed
+                protein_extra.append(explain(pr, "nutrition.protein", pr["explain_trimmed"], protein=protein,
+                                             per_kg=f"{protein / p.weight_kg:.1f}"))
+        carb_template = cr["explain_min"]
+        if 4 * protein + 9 * fat + 4 * carbs > calories_i:  # still no room: the carbs are what's left
+            carbs = max(0, math.floor((calories_i - 4 * protein - 9 * fat) / 4))
+            carb_template = cr["explain_short"]
         fat_pct = round(fat * 9 / calories_i * 100)
-    carb_lines.append(explain(cr, "nutrition.carbs", carbs=carbs))
+    carb_lines = [explain(cr, "nutrition.carbs", carb_template, carbs=carbs)]
 
+    w = n["water"]
+    water_template = w["explain_min"] if water_at_minimum(calories_i, p.sex) else w["explain"]
     return NutritionTargets(
-        bmr=round(bmr), maintenance=maintenance, calories=calories_i, protein_g=protein, fat_g=fat, carbs_g=carbs,
+        bmr=round(bmr), maintenance=maintenance, calories=calories_i, protein_g=protein, fat_g=fat, carbs_g=carbs, sex=p.sex,
         reasons={
             "calories": cal_lines,
-            "protein": [bf_line, explain(pr, "nutrition.protein", protein=protein, per_lb=per_lb, lean=round(lean_kg, 1),
-                                         bf=round(bf)),
-                        *protein_extra],
+            "protein": [bf_line, protein_line, *protein_extra],
             "fat": [explain(fr, "nutrition.fat", fat=fat, pct=fat_pct, bf=round(bf))],
             "carbs": carb_lines,
-            "water": [explain(n["water"], "nutrition.water", litres=f"{water_litres(calories_i):g}", calories=calories_i)],
+            "water": [explain(w, "nutrition.water", water_template, litres=f"{water_litres(calories_i, p.sex):g}", calories=calories_i)],
         },
     )
 

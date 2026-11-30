@@ -3,7 +3,7 @@
 import datetime as dt
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UserOwned, owner, timestamp, uuid_pk
@@ -85,6 +85,10 @@ class Profile(Base, UserOwned):
     pregnancy: Mapped[bool | None]
     recent_surgery: Mapped[bool | None]
     exercise_medication: Mapped[bool | None]
+    kidney_disease: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # With pregnancy: first | second | third (trimester) | breastfeeding | postpartum. Empty for people who answered
+    # before the question existed (the plan then stays at maintenance and asks for it).
+    pregnancy_stage: Mapped[str | None] = mapped_column(String(14))
     conservative: Mapped[bool] = mapped_column(default=False)  # any health answer "yes"
     # Equipment the person said isn't available ("Equipment not available" when swapping an exercise). Plans avoid it.
     missing_equipment: Mapped[list] = mapped_column(default=list, server_default="[]")

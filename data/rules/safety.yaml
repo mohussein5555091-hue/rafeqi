@@ -22,6 +22,21 @@ calorie_floor:
   explain:
     en: "Raised to {floor} kcal: below this it's hard to get enough nutrients, and we never go lower without a doctor."
     ar: "اتعلّت لـ {floor} سعرة: تحت كده صعب تاخد كفايتك من العناصر، وعمرنا ما ننزل أقل من غير دكتور."
+  # The floor is never above your maintenance: for a small, older, mostly-sitting person maintenance can be under
+  # 1,400 kcal, and the floor would turn "lose fat" into a surplus. Then calories stay at maintenance and a dietitian
+  # should set any deficit (owner decision S6, data/REVIEW.md Part S, 2026-11-30).
+  explain_cap:
+    en: "Kept at your maintenance, {calories} kcal: it is under {floor} kcal, the lowest we go without a doctor, so we can't take calories off safely. Please ask a dietitian to set a deficit for you."
+    ar: "على سعرات الثبات بتاعتك، {calories} سعرة: دي أقل من {floor} سعرة، أقل رقم بننزل له من غير دكتور، فمنقدرش نقلّل سعرات بأمان. من فضلك خلّي أخصائي تغذية يحدد لك النقص."
+  sources:
+    - title: "Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults"
+      org: "NHLBI (US National Institutes of Health)"
+      year: 1998
+      url: "https://www.nhlbi.nih.gov/files/docs/guidelines/ob_gdlns.pdf"
+      quote:
+        en: "Low-calorie diets of 1,000–1,200 kcal a day for women and 1,200–1,500 for men are used under medical care."
+        ar: "الأنظمة قليلة السعرات ١٠٠٠–١٢٠٠ سعرة في اليوم للستات و١٢٠٠–١٥٠٠ للرجالة بتُستخدم تحت إشراف طبي."
+      supports: exact
 
 max_weekly_loss:
   # 1-2 pounds a week (the encyclopedia): at most 0.9 kg, and never more than 1% of body weight a week (your decision,
@@ -41,6 +56,23 @@ max_weekly_loss:
     quote:
       en: Weight loss should be slow and steady, about 1 to 2 pounds a week.
       ar: نزول الوزن لازم يكون بطيء وثابت، حوالي رطل لـ ٢ رطل في الأسبوع.
+  sources:
+    - title: "Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults"
+      org: "NHLBI (US National Institutes of Health)"
+      year: 1998
+      url: "https://www.nhlbi.nih.gov/files/docs/guidelines/ob_gdlns.pdf"
+      quote:
+        en: "Aim to lose weight at 1 to 2 pounds a week."
+        ar: "الهدف إنك تنزل رطل لـ ٢ رطل في الأسبوع."
+      supports: exact
+    - title: "Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation"
+      org: "Helms ER et al. (J Int Soc Sports Nutr)"
+      year: 2014
+      doi: "10.1186/1550-2783-11-20"
+      quote:
+        en: "Losing about 0.5–1% of body weight a week keeps the most muscle."
+        ar: "النزول حوالي ٠٫٥–١٪ من وزنك في الأسبوع بيحافظ على أكبر قدر من العضل."
+      supports: exact
   explain:
     en: "Capped at {calories} kcal so you lose no more than {max_kg} kg a week."
     ar: "اتحددت بـ {calories} سعرة عشان ماتنزلش أكتر من {max_kg} كجم في الأسبوع."
@@ -64,17 +96,66 @@ conservative:
     ar: "خلّيناها أهدى بسبب إجاباتك عن الصحة: {detail}. من فضلك اسأل دكتورك قبل ما تبدأ."
 
 pregnancy:
-  # Pregnant or gave birth in the last 6 months: no calorie deficit without medical advice.
+  # Pregnant or gave birth in the last 6 months. No calorie deficit, whatever the goal, and the extra energy the EU food
+  # safety agency gives for each stage on top of maintenance (EFSA 2013: +70 / +260 / +500 kcal in the 1st / 2nd / 3rd
+  # trimester, +500 while exclusively breastfeeding). The plan always says to follow your doctor or midwife. Without a
+  # stage (answered before the question existed) calories stay at maintenance and the plan asks for it. Owner decision
+  # S2 (data/REVIEW.md Part S, 2026-11-30): it was maintenance for every stage.
   kind: safety
   placeholder: false
-  source: "Rafeqi safety rule: no calorie deficit during pregnancy or in the 6 months after giving birth without a doctor's advice."
+  source: "Rafeqi safety rule: no calorie deficit during pregnancy or in the 6 months after giving birth, plus the extra energy EFSA gives for each stage; follow your doctor or midwife."
   uses: [health]
   summary:
-    en: No calorie deficit during or soon after pregnancy without a doctor's advice.
-    ar: مفيش نقص سعرات وقت الحمل أو بعد الولادة على طول من غير رأي دكتور.
+    en: During pregnancy and breastfeeding there's no calorie deficit, and you eat the extra the EU food safety agency advises for your stage (about 70, 260 or 500 kcal a day in the first, second or third trimester, and 500 while breastfeeding). Your doctor or midwife's advice always comes first.
+    ar: وقت الحمل والرضاعة مفيش نقص سعرات، وبتاكلي الزيادة اللي هيئة سلامة الغذاء الأوروبية بتنصح بيها لمرحلتك (حوالي ٧٠ أو ٢٦٠ أو ٥٠٠ سعرة في اليوم في التلت الأول أو التاني أو التالت، و٥٠٠ وقت الرضاعة). ونصيحة دكتورك أو الداية دايمًا الأول.
+  extra_kcal: {first: 70, second: 260, third: 500, breastfeeding: 500, postpartum: 0}
+  stage_names:
+    first: {en: "the first trimester", ar: "التلت الأول من الحمل"}
+    second: {en: "the second trimester", ar: "التلت التاني من الحمل"}
+    third: {en: "the third trimester", ar: "التلت التالت من الحمل"}
+    breastfeeding: {en: "breastfeeding", ar: "الرضاعة"}
+    postpartum: {en: "the months after giving birth", ar: "الشهور اللي بعد الولادة"}
+  ref:
+    org: "EFSA (European Food Safety Authority), Panel on Dietetic Products, Nutrition and Allergies"
+    title: "Scientific Opinion on Dietary Reference Values for energy"
+    url: "https://doi.org/10.2903/j.efsa.2013.3005"
+    date: "2013"
+    quote:
+      en: Pregnancy needs about 70, 260 and 500 extra kcal a day in the first, second and third trimesters. Exclusive breastfeeding needs about 500 extra kcal a day.
+      ar: الحمل محتاج حوالي ٧٠ و٢٦٠ و٥٠٠ سعرة زيادة في اليوم في التلت الأول والتاني والتالت. والرضاعة الطبيعية لوحدها محتاجة حوالي ٥٠٠ سعرة زيادة في اليوم.
   explain:
-    en: "Kept at maintenance ({calories} kcal): no calorie deficit during or soon after pregnancy without your doctor's advice."
-    ar: "على سعرات الثبات ({calories} سعرة): مفيش نقص سعرات وقت الحمل أو بعد الولادة على طول من غير رأي دكتورك."
+    en: "{calories} kcal: your maintenance plus {extra} kcal for {stage}, with no calorie deficit. Please follow your doctor or midwife's advice; it comes before this plan."
+    ar: "{calories} سعرة: سعرات الثبات بتاعتك وزيادة {extra} سعرة عشان {stage}، ومن غير نقص سعرات. من فضلك امشي على نصيحة دكتورك أو الداية؛ هي قبل الخطة دي."
+  explain_no_extra:
+    en: "Kept at maintenance ({calories} kcal) in {stage}: no calorie deficit. Please follow your doctor or midwife's advice; it comes before this plan."
+    ar: "على سعرات الثبات ({calories} سعرة) في {stage}: من غير نقص سعرات. من فضلك امشي على نصيحة دكتورك أو الداية؛ هي قبل الخطة دي."
+  explain_no_stage:
+    en: "Kept at maintenance ({calories} kcal): no calorie deficit during or soon after pregnancy. Tell us your stage in Profile (health questions) so the plan adds the extra you need, and follow your doctor or midwife's advice."
+    ar: "على سعرات الثبات ({calories} سعرة): مفيش نقص سعرات وقت الحمل أو بعد الولادة على طول. قولي لنا مرحلتك في ملفك (أسئلة الصحة) عشان الخطة تزوّد اللي محتاجاه، وامشي على نصيحة دكتورك أو الداية."
+
+kidney:
+  # Kidney disease: protein stays at most 0.8 g per kg of body weight, the KDIGO 2024 figure for chronic kidney disease
+  # stages 3-5, instead of the high-protein targets (2-4 times that), and the plan sends you to your doctor. Owner
+  # decision S5 (data/REVIEW.md Part S, 2026-11-30). It wins over the recovery protein floor.
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: with kidney disease protein is never raised (at most 0.8 g per kg), and your doctor or a kidney dietitian sets your diet."
+  uses: [health, weight_kg]
+  summary:
+    en: With kidney disease, protein is never above 0.8 g per kg of your weight, the amount kidney guidelines suggest, because high protein can strain the kidneys. Your doctor or a kidney dietitian should set your diet.
+    ar: لو عندك مرض في الكلى، البروتين عمره ما يزيد عن ٠٫٨ جم لكل كيلو من وزنك، الكمية اللي إرشادات الكلى بتقترحها، لأن البروتين العالي ممكن يتعب الكلى. دكتورك أو أخصائي تغذية الكلى هو اللي يحدد أكلك.
+  max_protein_g_per_kg: 0.8
+  ref:
+    org: "KDIGO (Kidney Disease: Improving Global Outcomes)"
+    title: "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease"
+    url: "https://doi.org/10.1016/j.kint.2023.10.018"
+    date: "2024"
+    quote:
+      en: Adults with chronic kidney disease stages 3 to 5 are advised to keep protein at 0.8 g per kg of body weight a day.
+      ar: الكبار اللي عندهم مرض الكلى المزمن من المرحلة التالتة للخامسة بيتنصحوا يخلّوا البروتين ٠٫٨ جم لكل كيلو من الوزن في اليوم.
+  explain:
+    en: "Protein kept at {protein} g ({per_kg} g per kg of your weight) because you said you have kidney disease. Please see your doctor or a kidney dietitian before following this plan."
+    ar: "البروتين {protein} جم ({per_kg} جم لكل كيلو من وزنك) لأنك قلت إن عندك مرض في الكلى. من فضلك اكشف عند دكتورك أو أخصائي تغذية الكلى قبل ما تمشي على الخطة دي."
 
 red_flags:
   # Pain logs (after workouts and in the check-in). Any of these pauses the body area. We never diagnose.

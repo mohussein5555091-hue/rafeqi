@@ -13,7 +13,7 @@ import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import type { BodyRegion, Experience, InjuryInput, PlanMode, QuestionnaireAnswers } from '@/types';
-import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MOVEMENTS, PACES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
+import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MOVEMENTS, PACES, PREGNANCY_STAGES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
 
 export const ONBOARDING_STEPS = ['about', 'goal', 'training', 'injuries', 'health', 'food', 'review'] as const;
 type StepId = (typeof ONBOARDING_STEPS)[number];
@@ -332,9 +332,24 @@ function HealthStep({ a, set }: StepProps) {
         <div key={k} className="flex items-center gap-3 rounded-lg bg-surface py-2.5 pe-2.5 ps-4">
           <span className="flex-1 text-[14.5px] leading-snug">{t(`onboarding.health.q.${k}`)}</span>
           <Segmented className="min-h-tap shrink-0" label={t(`onboarding.health.q.${k}`)} value={a.health[k] ? 'yes' : 'no'}
-            onChange={(v) => set({ health: { ...a.health, [k]: v === 'yes' } })} options={[{ id: 'no', label: t('common.no') }, { id: 'yes', label: t('common.yes') }]} />
+            onChange={(v) => set({ health: { ...a.health, [k]: v === 'yes', ...(k === 'pregnancy' && v === 'no' ? { pregnancyStage: null } : {}) } })}
+            options={[{ id: 'no', label: t('common.no') }, { id: 'yes', label: t('common.yes') }]} />
         </div>
       ))}
+      {a.health.pregnancy && (
+        <div role="radiogroup" aria-label={t('onboarding.health.stage')} data-testid="pregnancy-stage" className="flex flex-col gap-2 rounded-lg bg-surface px-4 py-3">
+          <span className="text-[14.5px] font-semibold">{t('onboarding.health.stage')}</span>
+          <div className="flex flex-wrap gap-2">
+            {PREGNANCY_STAGES.map((st) => (
+              <button key={st} type="button" role="radio" aria-checked={a.health.pregnancyStage === st} onClick={() => set({ health: { ...a.health, pregnancyStage: st } })}
+                className={cn('min-h-tap rounded-pill px-4 text-sm font-semibold', a.health.pregnancyStage === st ? 'bg-accent text-on-accent' : 'bg-bg hover:bg-neutral-300')}>
+                {t(`onboarding.health.stages.${st}`)}
+              </button>
+            ))}
+          </div>
+          <span className="text-xs text-neutral-700">{t('onboarding.health.stageNote')}</span>
+        </div>
+      )}
       {anyYes && (
         <div role="status" className="flex items-start gap-3 rounded-lg bg-accent-100 px-4 py-4 text-accent-900">
           <Icon as={HeartHandshake} className="text-accent-700" />

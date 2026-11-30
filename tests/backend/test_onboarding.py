@@ -51,7 +51,7 @@ def test_full_questionnaire_then_complete(make_user):
     done = u.client.post("/api/onboarding/complete").json()
     assert done["completed"] is True
     assert u.client.get("/api/me").json()["onboardingComplete"] is True
-    assert done["food"] == FOOD and done["training"] == TRAINING and done["health"] == HEALTH
+    assert done["food"] == FOOD and done["training"] == TRAINING and done["health"] == HEALTH | {"kidneyDisease": False, "pregnancyStage": None}
     [inj] = done["injuries"]
     assert (inj["region"], inj["status"], inj["painfulMovements"]) == ("shoulderL", "active", ["overheadPress", "benchPress"])
 

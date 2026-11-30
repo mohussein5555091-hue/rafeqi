@@ -1,16 +1,17 @@
-import { BookOpen, Calculator, ChevronRight, CircleHelp, ClipboardList, ShieldCheck, Sparkles } from 'lucide-react';
+import { BookOpen, Calculator, ChevronRight, CircleHelp, ClipboardList, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AppShell, Badge, Card, Icon, Kicker, ProgressBar, QueryView, cn } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
-import type { LocalizedText, WhyAnswer, WhyDecision } from '@/types';
+import type { LocalizedText, WhyAnswer, WhyCheck, WhyDecision } from '@/types';
 
 type Injury = { region: string; status: string; severity: number; painful_movements?: string[]; restrictions?: string[] };
 const ENUM_KEYS: Record<string, string> = { sex: 'sex', goal: 'goal', pace: 'pace', experience: 'experience', location: 'location', daily_activity: 'dailyActivity' };
 const HEALTH: Record<string, string> = {
   heart_condition: 'heartCondition', diabetes: 'diabetes', pregnancy: 'pregnancy', recent_surgery: 'recentSurgery', exercise_medication: 'exerciseMedication',
+  kidney_disease: 'kidneyDisease',
 };
 
 /** One answer, in the words the questionnaire used. */
@@ -61,9 +62,45 @@ function Answers({ d }: { d: WhyDecision }) {
   );
 }
 
+/** "Checked against": the published guidelines and papers that match the rule ("Matches") or that it sits inside
+ *  ("Within range"), folded until opened. A source that differs is never sent (data/REVIEW.md S11). */
+function CheckedAgainst({ checks }: { checks: WhyCheck[] }) {
+  const { t, l, num } = useI18n();
+  return (
+    <details className="group rounded-lg bg-bg px-3 py-2" data-testid="checked-against">
+      <summary className="flex min-h-tap cursor-pointer list-none items-center gap-2 text-[13.5px] font-semibold">
+        <Icon as={ChevronRight} size={18} flip className="transition-transform group-open:rotate-90" />
+        {t('why.checkedAgainst', { n: num(checks.length) })}
+      </summary>
+      <ul className="m-0 mt-2 flex list-none flex-col gap-3 p-0">
+        {checks.map((c) => (
+          <li key={c.url} data-testid="check" data-supports={c.supports} className="flex flex-col gap-1 border-t border-divider pt-2.5 first:border-0 first:pt-0">
+            <Badge className={cn('self-start', c.supports === 'exact' ? 'bg-sage-100 text-sage-900' : 'bg-neutral-100 text-neutral-900')}>{t(`why.supports.${c.supports}`)}</Badge>
+            <span className="text-[13px]"><strong>{c.org}</strong> · {num(c.year)}</span>
+            <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1 text-[13px] font-semibold">
+              <span>{c.title}</span><Icon as={ExternalLink} size={14} className="mt-0.5 shrink-0" />
+            </a>
+            <blockquote className="m-0 border-s-4 border-sage-300 ps-3 text-[13px] italic text-neutral-800">{l(c.quote)}</blockquote>
+            {c.note && <span className="text-xs text-neutral-700">{l(c.note)}</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /** Where the rule comes from: "From your books" (book, page, quote), "Standard formula" (its original source),
- *  "Rafeqi safety rule" (conservative on purpose, not from a book) or "Not yet from a book". */
+ *  "Rafeqi safety rule" (conservative on purpose, not from a book) or "Not yet from a book"; then any published checks. */
 function Source({ d }: { d: WhyDecision }) {
+  return (
+    <>
+      <SourceOrigin d={d} />
+      {d.source.checkedAgainst && d.source.checkedAgainst.length > 0 && <CheckedAgainst checks={d.source.checkedAgainst} />}
+    </>
+  );
+}
+
+function SourceOrigin({ d }: { d: WhyDecision }) {
   const { t, l } = useI18n();
   const s = d.source;
   return (

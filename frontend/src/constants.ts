@@ -16,7 +16,8 @@ export const FOODS = ['liver', 'eggplant', 'okra', 'fish', 'mushrooms', 'lentils
 export const ALLERGIES = ['none', 'nuts', 'lactose', 'gluten', 'eggs', 'shellfish', 'sesame'] as const;
 export const MORE_LESS_FOODS = ['chicken', 'eggs', 'fish', 'beef', 'lentils', 'fruit', 'potatoes', 'rice', 'bread', 'tahini'] as const;
 export const OBSTACLES: Obstacle[] = ['work', 'travel', 'illness', 'motivation', 'fasting', 'other'];
-export const HEALTH_KEYS = ['heartCondition', 'diabetes', 'pregnancy', 'recentSurgery', 'exerciseMedication'] as const;
+export const HEALTH_KEYS = ['heartCondition', 'diabetes', 'pregnancy', 'recentSurgery', 'exerciseMedication', 'kidneyDisease'] as const;
+export const PREGNANCY_STAGES = ['first', 'second', 'third', 'breastfeeding', 'postpartum'] as const;
 export const WEEKDAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'] as const;
 export const NOTE_MAX = 300;
 

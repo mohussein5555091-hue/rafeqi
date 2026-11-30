@@ -28,12 +28,18 @@ export type TrainingLocation = 'gym' | 'homeDumbbells' | 'bodyweight';
 export type DailyActivity = 'sitting' | 'onFeet' | 'active';
 export type FastingHabit = 'ramadan' | 'intermittent';
 
+/** With pregnancy: a trimester, breastfeeding, or gave birth and not breastfeeding (data/rules/safety.yaml pregnancy). */
+export type PregnancyStage = 'first' | 'second' | 'third' | 'breastfeeding' | 'postpartum';
+
 export interface HealthAnswers {
   heartCondition: boolean;
   diabetes: boolean;
   pregnancy: boolean;
   recentSurgery: boolean;
   exerciseMedication: boolean;
+  kidneyDisease: boolean;
+  /** Only with pregnancy: yes; null when not answered. */
+  pregnancyStage: PregnancyStage | null;
 }
 
 export interface FoodPreferences {
@@ -392,6 +398,9 @@ export interface MealDay {
   isTrainingDay: boolean;
   meals: Meal[];
   note?: DayNote;
+  /** A Ramadan day (suhoor and iftar): the water tip, and the warning for people with diabetes. */
+  ramadanTip?: LocalizedText;
+  ramadanWarning?: LocalizedText;
 }
 
 export interface MealWeekDay {
@@ -591,7 +600,11 @@ export interface WhySource { placeholder: boolean; kind: 'book' | 'formula' | 's
   /** A recovery rule's public guideline (organisation and title, with a quote in our own words): still a Rafeqi safety rule. */
   guideline?: { org: string; title: string; url: string; date: string; quote: LocalizedText };
   /** Numbers in this rule that no source gives yet (rule file keys such as "walking"): shown as "not yet from a source". */
-  placeholderFields?: string[] }
+  placeholderFields?: string[];
+  /** Published guidelines and papers the rule was checked against that match it or that it sits inside. */
+  checkedAgainst?: WhyCheck[] }
+/** One published check of a rule (data/rules/*.yaml `sources`; a source that differs is never sent). */
+export interface WhyCheck { title: string; org: string; year: number; supports: 'exact' | 'range'; url: string; quote: LocalizedText; note?: LocalizedText }
 export interface WhyDecision {
   rule: string; group: WhyGroupId; context: LocalizedText | null; answers: WhyAnswer[];
   /** The rule file section it comes from ("training.start_load"): repeated decisions are grouped under it. */

@@ -19,8 +19,8 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1+recovery:v1`
 |---|---|---|
 | Calories | **1400 kcal** (maintenance 1760, -0.33 kg/week) | Resting burn 1463 kcal (Mifflin-St Jeor: woman, 27 years, 163 cm, 74 kg).<br>Maintenance about 1760 kcal: resting burn × 1.2 for lifting 3 days a week, mostly sitting the rest of the day.<br>Your 2 cardio sessions a week (30 min each) are already counted in the activity level (× 1.2); their calories aren't added again.<br>Target 1400 kcal: 20% under maintenance (about 350 kcal), to lose about 0.32 kg a week (steady pace). |
 | Protein | **136 g** | Body fat estimated at about 34% from your BMI (27.9), age and sex; protein and fat are set from it. Add your waist for a better estimate.<br>Protein 136 g: 1.27 g per pound of lean mass (48.7 kg lean at about 34% body fat). |
-| Fat | **50 g** | Fat 50 g: 32% of your calories at about 34% body fat (20–35%, never under 20%). |
-| Carbs | **101 g** | Carbs 101 g: the calories left after protein and fat, to fuel training. |
+| Fat | **37 g** | Fat 37 g: 24% of your calories at about 34% body fat (20–35%, never under 20%). |
+| Carbs | **130 g** | Carbs 130 g: the minimum of 130 g a day that adults need for the brain, so fat and protein were trimmed to make room. |
 
 ### Training
 
@@ -79,36 +79,36 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1+recovery:v1`
 ### Meals
 
 - Meals: 3 a day, each day within 5% of 1400 kcal with at least 136 g protein.
-- Egg, cheese and turkey sandwich: 2× this week (breakfast), 1.25–2 of the recipe each time (512–820 kcal, 34–54 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
-- Oat lasagna with minced beef: 1× this week (lunch), 1.25 of the recipe each time (626 kcal, 59 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
-- Cajun chicken burger patty: 2× this week (dinner), 0.5–1 of the recipe each time (135–270 kcal, 24–48 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Mocha oat pancake with chocolate peanut butter: 1× this week (breakfast), 1.75 of the recipe each time (750 kcal, 43 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- Yellow basmati rice: 1× this week (lunch), 0.5 of the recipe each time (101 kcal, 2 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 22 min to make.
-- Chicken strips with Worcestershire and mustard: 1× this week (dinner), 2 of the recipe each time (551 kcal, 95 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Zabadi, banana & oats: 1× this week (breakfast), 0.5 of the recipe each time (178 kcal, 7 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
-- Diet sambousek (chicken or beef, air-fried): 1× this week (lunch), 2.5 of the recipe each time (1145 kcal, 140 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 27 min to make.
-- Fluffy egg-white omelette with mushrooms and cheese: 1× this week (dinner), 0.75 of the recipe each time (94 kcal, 16 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 13 min to make.
-- Ful medames, eggs & baladi bread: 1× this week (breakfast), 0.5 of the recipe each time (323 kcal, 21 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- Oat pasta with minced-beef tomato sauce: 1× this week (lunch), 0.75 of the recipe each time (398 kcal, 33 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
-- Herb and yogurt chicken skewers: 1× this week (dinner), 2.5 of the recipe each time (684 kcal, 122 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- White cheese & areesh sandwich with salad: 1× this week (breakfast), 1.25 of the recipe each time (509 kcal, 33 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
-- Chicken kofta with oats: 1× this week (lunch), 0.5 of the recipe each time (185 kcal, 26 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- Tandoori chicken: 1× this week (dinner), 2.5 of the recipe each time (722 kcal, 124 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
-- Cajun chicken with peppers and smoked paprika: 1× this week (lunch), 1.25 of the recipe each time (363 kcal, 60 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
-- Cottage cheese salad with mint and nigella: 1× this week (dinner), 1.25 of the recipe each time (233 kcal, 28 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
-- Protein oat pancakes: 1× this week (breakfast), 2 of the recipe each time (1125 kcal, 96 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- Spiced chicken cubes with tomato and onion: 1× this week (lunch), 0.5 of the recipe each time (145 kcal, 24 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Zabadi, banana & oats: 1× this week (breakfast), 1.25 of the recipe each time (444 kcal, 17 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
+- Italian herb and balsamic chicken: 1× this week (lunch), 0.5 of the recipe each time (158 kcal, 24 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Diet sambousek (chicken or beef, air-fried): 1× this week (dinner), 1.75 of the recipe each time (802 kcal, 98 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 27 min to make.
+- Ful medames, eggs & baladi bread: 2× this week (breakfast), 0.5–1.25 of the recipe each time (323–807 kcal, 21–51 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
+- Chicken kofta with oats: 1× this week (lunch), 1.25 of the recipe each time (463 kcal, 65 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Oat lasagna with minced beef: 1× this week (dinner), 1.25 of the recipe each time (626 kcal, 59 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 50 min to make.
+- Egg, cheese and turkey sandwich: 2× this week (breakfast), 1–1.5 of the recipe each time (410–615 kcal, 27–40 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
+- Tuna salad with grilled eggplant: 1× this week (lunch), 2 of the recipe each time (367 kcal, 52 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
+- Cottage cheese salad with mint and nigella: 1× this week (dinner), 2.25 of the recipe each time (419 kcal, 50 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
+- White cheese & areesh sandwich with salad: 1× this week (breakfast), 0.5 of the recipe each time (204 kcal, 13 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
+- Oat pasta with minced-beef tomato sauce: 1× this week (lunch), 1.5 of the recipe each time (797 kcal, 66 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
+- Cajun chicken burger patty: 1× this week (dinner), 1.5 of the recipe each time (405 kcal, 71 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- Mocha oat pancake with chocolate peanut butter: 1× this week (breakfast), 1 of the recipe each time (429 kcal, 25 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
+- Yellow basmati rice: 1× this week (lunch), 1.75 of the recipe each time (352 kcal, 8 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 22 min to make.
+- Chicken strips with Worcestershire and mustard: 1× this week (dinner), 2.25 of the recipe each time (620 kcal, 106 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- Tandoori chicken: 1× this week (lunch), 2 of the recipe each time (578 kcal, 99 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Biryani rice: 1× this week (dinner), 1.5 of the recipe each time (408 kcal, 11 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
+- Cajun chicken with peppers and smoked paprika: 1× this week (lunch), 1.5 of the recipe each time (436 kcal, 72 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Fluffy egg-white omelette with mushrooms and cheese: 1× this week (dinner), 1.25 of the recipe each time (157 kcal, 26 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 13 min to make.
 
 | Day | Meals (portion) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Egg, cheese and turkey sandwich ×1.25<br>lunch 14:30: Oat lasagna with minced beef ×1.25<br>dinner 21:00: Cajun chicken burger patty ×1 | 1408 | 141 g | 101 g | 49 g |
-| Sun 2026-10-04 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter ×1.75<br>lunch 14:30: Yellow basmati rice ×0.5<br>dinner 21:00: Chicken strips with Worcestershire and mustard ×2 | 1402 | 140 g | 96 g | 49 g |
-| Mon 2026-10-05 | breakfast 08:30: Zabadi, banana & oats ×0.5<br>lunch 14:30: Diet sambousek (chicken or beef, air-fried) ×2.5<br>dinner 21:00: Fluffy egg-white omelette with mushrooms and cheese ×0.75 | 1417 | 163 g | 102 g | 39 g |
-| Tue 2026-10-06 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>lunch 14:30: Oat pasta with minced-beef tomato sauce ×0.75<br>dinner 21:00: Herb and yogurt chicken skewers ×2.5 | 1405 | 176 g | 101 g | 34 g |
-| Wed 2026-10-07 | breakfast 08:30: White cheese & areesh sandwich with salad ×1.25<br>lunch 14:30: Chicken kofta with oats ×0.5<br>dinner 21:00: Tandoori chicken ×2.5 | 1416 | 183 g | 102 g | 31 g |
-| Thu 2026-10-08 | breakfast 08:30: Egg, cheese and turkey sandwich ×2<br>lunch 14:30: Cajun chicken with peppers and smoked paprika ×1.25<br>dinner 21:00: Cottage cheese salad with mint and nigella ×1.25 | 1416 | 142 g | 100 g | 50 g |
-| Fri 2026-10-09 | breakfast 08:30: Protein oat pancakes ×2<br>lunch 14:30: Spiced chicken cubes with tomato and onion ×0.5<br>dinner 21:00: Cajun chicken burger patty ×0.5 | 1405 | 144 g | 106 g | 44 g |
-| **Target** | | **1400** (±5%) | **≥ 136 g** | 101 g | 50 g |
+| Sat 2026-10-03 | breakfast 08:30: Zabadi, banana & oats ×1.25<br>lunch 14:30: Italian herb and balsamic chicken ×0.5<br>dinner 21:00: Diet sambousek (chicken or beef, air-fried) ×1.75 | 1404 | 139 g | 130 g | 36 g |
+| Sun 2026-10-04 | breakfast 08:30: Ful medames, eggs & baladi bread ×0.5<br>lunch 14:30: Chicken kofta with oats ×1.25<br>dinner 21:00: Oat lasagna with minced beef ×1.25 | 1412 | 145 g | 130 g | 37 g |
+| Mon 2026-10-05 | breakfast 08:30: Egg, cheese and turkey sandwich ×1.5<br>lunch 14:30: Tuna salad with grilled eggplant ×2<br>dinner 21:00: Cottage cheese salad with mint and nigella ×2.25 | 1401 | 142 g | 130 g | 39 g |
+| Tue 2026-10-06 | breakfast 08:30: White cheese & areesh sandwich with salad ×0.5<br>lunch 14:30: Oat pasta with minced-beef tomato sauce ×1.5<br>dinner 21:00: Cajun chicken burger patty ×1.5 | 1406 | 150 g | 129 g | 36 g |
+| Wed 2026-10-07 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter ×1<br>lunch 14:30: Yellow basmati rice ×1.75<br>dinner 21:00: Chicken strips with Worcestershire and mustard ×2.25 | 1401 | 139 g | 124 g | 35 g |
+| Thu 2026-10-08 | breakfast 08:30: Egg, cheese and turkey sandwich ×1<br>lunch 14:30: Tandoori chicken ×2<br>dinner 21:00: Biryani rice ×1.5 | 1396 | 137 g | 127 g | 36 g |
+| Fri 2026-10-09 | breakfast 08:30: Ful medames, eggs & baladi bread ×1.25<br>lunch 14:30: Cajun chicken with peppers and smoked paprika ×1.5<br>dinner 21:00: Fluffy egg-white omelette with mushrooms and cheese ×1.25 | 1400 | 149 g | 125 g | 34 g |
+| **Target** | | **1400** (±5%) | **≥ 136 g** | 130 g | 37 g |
 
 ### Grocery list
 
@@ -119,19 +119,20 @@ Vegetables & fruit
 - Bananas · 0.5 kg
 - Bell peppers · 0.5 kg
 - Cucumbers · 0.5 kg
+- Eggplants · 0.5 kg
 - Fresh coriander · 1
 - Garlic · 0.25 kg
 - Ginger · 0.25 kg
 - Green peppers · 0.5 kg
 - Lemons · 0.25 kg
+- Lettuce · 0.5 kg
 - Mint · 1
 - Mushrooms · 0.25 kg
 - Onions · 0.5 kg
-- Strawberries · 0.5 kg
 - Tomatoes · 0.5 kg
 
 Meat, chicken & fish
-- Chicken breast · 3 kg
+- Chicken breast · 2.5 kg
 - Lean beef mince · 0.5 kg
 - Smoked turkey slices · 0.25 kg
 
@@ -141,9 +142,10 @@ Dairy & eggs
 - Greek yogurt · 1 cups
 - Light cheese slices · 0.2 kg
 - Light cheese spread · 0.25 kg
+- Low-fat yogurt · 1 cups
 - Skimmed milk · 1 L
 - White cheese · 0.25 kg
-- Yogurt (zabadi) · 1 cups
+- Yogurt (zabadi) · 3 cups
 
 Bread & bakery
 - Baladi bread · 5
@@ -154,24 +156,23 @@ Rafeqi grocery list — this month
 
 Pantry staples
 - Baking powder · 50 g
-- Baking soda · 50 g
 - Chocolate peanut butter · 1 jars
-- Desiccated coconut · 100 g
-- Fava beans (ful) · 0.5 kg
+- Fava beans (ful) · 1.5 kg
 - Honey · 1 jars
 - Instant coffee · 50 g
 - Oat pasta · 0.8 kg
-- Oats · 1 kg
+- Oats · 0.5 kg
 - Olive oil · 0.5 L
 - Rice · 1 kg
 - Sun-dried tomatoes · 1 jars
 - Sweetener sachets · 50
+- Tuna in water (canned) · 9
 - Vegetable oil · 1 L
-- Whey protein powder · 1000 g
 
 Spices & sauces
 - Balsamic vinegar · 0.25 L
 - Bay leaves · 10 g
+- Biryani spice mix · 50 g
 - Black pepper · 100 g
 - Cajun seasoning · 100 g
 - Cardamom · 25 g
@@ -180,10 +181,12 @@ Spices & sauces
 - Cumin · 50 g
 - Curry powder · 50 g
 - Dried basil · 25 g
+- Dried rosemary · 25 g
 - Dried thyme · 50 g
 - Garlic powder · 50 g
 - Ground coriander · 50 g
 - Hot sauce · 1 jars
+- Italian seasoning · 25 g
 - Mustard · 1 jars
 - Nigella seeds · 50 g
 - Onion powder · 50 g
@@ -1121,16 +1124,16 @@ Spices & sauces
 **Answers:** male, 34 years, 178 cm, 82 kg · goal recomp (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: none · allergies: none · fasting: none · health flags: none · injuries: lowerBack (active, restrictions: noBending, noAxialLoad, noTwisting) · day outside training: onFeet · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 15 of 21 rules from your books · 30 of 80 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 15 of 21 rules from your books · 30 of 79 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
 | | Value | Why |
 |---|---|---|
 | Calories | **2830 kcal** (maintenance 2830, +0.00 kg/week) | Resting burn 1768 kcal (Mifflin-St Jeor: man, 34 years, 178 cm, 82 kg).<br>Maintenance about 2830 kcal: resting burn × 1.6 for lifting 4 days a week, on your feet part of the day.<br>Your 2 cardio sessions a week (30 min each) are already counted in the activity level (× 1.6); their calories aren't added again.<br>Target 2830 kcal: your maintenance, because losing fat and building muscle matter equally to you. |
-| Protein | **185 g** | Body fat estimated at about 23% from your BMI (25.9), age and sex; protein and fat are set from it. Add your waist for a better estimate.<br>Protein 185 g: 1.32 g per pound of lean mass (63.4 kg lean at about 23% body fat). |
+| Protein | **180 g** | Body fat estimated at about 23% from your BMI (25.9), age and sex; protein and fat are set from it. Add your waist for a better estimate.<br>Protein 180 g: 2.2 g per kg of your weight, the most research supports when you aren't eating under maintenance (your lean mass alone would give 185 g). |
 | Fat | **104 g** | Fat 104 g: 33% of your calories at about 23% body fat (20–35%, never under 20%). |
-| Carbs | **288 g** | Carbs 288 g: the calories left after protein and fat, to fuel training. |
+| Carbs | **293 g** | Carbs 293 g: the calories left after protein and fat, to fuel training. |
 
 ### Training
 
@@ -1205,35 +1208,34 @@ Spices & sauces
 
 ### Meals
 
-- Meals: 4 a day, each day within 5% of 2830 kcal with at least 185 g protein.
-- Egg, cheese and turkey sandwich: 2× this week (breakfast), 2.5 of the recipe each time (1025 kcal, 67 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
+- Meals: 4 a day, each day within 5% of 2830 kcal with at least 180 g protein.
+- Egg, cheese and turkey sandwich: 3× this week (breakfast), 2.5 of the recipe each time (1025 kcal, 67 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
 - Lentil soup, bread & grilled chicken: 1× this week (lunch), 0.75 of the recipe each time (445 kcal, 41 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 40 min to make.
-- Zabadi, banana & oats: 4× this week (after the gym), 0.5–2.5 of the recipe each time (178–888 kcal, 7–34 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
-- Cajun chicken burger patty: 2× this week (dinner, lunch), 1.75–2.5 of the recipe each time (472–674 kcal, 83–119 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Ful medames, eggs & baladi bread: 3× this week (breakfast), 2.25–2.5 of the recipe each time (1453–1615 kcal, 93–103 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
-- Tandoori chicken: 1× this week (lunch), 2.5 of the recipe each time (722 kcal, 124 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
-- White cheese & areesh sandwich with salad: 4× this week (after the gym, breakfast), 1–1.25 of the recipe each time (407–509 kcal, 26–33 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
-- Cajun chicken with peppers and smoked paprika: 1× this week (dinner), 0.5 of the recipe each time (145 kcal, 24 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Zabadi, banana & oats: 4× this week (after the gym), 2.5 of the recipe each time (888 kcal, 34 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 3 min to make.
+- Cajun chicken burger patty: 2× this week (dinner, lunch), 1.75–2 of the recipe each time (472–540 kcal, 83–95 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- Ful medames, eggs & baladi bread: 3× this week (breakfast), 2.5 of the recipe each time (1615 kcal, 103 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 15 min to make.
+- Tandoori chicken: 1× this week (lunch), 2.25 of the recipe each time (650 kcal, 111 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- White cheese & areesh sandwich with salad: 3× this week (after the gym), 0.75–1 of the recipe each time (305–407 kcal, 20–26 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 5 min to make.
+- Cajun chicken with peppers and smoked paprika: 2× this week (dinner, lunch), 0.5–2.5 of the recipe each time (145–726 kcal, 24–120 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
 - Cottage cheese salad with mint and nigella: 1× this week (breakfast), 2.5 of the recipe each time (466 kcal, 56 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
-- Chicken strips with Worcestershire and mustard: 2× this week (lunch, dinner), 1.5–2 of the recipe each time (413–551 kcal, 71–95 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
-- Chicken kofta with oats: 1× this week (dinner), 2.5 of the recipe each time (926 kcal, 129 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- Italian herb and balsamic chicken: 1× this week (lunch), 1 of the recipe each time (315 kcal, 49 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
-- Spiced chicken cubes with tomato and onion: 1× this week (dinner), 2.25 of the recipe each time (652 kcal, 108 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
-- Yellow basmati rice: 1× this week (dinner), 1.25 of the recipe each time (252 kcal, 5 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 22 min to make.
-- Herb and yogurt chicken skewers: 1× this week (lunch), 1.5 of the recipe each time (410 kcal, 73 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
-- Oat pasta with minced-beef tomato sauce: 1× this week (lunch), 2.5 of the recipe each time (1328 kcal, 110 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 35 min to make.
-- Crispy oven chicken strips: 1× this week (dinner), 2.5 of the recipe each time (893 kcal, 130 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Chicken kofta with oats: 1× this week (lunch), 2.5 of the recipe each time (926 kcal, 129 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Chicken strips with Worcestershire and mustard: 2× this week (dinner), 1.75–2 of the recipe each time (482–551 kcal, 83–95 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 20 min to make.
+- Spiced chicken cubes with tomato and onion: 1× this week (lunch), 1.75 of the recipe each time (507 kcal, 84 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Italian herb and balsamic chicken: 1× this week (dinner), 1.25 of the recipe each time (394 kcal, 61 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 25 min to make.
+- Yellow basmati rice: 1× this week (dinner), 1 of the recipe each time (201 kcal, 4 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 22 min to make.
+- Crispy oven chicken strips: 1× this week (dinner), 0.75 of the recipe each time (268 kcal, 39 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 30 min to make.
+- Tuna salad with grilled eggplant: 1× this week (lunch), 2.5 of the recipe each time (459 kcal, 65 g protein), sized so each day hits your targets. No food you dislike or are allergic to; about 10 min to make.
 
 | Day | Meals (portion) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
 | Sat 2026-10-03 | breakfast 08:30: Egg, cheese and turkey sandwich ×2.5<br>lunch 14:30: Lentil soup, bread & grilled chicken ×0.75<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Cajun chicken burger patty ×1.75 | 2830 | 225 g | 285 g | 90 g |
-| Sun 2026-10-04 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.25<br>lunch 14:30: Tandoori chicken ×2.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1.25<br>dinner 21:00: Cajun chicken with peppers and smoked paprika ×0.5 | 2829 | 274 g | 288 g | 69 g |
-| Mon 2026-10-05 | breakfast 08:30: Cottage cheese salad with mint and nigella ×2.5<br>lunch 14:30: Chicken strips with Worcestershire and mustard ×2<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Chicken kofta with oats ×2.5 | 2831 | 314 g | 268 g | 60 g |
-| Tue 2026-10-06 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.25<br>lunch 14:30: Italian herb and balsamic chicken ×1<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Spiced chicken cubes with tomato and onion ×2.25 | 2827 | 276 g | 289 g | 68 g |
-| Wed 2026-10-07 | breakfast 08:30: Egg, cheese and turkey sandwich ×2.5<br>lunch 14:30: Cajun chicken burger patty ×2.5<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Yellow basmati rice ×1.25 | 2839 | 225 g | 287 g | 88 g |
-| Thu 2026-10-08 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.5<br>lunch 14:30: Herb and yogurt chicken skewers ×1.5<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Chicken strips with Worcestershire and mustard ×1.5 | 2845 | 273 g | 289 g | 70 g |
-| Fri 2026-10-09 | breakfast 08:30: White cheese & areesh sandwich with salad ×1<br>lunch 14:30: Oat pasta with minced-beef tomato sauce ×2.5<br>snack 18:30: Zabadi, banana & oats ×0.5<br>dinner 21:00: Crispy oven chicken strips ×2.5 | 2806 | 273 g | 293 g | 66 g |
-| **Target** | | **2830** (±5%) | **≥ 185 g** | 288 g | 104 g |
+| Sun 2026-10-04 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.5<br>lunch 14:30: Tandoori chicken ×2.25<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Cajun chicken with peppers and smoked paprika ×0.5 | 2817 | 264 g | 294 g | 70 g |
+| Mon 2026-10-05 | breakfast 08:30: Cottage cheese salad with mint and nigella ×2.5<br>lunch 14:30: Chicken kofta with oats ×2.5<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Chicken strips with Worcestershire and mustard ×2 | 2831 | 314 g | 268 g | 60 g |
+| Tue 2026-10-06 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.5<br>lunch 14:30: Spiced chicken cubes with tomato and onion ×1.75<br>snack 18:30: White cheese & areesh sandwich with salad ×0.75<br>dinner 21:00: Italian herb and balsamic chicken ×1.25 | 2821 | 268 g | 295 g | 69 g |
+| Wed 2026-10-07 | breakfast 08:30: Egg, cheese and turkey sandwich ×2.5<br>lunch 14:30: Cajun chicken with peppers and smoked paprika ×2.5<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Yellow basmati rice ×1 | 2840 | 225 g | 291 g | 88 g |
+| Thu 2026-10-08 | breakfast 08:30: Ful medames, eggs & baladi bread ×2.5<br>lunch 14:30: Cajun chicken burger patty ×2<br>snack 18:30: White cheese & areesh sandwich with salad ×1<br>dinner 21:00: Crispy oven chicken strips ×0.75 | 2830 | 263 g | 297 g | 70 g |
+| Fri 2026-10-09 | breakfast 08:30: Egg, cheese and turkey sandwich ×2.5<br>lunch 14:30: Tuna salad with grilled eggplant ×2.5<br>snack 18:30: Zabadi, banana & oats ×2.5<br>dinner 21:00: Chicken strips with Worcestershire and mustard ×1.75 | 2854 | 249 g | 278 g | 86 g |
+| **Target** | | **2830** (±5%) | **≥ 180 g** | 293 g | 104 g |
 
 ### Grocery list
 
@@ -1245,28 +1247,28 @@ Vegetables & fruit
 - Bell peppers · 0.5 kg
 - Carrots · 0.5 kg
 - Cucumbers · 1 kg
+- Eggplants · 0.5 kg
 - Fresh coriander · 1
 - Garlic · 0.25 kg
 - Ginger · 0.25 kg
 - Green peppers · 0.5 kg
 - Lemons · 0.25 kg
+- Lettuce · 0.5 kg
 - Mint · 1
-- Mushrooms · 0.25 kg
 - Onions · 0.5 kg
 - Tomatoes · 1 kg
 
 Meat, chicken & fish
-- Chicken breast · 4.5 kg
-- Lean beef mince · 0.5 kg
+- Chicken breast · 4 kg
 - Smoked turkey slices · 0.25 kg
 
 Dairy & eggs
-- Cottage cheese (areesh) · 1 kg
-- Eggs · 42
+- Cottage cheese (areesh) · 0.75 kg
+- Eggs · 48
 - Greek yogurt · 1 cups
 - Light cheese spread · 0.25 kg
 - White cheese · 0.25 kg
-- Yogurt (zabadi) · 16 cups
+- Yogurt (zabadi) · 20 cups
 
 Bread & bakery
 - Baladi bread · 15
@@ -1278,18 +1280,18 @@ Pantry staples
 - Fava beans (ful) · 5 kg
 - Honey · 1 jars
 - Lentils · 0.5 kg
-- Oat pasta · 0.8 kg
-- Oats · 1.5 kg
+- Oats · 2 kg
 - Olive oil · 0.5 L
 - Rice · 1 kg
-- Rice cakes · 28
+- Rice cakes · 14
 - Sun-dried tomatoes · 1 jars
 - Sweetener sachets · 50
+- Tuna in water (canned) · 11
 - Vegetable oil · 1 L
 
 Spices & sauces
 - Balsamic vinegar · 0.25 L
-- Black pepper · 150 g
+- Black pepper · 100 g
 - Cajun seasoning · 150 g
 - Cardamom · 25 g
 - Chilli flakes · 50 g
@@ -1300,18 +1302,16 @@ Spices & sauces
 - Dried thyme · 50 g
 - Garlic powder · 50 g
 - Ground coriander · 50 g
-- Hot sauce · 3 jars
-- Italian seasoning · 25 g
+- Hot sauce · 2 jars
+- Italian seasoning · 50 g
 - Mustard · 2 jars
 - Nigella seeds · 50 g
-- Onion powder · 50 g
 - Paprika · 50 g
-- Saffron · 11 g
+- Saffron · 4 g
 - Salt · 250 g
 - Seven-spice mix · 50 g
 - Smoked paprika · 50 g
 - Tandoori spice mix · 100 g
-- Tomato paste · 1 jars
 - Turmeric · 50 g
 - Worcestershire sauce · 2 jars
 ```
