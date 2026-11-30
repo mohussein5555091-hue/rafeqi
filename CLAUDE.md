@@ -37,6 +37,9 @@ database notes, the engine's rule table).
   Nutrition sources research: `docs/research/2026-11-30-nutrition-sources.md`; the owner decided S1-S11 in
   `data/REVIEW.md` Part S and they are built (kidney + pregnancy-stage health answers, `sources:` per rule shown as
   "Checked against" on Why this plan; S12 waits for a copy of the NNI guidelines).
+  Also 2026-11-30 (branch `feat/progress-checkin-card`): the Progress tab has the check-in card + Past reviews (phones
+  have no Check-in/Reviews tab), weights for any day with edit/delete, and measurements any day (`body_measurements`;
+  the newest of check-in or added is "the latest", also the engine's waist).
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
   Still open: meal photos part 2 (needs an image service), recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 

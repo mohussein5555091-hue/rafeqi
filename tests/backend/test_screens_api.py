@@ -298,7 +298,8 @@ def test_checkin_runs_the_review(planned, db, clock):
     assert [x["id"] for x in c.get("/api/reviews").json()] == [review_id]
     assert c.get("/api/checkins/next").json()["due"] is False
     assert c.post("/api/checkins", json=body).status_code == 409  # one a week
-    assert c.get("/api/progress").json()["measurements"] == [{"date": "2026-09-26", "waist": 94}]
+    m = c.get("/api/progress").json()["measurements"]
+    assert [{k: x[k] for k in ("date", "source", "waist")} for x in m] == [{"date": "2026-10-01", "source": "checkin", "waist": 94}]  # the day it was sent
 
 
 def test_checkin_answers_are_checked(planned):

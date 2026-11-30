@@ -556,9 +556,9 @@ export interface WeightLog {
 // ── Progress ─────────────────────────────────────────────────────────
 export interface Progress {
   since: ISODate;
-  weights: { date: ISODate; kg: number }[];
-  /** Only what was measured that week. */
-  measurements: { date: ISODate; waist?: number; hips?: number; chest?: number; arm?: number; thigh?: number }[];
+  weights: { id: string; date: ISODate; kg: number; source: 'daily' | 'checkin' }[];
+  /** Only what was measured. A check-in's (dated the day it was sent) stay as sent; ones added from Progress can change. */
+  measurements: { id: string; date: ISODate; source: 'checkin' | 'manual'; waist?: number; hips?: number; chest?: number; arm?: number; thigh?: number }[];
   lifts: { exerciseId: string; name: LocalizedText; unit: LocalizedText; points: { date: ISODate; kg: number }[] }[];
   records: { exerciseId: string; name: LocalizedText; date: ISODate; value: LocalizedText }[];
   photos: { date: ISODate; view: 'front' | 'side' | 'back'; url?: string }[];

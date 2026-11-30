@@ -16,6 +16,7 @@ erDiagram
   recoveries ||--o{ recovery_stage_changes : "stage history"
   recoveries ||--o{ symptom_checks : "warning-sign checks"
   users ||--o{ weight_logs : "weighs in"
+  users ||--o{ body_measurements : "measures"
   users {
     uuid id PK
     text email UK "stored lowercase"
@@ -148,6 +149,17 @@ erDiagram
     date date "one row per person per day"
     real weight_kg "30 to 300"
     text source "daily or checkin"
+    datetime updated_at
+  }
+  body_measurements {
+    uuid id PK
+    uuid user_id FK "unique with date"
+    date date "one row per person per day"
+    real waist_cm "only what was measured"
+    real hips_cm
+    real chest_cm
+    real arm_cm
+    real thigh_cm
     datetime updated_at
   }
 ```
@@ -577,5 +589,6 @@ erDiagram
 - **Login rate limit that survives restarts.** Failed logins are written to `login_attempts`. After 5 failures for one email in 15 minutes, or 20 from one IP address, login is paused for that email or address. Old rows are deleted automatically.
 - **Lists as JSON columns.** Short lists (tags, cues, allergies, reasons) are JSON. SQLAlchemy stores JSON the same way in SQLite and PostgreSQL, so switching databases stays a one-line config change.
 - **Weight lives in one place.** `weight_logs` keeps one weight per person per day, from the dashboard's quick log or the weekly check-in. The progress chart's 7-day average and the weekly review's weight trend both read from it.
+- **Measurements between check-ins.** `body_measurements` holds the ones added from the Progress tab on any day; the check-in keeps its own on `checkins` (dated the day it was sent, and never changed afterwards). The newest value of each, from either place, is "the latest": it fills the next check-in and gives the plan engine its waist (`app/measurements.py`).
 - **Arabic and English side by side.** Catalogue text is stored in `_en` and `_ar` column pairs. The API returns it as `{ en, ar }`, the `LocalizedText` type the screens already use.
 - **What was removed.** No budget in the profile, no price on grocery items, no brands, and no units setting: the app is metric only. Exercises gain an image, extra frames, a video link, a one-line description, instructions, cues, mistakes and the media credit.
