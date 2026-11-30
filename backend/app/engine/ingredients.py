@@ -19,8 +19,9 @@ engine's inputs, so it's tested without a database (tests/backend/test_engine_in
 from dataclasses import dataclass, field
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.optimize import Bounds, LinearConstraint
 
+from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
 from app.engine.rules import load_rules
 from app.engine.types import FoodInfo, Reason, RecipeInfo
 

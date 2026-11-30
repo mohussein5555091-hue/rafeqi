@@ -7,7 +7,11 @@ import secrets
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
-_hasher = PasswordHasher()  # argon2id with the library's recommended cost settings
+# argon2id with the library's recommended memory and time cost, in one lane (parallelism=1, as OWASP recommends): with
+# the default 4 lanes argon2's C code starts its own threads per hash, and on Windows a few sign-ups at once deadlocked
+# with the server starting a worker thread, freezing the whole API (2026-11-30, tests/backend/test_password_hashing.py).
+# Older hashes (p=4) still verify: each hash carries its own settings.
+_hasher = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=1)
 
 PASSWORD_MIN = 8
 PASSWORD_MAX = 128

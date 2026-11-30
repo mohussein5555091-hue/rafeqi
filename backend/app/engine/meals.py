@@ -18,8 +18,9 @@ import datetime as dt
 from dataclasses import dataclass, field, replace
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.optimize import Bounds, LinearConstraint
 
+from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
 from app.engine.rules import load_rules
 from app.engine.types import Person, Reason, RecipeInfo, week_dates
 

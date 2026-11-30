@@ -1,6 +1,8 @@
 """Injuries, the weekly check-in, weekly reviews and progress."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 
@@ -167,15 +169,21 @@ def _checkin(db, user_id: str, checkin_id: str) -> CheckIn:
     return ci
 
 
+async def photo_body(request: Request) -> bytes:
+    """The uploaded image's bytes, read on the event loop without touching the database (the endpoint below is a plain
+    def, so its queries run in a worker thread: an async endpoint querying SQLite froze the whole API, 2026-11-30)."""
+    if int(request.headers.get("content-length") or 0) > MAX_BYTES:
+        raise HTTPException(413, "too_large")
+    return await request.body()
+
+
 @router.put("/api/checkins/{checkin_id}/photos/{view}", status_code=status.HTTP_204_NO_CONTENT)
-async def upload_photo(checkin_id: str, view: str, request: Request, auth: CurrentAuth, db: Db):
+def upload_photo(checkin_id: str, view: str, auth: CurrentAuth, db: Db, body: Annotated[bytes, Depends(photo_body)]):
     """One progress photo (front, side or back) for one of the person's check-ins: the request body is the image
     itself (JPEG, PNG or WebP, at most 8 MB). Sending it again replaces it."""
     ci = _checkin(db, auth.user.id, checkin_id)
-    if int(request.headers.get("content-length") or 0) > MAX_BYTES:
-        raise HTTPException(413, "too_large")
     try:
-        save_photo(db, ci, view, await request.body())
+        save_photo(db, ci, view, body)
     except PhotoProblem as e:
         raise HTTPException(413 if str(e) == "too_large" else 422, str(e)) from None
     db.commit()
