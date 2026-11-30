@@ -6,6 +6,7 @@ services:
     name: rafeqi
     runtime: docker
     plan: free
+    region: frankfurt             # next to the Neon database (AWS Europe Central 1); it can't be changed later
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeploy: true

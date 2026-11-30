@@ -53,7 +53,7 @@ You need: your GitHub account with this repository, and an email address for Ren
    end you see the migrations run, `Loaded 55 exercises, 32 foods, …` and `Uvicorn running`.
 5. Open the address Render shows (e.g. `https://rafeqi.onrender.com`). Render handles https; plain http is redirected.
 
-> **Region:** the Blueprint doesn't fix one. Choose **Frankfurt** when Render asks, so the app sits next to the database.
+> **Region:** `render.yaml` sets **Frankfurt**, next to the database (Render can't move a service later).
 
 ## 3. First visit
 
