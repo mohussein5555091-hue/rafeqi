@@ -47,7 +47,7 @@ test('every reason in the plan is on the page, with its source or the placeholde
   await expect(bmr.getByTestId('book-badge')).toBeVisible();
   await expect(bmr.getByTestId('book')).toContainText('The Ultimate Guide to Body Recomposition');
   await expect(bmr.getByTestId('book')).toContainText('p. 49');
-  await expect(bmr.locator('blockquote')).toBeVisible();
+  await expect(bmr.getByTestId('source').locator('blockquote')).toBeVisible(); // the book quote (the published checks are folded below)
   await expect(bmr).toContainText(/Sex: (Male|Female)/);
   // The body-fat estimate (the shared account gave a waist: Relative Fat Mass): a standard formula with its original
   // source, page and a short quote (not "from your books").
