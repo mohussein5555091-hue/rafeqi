@@ -49,3 +49,6 @@ tests/e2e/.data/
 
 # Database backups (npm run backup): everyone's private data
 backups/
+
+# The daily backup script holds the database connection string (docs/DEPLOY.md section 6): never commit it
+backup.cmd
