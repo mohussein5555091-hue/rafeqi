@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
-import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, LogOut, MessageSquare, Trash2, Wrench, Crosshair, Salad, Footprints } from 'lucide-react';
+import { Flame, Dumbbell, Utensils, Hourglass, ShoppingBasket, ChevronRight, Lock, Trophy, ChevronsLeftRight, Image, Sparkles, User as UserIcon, Target, Bandage, HeartPulse, KeyRound, CalendarDays, ClipboardCheck, LogOut, MessageSquare, Trash2, Wrench, Crosshair, Salad, Footprints } from 'lucide-react';
 import {
   AppShell, Badge, Breathing, Button, Card, Checkbox, CitationChip, Disclaimer, EmptyState, ErrorState, Icon, LineChart, LinkButton, QueryView, Segmented, StatusBadge, StepList, rollingAverage, cn, useToast,
 } from '@/components';
@@ -126,6 +126,29 @@ export function ReviewHistory() {
   );
 }
 
+/** The weekly check-in's state, with the way in and the past reviews. Phones have no Check-in or Reviews tab, so the
+ *  Progress tab is where they're reached; the card is the same as Home's. */
+function CheckInCard() {
+  const { t, date } = useI18n();
+  const q = useQuery(() => api.getNextCheckIn());
+  if (!q.data) return null;
+  const n = q.data;
+  return (
+    <Card tone={n.due ? 'attn' : undefined} data-testid="progress-checkin" className={cn('lg:flex-row lg:items-center', n.due && 'ring-2 ring-inset ring-attn-300')}>
+      <div className="flex flex-1 items-center gap-3">
+        <span className={cn('grid h-tap w-tap shrink-0 place-items-center rounded-full', n.due ? 'bg-attn-600 text-bg' : 'bg-bg')}><Icon as={ClipboardCheck} /></span>
+        {n.due
+          ? <div><strong className="block">{t('dashboard.checkInDue')}</strong><span className="text-[13px]">{t('dashboard.checkInDueSub')}</span></div>
+          : <span className="text-sm">{t('dashboard.nextCheckIn', { date: date(n.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</span>}
+      </div>
+      <div className="flex gap-2">
+        {n.due && <LinkButton to="/check-in/body" className="flex-1">{t('dashboard.startCheckIn')}</LinkButton>}
+        <LinkButton to="/reviews" variant="secondary" className={n.due ? undefined : 'flex-1'}>{t('review.past')}</LinkButton>
+      </div>
+    </Card>
+  );
+}
+
 /** Weight (entries + 7-day average), measurements, strength per lift, records, photo compare. */
 export function Progress() {
   const { t, l, num, date } = useI18n();
@@ -134,6 +157,7 @@ export function Progress() {
   const [view, setView] = useState<'front' | 'side' | 'back'>('front');
   return (
     <AppShell title={t('nav.progress')} sub={q.data ? t('progress.since', { date: date(q.data.since, { day: 'numeric', month: 'long' }) }) : undefined}>
+      <CheckInCard />
       <QueryView query={q}>
         {(p) => {
           const w = p.weights.map((x) => x.kg);
