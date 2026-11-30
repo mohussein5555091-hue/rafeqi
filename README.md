@@ -284,4 +284,7 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
       (`docs/superpowers/specs/2026-11-22-recovery-mode-design.md`); persona 6 and `tests/e2e/specs/recovery.spec.ts`
 - [x] Before the AI phase (2026-11-29): "nutrition only" plan mode, choose your split, muscle focus, meal photos part 1
       (private book photos), the original Organic palette back (cream, terracotta, sage)
+- [x] 2026-11-30: meal art (animated drawings by meal type), a shorter "Swap" button, cheese always in grams, two
+      PostgreSQL/production start-up fixes, and the nutrition sources research with the owner's decisions S1-S11 built
+      (`data/REVIEW.md` Part S: published sources on "Why this plan", kidney and pregnancy-stage health answers)
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

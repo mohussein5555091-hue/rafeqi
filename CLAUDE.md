@@ -31,6 +31,12 @@ database notes, the engine's rule table).
 - Done 2026-11-29, before the AI phase: "nutrition only" plan mode (`profiles.plan_mode`; spec
   `docs/superpowers/specs/2026-11-29-nutrition-only-design.md`), choose your split, muscle focus, meal photos part 1
   (private book photos), and the original Organic palette (cream/terracotta/sage; `on-accent` is dark ink for contrast).
+  Also 2026-11-30: meal art (13 animated SVG types, `recipes.yaml` `visual`), "Swap" button text, cheese always in
+  grams (`foods.yaml` `amount_in_grams`), and two deploy blockers fixed (`exercises.source` length on PostgreSQL;
+  `httpx` as a production dependency; `test_column_lengths.py` and `test_production_dependencies.py` guard them).
+  Nutrition sources research: `docs/research/2026-11-30-nutrition-sources.md`; the owner decided S1-S11 in
+  `data/REVIEW.md` Part S and they are built (kidney + pregnancy-stage health answers, `sources:` per rule shown as
+  "Checked against" on Why this plan; S12 waits for a copy of the NNI guidelines).
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
   Still open: meal photos part 2 (needs an image service), recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 
