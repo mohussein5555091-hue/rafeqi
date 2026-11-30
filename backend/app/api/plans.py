@@ -28,7 +28,7 @@ def plan_out(db: Session, plan: Plan) -> dict:
     return {
         "id": plan.id, "version": plan.version, "trigger": plan.trigger, "createdAt": plan.created_at.isoformat(),
         "calories": plan.calories, "maintenanceCalories": plan.maintenance_calories, "proteinG": plan.protein_g,
-        "carbsG": plan.carbs_g, "fatG": plan.fat_g, "waterL": water_litres(plan.calories), "conservative": plan.conservative, "rulesVersion": plan.rules_version,
+        "carbsG": plan.carbs_g, "fatG": plan.fat_g, "waterL": water_litres(plan.calories, ((plan.inputs or {}).get("person") or {}).get("sex")), "conservative": plan.conservative, "rulesVersion": plan.rules_version,
         "reasons": plan.reasons,
         "program": tp and {
             "name": {"en": tp.name_en, "ar": tp.name_ar}, "templateId": tp.template_id, "daysPerWeek": tp.days_per_week,

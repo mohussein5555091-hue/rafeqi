@@ -26,9 +26,13 @@ class Health:
     pregnancy: bool = False
     recent_surgery: bool = False
     exercise_medication: bool = False
+    kidney_disease: bool = False
+    # With pregnancy: first | second | third (trimester) | breastfeeding | postpartum (gave birth, not breastfeeding);
+    # None when not answered (people who answered before the question existed).
+    pregnancy_stage: str | None = None
 
     def yes(self) -> list[str]:
-        return [k for k, v in self.__dict__.items() if v]
+        return [k for k, v in self.__dict__.items() if v is True]
 
 
 @dataclass(frozen=True)

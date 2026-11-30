@@ -72,7 +72,8 @@ def test_a_rafeqi_safety_rule_is_labelled_as_one_not_as_a_book_or_a_placeholder(
     for key in ("safety.red_flags", "safety.conservative", "safety.pregnancy", "training.injury_load"):
         section, _ = rule_section(key)
         out = source_out(section)
-        assert out == {"placeholder": False, "kind": "safety", "text": section["source"]}, key
+        assert {k: out[k] for k in ("placeholder", "kind", "text")} == {"placeholder": False, "kind": "safety", "text": section["source"]}, key
+        assert not {"book", "page"} & set(out), key
         assert out["text"].startswith("Rafeqi safety rule:")
     assert counts([{"ruleKey": "safety.red_flags", "source": {"kind": "safety"}}])["rules"]["safety"] == 1
 

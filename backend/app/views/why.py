@@ -81,22 +81,42 @@ def _pick(tree, sub: str | None):
     return tree.get(sub) if sub in tree else tree.get("default", next(iter(tree.values())))
 
 
-def source_out(section: dict) -> dict:
+SHOWN_SUPPORTS = ("exact", "range")  # a source that differs stays in data/REVIEW.md, never on the page
+
+
+def checked_against(section: dict, sub: str | None = None) -> list[dict]:
+    """The published guidelines and papers a rule was checked against (its `sources`) that match it ("exact") or that
+    it sits inside ("range"), for this sub-rule. A source that differs ("conflicts") isn't shown: without the app's
+    reason next to it, it would read as a contradiction (data/REVIEW.md S11)."""
+    out = []
+    for src in section.get("sources") or []:
+        if src["supports"] not in SHOWN_SUPPORTS or ("for" in src and sub not in src["for"]):
+            continue
+        out.append({"title": src["title"], "org": src["org"], "year": src["year"], "supports": src["supports"],
+                    "url": f"https://doi.org/{src['doi']}" if src.get("doi") else src["url"],
+                    "quote": src["quote"], **({"note": src["note"]} if src.get("note") else {})})
+    return out
+
+
+def source_out(section: dict, sub: str | None = None) -> dict:
     """kind: "book" (from your books), "formula" (a standard published formula, with its original source), "safety"
-    (a Rafeqi safety rule: conservative on purpose, not from a book) or "placeholder" (not yet from a book)."""
+    (a Rafeqi safety rule: conservative on purpose, not from a book) or "placeholder" (not yet from a book). With
+    `checkedAgainst` when published sources back the rule."""
     if section.get("kind") == "safety" and section.get("placeholder") is False:
         out = {"placeholder": False, "kind": "safety", "text": section["source"]}
         if ref := section.get("ref"):  # a public guideline (recovery rules): still labelled "Rafeqi safety rule"
             out["guideline"] = {k: ref.get(k) for k in ("org", "title", "url", "date", "quote")}
         if fields := section.get("placeholder_fields"):  # numbers in this rule that no source gives yet (shown as such)
             out["placeholderFields"] = list(fields)
-        return out
-    placeholder = section.get("placeholder") is not False or not section.get("ref")
-    kind = "placeholder" if placeholder else section.get("kind", "book")
-    out = {"placeholder": placeholder, "kind": kind, "text": section["source"]}
-    if not placeholder:
-        ref = section["ref"]
-        out |= {"book": ref["book"], "chapter": ref.get("chapter"), "page": str(ref["page"]), "quote": ref["quote"]}
+    else:
+        placeholder = section.get("placeholder") is not False or not section.get("ref")
+        kind = "placeholder" if placeholder else section.get("kind", "book")
+        out = {"placeholder": placeholder, "kind": kind, "text": section["source"]}
+        if not placeholder:
+            ref = section["ref"]
+            out |= {"book": ref["book"], "chapter": ref.get("chapter"), "page": str(ref["page"]), "quote": ref["quote"]}
+    if checked := checked_against(section, sub):
+        out["checkedAgainst"] = checked
     return out
 
 
@@ -107,7 +127,7 @@ def answers_out(keys: list[str], inputs: dict, injury_id: str | None = None) -> 
     out = []
     for k in keys:
         if k == "health":
-            value = [h for h, yes in (person.get("health") or {}).items() if yes]
+            value = [h for h, yes in (person.get("health") or {}).items() if yes is True]  # not the pregnancy stage
         elif k == "injuries":
             value = [{key: i.get(key) for key in ("region", "status", "severity", "painful_movements", "restrictions")}
                      for i in injuries if injury_id is None or i.get("id") == injury_id]
@@ -129,7 +149,7 @@ def decision(reason: dict, bucket: str | None, inputs: dict, context: dict | Non
         "rule": reason["rule"], "ruleKey": rule_key(reason["rule"]), "group": group_of(reason["rule"], bucket), "context": context,
         "answers": answers_out(_pick(section.get("uses") or [], sub) or [], inputs, injury_id),
         "summary": _pick(section["summary"], sub),
-        "source": source_out(section),
+        "source": source_out(section, sub),
         "result": {"en": reason["en"], "ar": reason["ar"]},
     }
 

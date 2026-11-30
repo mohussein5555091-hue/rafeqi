@@ -20,6 +20,23 @@ bmr:
     quote:
       en: The authors recommend the Mifflin-St Jeor formula (10 × weight + 6.25 × height − 5 × age, plus 5 for men or minus 161 for women) to estimate resting burn.
       ar: الكتاب بينصح بمعادلة ميفلين-سانت جيور (١٠ × الوزن + ٦٫٢٥ × الطول − ٥ × السن، زائد ٥ للرجالة أو ناقص ١٦١ للستات) عشان تقدّر الحرق وقت الراحة.
+  sources:
+    - title: "A new predictive equation for resting energy expenditure in healthy individuals"
+      org: "Mifflin MD, St Jeor ST et al. (Am J Clin Nutr)"
+      year: 1990
+      doi: "10.1093/ajcn/51.2.241"
+      quote:
+        en: "Resting burn is 10 × weight (kg) + 6.25 × height (cm) − 5 × age, plus 5 for men or minus 161 for women."
+        ar: "الحرق وقت الراحة = ١٠ × الوزن (كجم) + ٦٫٢٥ × الطول (سم) − ٥ × السن، زائد ٥ للرجالة أو ناقص ١٦١ للستات."
+      supports: exact
+    - title: "Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review"
+      org: "Frankenfield D et al. (J Am Diet Assoc)"
+      year: 2005
+      doi: "10.1016/j.jada.2005.02.005"
+      quote:
+        en: "Of the common formulas, Mifflin-St Jeor most often estimates resting burn within 10% of the measured value."
+        ar: "من المعادلات الشائعة، ميفلين-سانت جيور هي الأكتر اللي بتقدّر الحرق وقت الراحة في حدود ١٠٪ من القياس الحقيقي."
+      supports: exact
   explain:
     en: "Resting burn {bmr} kcal (Mifflin-St Jeor: {sex}, {age} years, {height} cm, {weight} kg)."
     ar: "الحرق وقت الراحة {bmr} سعرة (معادلة ميفلين-سانت جيور: {sex}، {age} سنة، {height} سم، {weight} كجم)."
@@ -45,6 +62,15 @@ body_fat:
     quote:
       en: Body fat % is estimated as 64 − 20 × height / waist for men and 76 − 20 × height / waist for women.
       ar: نسبة الدهون بتتقدّر كده، ٦٤ − ٢٠ × الطول ÷ الوسط للرجالة، و٧٦ − ٢٠ × الطول ÷ الوسط للستات.
+  sources:
+    - title: "Relative fat mass (RFM) as a new estimator of whole-body fat percentage"
+      org: "Woolcott OO, Bergman RN (Sci Rep)"
+      year: 2018
+      doi: "10.1038/s41598-018-29362-1"
+      quote:
+        en: "Body fat % is estimated as 64 − 20 × height ÷ waist, plus 12 for women; it was more accurate than BMI."
+        ar: "نسبة الدهون = ٦٤ − ٢٠ × الطول ÷ الوسط، زائد ١٢ للستات؛ وطلعت أدق من مؤشر كتلة الجسم."
+      supports: exact
   explain:
     en: "Body fat estimated at about {bf}% from your height ({height} cm) and waist ({waist} cm); protein and fat are set from it."
     ar: "نسبة الدهون متقدّرة بحوالي {bf}% من طولك ({height} سم) ومقاس وسطك ({waist} سم)؛ البروتين والدهون بيتحسبوا منها."
@@ -66,6 +92,15 @@ body_fat_bmi:
     quote:
       en: Body fat % is estimated as 1.20 × BMI + 0.23 × age − 10.8 × sex (1 for men, 0 for women) − 5.4.
       ar: نسبة الدهون بتتقدّر كده، ١٫٢ × مؤشر كتلة الجسم + ٠٫٢٣ × السن − ١٠٫٨ × النوع (١ للرجالة، صفر للستات) − ٥٫٤.
+  sources:
+    - title: "Body mass index as a measure of body fatness: age- and sex-specific prediction formulas"
+      org: "Deurenberg P et al. (Br J Nutr)"
+      year: 1991
+      doi: "10.1079/bjn19910073"
+      quote:
+        en: "Body fat % = 1.20 × BMI + 0.23 × age − 10.8 × sex − 5.4; it slightly overestimates body fat in people with obesity."
+        ar: "نسبة الدهون = ١٫٢ × مؤشر كتلة الجسم + ٠٫٢٣ × السن − ١٠٫٨ × النوع − ٥٫٤؛ وبتزوّد التقدير شوية عند اللي عندهم سمنة."
+      supports: exact
   explain:
     en: "Body fat estimated at about {bf}% from your BMI ({bmi}), age and sex; protein and fat are set from it. Add your waist for a better estimate."
     ar: "نسبة الدهون متقدّرة بحوالي {bf}% من مؤشر كتلة الجسم ({bmi}) وسنك ونوعك؛ البروتين والدهون بيتحسبوا منها. ضيف مقاس وسطك لتقدير أدق."
@@ -95,6 +130,16 @@ activity:
     quote:
       en: Maintenance is resting burn times an activity multiplier, about 1.2–1.5 for a desk job with lifting, 1.5–1.8 when you also walk daily and 1.8–2.0 for an active job like waiting tables.
       ar: سعرات الثبات هي الحرق وقت الراحة × معامل نشاط، حوالي ١٫٢–١٫٥ لشغل مكتبي مع الحديد، و١٫٥–١٫٨ لو كمان بتتمشى يوميًا، و١٫٨–٢٫٠ لشغل فيه حركة زي الجرسون.
+  sources:
+    - title: "Human energy requirements (Joint FAO/WHO/UNU Expert Consultation), Table 5.3"
+      org: "FAO, WHO, UNU"
+      year: 2004
+      url: "https://www.fao.org/4/y5686e/y5686e07.htm"
+      quote:
+        en: "Daily burn is resting burn times 1.40–1.69 for a sedentary or light lifestyle, 1.70–1.99 for an active one and 2.00–2.40 for a vigorous one."
+        ar: "الحرق اليومي = الحرق وقت الراحة × ١٫٤٠–١٫٦٩ لحياة قليلة الحركة، و١٫٧٠–١٫٩٩ لحياة نشيطة، و٢٫٠٠–٢٫٤٠ لحياة نشاطها عالي."
+      supports: range
+      note: {en: "The lowest end of the book's range (1.2) is under this; the two-weekly review corrects it.", ar: "أقل رقم في مدى الكتاب (١٫٢) أقل من ده؛ والمراجعة كل أسبوعين بتصلّحه."}
   explain:
     en: "Maintenance about {tdee} kcal: resting burn × {factor} for lifting {days} days a week, {level}."
     ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor} لـ {days} أيام حديد في الأسبوع، و{level}."
@@ -104,16 +149,42 @@ activity:
 
 activity_standard:
   # Nutrition only (no workout plan): the activity factor comes from the day alone, with the common published
-  # multipliers used with Mifflin-St Jeor (sedentary 1.2, lightly active 1.375, moderately active 1.55). Table 5B
-  # above is for people lifting 3-6 times a week, so it doesn't apply without training. Not yet checked against the
-  # books: see data/REVIEW.md "Nutrition only".
-  placeholder: true
-  source: "PLACEHOLDER: Standard formula"
+  # activity levels of the EU food safety agency (EFSA 2013): 1.4 low active (sedentary), 1.6 moderately active, 1.8
+  # active. FAO/WHO/UNU 2004 never goes under 1.40 for a sedentary adult either. Table 5B above is for people lifting
+  # 3-6 times a week, so it doesn't apply without training. Owner decision S1 (data/REVIEW.md Part S, 2026-11-30): it
+  # was 1.2 / 1.375 / 1.55 (calculator multipliers no guideline uses).
+  kind: formula
+  placeholder: false
+  source: "EFSA NDA Panel (2013) Scientific Opinion on Dietary Reference Values for energy, EFSA Journal 11(1):3005; FAO/WHO/UNU (2004) Human energy requirements, Table 5.3"
   uses: [daily_activity]
   summary:
-    en: "Without a workout plan, your resting burn is multiplied by a standard activity factor from your day alone: 1.2 if you mostly sit, 1.375 if you're on your feet part of the day, 1.55 with a physically active job."
-    ar: "من غير خطة تمرين، الحرق وقت الراحة بيتضرب في معامل نشاط ثابت حسب يومك بس: ١٫٢ لو قاعد أغلب الوقت، و١٫٣٧٥ لو واقف جزء من اليوم، و١٫٥٥ لو شغلك فيه مجهود بدني."
-  levels: {sitting: 1.2, onFeet: 1.375, active: 1.55}
+    en: "Without a workout plan, your resting burn is multiplied by a standard activity level from your day alone: 1.4 if you mostly sit, 1.6 if you're on your feet part of the day, 1.8 with a physically active job (the EU food safety agency's levels)."
+    ar: "من غير خطة تمرين، الحرق وقت الراحة بيتضرب في مستوى نشاط ثابت حسب يومك بس: ١٫٤ لو قاعد أغلب الوقت، و١٫٦ لو واقف جزء من اليوم، و١٫٨ لو شغلك فيه مجهود بدني (مستويات هيئة سلامة الغذاء الأوروبية)."
+  levels: {sitting: 1.4, onFeet: 1.6, active: 1.8}
+  ref:
+    book: EFSA Journal, vol. 11 (EFSA Panel on Dietetic Products, Nutrition and Allergies, 2013)
+    chapter: "Scientific Opinion on Dietary Reference Values for energy"
+    page: "3005"
+    quote:
+      en: Energy needs are worked out with activity levels of 1.4, 1.6, 1.8 and 2.0 times resting burn, from low active (sedentary) to very active.
+      ar: احتياج الطاقة بيتحسب بمستويات نشاط ١٫٤ و١٫٦ و١٫٨ و٢٫٠ × الحرق وقت الراحة، من قليل الحركة لنشيط جدًا.
+  sources:
+    - title: "Scientific Opinion on Dietary Reference Values for energy"
+      org: "EFSA NDA Panel"
+      year: 2013
+      doi: "10.2903/j.efsa.2013.3005"
+      quote:
+        en: "Energy needs use activity levels of 1.4, 1.6, 1.8 and 2.0 times resting burn, from low active (sedentary) to very active."
+        ar: "احتياج الطاقة بيستخدم مستويات نشاط ١٫٤ و١٫٦ و١٫٨ و٢٫٠ × الحرق وقت الراحة، من قليل الحركة لنشيط جدًا."
+      supports: exact
+    - title: "Human energy requirements (Joint FAO/WHO/UNU Expert Consultation), Table 5.3"
+      org: "FAO, WHO, UNU"
+      year: 2004
+      url: "https://www.fao.org/4/y5686e/y5686e07.htm"
+      quote:
+        en: "Daily burn is resting burn times 1.40–1.69 for a sedentary or light lifestyle, 1.70–1.99 for an active one and 2.00–2.40 for a vigorous one."
+        ar: "الحرق اليومي = الحرق وقت الراحة × ١٫٤٠–١٫٦٩ لحياة قليلة الحركة، و١٫٧٠–١٫٩٩ لحياة نشيطة، و٢٫٠٠–٢٫٤٠ لحياة نشاطها عالي."
+      supports: range
   explain:
     en: "Maintenance about {tdee} kcal: resting burn × {factor}, for a day {level} (no workout plan)."
     ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor}، ليوم {level} (من غير خطة تمرين)."
@@ -127,6 +198,8 @@ goal:
   # lower end is used); both goals equally: maintenance. Above the "moderate" body fat range (men 12-18%, women 22-28%,
   # p. 59) a surplus is not advised: maintenance instead (`surplus_max_body_fat_pct`). The book has no separate
   # strength goal, so strength uses the build-muscle surplus, with the same body fat limit. The gentle pace uses the book's small deficit (5-10%, p. 66). See data/REVIEW.md.
+  # Beginners get 20%, not the book's 25%: Iraki et al. 2019 advise about 10-20% for novices (owner decision S8,
+  # data/REVIEW.md Part S, 2026-11-30).
   placeholder: false
   source: "The Ultimate Guide to Body Recomposition, ch. 5, pp. 59–67 (Table 5A; body fat ranges p. 59); 3,500 kcal per pound of fat: Encyclopedia of Foods, p. 64"
   uses:
@@ -141,14 +214,14 @@ goal:
       en: To lose fat, eat about 20% under maintenance (10% at the gentle pace). The faster pace goes to 25% only when your estimated body fat is high, as the book allows for people carrying a lot of fat.
       ar: عشان تخس دهون، كُل حوالي ٢٠٪ أقل من سعرات الثبات (١٠٪ لو اخترت السرعة الهادية). السرعة الأسرع بتوصل لـ ٢٥٪ بس لو نسبة الدهون المتقدّرة عالية، زي ما الكتاب بيسمح للي عندهم دهون كتير.
     buildMuscle:
-      en: To build muscle, eat over maintenance by 25% as a beginner, 15% as an intermediate and 10% when advanced, because the more experienced you are the more of a surplus turns into fat. If your estimated body fat is above the moderate range (18% for men, 28% for women), you eat at maintenance instead, because a surplus would mostly add fat.
-      ar: عشان تبني عضل، كُل فوق سعرات الثبات بـ ٢٥٪ لو مبتدئ، و١٥٪ لو متوسط، و١٠٪ لو متقدّم، لأن كل ما خبرتك تزيد جزء أكبر من الزيادة بيبقى دهون. ولو نسبة الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدل الزيادة، لأن الزيادة وقتها أغلبها هيبقى دهون.
+      en: To build muscle, eat over maintenance by 20% as a beginner, 15% as an intermediate and 10% when advanced, because the more experienced you are the more of a surplus turns into fat. (The book says 25% for beginners; a 2019 review of bodybuilding nutrition advises at most 20%, so we use that.) If your estimated body fat is above the moderate range (18% for men, 28% for women), you eat at maintenance instead, because a surplus would mostly add fat.
+      ar: عشان تبني عضل، كُل فوق سعرات الثبات بـ ٢٠٪ لو مبتدئ، و١٥٪ لو متوسط، و١٠٪ لو متقدّم، لأن كل ما خبرتك تزيد جزء أكبر من الزيادة بيبقى دهون. (الكتاب بيقول ٢٥٪ للمبتدئ؛ ومراجعة علمية سنة ٢٠١٩ عن تغذية كمال الأجسام بتنصح بـ ٢٠٪ بالأكتر، فبنستخدم ده.) ولو نسبة الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدل الزيادة، لأن الزيادة وقتها أغلبها هيبقى دهون.
     recomp:
       en: For recomposition (losing fat and building muscle equally), eat at maintenance. Training and high protein build muscle while fat comes off slowly.
       ar: لإعادة تشكيل الجسم (خسارة دهون وبناء عضل بنفس الأهمية)، كُل على سعرات الثبات. التمرين والبروتين العالي بيبنوا عضل والدهون بتنزل ببطء.
     strength:
-      en: To get stronger, eat the same surplus as for building muscle (25%, 15% or 10% over maintenance by experience), so you recover from heavy training. Above the moderate body fat range (18% men, 28% women) you eat at maintenance instead.
-      ar: عشان تبقى أقوى، كُل نفس زيادة بناء العضل (٢٥٪ أو ١٥٪ أو ١٠٪ فوق الثبات حسب خبرتك)، عشان تتعافى من التمرين التقيل. ولو الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدلها.
+      en: To get stronger, eat the same surplus as for building muscle (20%, 15% or 10% over maintenance by experience), so you recover from heavy training. Above the moderate body fat range (18% men, 28% women) you eat at maintenance instead.
+      ar: عشان تبقى أقوى، كُل نفس زيادة بناء العضل (٢٠٪ أو ١٥٪ أو ١٠٪ فوق الثبات حسب خبرتك)، عشان تتعافى من التمرين التقيل. ولو الدهون المتقدّرة فوق المعدل المتوسط (١٨٪ للرجالة، ٢٨٪ للستات)، بتاكل على سعرات الثبات بدلها.
     maintain:
       en: To keep your weight (nutrition only), eat at maintenance, the same as the book's "both goals equally" setting, with enough protein to keep your muscle.
       ar: عشان تحافظ على وزنك (تغذية بس)، كُل على سعرات الثبات، زي إعداد الكتاب لما الهدفين بنفس الأهمية، ومعاه بروتين كفاية يحافظ على عضلك.
@@ -161,9 +234,9 @@ goal:
     faster_high_body_fat_pct: 25   # "faster" with a high estimated body fat (Table 5A, exception 2: 20-30%)
     high_body_fat: {male: 25, female: 35}
   surplus_max_body_fat_pct: {male: 18, female: 28}   # top of the book's "moderate body fat" range (p. 59): above it, maintenance
-  buildMuscle: {surplus_pct: {beginner: 25, intermediate: 15, advanced: 10}}
+  buildMuscle: {surplus_pct: {beginner: 20, intermediate: 15, advanced: 10}}
   recomp: {deficit_pct: 0}
-  strength: {surplus_pct: {beginner: 25, intermediate: 15, advanced: 10}}
+  strength: {surplus_pct: {beginner: 20, intermediate: 15, advanced: 10}}
   experience_names:
     beginner: {en: beginner, ar: المبتدئين}
     intermediate: {en: intermediate, ar: المتوسطين}
@@ -175,6 +248,43 @@ goal:
     quote:
       en: Calories are set as a percentage of maintenance, about 20% under it to lose fat and 25%, 15–20% or 10–15% over it to build muscle (beginner, intermediate, advanced), or at maintenance when both goals matter equally. People above the moderate body fat range (about 18% men, 28% women) should not eat a surplus.
       ar: السعرات بتتحدد كنسبة من سعرات الثبات، حوالي ٢٠٪ أقل منها لخسارة الدهون و٢٥٪ أو ١٥–٢٠٪ أو ١٠–١٥٪ فوقها لبناء العضل (مبتدئ، متوسط، متقدّم)، أو على سعرات الثبات لو الهدفين بنفس الأهمية. اللي نسبة دهونهم فوق المعدل المتوسط (حوالي ١٨٪ للرجالة و٢٨٪ للستات) ميزيدوش سعراتهم.
+  sources:  # `for`: the sub-rules a source is about (all of them when left out)
+    - title: "International Society of Sports Nutrition position stand: diets and body composition"
+      org: "ISSN (Aragon AA et al.)"
+      year: 2017
+      doi: "10.1186/s12970-017-0174-y"
+      quote:
+        en: "Fat loss is driven by a sustained calorie deficit; the higher your body fat, the bigger the deficit can be, and slower loss keeps more muscle in leaner people."
+        ar: "خسارة الدهون بتيجي من نقص سعرات مستمر؛ كل ما الدهون أعلى ممكن النقص يبقى أكبر، والنزول الأبطأ بيحافظ على عضل أكتر عند الرفيعين."
+      supports: exact
+      for: [loseFat]
+    - title: "Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes"
+      org: "Garthe I et al. (Int J Sport Nutr Exerc Metab)"
+      year: 2011
+      doi: "10.1123/ijsnem.21.2.97"
+      quote:
+        en: "Athletes who ate about 19% under their needs and lost 0.7% of body weight a week kept and even gained muscle; faster loss did not."
+        ar: "الرياضيين اللي أكلوا حوالي ١٩٪ أقل من احتياجهم ونزلوا ٠٫٧٪ من وزنهم في الأسبوع حافظوا على عضلهم وزوّدوه كمان؛ النزول الأسرع ماعملش كده."
+      supports: exact
+      for: [loseFat]
+    - title: "Nutrition recommendations for bodybuilders in the off-season: a narrative review"
+      org: "Iraki J et al. (Sports)"
+      year: 2019
+      doi: "10.3390/sports7070154"
+      quote:
+        en: "Eat about 10–20% over maintenance to gain about 0.25–0.5% of body weight a week as a novice or intermediate; advanced lifters should use a smaller surplus."
+        ar: "كُل حوالي ١٠–٢٠٪ فوق الثبات عشان تزيد حوالي ٠٫٢٥–٠٫٥٪ من وزنك في الأسبوع لو مبتدئ أو متوسط؛ والمتقدّم يزوّد أقل."
+      supports: range
+      for: [buildMuscle, strength]
+    - title: "What is the required energy deficit per unit weight loss?"
+      org: "Hall KD (Int J Obes)"
+      year: 2008
+      doi: "10.1038/sj.ijo.0803720"
+      quote:
+        en: "The 3,500 kcal per pound rule roughly fits people with a lot of body fat but overestimates the deficit needed for leaner people."
+        ar: "قاعدة ٣٥٠٠ سعرة لكل رطل مناسبة تقريبًا للي عندهم دهون كتير، لكنها بتبالغ في النقص المطلوب للأرفع."
+      supports: conflicts
+      note: {en: "Used only for the expected weekly change.", ar: "بتُستخدم بس للتغيير المتوقع كل أسبوع."}
   explain:
     loseFat:
       en: "Target {calories} kcal: {pct}% under maintenance (about {deficit} kcal), to lose about {rate} kg a week ({pace} pace)."
@@ -201,13 +311,18 @@ goal:
 protein:
   # Figure 8B: 1.6 g per pound of lean body mass at low body fat, sliding in a straight line to 1.2 g at high body fat
   # (men 5% → 30%, women 8% → 40%). Lean mass = weight × (1 − body fat %), body fat from `body_fat` above.
+  # When you're not eating under maintenance, protein is at most 2.2 g per kg of body weight: the published ranges
+  # outside a diet top out there (ISSN 1.4-2.0, Morton 2018 no extra gain above 1.62), while the book's numbers give
+  # lean men 2.5-3.0 g/kg (owner decision S4, data/REVIEW.md Part S, 2026-11-30). In a deficit the book's numbers
+  # match Helms 2014 and the ISSN (2.3-3.1 g/kg lean mass), so they stay.
   placeholder: false
-  source: "The Ultimate Guide to Body Recomposition, ch. 8, pp. 97–106 (Figure 8B, p. 101)"
-  uses: [sex, age, weight_kg, height_cm, waist_cm]
+  source: "The Ultimate Guide to Body Recomposition, ch. 8, pp. 97–106 (Figure 8B, p. 101); at most 2.2 g/kg outside a deficit: ISSN 2017 and Morton et al. 2018"
+  uses: [sex, age, weight_kg, height_cm, waist_cm, goal]
   summary:
-    en: Protein comes from your lean mass (your weight without the estimated fat). It's 1.6 g per pound of lean mass when you're lean, sliding down to 1.2 g the more body fat you carry.
-    ar: البروتين بيتحسب من كتلتك الصافية (وزنك من غير الدهون المتقدّرة). بيبقى ١٫٦ جم لكل رطل من الكتلة الصافية لو أنت رفيع، وبينزل لـ ١٫٢ جم كل ما الدهون تزيد.
+    en: Protein comes from your lean mass (your weight without the estimated fat). It's 1.6 g per pound of lean mass when you're lean, sliding down to 1.2 g the more body fat you carry. When you aren't eating under maintenance it's at most 2.2 g per kg of your weight, because research finds no extra muscle above that.
+    ar: البروتين بيتحسب من كتلتك الصافية (وزنك من غير الدهون المتقدّرة). بيبقى ١٫٦ جم لكل رطل من الكتلة الصافية لو أنت رفيع، وبينزل لـ ١٫٢ جم كل ما الدهون تزيد. ولو مش بتاكل أقل من سعرات الثبات، بيبقى ٢٫٢ جم لكل كيلو من وزنك بالأكتر، لأن الأبحاث مالقتش عضل زيادة فوق كده.
   g_per_lb_lean_mass: {lean: 1.6, high_fat: 1.2}
+  max_g_per_kg_outside_deficit: 2.2
   body_fat_range: {male: [5, 30], female: [8, 40]}
   kg_per_lb: 0.4536
   ref:
@@ -217,9 +332,40 @@ protein:
     quote:
       en: Eat 1.2–1.6 g of protein per pound of lean body mass, nearer 1.6 the leaner you are and nearer 1.2 the more body fat you have.
       ar: كُل ١٫٢–١٫٦ جم بروتين لكل رطل من الكتلة الصافية، أقرب لـ ١٫٦ كل ما تكون رفيع وأقرب لـ ١٫٢ كل ما الدهون تزيد.
+  sources:
+    - title: "International Society of Sports Nutrition Position Stand: protein and exercise"
+      org: "ISSN (Jäger R et al.)"
+      year: 2017
+      doi: "10.1186/s12970-017-0177-8"
+      quote:
+        en: "1.4–2.0 g of protein per kg a day is enough for most people who train; 2.3–3.1 g/kg may help keep muscle while dieting."
+        ar: "١٫٤–٢٫٠ جم بروتين لكل كيلو في اليوم كفاية لأغلب اللي بيتمرنوا؛ و٢٫٣–٣٫١ جم/كجم ممكن يساعد تحافظ على العضل وانت عامل دايت."
+      supports: range
+    - title: "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults"
+      org: "Morton RW et al. (Br J Sports Med)"
+      year: 2018
+      doi: "10.1136/bjsports-2017-097608"
+      quote:
+        en: "Above about 1.6 g of protein per kg a day, extra protein gave no further muscle gain from training."
+        ar: "فوق حوالي ١٫٦ جم بروتين لكل كيلو في اليوم، البروتين الزيادة ماادّاش عضل أكتر من التمرين."
+      supports: range
+    - title: "Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation"
+      org: "Helms ER et al. (J Int Soc Sports Nutr)"
+      year: 2014
+      doi: "10.1186/1550-2783-11-20"
+      quote:
+        en: "While dieting, most lifters do best on 2.3–3.1 g of protein per kg of lean mass a day."
+        ar: "وانت عامل دايت، أغلب اللي بيلعبوا حديد بيبقوا أحسن على ٢٫٣–٣٫١ جم بروتين لكل كيلو من الكتلة الصافية في اليوم."
+      supports: range
   explain:
     en: "Protein {protein} g: {per_lb} g per pound of lean mass ({lean} kg lean at about {bf}% body fat)."
     ar: "بروتين {protein} جم: {per_lb} جم لكل رطل من الكتلة الصافية ({lean} كجم صافي عند حوالي {bf}% دهون)."
+  explain_capped:
+    en: "Protein {protein} g: {per_kg} g per kg of your weight, the most research supports when you aren't eating under maintenance (your lean mass alone would give {from_book} g)."
+    ar: "بروتين {protein} جم: {per_kg} جم لكل كيلو من وزنك، أكتر كمية الأبحاث بتدعمها لما مش بتاكل أقل من سعرات الثبات (كتلتك الصافية لوحدها كانت هتدّي {from_book} جم)."
+  explain_trimmed:
+    en: "Protein lowered to {protein} g ({per_kg} g per kg of your weight) to make room for the carbohydrate minimum."
+    ar: "البروتين اتقلّل لـ {protein} جم ({per_kg} جم لكل كيلو من وزنك) عشان يفضل مكان للحد الأدنى من الكربوهيدرات."
 
 fat:
   # Figure 8E: 20% of calories at low body fat rising in a straight line to 35% at high body fat (men 5% → 25%,
@@ -240,6 +386,31 @@ fat:
     quote:
       en: Get 20–35% of calories from fat and never less than 20%, with people carrying more body fat toward the higher end because they handle carbs less well.
       ar: خلّي ٢٠–٣٥٪ من السعرات من الدهون وعمرها ما تقل عن ٢٠٪، واللي عندهم دهون أكتر يبقوا ناحية الرقم الأعلى لأن جسمهم بيتعامل مع النشويات أقل.
+  sources:
+    - title: "Dietary Reference Intakes: Acceptable Macronutrient Distribution Ranges"
+      org: "US Institute of Medicine (Health Canada DRI tables)"
+      year: 2005
+      url: "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients-dietary-reference-intakes-tables-2005.html"
+      quote:
+        en: "Adults should get 20–35% of their calories from fat."
+        ar: "الكبار المفروض ياخدوا ٢٠–٣٥٪ من سعراتهم من الدهون."
+      supports: exact
+    - title: "Scientific Opinion on Dietary Reference Values for fats"
+      org: "EFSA NDA Panel"
+      year: 2010
+      doi: "10.2903/j.efsa.2010.1461"
+      quote:
+        en: "The reference range for total fat in adults is 20–35% of energy."
+        ar: "المدى المرجعي للدهون عند الكبار ٢٠–٣٥٪ من الطاقة."
+      supports: exact
+    - title: "Nutrition and Athletic Performance (joint position)"
+      org: "Academy of Nutrition and Dietetics, Dietitians of Canada, ACSM"
+      year: 2016
+      doi: "10.1016/j.jand.2015.12.006"
+      quote:
+        en: "Fat usually makes up 20–35% of an athlete's calories, and going below 20% for long periods is discouraged."
+        ar: "الدهون عادةً ٢٠–٣٥٪ من سعرات الرياضي، والنزول تحت ٢٠٪ لفترات طويلة مش مستحب."
+      supports: exact
   explain:
     en: "Fat {fat} g: {pct}% of your calories at about {bf}% body fat (20–35%, never under 20%)."
     ar: "دهون {fat} جم: {pct}% من سعراتك عند حوالي {bf}% دهون (من ٢٠ لـ ٣٥٪، وعمرها ما تنزل تحت ٢٠٪)."
@@ -247,13 +418,17 @@ fat:
 carbs:
   # Steps 9-10, p. 111: carbs are the calories left after protein and fat. `min_g` is the app's floor for extreme cases
   # (the book says never cut a macronutrient out completely, p. 107). See data/REVIEW.md.
+  # The minimum is 130 g, the adult RDA (US DRI; EFSA: "130 g per day … cover[s] the needs of glucose for the brain").
+  # It was 50 g, which only prevents ketosis (owner decision S3, data/REVIEW.md Part S, 2026-11-30). When there isn't
+  # room, fat goes down first (never under 20% of calories), then protein (never under protein_min_g_per_kg).
   placeholder: false
-  source: "The Ultimate Guide to Body Recomposition, ch. 8, pp. 109–111 (steps 9–10)"
+  source: "The Ultimate Guide to Body Recomposition, ch. 8, pp. 109–111 (steps 9–10); at least 130 g: US Institute of Medicine RDA and EFSA 2010"
   uses: [goal]
   summary:
-    en: Carbs fill the calories left after protein and fat, to fuel your training.
-    ar: الكربوهيدرات بتكمّل السعرات اللي فاضلة بعد البروتين والدهون، عشان تدّي طاقة للتمرين.
-  min_g: 50
+    en: Carbs fill the calories left after protein and fat, to fuel your training. They're never under 130 g a day, the amount adults need for the brain; to make room, fat and then protein are trimmed a little.
+    ar: الكربوهيدرات بتكمّل السعرات اللي فاضلة بعد البروتين والدهون، عشان تدّي طاقة للتمرين. وعمرها ما تقل عن ١٣٠ جم في اليوم، الكمية اللي الكبار محتاجينها للمخ؛ وعشان يفضل لها مكان، الدهون وبعدين البروتين بيقلّوا شوية.
+  min_g: 130
+  protein_min_g_per_kg: 1.6     # protein is never trimmed under this to make room for carbs (Morton et al. 2018)
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 8: Unpacking macros and micros"
@@ -261,22 +436,47 @@ carbs:
     quote:
       en: Once protein and fat are set, the calories left over are divided by four to give your carbs.
       ar: بعد ما البروتين والدهون يتحددوا، السعرات اللي فاضلة بتتقسم على ٤ عشان تطلع الكربوهيدرات.
+  sources:
+    - title: "Dietary Reference Intakes: macronutrients (RDA and AMDR)"
+      org: "US Institute of Medicine (Health Canada DRI tables)"
+      year: 2005
+      url: "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients-dietary-reference-intakes-tables-2005.html"
+      quote:
+        en: "Adults need at least 130 g of carbohydrate a day, and 45–65% of calories from carbs is the accepted range."
+        ar: "الكبار محتاجين على الأقل ١٣٠ جم كربوهيدرات في اليوم، والمدى المقبول ٤٥–٦٥٪ من السعرات."
+      supports: exact
+    - title: "Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre"
+      org: "EFSA NDA Panel"
+      year: 2010
+      doi: "10.2903/j.efsa.2010.1462"
+      quote:
+        en: "50–100 g of carbs a day prevents ketosis, and about 130 g covers the brain's need for glucose."
+        ar: "٥٠–١٠٠ جم كربوهيدرات في اليوم بيمنعوا الكيتوزس، وحوالي ١٣٠ جم بيغطوا احتياج المخ من الجلوكوز."
+      supports: exact
   explain:
     en: "Carbs {carbs} g: the calories left after protein and fat, to fuel training."
     ar: "كربوهيدرات {carbs} جم: السعرات اللي باقية بعد البروتين والدهون، عشان طاقة التمرين."
+  explain_min:
+    en: "Carbs {carbs} g: the minimum of 130 g a day that adults need for the brain, so fat and protein were trimmed to make room."
+    ar: "كربوهيدرات {carbs} جم: الحد الأدنى ١٣٠ جم في اليوم اللي الكبار محتاجينه للمخ، فالدهون والبروتين اتقلّلوا عشان يفضل له مكان."
+  explain_short:
+    en: "Carbs {carbs} g: your calories leave no room for the 130 g a day adults need, even after trimming fat and protein. Please ask a dietitian about your plan."
+    ar: "كربوهيدرات {carbs} جم: سعراتك مش سايبة مكان للـ ١٣٠ جم اللي الكبار محتاجينها في اليوم، حتى بعد تقليل الدهون والبروتين. من فضلك اسأل أخصائي تغذية عن خطتك."
 
 water:
   # A daily water guide: about 1 ml of fluid per kcal of the day's calorie target (book 2 p. 162: someone eating 2,500
   # kcal should drink at least 2,500 ml), rounded to the nearest quarter litre. Shown as advice only; nothing in the
-  # plan changes with it, and it isn't tracked.
+  # plan changes with it, and it isn't tracked. Never under min_l (women 2.0 L, men 2.5 L: EFSA's adequate intakes, and
+  # the IOM says heat needs more), so small eaters aren't told 1.5 L (owner decision S9, data/REVIEW.md Part S).
   placeholder: false
-  source: "The Ultimate Guide to Body Recomposition, ch. 11, p. 162 (The importance of hydration: general guideline)"
+  source: "The Ultimate Guide to Body Recomposition, ch. 11, p. 162 (The importance of hydration: general guideline); at least 2.0 L (women) / 2.5 L (men): EFSA 2010 water"
   uses: [goal, pace, experience, sex, age, height_cm, weight_kg, days_per_week, daily_activity, waist_cm]
   summary:
-    en: A daily water guide of about 1 ml per calorie of your daily target (for example 2,500 kcal means about 2.5 L), rounded to a quarter litre. It's advice only, so you can drink more when it's hot or you sweat.
-    ar: دليل مية يومي حوالي ١ مل لكل سعرة من هدفك اليومي (مثلًا ٢٥٠٠ سعرة يعني حوالي ٢٫٥ لتر)، مقرّب لربع لتر. ده نصيحة بس، وممكن تشرب أكتر لو الجو حر أو بتعرق.
+    en: A daily water guide of about 1 ml per calorie of your daily target (for example 2,500 kcal means about 2.5 L), rounded to a quarter litre, and never under 2 L for women or 2.5 L for men. It's advice only, so drink more when it's hot or you sweat.
+    ar: دليل مية يومي حوالي ١ مل لكل سعرة من هدفك اليومي (مثلًا ٢٥٠٠ سعرة يعني حوالي ٢٫٥ لتر)، مقرّب لربع لتر، وعمره ما يقل عن ٢ لتر للستات أو ٢٫٥ لتر للرجالة. ده نصيحة بس، فاشرب أكتر لو الجو حر أو بتعرق.
   ml_per_kcal: 1
   round_to_l: 0.25
+  min_l: {female: 2.0, male: 2.5}
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 11: The nutrition-workout link"
@@ -284,9 +484,29 @@ water:
     quote:
       en: Drink about 1 ml of fluid for every calorie you need in a day, so 2,500 kcal means at least 2,500 ml.
       ar: اشرب حوالي ١ مل سوائل لكل سعرة محتاجها في اليوم، يعني ٢٥٠٠ سعرة معناها ٢٥٠٠ مل على الأقل.
+  sources:
+    - title: "Scientific Opinion on Dietary Reference Values for water"
+      org: "EFSA NDA Panel"
+      year: 2010
+      doi: "10.2903/j.efsa.2010.1459"
+      quote:
+        en: "Adequate total water is 2.0 L a day for women and 2.5 L for men in moderate temperatures; heat and exercise need more."
+        ar: "المية الكافية ٢ لتر في اليوم للستات و٢٫٥ للرجالة في جو معتدل؛ الحر والتمرين محتاجين أكتر."
+      supports: exact
+    - title: "Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate"
+      org: "US Institute of Medicine"
+      year: 2005
+      url: "https://www.nationalacademies.org/read/10925/chapter/2"
+      quote:
+        en: "Adequate total water is 3.7 L a day for men and 2.7 L for women, about 80% of it from drinks, and more in heat or with exercise."
+        ar: "المية الكافية ٣٫٧ لتر في اليوم للرجالة و٢٫٧ للستات، حوالي ٨٠٪ منها من المشروبات، وأكتر في الحر أو مع التمرين."
+      supports: range
   explain:
     en: "Water guide: about {litres} L a day, 1 ml for each of your {calories} kcal. It's advice only; drink more when it's hot or you sweat."
     ar: "دليل المية: حوالي {litres} لتر في اليوم، ١ مل لكل سعرة من الـ{calories} سعرة بتاعتك. ده نصيحة بس؛ اشرب أكتر لو الجو حر أو بتعرق."
+  explain_min:
+    en: "Water guide: about {litres} L a day, the least adults need even when eating {calories} kcal. It's advice only; drink more when it's hot or you sweat."
+    ar: "دليل المية: حوالي {litres} لتر في اليوم، أقل كمية الكبار محتاجينها حتى وانت بتاكل {calories} سعرة. ده نصيحة بس؛ اشرب أكتر لو الجو حر أو بتعرق."
 
 meals:
   placeholder: true
@@ -380,13 +600,38 @@ meals:
 ramadan:
   placeholder: true
   source: "PLACEHOLDER: Ramadan meal timing (neither of your Arabic books covers Ramadan)"
-  uses: [fasting, meals_per_day]
+  uses: [fasting, meals_per_day, health]
   summary:
     en: During Ramadan your meals move to suhoor and iftar (and snacks after iftar). Your daily calories and protein stay the same.
     ar: في رمضان وجباتك بتتنقل للسحور والفطار (وسناكس بعد الفطار). سعراتك والبروتين في اليوم زي ما هم.
   explain:
     en: "Ramadan: {days} days this week have their meals at suhoor ({suhoor}) and iftar ({iftar}), with the same daily targets."
     ar: "رمضان: {days} أيام الأسبوع ده وجباتهم في السحور ({suhoor}) والفطار ({iftar})، بنفس أهداف اليوم."
+  # With diabetes, fasting needs a doctor's plan first (WHO EMRO; IDF-DAR 2021): the plan says so in its own words,
+  # and the Nutrition screen shows the water tip (and this warning) on Ramadan days (owner decision S7, data/REVIEW.md).
+  explain_diabetes:
+    en: "You said you have diabetes: please see your doctor before Ramadan for a safe fasting plan, and check your sugar regularly, even while fasting. Stop the fast if your sugar goes too low or too high."
+    ar: "قلت إن عندك سكر: من فضلك اكشف عند دكتورك قبل رمضان عشان خطة صيام آمنة، وقيس السكر بانتظام حتى وانت صايم. افطر لو السكر نزل أوي أو علي أوي."
+  tip:
+    en: "Ramadan: drink water little by little between iftar and suhoor, and delay suhoor as late as you can."
+    ar: "رمضان: اشرب مية على مراحل بين الفطار والسحور، وأخّر السحور على قد ما تقدر."
+  sources:
+    - title: "Ramadan 2026: A time for health"
+      org: "WHO Regional Office for the Eastern Mediterranean"
+      year: 2026
+      url: "https://www.emro.who.int/media/media-events/ramadan-2026.html"
+      quote:
+        en: "Make iftar and suhoor balanced, delay suhoor as late as practical and drink enough water; people with diabetes should see a doctor before Ramadan."
+        ar: "خلّي الفطار والسحور متوازنين، أخّر السحور على قد ما تقدر واشرب مية كفاية؛ واللي عنده سكر يكشف عند دكتور قبل رمضان."
+      supports: exact
+    - title: "Diabetes and Ramadan: Practical guidelines 2021"
+      org: "IDF and DAR International Alliance (Hassanein M et al.)"
+      year: 2022
+      doi: "10.1016/j.diabres.2021.109185"
+      quote:
+        en: "People with diabetes who fast must get the right guidance and proper care."
+        ar: "اللي عندهم سكر وبيصوموا لازم ياخدوا التوجيه الصح والرعاية المناسبة."
+      supports: exact
 
 # ── Removing an ingredient from a meal (backend/app/engine/ingredients.py) ──────────────────
 # Replacements have the same role (data/catalogue/foods.yaml `role`) and are sized to match what the removed food gave:
@@ -505,3 +750,12 @@ cardio_counted:
   explain:
     en: "Your {sessions} cardio sessions a week ({minutes} min each) are already counted in the activity level (× {factor}); their calories aren't added again."
     ar: "جلسات الكارديو ({sessions} في الأسبوع، {minutes} دقيقة) محسوبة في مستوى النشاط (× {factor})؛ سعراتها مش بتتزاد تاني."
+  sources:
+    - title: "Dietary Reference Values for nutrients: Summary report"
+      org: "EFSA"
+      year: 2017
+      doi: "10.2903/sp.efsa.2017.e15121"
+      quote:
+        en: "Daily burn is resting burn times the activity level, which counts all the day's physical activity."
+        ar: "الحرق اليومي = الحرق وقت الراحة × مستوى النشاط، وده بيحسب كل نشاط اليوم."
+      supports: exact

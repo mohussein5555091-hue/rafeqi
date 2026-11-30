@@ -71,6 +71,8 @@ erDiagram
     bool pregnancy
     bool recent_surgery
     bool exercise_medication
+    bool kidney_disease
+    string pregnancy_stage
     bool conservative "true if any health answer is yes"
     datetime updated_at
   }

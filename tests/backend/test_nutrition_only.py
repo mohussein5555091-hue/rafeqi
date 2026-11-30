@@ -70,7 +70,7 @@ def test_why_this_plan_has_no_training_sections(planned):
     assert {"calories", "protein", "meals"} <= groups
     assert why["total"] == sum(len(g["decisions"]) for g in why["groups"]) and why["rules"]["total"] > 0
     activity = next(d for g in why["groups"] for d in g["decisions"] if d["rule"] == "nutrition.activity_standard")
-    assert activity["source"]["kind"] == "placeholder" and activity["answers"] == [{"key": "daily_activity", "value": "sitting"}]
+    assert activity["source"]["kind"] == "formula" and activity["answers"] == [{"key": "daily_activity", "value": "sitting"}]
 
 
 # ── Weekly review and rebuilds without a program ──

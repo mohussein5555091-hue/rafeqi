@@ -76,7 +76,8 @@ def test_the_faster_pace_goes_to_25_percent_only_with_high_body_fat():
 def test_build_muscle_and_strength_are_a_percentage_over_maintenance_by_experience():
     # 70 kg at 180 cm, 29 years: about 16% body fat, inside the moderate range for a man (12-18%).
     for goal in ("buildMuscle", "strength"):
-        for exp, pct in (("beginner", 25), ("intermediate", 15), ("advanced", 10)):
+        # Beginners 20%, not the book's 25%: Iraki et al. 2019 advise ~10-20% (data/REVIEW.md S8).
+        for exp, pct in (("beginner", 20), ("intermediate", 15), ("advanced", 10)):
             t = compute_targets(person(goal=goal, experience=exp, weight_kg=70))
             assert t.calories == pytest.approx(t.maintenance * (1 + pct / 100), abs=10), (goal, exp)
             assert t.reasons["calories"][-1].rule == f"nutrition.goal.{goal}"
@@ -142,10 +143,60 @@ def test_health_flag_keeps_the_deficit_small():
     assert surplus.calories - surplus.maintenance <= rules("safety")["conservative"]["max_surplus_kcal"] + 10
 
 
-def test_no_deficit_during_or_soon_after_pregnancy():
+# ── Pregnancy and breastfeeding: EFSA 2013's extra energy for each stage (data/REVIEW.md S2) ──
+
+@pytest.mark.parametrize("stage, extra", [("first", 70), ("second", 260), ("third", 500), ("breastfeeding", 500), ("postpartum", 0)])
+@pytest.mark.parametrize("goal", ["loseFat", "buildMuscle"])
+def test_pregnancy_and_breastfeeding_get_maintenance_plus_the_stage_extra(stage, extra, goal):
+    # Whatever the goal: no deficit, no bigger surplus, just maintenance + EFSA's extra; the doctor or midwife first.
+    t = compute_targets(person(sex="female", height_cm=165, weight_kg=70, goal=goal, experience="beginner",
+                               health=Health(pregnancy=True, pregnancy_stage=stage)))
+    assert abs(t.calories - (t.maintenance + extra)) <= 10
+    [line] = [r for r in t.reasons["calories"] if r.rule == "safety.pregnancy"]
+    assert "doctor or midwife" in line.en and "دكتورك" in line.ar and str(t.calories) in line.en
+    assert (f"plus {extra} kcal" in line.en) == (extra > 0)
+    assert "{" not in line.en + line.ar
+
+
+def test_pregnancy_without_a_stage_stays_at_maintenance_and_asks_for_it():
+    # People who said "pregnant" before the stage question existed.
     t = compute_targets(person(sex="female", height_cm=165, weight_kg=70, health=Health(pregnancy=True)))
-    assert t.calories >= t.maintenance - 10
-    assert any(r.rule == "safety.pregnancy" for r in t.reasons["calories"])
+    assert abs(t.calories - t.maintenance) <= 10
+    [line] = [r for r in t.reasons["calories"] if r.rule == "safety.pregnancy"]
+    assert "Tell us your stage" in line.en and "مرحلتك" in line.ar
+
+
+def test_pregnancy_stage_is_ignored_without_pregnancy():
+    t = compute_targets(person(sex="female", height_cm=165, weight_kg=70, health=Health(pregnancy_stage="third")))
+    assert not any(r.rule == "safety.pregnancy" for r in t.reasons["calories"]) and t.calories < t.maintenance
+
+
+# ── Kidney disease: protein never raised (KDIGO 2024: 0.8 g/kg; data/REVIEW.md S5) ──
+
+def test_kidney_disease_keeps_protein_at_0_8_g_per_kg_and_sends_you_to_a_doctor():
+    t = compute_targets(person(weight_kg=75, health=Health(kidney_disease=True)))
+    assert t.protein_g == round(0.8 * 75) == 60
+    [line] = [r for r in t.reasons["protein"] if r.rule == "safety.kidney"]
+    assert "kidney" in line.en and "doctor" in line.en and "الكلى" in line.ar and "60 g" in line.en
+    assert Health(kidney_disease=True).yes() == ["kidney_disease"]
+    assert person(health=Health(kidney_disease=True)).conservative  # any health yes
+    assert abs(4 * t.protein_g + 4 * t.carbs_g + 9 * t.fat_g - t.calories) <= 15
+
+
+# ── Protein at most 2.2 g/kg outside a deficit (ISSN 2017, Morton 2018; data/REVIEW.md S4) ──
+
+@pytest.mark.parametrize("goal", ["buildMuscle", "strength", "recomp"])
+def test_protein_is_at_most_2_2_g_per_kg_when_not_in_a_deficit(goal):
+    # A lean 75 kg man (about 10% body fat at 190 cm): the book's slide would give about 3 g/kg.
+    t = compute_targets(person(goal=goal, weight_kg=75, height_cm=190, experience="beginner"))
+    assert t.calories >= t.maintenance and t.protein_g == round(2.2 * 75) == 165
+    line = next(r for r in t.reasons["protein"] if r.rule == "nutrition.protein")
+    assert "2.2 g per kg" in line.en and "165" in line.en and "165" in line.ar and "{" not in line.ar
+
+
+def test_protein_in_a_deficit_keeps_the_book_slide():
+    t = compute_targets(person(goal="loseFat", weight_kg=75, height_cm=190))
+    assert t.calories < t.maintenance and t.protein_g > round(2.2 * 75)
 
 
 def test_protein_slides_from_1_6_to_1_2_g_per_pound_of_lean_mass():
@@ -168,6 +219,27 @@ def test_fat_is_20_to_35_percent_of_calories_by_body_fat():
     assert lean.fat_g == round(0.24 * lean.calories / 9)
     heavy = compute_targets(person(weight_kg=120))  # above 25% body fat (men): 35%
     assert heavy.fat_g == round(0.35 * heavy.calories / 9)
+
+
+# ── Carbs at least 130 g, the adult RDA (data/REVIEW.md S3): fat, then protein, make room ──
+
+def test_carbs_never_go_under_130_g_fat_then_protein_make_room():
+    # 68 kg woman, 165 cm, 35 years, on about 1,450 kcal: the book macros would leave under 130 g of carbs.
+    t = compute_targets(person(sex="female", age=35, height_cm=165, weight_kg=68), calories_override=1400)
+    assert t.calories <= 1450 and t.carbs_g == 130  # the weekly-loss cap keeps it at 1,450
+    assert t.fat_g >= round(0.20 * t.calories / 9)        # fat never under 20% of calories
+    assert t.protein_g >= round(1.6 * 68)                 # protein never trimmed under 1.6 g/kg
+    assert 4 * t.protein_g + 4 * t.carbs_g + 9 * t.fat_g <= t.calories + 10
+    [carb] = t.reasons["carbs"]
+    assert "130 g" in carb.en and "١٣٠" in carb.ar
+
+
+def test_protein_is_trimmed_only_as_far_as_1_6_g_per_kg(monkeypatch):
+    monkeypatch.setitem(rules("nutrition")["carbs"], "min_g", 200)  # no room even after trimming
+    t = compute_targets(person(sex="female", age=35, height_cm=165, weight_kg=68), calories_override=1400)
+    assert t.protein_g == round(1.6 * 68) and t.fat_g == round(0.20 * t.calories / 9)
+    assert t.carbs_g < 200 and "dietitian" in t.reasons["carbs"][0].en
+    assert any(r.rule == "nutrition.protein" and "lowered" in r.en for r in t.reasons["protein"])
 
 
 def test_carbs_are_the_remainder_and_macros_add_up():
@@ -200,9 +272,23 @@ def test_water_guide_is_one_ml_per_kcal_rounded_to_a_quarter_litre(kcal, litres)
     assert water_litres(kcal) == litres
 
 
+@pytest.mark.parametrize("kcal, sex, litres", [(1400, "female", 2.0), (1400, "male", 2.5), (2130, "female", 2.25),
+                                               (2130, "male", 2.5), (3000, "male", 3.0)])
+def test_water_guide_never_goes_under_2_l_for_women_or_2_5_l_for_men(kcal, sex, litres):
+    # EFSA's adequate intakes (data/REVIEW.md S9): small eaters aren't told 1.5 L.
+    assert water_litres(kcal, sex) == litres
+
+
+def test_water_guide_at_the_minimum_says_so():
+    t = compute_targets(person(sex="female", weight_kg=55, height_cm=160), calories_override=900)  # the 1,400 floor
+    assert t.water_l == 2.0
+    [line] = t.reasons["water"]
+    assert "2 L" in line.en and "least adults need" in line.en and "{" not in line.ar
+
+
 def test_water_guide_has_a_reason_in_both_languages():
     t = compute_targets(person(goal="buildMuscle", weight_kg=70))
-    assert t.water_l == water_litres(t.calories)
+    assert t.water_l == water_litres(t.calories, "male")
     [line] = t.reasons["water"]
     assert line.rule == "nutrition.water" and line.source
     assert f"{t.water_l:g} L" in line.en and f"{t.calories} kcal" in line.en and "advice" in line.en.lower()
@@ -251,7 +337,8 @@ def test_r0_fat_loss_goal_gets_maintenance_at_sitting_level():
 def test_recovery_protein_floor(monkeypatch):
     r = rules("recovery")["nutrition"]
     # Normal protein (from lean mass) is already above 1.5 g/kg for most people: nothing changes, and there is no extra reason.
-    p = dict(weight_kg=80, height_cm=180, goal="loseFat")
+    # (Recomposition: maintenance both with and without the recovery, so the 2.2 g/kg cap applies to both alike.)
+    p = dict(weight_kg=80, height_cm=180, goal="recomp")
     base = compute_targets(person(**p))
     same = compute_targets(person(**p, recovery=healing("R0")), today=TODAY)
     assert base.protein_g >= round(r["protein_floor_g_per_kg"] * 80) and same.protein_g == base.protein_g
@@ -285,7 +372,8 @@ def nutrition_only(**kw) -> Person:
                       "location": None, "goal": "maintain"} | kw))
 
 
-@pytest.mark.parametrize("activity, factor", [("sitting", 1.2), ("onFeet", 1.375), ("active", 1.55), (None, 1.375)])
+# EFSA 2013's activity levels (data/REVIEW.md S1; it was 1.2 / 1.375 / 1.55).
+@pytest.mark.parametrize("activity, factor", [("sitting", 1.4), ("onFeet", 1.6), ("active", 1.8), (None, 1.6)])
 def test_nutrition_only_uses_the_standard_activity_factor(activity, factor):
     p = nutrition_only(daily_activity=activity)
     assert activity_factor(p) == factor
@@ -297,10 +385,12 @@ def test_nutrition_only_uses_the_standard_activity_factor(activity, factor):
     assert ("Until you answer" in line.en) == (activity is None)
 
 
-def test_the_standard_factor_is_a_placeholder_with_its_why_fields():
+def test_the_standard_factor_is_a_standard_formula_from_efsa_with_its_why_fields():
     s = rules("nutrition")["activity_standard"]
-    assert s["placeholder"] is True and s["source"] == "PLACEHOLDER: Standard formula"  # shown as "Standard formula"
-    assert s["levels"] == {"sitting": 1.2, "onFeet": 1.375, "active": 1.55}
+    assert s["kind"] == "formula" and s["placeholder"] is False and "EFSA" in s["source"]  # shown as "Standard formula"
+    assert s["levels"] == {"sitting": 1.4, "onFeet": 1.6, "active": 1.8}
+    assert "1.4, 1.6, 1.8" in s["ref"]["quote"]["en"] and s["ref"]["quote"]["ar"]
+    assert [x["supports"] for x in s["sources"]] == ["exact", "range"]  # EFSA's own steps; inside FAO/WHO/UNU's bands
     assert s["uses"] == ["daily_activity"] and s["summary"]["en"] and s["summary"]["ar"]
 
 
@@ -316,3 +406,31 @@ def test_nutrition_only_lose_fat_keeps_the_deficit_and_the_safety_limits():
     t = compute_targets(p)
     assert t.calories == round(t.maintenance * 0.8 / 10) * 10 or t.calories >= rules("safety")["calorie_floor"]["kcal"]["male"]
     assert t.protein_g > 0 and t.carbs_g >= rules("nutrition")["carbs"]["min_g"]
+
+
+# ── The calorie floor is never above maintenance (data/REVIEW.md S6) ──
+
+def test_the_calorie_floor_is_capped_at_maintenance_for_small_mostly_sitting_people():
+    # 50 kg, 150 cm, 60 years, mostly sitting, nutrition only: resting burn 10×50 + 6.25×150 − 5×60 − 161 = 976.5,
+    # × 1.4 = 1,367 → maintenance 1,370, under the 1,400 floor. "Lose fat" stays at maintenance, never a surplus.
+    p = nutrition_only(sex="female", age=60, height_cm=150, weight_kg=50, goal="loseFat", pace="steady", daily_activity="sitting")
+    t = compute_targets(p)
+    assert t.maintenance == 1370 and t.calories == 1370
+    [line] = [r for r in t.reasons["calories"] if r.rule == "safety.calorie_floor"]
+    assert "dietitian" in line.en and "أخصائي تغذية" in line.ar and "1370" in line.en and "1400" in line.en
+    # Maintaining at that maintenance is left alone (no floor line, no surplus).
+    keep = compute_targets(nutrition_only(sex="female", age=60, height_cm=150, weight_kg=50, daily_activity="sitting"))
+    assert keep.calories == keep.maintenance == 1370
+    assert not any(r.rule == "safety.calorie_floor" for r in keep.reasons["calories"])
+
+
+def test_the_calorie_floor_still_applies_when_maintenance_is_above_it():
+    t = compute_targets(person(sex="female", weight_kg=55, height_cm=160), calories_override=900)
+    assert t.calories == rules("safety")["calorie_floor"]["kcal"]["female"] == 1400
+    assert t.maintenance > 1400
+
+
+def test_kidney_disease_wins_over_the_recovery_protein_floor():
+    t = compute_targets(person(weight_kg=80, height_cm=180, goal="recomp", recovery=healing("R0"),
+                               health=Health(kidney_disease=True)), today=TODAY)
+    assert t.protein_g == round(0.8 * 80)

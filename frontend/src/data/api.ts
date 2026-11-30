@@ -77,7 +77,7 @@ const CARDIO = 'cardio-';
 const DEFAULT_ANSWERS: QuestionnaireAnswers = {
   sex: 'male', planMode: 'full', goal: 'loseFat', pace: 'steady', experience: undefined, daysPerWeek: 4,
   sessionMinutes: 60, location: 'gym', injuries: [],
-  health: { heartCondition: false, diabetes: false, pregnancy: false, recentSurgery: false, exerciseMedication: false },
+  health: { heartCondition: false, diabetes: false, pregnancy: false, recentSurgery: false, exerciseMedication: false, kidneyDisease: false, pregnancyStage: null },
   food: { mealsPerDay: 4, dislikes: [], allergies: ['none'], fasting: [], cookingMinutes: 30 },
 };
 

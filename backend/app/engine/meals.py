@@ -239,6 +239,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         rr = load_rules()["nutrition"]["ramadan"]
         v = {"days": len(ramadan_days), "suhoor": m["ramadan_times"]["suhoor"], "iftar": m["ramadan_times"]["iftar"]}
         reasons.append(Reason("nutrition.ramadan", rr["explain"]["en"].format(**v), rr["explain"]["ar"].format(**v), rr["source"]))
+        if p.health.diabetes:  # fasting with diabetes needs a doctor's plan first (WHO EMRO; IDF-DAR 2021)
+            reasons.append(Reason("nutrition.ramadan.diabetes", rr["explain_diabetes"]["en"], rr["explain_diabetes"]["ar"], rr["source"]))
     if fibre_relaxed:
         rec = load_rules()["recovery"]["nutrition"]
         v = {"fibre_g": f"{t.fiber_min_g:g}"}

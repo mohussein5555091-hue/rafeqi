@@ -19,13 +19,13 @@ from app.schemas.onboarding import (
 )
 
 ORDER = (*STEPS, "review")
-HEALTH_FIELDS = ("heart_condition", "diabetes", "pregnancy", "recent_surgery", "exercise_medication")
+HEALTH_FIELDS = ("heart_condition", "diabetes", "pregnancy", "recent_surgery", "exercise_medication", "kidney_disease")
 FIELDS = {
     "about": ("sex", "age", "height_cm", "weight_kg", "waist_cm"),
     "goal": ("goal", "pace"),
     "training": ("experience", "days_per_week", "session_minutes", "location", "daily_activity"),
     "activity": ("daily_activity",),
-    "health": HEALTH_FIELDS,
+    "health": (*HEALTH_FIELDS, "pregnancy_stage"),
     "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes"),
 }
 MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "training": TrainingIn, "activity": ActivityIn,
@@ -33,6 +33,7 @@ MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "trainin
 # What a finished step must have. daily_activity is required when the training step is saved (TrainingIn), but not
 # here: people who finished before the question existed keep their plan and answer it on their next edit.
 REQUIRED = {"about": ("sex", "age", "height_cm", "weight_kg"), "food": ("meals_per_day", "cooking_minutes"),
+            "health": HEALTH_FIELDS,  # the pregnancy stage is optional (asked only with pregnancy, added later)
             "training": ("experience", "days_per_week", "session_minutes", "location")}
 OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "goal": GoalOut, "training": TrainingOut}
 NUTRITION_STEPS = ("about", "goal", "training", "health", "food")  # nutrition only: no injuries step

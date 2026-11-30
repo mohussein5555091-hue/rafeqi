@@ -13,6 +13,8 @@ For the "Why this plan" page (app/views/why.py) every rule section that explains
 - `kind: safety` for Rafeqi's own safety rules (red flags, health flag, pregnancy, recovering-injury loads): deliberately
   conservative, not from a fitness book; `source` says what the rule protects. Labelled "Rafeqi safety rule". It may have a
   `ref` that is a public guideline instead of a book: {org, title, url, date, quote: {en, ar}} (recovery.yaml).
+- `sources` (optional): published guidelines and papers the rule was checked against, each saying whether it matches
+  (`supports: exact`), sits in its range (`range`) or differs (`conflicts`). "Why this plan" shows the first two only.
 """
 
 import json
@@ -46,6 +48,8 @@ def _check_sources(name: str, data: dict) -> list[str]:
         if isinstance(section, dict) and "explain" in section:
             problems += _check_explain(f"{name}.{key}", section["explain"])
             problems += _check_why(f"{name}.yaml: '{key}'", section)
+        if isinstance(section, dict):
+            problems += _check_external_sources(f"{name}.yaml: '{key}'", section)
     return problems
 
 
@@ -89,6 +93,46 @@ def _check_why(where: str, section: dict) -> list[str]:
             problems.append(f"{where} isn't a placeholder, so it needs `ref` with book, page and a short quote (en and ar)")
         elif any(_sentences(ref["quote"][k]) > 2 for k in ("en", "ar")):
             problems.append(f"{where}: the quote must be 1–2 sentences")
+    return problems
+
+
+SUPPORTS = ("exact", "range", "conflicts")
+
+
+def _check_external_sources(where: str, section: dict) -> list[str]:
+    """`sources`: published checks next to the book `ref` (data/REVIEW.md Part S). Each has a title, org, year, a doi or
+    url, a 1–2 sentence quote in our own words (en and ar), how well it backs the rule (`supports`: exact, range or
+    conflicts), and optionally `for` (the sub-rules it is about) and a `note` (en and ar)."""
+    sources = section.get("sources")
+    if sources is None:
+        return []
+    if not isinstance(sources, list) or not sources:
+        return [f"{where}: `sources` must be a non-empty list"]
+    problems = []
+    for i, src in enumerate(sources):
+        at = f"{where}: sources[{i}]"
+        if not isinstance(src, dict):
+            problems.append(f"{at} must be a mapping")
+            continue
+        if not (src.get("title") and src.get("org") and isinstance(src.get("year"), int)):
+            problems.append(f"{at} needs a title, org and year")
+        if bool(src.get("doi")) == bool(src.get("url")):
+            problems.append(f"{at} needs a doi or a url (one of the two)")
+        if src.get("doi") and not re.fullmatch(r"10\.\d{4,9}/\S+", str(src["doi"])):
+            problems.append(f"{at}: the doi must look like 10.xxxx/…")
+        if src.get("url") and not str(src["url"]).startswith("https://"):
+            problems.append(f"{at}: the url must start with https://")
+        quote = src.get("quote")
+        if not (isinstance(quote, dict) and quote.get("en") and quote.get("ar")):
+            problems.append(f"{at} needs a quote in en and ar")
+        elif any(_sentences(quote[k]) > 2 for k in ("en", "ar")):
+            problems.append(f"{at}: the quote must be 1–2 sentences")
+        if src.get("supports") not in SUPPORTS:
+            problems.append(f"{at}: supports must be exact, range or conflicts")
+        if "for" in src and not (isinstance(src["for"], list) and all(isinstance(x, str) for x in src["for"])):
+            problems.append(f"{at}: `for` must be a list of sub-rule names")
+        if "note" in src and not (isinstance(src["note"], dict) and src["note"].get("en") and src["note"].get("ar")):
+            problems.append(f"{at}: the note needs en and ar")
     return problems
 
 

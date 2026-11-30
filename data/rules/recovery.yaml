@@ -188,10 +188,10 @@ symptoms:
 nutrition:
   kind: safety
   placeholder: false
-  # The protein floor (ESPEN surgical figure, from a secondary table) and the fibre minimum (general adult guidance, not on
-  # the NHS pages read) aren't verified against a primary source: they stay placeholders until a dietitian reviews them.
-  placeholder_fields: [protein_floor_g_per_kg, fibre_min_g]
-  source: "Rafeqi safety rule: while recovering from surgery (stages R0 and R1) calories stay at maintenance for a mostly sitting day, protein stays at least 1.5 g per kg, and fibre and fluids are emphasised because painkillers often cause constipation. The protein and fibre numbers are placeholders until a dietitian reviews them."
+  # The protein floor is ESPEN's 2017 surgery guideline figure ("1.5 g/kg ideal body weight"; the 2025 update gives no
+  # per-kg number). The fibre minimum sits inside the adult range of IOM, EFSA and WHO (25-38 g). Owner decision S10
+  # (data/REVIEW.md Part S, 2026-11-30): neither is a placeholder any more.
+  source: "Rafeqi safety rule: while recovering from surgery (stages R0 and R1) calories stay at maintenance for a mostly sitting day, protein stays at least 1.5 g per kg (ESPEN 2017), and fibre (at least 30 g) and fluids are emphasised because painkillers often cause constipation."
   uses: [weight_kg, goal]
   summary:
     en: While you heal you don't diet. Calories stay at maintenance, protein stays up, and fibre and water are emphasised because painkillers often cause constipation.
@@ -210,12 +210,46 @@ nutrition:
     ar: "مقدرناش نوصّل لحد أدنى {fibre_g} جم ألياف في اليوم مع باقي إجاباتك والوصفات المتاحة، فبعض الأيام أقل. زوّد خضار وفاكهة وعدس وفول وعيش بلدي لو تقدر."
   ref:
     org: "ESPEN (European Society for Clinical Nutrition and Metabolism)"
-    title: "ESPEN guideline on clinical nutrition in surgery, Update 2025"
-    url: "https://espen.org/files/ESPEN-Guidelines/ESPEN-guideline-on-clinical-nutrition-in-surgery-Update-2025.pdf"
-    date: "2025"
+    title: "ESPEN guideline: Clinical nutrition in surgery"
+    url: "https://www.espen.org/files/ESPEN-guideline_Clinical-nutrition-in-surgery.pdf"
+    date: "2017"
     quote:
-      en: Eating too little after surgery raises the risk of complications, so under-feeding should be avoided. Getting moving early also helps the body rebuild muscle.
-      ar: الأكل القليل بعد العملية بيزوّد خطر المضاعفات، فلازم نتجنب نقص الأكل. والحركة بدري كمان بتساعد الجسم يبني العضلات.
+      en: After surgery, the energy and protein a person needs can be estimated at 25–30 kcal and 1.5 g of protein per kg of ideal body weight a day.
+      ar: بعد العملية، الطاقة والبروتين اللي الشخص محتاجهم ممكن يتقدّروا بـ ٢٥–٣٠ سعرة و١٫٥ جم بروتين لكل كيلو من الوزن المثالي في اليوم.
+  sources:
+    - title: "ESPEN guideline: Clinical nutrition in surgery"
+      org: "ESPEN (Weimann A et al., Clin Nutr)"
+      year: 2017
+      doi: "10.1016/j.clnu.2017.02.013"
+      quote:
+        en: "After surgery, needs can be estimated at 25–30 kcal and 1.5 g of protein per kg of ideal body weight a day."
+        ar: "بعد العملية، الاحتياج ممكن يتقدّر بـ ٢٥–٣٠ سعرة و١٫٥ جم بروتين لكل كيلو من الوزن المثالي في اليوم."
+      supports: exact
+      note: {en: "ESPEN counts ideal body weight; we use your actual weight, which gives a little more.", ar: "ESPEN بتحسب بالوزن المثالي؛ إحنا بنستخدم وزنك الحقيقي، وده بيدّي أكتر شوية."}
+    - title: "ESPEN guideline on clinical nutrition in surgery, Update 2025"
+      org: "ESPEN (Weimann A et al., Clin Nutr)"
+      year: 2025
+      doi: "10.1016/j.clnu.2025.08.029"
+      quote:
+        en: "Eating too little after surgery raises the risk of complications, so under-feeding should be avoided."
+        ar: "الأكل القليل بعد العملية بيزوّد خطر المضاعفات، فلازم نتجنب نقص الأكل."
+      supports: exact
+    - title: "Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre"
+      org: "EFSA NDA Panel"
+      year: 2010
+      doi: "10.2903/j.efsa.2010.1462"
+      quote:
+        en: "25 g of fibre a day is enough for normal bowel function in adults."
+        ar: "٢٥ جم ألياف في اليوم كفاية عشان الهضم والإخراج يبقوا طبيعيين عند الكبار."
+      supports: range
+    - title: "Carbohydrate intake for adults and children: WHO guideline"
+      org: "WHO"
+      year: 2023
+      url: "https://www.who.int/publications/i/item/9789240073593"
+      quote:
+        en: "Adults should eat at least 25 g of naturally occurring fibre a day."
+        ar: "الكبار المفروض ياكلوا على الأقل ٢٥ جم ألياف طبيعية في اليوم."
+      supports: range
   maintenance_stages: [R0, R1]
   activity_level: sitting
   protein_floor_g_per_kg: 1.5

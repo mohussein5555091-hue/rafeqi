@@ -3,7 +3,7 @@ Food and allergy ids must match frontend/src/constants.ts (FOODS, ALLERGIES); te
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from app.schemas.base import ApiModel
 from app.schemas.injuries import BodyRegion, InjuryIn
@@ -23,6 +23,8 @@ Location = Literal["gym", "homeDumbbells", "bodyweight"]
 # Outside training: mostly sitting / on my feet part of the day / a physically active job (the recomposition guide's
 # activity levels, Table 5B: data/rules/nutrition.yaml activity).
 DailyActivity = Literal["sitting", "onFeet", "active"]
+# With pregnancy (data/rules/safety.yaml pregnancy): a trimester, breastfeeding, or gave birth and not breastfeeding.
+PregnancyStage = Literal["first", "second", "third", "breastfeeding", "postpartum"]
 
 
 class AboutIn(ApiModel):
@@ -96,6 +98,14 @@ class HealthIn(ApiModel):
     pregnancy: bool
     recent_surgery: bool
     exercise_medication: bool
+    kidney_disease: bool = False  # added 2026-11-30 (data/REVIEW.md S5): older clients leave it out
+    pregnancy_stage: PregnancyStage | None = None  # only kept with pregnancy: yes
+
+    @model_validator(mode="after")
+    def _stage_only_with_pregnancy(self) -> "HealthIn":
+        if not self.pregnancy:
+            self.pregnancy_stage = None
+        return self
 
 
 class FoodIn(ApiModel):

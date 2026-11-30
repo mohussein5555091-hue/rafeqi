@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse } from 'lucide-react';
+import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse, Moon } from 'lucide-react';
 import {
   AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
 } from '@/components';
@@ -106,6 +106,18 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="order-2 grid gap-4 lg:order-1 lg:grid-cols-2">
         {day.note && <div className="lg:col-span-2"><DayNoteCard note={day.note} /></div>}
+        {day.ramadanWarning && (
+          <Card tone="attn" role="note" data-testid="ramadan-warning" className="gap-1.5 lg:col-span-2">
+            <strong className="flex items-center gap-2"><Icon as={HeartPulse} size={18} />{t('nutrition.ramadanWarningTitle')}</strong>
+            <p className="m-0 text-[14px]">{l(day.ramadanWarning)}</p>
+          </Card>
+        )}
+        {day.ramadanTip && (
+          <Card tone="sage" data-testid="ramadan-tip" className="gap-1.5 lg:col-span-2">
+            <strong className="flex items-center gap-2"><Icon as={Moon} size={18} />{t('nutrition.ramadanTipTitle')}</strong>
+            <p className="m-0 text-[14px]">{l(day.ramadanTip)}</p>
+          </Card>
+        )}
         {day.meals.map((m) => (
           <Card key={m.id} className="p-3.5" data-testid="meal-card">
             <div className="flex gap-3.5">
