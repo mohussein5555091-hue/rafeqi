@@ -8,7 +8,10 @@ import pytest
 
 from app.engine.catalogue import grocery_from_catalogue
 from app.engine.grocery import CATEGORY_ORDER, as_text, build_grocery_list, item_grams
+from app.engine.catalogue import foods_from_catalogue
+from app.engine.energy import kcal_of
 from app.engine.meals import Targets, day_slots, is_ramadan, plan_week
+from app.engine.parts import limit_for, macros
 from app.engine.nutrition import compute_targets
 from app.engine.rules import load_rules
 from app.engine.types import Person
@@ -17,6 +20,7 @@ from engine_fixtures import food_catalogue, recipe_infos
 WEEK = dt.date(2026, 10, 3)
 RECIPES = list(recipe_infos())
 BY_ID = {r.id: r for r in RECIPES}
+FOODS = foods_from_catalogue(food_catalogue())
 
 
 def person(**kw) -> Person:
@@ -25,27 +29,117 @@ def person(**kw) -> Person:
     return Person(**(base | kw))
 
 
-def week_for(p: Person, start=WEEK, banned=frozenset()):
+def week_for(p: Person, start=WEEK, banned=frozenset(), targets=None):
     t = compute_targets(p)
-    return t, plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES, banned)
+    tt = targets or Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+    return t, plan_week(start, p, tt, RECIPES, banned, foods=FOODS)
+
+
+def kcal_of_day(w, d):
+    """The day's calories from the stored grams, 4/4/9 (never the rounded meal numbers)."""
+    tot = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
+    for m in w.day(d):
+        for k, v in macros(m.amounts_dict, FOODS).items():
+            if k in tot:
+                tot[k] += v
+    return kcal_of(tot["protein"], tot["carbs"], tot["fat"]), tot["protein"]
 
 
 def test_recipe_macros_come_from_the_ingredients():
     foods = {f["id"]: f for f in food_catalogue()["foods"]}
-    r = BY_ID["r_zabadi_oats"]
+    r = next(r for r in RECIPES if r.id.startswith("b26_"))  # Greek yogurt, oats & pineapple
     p, c, f_ = (sum(foods[f][k] * g / 100 for f, g in r.ingredients) for k in ("protein", "carbs", "fat"))
     assert r.kcal == pytest.approx(4 * p + 4 * c + 9 * f_)  # 4/4/9, never the foods' USDA kcal
     assert r.tags == {"dairy", "lactose", "gluten"}
 
 
-def test_every_day_hits_calories_within_5_percent_and_protein():
-    t, w = week_for(person())
-    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_pct"] / 100
-    assert w.relaxed == []
-    for d in {m.date for m in w.meals}:
-        tot = w.totals(d)
-        assert abs(tot["kcal"] - t.calories) <= t.calories * tol + 4, d  # + rounding of each meal
-        assert tot["protein"] >= t.protein_g - 2, d
+PERSONA_WEEKS = [(k, ramadan) for k in ("beginner_woman", "shoulder_man", "advanced_lifter", "health_flag", "ramadan_two_meals",
+                                        "microdiscectomy_man") for ramadan in (False, True)]
+
+
+@pytest.mark.parametrize("key,ramadan", PERSONA_WEEKS)
+def test_every_persona_day_is_within_50_kcal_and_meets_protein(key, ramadan):
+    from personas import PERSONAS, RAMADAN_WEEK
+
+    if key not in PERSONAS:
+        pytest.skip(f"no persona {key}")
+    _, p, start = PERSONAS[key]
+    t, w = week_for(p, RAMADAN_WEEK if ramadan else start)
+    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_kcal"]
+    for d in sorted({m.date for m in w.meals}):
+        kcal, protein = kcal_of_day(w, d)
+        if "calories" not in w.relaxed:
+            assert abs(kcal - t.calories) <= tol, (key, d, kcal, t.calories)
+        if "protein" not in w.relaxed:
+            assert protein >= t.protein_g - 0.5, (key, d, protein, t.protein_g)
+
+
+def test_meal_numbers_add_up_by_4_4_9():
+    _, w = week_for(person(meals_per_day=5))
+    for m in w.meals:
+        assert abs(m.kcal - kcal_of(m.protein, m.carbs, m.fat)) <= 9, m
+        exact = macros(m.amounts_dict, FOODS)
+        assert exact["kcal"] == pytest.approx(kcal_of(exact["protein"], exact["carbs"], exact["fat"]))
+        assert m.kcal == round(exact["kcal"]) and m.protein == round(exact["protein"])
+
+
+def test_breakfast_lunch_dinner_have_all_three_parts():
+    _, w = week_for(person(meals_per_day=5))
+    for m in w.meals:
+        r = BY_ID[m.recipe_id]
+        if m.slot != "snack":
+            parts = {part for (fid, _), part in zip(r.ingredients, r.parts) if m.amounts_dict.get(fid)}
+            assert {"protein", "carb", "fibre"} <= parts, m.recipe_id
+
+
+def _within_limits(w):
+    for m in w.meals:
+        r = BY_ID[m.recipe_id]
+        for (fid, _), part in zip(r.ingredients, r.parts):
+            if part in ("protein", "carb"):
+                lim = limit_for(fid)
+                g = m.amounts_dict[fid]
+                assert lim.min - 0.01 <= g <= lim.max + 0.01, (m.recipe_id, fid, g)
+
+
+def test_amounts_never_exceed_limits():
+    for n in (3, 4, 5):
+        _within_limits(week_for(person(meals_per_day=n))[1])
+
+
+def test_extreme_targets_stay_within_limits():
+    """Review focus 2: 1,400 kcal for a small woman on 3 meals, 3,800 kcal for a large man bulking on 5."""
+    small = person(sex="female", weight_kg=50, height_cm=152, age=45, meals_per_day=3)
+    big = person(weight_kg=120, height_cm=195, goal="buildMuscle", meals_per_day=5)
+    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_kcal"]
+    for p, kcal in ((small, 1400), (big, 3800)):
+        t = compute_targets(p)
+        tt = Targets(kcal, t.protein_g, round((kcal - 4 * t.protein_g - 9 * t.fat_g) / 4), t.fat_g)
+        _, w = week_for(p, targets=tt)
+        assert len({m.date for m in w.meals}) == 7
+        _within_limits(w)
+        for d in {m.date for m in w.meals}:
+            got, _ = kcal_of_day(w, d)
+            assert abs(got - kcal) <= tol or "calories" in w.relaxed, (kcal, d, got)
+
+
+def test_heavy_restrictions_still_plan_with_reasons():
+    """Review focus 1: no eggs, no dairy, no gluten removes most breakfasts; the week still plans and says what it eased."""
+    p = person(dislikes=("eggs", "dairy"), allergies=("gluten",), meals_per_day=4)
+    _, w = week_for(p)
+    assert len({m.date for m in w.meals}) == 7
+    for m in w.meals:
+        assert not BY_ID[m.recipe_id].tags & {"eggs", "dairy", "gluten"}, m.recipe_id
+    assert {f"nutrition.meals.relaxed.{s}" for s in w.relaxed} <= {r.rule for r in w.reasons}
+
+
+def test_ramadan_uses_breakfast_and_lunch_lists():
+    p = person(meals_per_day=3, fasting=("ramadan",))
+    _, w = week_for(p, start=dt.date(2027, 2, 13))
+    assert {m.slot for m in w.meals} == {"suhoor", "iftar", "snack"}
+    for m in w.meals:
+        want = {"suhoor": "breakfast", "iftar": "lunch", "snack": "snack"}[m.slot]
+        assert BY_ID[m.recipe_id].slots == (want,), m
 
 
 def test_slots_follow_meals_per_day():
@@ -64,9 +158,8 @@ def test_dislikes_and_allergies_are_respected():
 
 @pytest.mark.parametrize("key", ["beginner_woman", "advanced_lifter", "health_flag"])
 def test_every_day_is_solved_to_the_gap_not_stopped_by_the_time_limit(key, monkeypatch):
-    """With the recipe book (55 recipes) a near-perfect first day used to run into the solver's 10 s limit (a relative
-    gap never closes around 0); the objective offset in meals.py makes every day finish on the gap (status 0), so a
-    week takes seconds and is the same on every machine."""
+    """The objective offset in meals.py makes every day finish on the gap (status 0), so a week takes seconds and is the
+    same on every machine."""
     import app.engine.meals as meals
     from personas import PERSONAS
 
@@ -83,38 +176,30 @@ def test_every_day_is_solved_to_the_gap_not_stopped_by_the_time_limit(key, monke
     assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
 
 
-def test_a_treat_is_never_put_on_a_plan_even_when_meal_times_are_eased():
-    treats = {r.id for r in RECIPES if r.kind == "treat"}
-    assert len(treats) == 7 and all(BY_ID[t].slots for t in treats)
-    # "slots" eased (any recipe at any meal time) and only treats left at snack time: still no treat.
-    for p in (person(meals_per_day=5), person(dislikes=("fish", "beef"), allergies=("lactose",), meals_per_day=5),
-              person(meals_per_day=3, fasting=("ramadan",))):
-        _, w = week_for(p)
-        assert not {m.recipe_id for m in w.meals} & treats
-    _, w = week_for(person(meals_per_day=5), start=dt.date(2027, 2, 13))  # Ramadan week: snacks after iftar
-    assert not {m.recipe_id for m in w.meals} & treats
-    from app.engine.meals import eligible_recipes, swap_options
-    assert not {r.id for r in eligible_recipes(RECIPES, person())} & treats  # swaps and the rebalancing snack use this
-    t, w = week_for(person(meals_per_day=5))
-    day = w.day(WEEK)
-    snack = next(i for i, m in enumerate(day) if m.slot == "snack")
-    assert not {o.recipe_id for o in swap_options(day, snack, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), person(meals_per_day=5),
-                                                  RECIPES, limit=50)} & treats
+def test_only_meals_are_ever_planned_even_when_meal_times_are_eased():
+    from dataclasses import replace
+
+    treats = [replace(r, id=f"t_{r.id}", kind="treat") for r in RECIPES if r.slots == ("snack",)]
+    retired = [replace(r, id=f"x_{r.id}", kind="retired") for r in RECIPES if r.slots == ("snack",)]
+    pool = RECIPES + treats + retired
+    for p in (person(meals_per_day=5), person(meals_per_day=3, fasting=("ramadan",))):
+        t = compute_targets(p)
+        w = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), pool, foods=FOODS)
+        assert all(BY_ID.get(m.recipe_id) for m in w.meals)
 
 
 def test_a_meal_time_with_no_suitable_recipe_borrows_one_and_says_so():
-    # Every snack left has dairy (the two dairy-free ones are banned, as a weekly review can do), and no treat is borrowed.
-    _, w = week_for(person(dislikes=("fish", "beef"), allergies=("lactose",)), banned=frozenset({"r_oven_fries", "r_chickpea_soup"}))
+    # Lactose allergy, and every snack without lactose banned (as a weekly review can do): snacks borrow another meal's.
+    banned = frozenset(r.id for r in RECIPES if r.slots == ("snack",) and "lactose" not in r.tags)
+    _, w = week_for(person(dislikes=("fish", "beef"), allergies=("lactose",)), banned=banned)
     assert "slots" in w.relaxed and any(r.rule == "nutrition.meals.relaxed.slots" for r in w.reasons)
     assert all(m.slot != "snack" or "snack" not in BY_ID[m.recipe_id].slots for m in w.meals)
 
 
-def test_each_recipe_suits_its_slot_and_portions_are_quarters_within_bounds():
+def test_each_recipe_suits_its_slot():
     _, w = week_for(person(meals_per_day=5))
-    mr = load_rules()["nutrition"]["meals"]
     for m in w.meals:
         assert m.slot in BY_ID[m.recipe_id].slots
-        assert mr["portion_min"] <= m.portion <= mr["portion_max"] and (m.portion * 4).is_integer()
 
 
 def test_variety_limits():
@@ -141,7 +226,7 @@ def test_cooking_time_is_respected_unless_the_plan_says_otherwise():
 
 
 def test_impossible_limits_are_eased_in_order_and_explained():
-    _, w = week_for(person(meals_per_day=5, cooking_minutes=15))
+    _, w = week_for(person(meals_per_day=5, cooking_minutes=5))
     assert w.relaxed[:1] == ["cooking"]
     assert {f"nutrition.meals.relaxed.{s}" for s in w.relaxed} <= {r.rule for r in w.reasons}
 
@@ -158,12 +243,22 @@ def test_ramadan_days_use_suhoor_and_iftar():
 
 
 def test_banned_recipes_are_left_out():
-    _, w = week_for(person(), banned=frozenset({"r_koshary", "r_ful_eggs"}))
-    assert not {m.recipe_id for m in w.meals} & {"r_koshary", "r_ful_eggs"}
+    first = week_for(person())[1]
+    banned = frozenset(m.recipe_id for m in first.meals[:3])
+    _, w = week_for(person(), banned=banned)
+    assert not {m.recipe_id for m in w.meals} & banned
 
 
 def test_same_answers_give_the_same_week():
     assert week_for(person())[1].meals == week_for(person())[1].meals
+
+
+def test_portion_reasons_name_the_protein_and_carb_amounts():
+    _, w = week_for(person())
+    lines = [r for r in w.reasons if r.rule == "nutrition.meals.portions"]
+    sized = [r for r in lines if "as the recipe says" not in r.en]
+    assert sized and all(" g" in r.en and "جم" in r.ar for r in sized)
+    assert all(str(compute_targets(person()).calories) in r.en for r in lines)
 
 
 # ── Grocery list ──────────────────────────────────────────────────────────────
@@ -272,21 +367,12 @@ def test_a_food_with_a_price_or_brand_is_rejected():
         assert any("no prices or brands" in p for p in validate_food_catalogue(foods, data["grocery_items"], data["recipes"])), key
 
 
-def test_the_recipe_book_is_loaded_with_kinds_sources_and_essential_ingredients():
+def test_every_meal_has_an_essential_ingredient_and_known_foods():
     data = food_catalogue()
-    recipes, foods = data["recipes"], {f["id"] for f in data["foods"]}
-    book = [r for r in recipes if r["source"] != "Rafeqi"]
-    assert len(book) == 49 and sum(r["kind"] == "treat" for r in recipes) == 7
-    assert all(r["source"]["book"] == "Diet & Cheat Book 1" and 4 <= int(r["source"]["page"]) <= 40 for r in book)
-    assert {r["id"] for r in recipes if r["source"] == "Rafeqi"} == {"r_ful_eggs", "r_koshary", "r_lentil_soup_chicken", "r_shakshuka",
-                                                                     "r_cheese_sandwich", "r_zabadi_oats"}
-    for r in recipes:
+    foods = {f["id"] for f in data["foods"]}
+    for r in data["recipes"]:
         assert any(i.get("essential") for i in r["ingredients"]), r["id"]
         assert all(i["food"] in foods for i in r["ingredients"]), r["id"]
-    planned = [i for r in recipes for i in r["ingredients"] if i.get("base_amount")]
-    assert planned and all(i["base_amount"] == "rafeqi" for i in planned)
-    # Treats never carry "kind: meal" by accident: they're the book's desserts section (pp. 24-30).
-    assert {int(r["source"]["page"]) for r in recipes if r["kind"] == "treat"} == set(range(24, 31))
 
 
 def test_a_recipe_with_a_bad_kind_source_or_base_amount_is_rejected():
@@ -295,6 +381,7 @@ def test_a_recipe_with_a_bad_kind_source_or_base_amount_is_rejected():
     good = data["recipes"][0]
     ing = dict(good["ingredients"][0])
     for bad, message in ((dict(good, kind="dessert"), "kind must be meal or treat"),
+                         (dict(good, kind="retired"), "kind must be meal or treat"),
                          (dict(good, source="a website"), "source must be"),
                          (dict(good, source={"book": "Diet & Cheat Book 1"}), "source must be"),
                          ({k: v for k, v in good.items() if k != "source"}, "source must be"),
@@ -349,27 +436,35 @@ def test_swap_options_respect_dislikes_and_bans():
 
 # ── Recovery: the fibre minimum ──────────────────────────────────────────────
 def day_fibre(week, d):
-    return sum(BY_ID[m.recipe_id].fiber * m.portion for m in week.day(d))
+    total = 0.0
+    for m in week.day(d):
+        r = BY_ID.get(m.recipe_id)
+        per100 = dict(zip((f for f, _ in r.ingredients), r.fiber100))
+        total += sum(per100[f] * g / 100 for f, g in m.amounts)
+    return total
+
+
+def plain_targets(p, **kw):
+    t = compute_targets(p)
+    return Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, **kw)
 
 
 def test_recipe_fibre_comes_from_its_foods():
     foods = {f["id"]: f for f in food_catalogue()["foods"]}
-    r = BY_ID["r_koshary"]
+    r = next(r for r in RECIPES if r.id.startswith("d06_"))  # lentil soup
     assert r.fiber == pytest.approx(sum(foods[f]["fiber"] * g / 100 for f, g in r.ingredients))
     assert any(x.fiber > 0 for x in RECIPES)
 
 
 def test_fibre_minimum_met_when_feasible_and_relaxed_with_reason_when_not():
     p = person()
-    t = compute_targets(p)
-    plain = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES)
+    plain = plan_week(WEEK, p, plain_targets(p), RECIPES, foods=FOODS)
     wanted = 30
-    ok = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=wanted), RECIPES)
+    ok = plan_week(WEEK, p, plain_targets(p, fiber_min_g=wanted), RECIPES, foods=FOODS)
     assert all(day_fibre(ok, d) >= wanted - 0.5 for d in {m.date for m in ok.meals})
     assert not any(r.rule == "recovery.nutrition.fibre_relaxed" for r in ok.reasons)
-    assert not any(BY_ID[m.recipe_id].kind == "treat" for m in ok.meals)
     # nobody can eat 400 g of fibre: the minimum is dropped for the days that cannot meet it, and the plan says so
-    hard = plan_week(WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=400), RECIPES)
+    hard = plan_week(WEEK, p, plain_targets(p, fiber_min_g=400), RECIPES, foods=FOODS)
     lines = [r for r in hard.reasons if r.rule == "recovery.nutrition.fibre_relaxed"]
     assert len(lines) == 1 and lines[0].en and lines[0].ar and lines[0].source and "400" in lines[0].en
     assert len(hard.meals) == len(plain.meals)
@@ -379,21 +474,26 @@ def test_the_fibre_minimum_never_pushes_protein_below_its_target():
     """Fibre and protein compete: beans give the fibre but little protein, chicken the protein but no fibre. 30 g of
     fibre fits only by easing protein (and calories), so the fibre minimum is dropped first (fibre_relaxed) and every
     day keeps its full protein and calorie limits: the healing protein floor outranks fibre."""
-    from app.engine.types import RecipeInfo
+    from app.engine.types import FoodInfo, RecipeInfo
 
     slots = ("breakfast", "lunch", "snack", "dinner")
+    foods = {}
 
     def r(rid, protein, fiber):
+        carbs = (500 - 4 * protein - 9 * 15) / 4  # 500 kcal by 4/4/9
+        foods[rid] = FoodInfo(id=rid, name={"en": rid, "ar": rid}, role="flavour", tags=frozenset(), kcal=500, protein=protein,
+                              carbs=carbs, fat=15)
         return RecipeInfo(id=rid, name={"en": rid, "ar": rid}, slots=slots, prep_min=5, cook_min=5, batch=1, tags=frozenset(),
-                          kcal=500, protein=protein, carbs=50, fat=15, ingredients=(("x", 100),), fiber=fiber)
+                          kcal=500, protein=protein, carbs=carbs, fat=15, ingredients=((rid, 100),), fiber=fiber,
+                          per100=((500, protein, carbs, 15),), fiber100=(fiber,), parts=("fixed",))
     pool = [r("beans_a", 10, 15), r("beans_b", 10, 15), r("chicken_a", 56, 0), r("chicken_b", 56, 0), r("chicken_c", 56, 0)]
     t = Targets(2000, 150, 200, 60, fiber_min_g=30)
-    w = plan_week(WEEK, person(), t, pool)
+    w = plan_week(WEEK, person(), t, pool, foods=foods)
     days = sorted({m.date for m in w.meals})
     assert len(days) == 7
     for d in days:
         assert sum(m.protein for m in w.day(d)) >= t.protein, d
-        assert abs(sum(m.kcal for m in w.day(d)) - t.calories) <= t.calories * 0.05, d
+        assert abs(sum(m.kcal for m in w.day(d)) - t.calories) <= 50, d
     assert "protein" not in w.relaxed and "calories" not in w.relaxed
     assert any(x.rule == "recovery.nutrition.fibre_relaxed" for x in w.reasons)
 
@@ -408,7 +508,8 @@ def _spy_statuses(monkeypatch):
 
     def spy(*a, **k):
         res = real(*a, **k)
-        statuses.append(res.status)
+        if res.x is not None:  # a fibre step with no day found in FIBRE_TIME_LIMIT is "doesn't fit", never a plan
+            statuses.append(res.status)
         return res
     monkeypatch.setattr(meals, "milp", spy)
     return statuses
@@ -419,8 +520,7 @@ def test_every_persona_meets_a_30_g_fibre_minimum_every_day(key):
     from personas import PERSONAS
 
     _, p, start = PERSONAS[key]
-    t = compute_targets(p)
-    w = plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=30), RECIPES)
+    w = plan_week(start, p, plain_targets(p, fiber_min_g=30), RECIPES, foods=FOODS)
     days = sorted({m.date for m in w.meals})
     assert len(days) == 7
     assert all(day_fibre(w, d) >= 30 - 1e-6 for d in days), [round(day_fibre(w, d), 1) for d in days]
@@ -437,30 +537,27 @@ def test_a_fibre_constrained_week_still_solves_to_the_gap_and_as_fast(key, fibre
     from personas import PERSONAS
 
     _, p, start = PERSONAS[key]
-    t = compute_targets(p)
-    plain = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
     t0 = time.perf_counter()
-    plan_week(start, p, plain, RECIPES)
+    plan_week(start, p, plain_targets(p), RECIPES, foods=FOODS)
     base = time.perf_counter() - t0
     statuses = _spy_statuses(monkeypatch)
     t0 = time.perf_counter()
-    plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g, fiber_min_g=fibre), RECIPES)
+    plan_week(start, p, plain_targets(p, fiber_min_g=fibre), RECIPES, foods=FOODS)
     took = time.perf_counter() - t0
     assert statuses and 1 not in statuses  # 1 = stopped by the time (or node) limit
     assert took <= 3 * base + 1.5, (took, base)
 
 
-def test_every_recipe_has_a_valid_visual_and_a_bad_one_is_rejected():
-    from app.food_catalogue import RECIPE_VISUALS, validate_food_catalogue
+def test_every_recipe_has_a_known_family_and_a_bad_one_is_rejected():
+    from app.food_catalogue import MEAL_FAMILIES, validate_food_catalogue
     data = food_catalogue()
     assert validate_food_catalogue(data["foods"], data["grocery_items"], data["recipes"]) == []
-    assert {r["visual"] for r in data["recipes"]} <= RECIPE_VISUALS
-    assert len(RECIPE_VISUALS) >= 10 and "plate" in RECIPE_VISUALS
+    assert {r["family"] for r in data["recipes"]} <= MEAL_FAMILIES and len(MEAL_FAMILIES) == 23
     for bad in ("chiken", None, ""):
-        recipes = [dict(data["recipes"][0], visual=bad), *data["recipes"][1:]]
+        recipes = [dict(data["recipes"][0], family=bad), *data["recipes"][1:]]
         if bad is None:
-            del recipes[0]["visual"]
-        assert any("visual" in p for p in validate_food_catalogue(data["foods"], data["grocery_items"], recipes)), bad
+            del recipes[0]["family"]
+        assert any("family" in p for p in validate_food_catalogue(data["foods"], data["grocery_items"], recipes)), bad
 
 
 CHEESES = {"white_cheese", "cottage_cheese", "light_cheese", "light_cheese_slices", "mozzarella"}

@@ -528,14 +528,14 @@ meals:
     - allergies
   summary:
     default:
-      en: A small optimizer picks a recipe and a portion for every meal so each day lands within 5% of your calories with at least your protein, with no disliked foods or allergens and within your cooking time.
-      ar: برنامج حساب صغير بيختار وصفة وكمية لكل وجبة عشان كل يوم يبقى في حدود ٥٪ من سعراتك وفيه البروتين بتاعك على الأقل، من غير أكلات مش بتحبها أو بتعملك حساسية وفي حدود وقت الطبخ.
+      en: A small optimizer picks a book meal for every meal time and sizes its protein and carb so each day lands within 50 kcal of your calories with at least your protein, with no disliked foods or allergens and within your cooking time.
+      ar: برنامج حساب صغير بيختار وجبة من الكتب لكل وقت أكل ويظبط البروتين والنشويات فيها عشان كل يوم يبقى في حدود ٥٠ سعرة من سعراتك وفيه البروتين بتاعك على الأقل، من غير أكلات مش بتحبها أو بتعملك حساسية وفي حدود وقت الطبخ.
     relaxed:
       en: When no combination fits every limit, one limit is eased at a time (cooking time first, calories last) and the plan says which.
       ar: لو مفيش توليفة مناسبة لكل الحدود، بيتساهل حد واحد في المرة (وقت الطبخ الأول، والسعرات آخر حاجة) والخطة بتقول أنهي.
     portions:
-      en: Each recipe's portion moves in quarter steps (½ to 2½ servings) until the day hits your calories and protein.
-      ar: كمية كل وصفة بتتغير بالربع (من نص لاتنين ونص حصة) لحد ما اليوم يوصل لسعراتك والبروتين.
+      en: Only each meal's protein food and carb food change size, in kitchen steps within a sensible range for one meal, until the day lands on your calories and protein. Vegetables, sauces and spices stay as the recipe says.
+      ar: البروتين والنشويات بس في كل وجبة هما اللي بيتغيروا، بخطوات سهلة وفي حدود معقولة للوجبة الواحدة، لحد ما اليوم يوصل لسعراتك والبروتين. الخضار والصوصات والبهارات زي ما الوصفة بتقول.
   slots_by_meals_per_day:
     2: [breakfast, dinner]
     3: [breakfast, lunch, dinner]
@@ -551,8 +551,12 @@ meals:
   ramadan_times: {suhoor: "03:30", iftar: "18:00", snack: "21:30"}
   # Approximate Ramadan dates (they depend on the moon sighting).
   ramadan: [{start: 2026-02-18, end: 2026-03-19}, {start: 2027-02-08, end: 2027-03-09}, {start: 2028-01-28, end: 2028-02-26}]
-  calorie_tolerance_pct: 5       # each day within ±5% of target calories
-  portion_step: 0.25             # portions move in quarters
+  calorie_tolerance_kcal: 50     # each day within ±50 kcal of target calories (4/4/9 of the stored grams)
+  aim_tolerance_kcal: 35         # the optimizer aims inside ±35, so rounding a part's second food stays within ±50
+  relax_calorie_kcal: 100        # the last easing step: ±100 kcal
+  slot_lists: {suhoor: breakfast, iftar: lunch}  # Ramadan: suhoor uses the breakfast meals, iftar the lunch meals
+  calorie_tolerance_pct: 5       # ingredient changes (engine/ingredients.py) until they move to dials
+  portion_step: 0.25             # (ingredient changes and swaps only, until they move to dials)
   portion_min: 0.5
   portion_max: 2.5
   max_uses_per_week: 4           # the same recipe at most this many times a week
@@ -560,8 +564,8 @@ meals:
   # Weights for "close to the carb and fat targets" in the optimizer (calories and protein are hard limits).
   weights: {kcal: 1.0, carbs: 0.5, fat: 0.5, variety: 20}
   explain:
-    en: "Meals: {meals} a day, each day within {tol}% of {calories} kcal with at least {protein} g protein."
-    ar: "الوجبات: {meals} في اليوم، كل يوم في حدود {tol}% من {calories} سعرة وفيه {protein} جم بروتين على الأقل."
+    en: "Meals: {meals} a day from the books, each day within {tol} kcal of {calories} kcal with at least {protein} g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat)."
+    ar: "الوجبات: {meals} في اليوم من الكتب، كل يوم في حدود {tol} سعرة من {calories} سعرة وفيه {protein} جم بروتين على الأقل (السعرات محسوبة ٤ لكل جرام بروتين ونشويات و٩ لكل جرام دهون)."
 
   # If no day fits, these limits are eased one at a time (cooking, variety, meal times, protein, calories) and the plan says so.
   relaxed:
@@ -575,8 +579,8 @@ meals:
       en: "Protein is a little under target on some days (at least {pct}%) with the recipes available now."
       ar: "البروتين أقل من الهدف شوية في بعض الأيام (على الأقل {pct}%) بالوصفات المتاحة دلوقتي."
     calories:
-      en: "Some days are within {pct}% of your calories (not {tol}%) with the recipes available now."
-      ar: "بعض الأيام في حدود {pct}% من سعراتك (مش {tol}%) بالوصفات المتاحة دلوقتي."
+      en: "Some days are within {wide} kcal of your calories (not {tol}) with the meals available now."
+      ar: "بعض الأيام في حدود {wide} سعرة من سعراتك (مش {tol}) بالوجبات المتاحة دلوقتي."
     variety:
       en: "Some recipes repeat more often this week because few recipes fit your preferences yet."
       ar: "بعض الوصفات بتتكرر أكتر الأسبوع ده لأن وصفات قليلة لسه مناسبة لاختياراتك."
@@ -584,8 +588,9 @@ meals:
   relax_calorie_pct: 8
   # One line per recipe in the week ("Why this plan": meal choices and portions).
   explain_portions:
-    en: "{name}: {times}× this week ({slots}), {portion} of the recipe each time ({kcal} kcal, {protein} g protein), sized so each day hits your targets. No food you dislike or are allergic to; about {minutes} min to make."
-    ar: "{name}: {times} مرات الأسبوع ده ({slots})، {portion} من الوصفة كل مرة ({kcal} سعرة، {protein} جم بروتين)، متظبطة عشان كل يوم يوصل لأهدافك. مفيهاش أكل مش بتحبه أو بيعملك حساسية؛ حوالي {minutes} دقيقة تحضير."
+    en: "{name}: {times}× this week ({slots}), {sized}, sized so the day lands within {tol} kcal of {calories} kcal. No food you dislike or are allergic to; about {minutes} min to make."
+    ar: "{name}: {times} مرات الأسبوع ده ({slots})، {sized}، متظبطة عشان اليوم يوصل لحدود {tol} سعرة من {calories} سعرة. مفيهاش أكل مش بتحبه أو بيعملك حساسية؛ حوالي {minutes} دقيقة تحضير."
+    as_written: {en: "as the recipe says", ar: "زي ما الوصفة بتقول"}
   slot_names:
     breakfast: {en: breakfast, ar: الفطار}
     lunch: {en: lunch, ar: الغدا}

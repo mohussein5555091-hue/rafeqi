@@ -71,7 +71,19 @@ def dial_range(r: RecipeInfo, part: str) -> tuple[int, int]:
     if fid is None:
         return 0, 0
     lim = limit_for(fid)
-    return math.ceil(lim.min / lim.step - 1e-9), math.floor(lim.max / lim.step + 1e-9)
+    lo, hi = math.ceil(lim.min / lim.step - 1e-9), math.floor(lim.max / lim.step + 1e-9)
+    # Stop where another food of the part (kept at its recipe ratio) would leave its own limits, so the meal's numbers
+    # move in step with the dial: the planner models a meal as linear in its dials.
+    base = dict(r.ingredients)
+    for i in _part_foods(r, part):
+        other, g = r.ingredients[i]
+        if other == fid or not g:
+            continue
+        per_step = g / base[fid] * lim.step  # the follower's grams per lead step
+        fl = limit_for(other)
+        lo = max(lo, math.ceil((fl.min - fl.step / 2) / per_step - 1e-9))
+        hi = min(hi, math.floor((fl.max + fl.step / 2) / per_step + 1e-9))
+    return lo, max(lo, hi)
 
 
 def _steps_near(r: RecipeInfo, part: str) -> int:

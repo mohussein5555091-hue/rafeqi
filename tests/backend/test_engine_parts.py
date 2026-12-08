@@ -66,10 +66,39 @@ def test_followers_keep_their_ratio():
 
     b1 = next(r for r in recipe_infos() if r.id.startswith("b01_"))
     assert lead(b1, "protein") == "egg"
-    one, four = amounts(b1, Dials(1, 2)), amounts(b1, Dials(4, 2))
-    assert one["egg"] == 50 and four["egg"] == 200
-    # cottage cheese is half the eggs' weight in the recipe (50 g to 100 g): 25 g → its own minimum 50, and 100 g at 4 eggs
-    assert one["cottage_cheese"] == 50 and four["cottage_cheese"] == 100
+    two, four = amounts(b1, Dials(2, 2)), amounts(b1, Dials(4, 2))
+    assert two["egg"] == 100 and four["egg"] == 200
+    # cottage cheese is half the eggs' weight in the recipe (50 g to 100 g eggs)
+    assert two["cottage_cheese"] == 50 and four["cottage_cheese"] == 100
+
+
+def test_a_dial_never_pushes_a_second_food_past_its_own_limits():
+    """The lead's range stops where a follower would leave its own min or max, so a meal's numbers move in step with the
+    dial (the planner's model of a meal stays exact up to rounding)."""
+    from app.engine.parts import dial_range
+
+    b1 = next(r for r in recipe_infos() if r.id.startswith("b01_"))
+    assert dial_range(b1, "protein") == (2, 4)  # 1 egg would need 25 g cottage cheese (its min is 50)
+    from app.engine.parts import amounts, Dials
+    for r in recipe_infos():
+        if r.kind != "meal":
+            continue
+        for d in every_dial(r):
+            a = amounts(r, d)
+            for part, steps in (("protein", d.protein), ("carb", d.carb)):
+                from app.engine.parts import dial_part, lead, limit_for
+                if part not in dial_part(r) and not (r.slots == ("snack",) and part == "protein"):
+                    continue
+                pt = dial_part(r)[0] if part == "protein" else dial_part(r)[1]
+                if not pt:
+                    continue
+                lid = lead(r, pt)
+                base = dict(r.ingredients)
+                for (fid, g), p_ in zip(r.ingredients, r.parts):
+                    if p_ == pt and fid != lid:
+                        exact = g * a[lid] / base[lid]
+                        lim = limit_for(fid)
+                        assert lim.min - lim.step / 2 <= exact <= lim.max + lim.step / 2, (r.id, fid, exact)
 
 
 def test_the_lead_is_the_food_with_the_most_protein_or_carbs():
