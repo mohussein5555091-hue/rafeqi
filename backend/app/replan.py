@@ -14,11 +14,11 @@ from app.engine.catalogue import foods_from_db, recipes_from_db
 from app.engine.meals import NoMealPlan, Targets, plan_week
 from app.meal_changes import leave_out_disliked
 from app.models import MealIngredientChange, MealPlan, MealPlanItem
-from app.plans import current_plan, person_for, regenerate_grocery_list
+from app.plans import current_plan, person_for, regenerate_grocery_list, week_start
 
 
 def replan_from(db: Session, user_id: str, today: dt.date) -> int:
-    """Plans the current plan's meals dated `today` or later that aren't eaten again. Returns how many were planned."""
+    """Plans the current plan's meals from today's weekday on that aren't eaten again. Returns how many were planned."""
     plan = current_plan(db, user_id)
     if plan is None:
         return 0
@@ -26,8 +26,11 @@ def replan_from(db: Session, user_id: str, today: dt.date) -> int:
                    .order_by(MealPlan.created_at.desc()))
     if mp is None:
         return 0
+    # A plan's week repeats until the next version (app/week.py), so "from today" is from today's weekday in the plan's week.
+    this_week = week_start(today)
+    cut = mp.week_start if mp.week_start > this_week else mp.week_start + dt.timedelta(days=(today - this_week).days)
     old = list(db.scalars(select(MealPlanItem).where(MealPlanItem.user_id == user_id, MealPlanItem.meal_plan_id == mp.id,
-                                                    MealPlanItem.date >= today)))
+                                                    MealPlanItem.date >= cut)))
     redo = [i for i in old if not i.eaten]
     if not redo:
         return 0
@@ -49,7 +52,7 @@ def replan_from(db: Session, user_id: str, today: dt.date) -> int:
     db.execute(delete(MealPlanItem).where(MealPlanItem.user_id == user_id, MealPlanItem.id.in_(ids)))
     items = [MealPlanItem(user_id=user_id, meal_plan_id=mp.id, date=m.date, slot=m.slot, time=m.time, recipe_id=m.recipe_id,
                           amounts=m.amounts_dict, planned_amounts=None, kcal=m.kcal, protein_g=m.protein, carbs_g=m.carbs, fat_g=m.fat)
-             for m in week.meals if m.date >= today and (m.date, m.slot) not in eaten]
+             for m in week.meals if m.date >= cut and (m.date, m.slot) not in eaten]
     db.add_all(items)
     days = {i.date.isoformat() for i in redo}
     mp.day_notes = {d: n for d, n in (mp.day_notes or {}).items() if d not in days}

@@ -120,3 +120,14 @@ def test_the_script_replans_everyone_and_prints_nothing_personal(aged, SessionTe
     out = capsys.readouterr().out
     assert re.fullmatch(r"[1-9]\d* meals replanned for 1 people", out.strip()), out
     assert aged.email not in out and aged.id not in out
+
+
+def test_replan_a_plan_whose_week_has_passed_goes_by_weekday(aged, db):
+    """A plan's week repeats until the next version (app/week.py), so two weeks later "from Wednesday" still means the
+    plan's Wednesday to Friday."""
+    before = _snapshot(_items(db, aged.id))
+    n = replan_from(db, aged.id, WEDNESDAY + dt.timedelta(days=14))
+    db.commit()
+    after = _snapshot(_items(db, aged.id))
+    assert n == len([v for v in before.values() if v[0] >= WEDNESDAY]) > 0
+    assert all(after.get(k) == v for k, v in before.items() if v[0] < WEDNESDAY)
