@@ -466,6 +466,8 @@ export interface Recipe {
   reheating: LocalizedText;
   /** The recipe book's video for this recipe, when it has one. */
   videoUrl?: string;
+  /** Where it comes from: "Diet & Cheat Book 1, p. 34", or "Rafeqi" for its own staples. */
+  source: string;
 }
 
 // ── Groceries ────────────────────────────────────────────────────────

@@ -121,6 +121,57 @@ def test_extreme_targets_stay_within_limits():
         for d in {m.date for m in w.meals}:
             got, _ = kcal_of_day(w, d)
             assert abs(got - kcal) <= tol or "calories" in w.relaxed, (kcal, d, got)
+            assert abs(got - kcal) <= load_rules()["nutrition"]["meals"]["relax_calorie_kcal"] + 0.5, (kcal, d, got)  # never past ±100
+
+
+def test_few_meals_with_big_targets_add_a_snack_instead_of_failing():
+    """Review: two or three meals can't always hold the day within each food's portion limits (an average man building
+    muscle on 2 meals, 2 meals with no eggs, dairy or gluten, a 120 kg man on 3 meals at 3,800 kcal). The day gets a
+    snack, with a reason, every food stays within its limits, and every day is within ±100 kcal: never an error."""
+    m = load_rules()["nutrition"]["meals"]
+    cases = [
+        (person(weight_kg=80, height_cm=180, age=29, goal="buildMuscle", meals_per_day=2), None),
+        (person(weight_kg=80, height_cm=180, age=29, dislikes=("eggs", "dairy"), allergies=("gluten",), meals_per_day=2), None),
+        (person(weight_kg=120, height_cm=195, goal="buildMuscle", meals_per_day=3), 3800),
+    ]
+    for p, kcal in cases:
+        t = compute_targets(p)
+        kcal = kcal or t.calories
+        tt = Targets(kcal, t.protein_g, round((kcal - 4 * t.protein_g - 9 * t.fat_g) / 4), t.fat_g)
+        _, w = week_for(p, targets=tt)
+        assert len({x.date for x in w.meals}) == 7
+        _within_limits(w)
+        expected = m["slots_by_meals_per_day"][p.meals_per_day]
+        added = any(len(w.day(d)) > len(expected) for d in {x.date for x in w.meals})
+        assert not added or "nutrition.meals.snack_added" in {r.rule for r in w.reasons}, p
+        for d in {x.date for x in w.meals}:
+            got, _ = kcal_of_day(w, d)
+            assert abs(got - kcal) <= m["relax_calorie_kcal"] + 0.5, (p.meals_per_day, kcal, d, got)
+            assert [x.slot for x in w.day(d)][: len(expected)] == expected or set(expected) <= {x.slot for x in w.day(d)}
+
+
+def test_protein_above_target_costs_something(monkeypatch):
+    """Review: with carbs at their portion limits the planner filled spare calories with protein. Protein above its
+    target now costs like a carb or fat miss (weights.protein_over), so the same week has less protein than without
+    that cost, and never less than the target. (How far it can come down depends on the carb limits: REVIEW N11.)"""
+    import copy
+
+    from app.engine import meals as meals_mod
+
+    p = person(weight_kg=80, height_cm=180, age=29, goal="buildMuscle", meals_per_day=3)
+    t = compute_targets(p)
+    tt = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+
+    def week_protein(weight: float) -> int:
+        rules = copy.deepcopy(load_rules())
+        rules["nutrition"]["meals"]["weights"]["protein_over"] = weight
+        monkeypatch.setattr(meals_mod, "load_rules", lambda: rules)
+        _, w = week_for(p, targets=tt)
+        for d in {x.date for x in w.meals}:
+            assert sum(x.protein for x in w.day(d)) >= tt.protein - 1
+        return sum(x.protein for x in w.meals)
+
+    assert week_protein(0.5) < week_protein(0.0)
 
 
 def test_heavy_restrictions_still_plan_with_reasons():
@@ -431,17 +482,21 @@ def test_swap_options_keep_the_day_within_50_kcal():
     p = person()
     t, week = week_for(p)
     found = within = 0
-    first: dict = {}
+    offs: dict = {}  # (date, meal) → each option's kcal off, in the order offered
     for day, i, o in _swaps(p, t, week):
         found += 1
         kcal, protein = _day_with(day, i, o)
         assert abs(kcal - t.calories) <= m["relax_calorie_kcal"] + 0.5
         assert protein >= t.protein_g - 0.5
         within += abs(kcal - t.calories) <= m["calorie_tolerance_kcal"] + 0.5
-        first.setdefault((day[0].date, i), abs(kcal - t.calories))
+        offs.setdefault((day[0].date, i), []).append(abs(kcal - t.calories))
         assert o.slot == day[i].slot and o.recipe_id not in {x.recipe_id for x in day}
     assert found > 0 and within >= found * 0.9
-    assert all(off <= m["calorie_tolerance_kcal"] + 0.5 for off in first.values())
+    ok = m["calorie_tolerance_kcal"] + 0.5
+    for key, o in offs.items():  # the options within ±50 come first; the closest ±100 ones only after them
+        assert o == sorted(o, key=lambda x: x > ok) or all(x > ok for x in o), (key, o)
+    # Almost every meal has a swap within ±50 (with protein kept at target, a day with no spare protein may not).
+    assert sum(o[0] <= ok for o in offs.values()) >= len(offs) * 0.9
 
 
 def test_swap_options_are_within_limits_and_add_up():

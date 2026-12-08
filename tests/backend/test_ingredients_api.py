@@ -286,3 +286,55 @@ def test_ingredient_changes_survive_a_rebuild_that_keeps_the_meals(planned, db):
     again = day(c, d)
     assert ingredient(next(x for x in again["meals"] if x["recipeId"] == m["recipeId"]), food)["status"] == "removed"
     assert totals(again) == totals(after) and again["note"] == after["note"]
+
+
+def test_the_replacement_saved_is_the_one_offered(planned, db):
+    """Review: a replacement is offered within its own portion limit (fish 250 g for 250 g chicken); the saved change
+    must be that same amount, not the unclamped one (295 g)."""
+    from app.engine.ingredients import replacement_grams
+
+    c, foods = planned.client, foods_from_db(db)
+    for d in week_days(c):
+        for m in day(c, d)["meals"]:
+            for i in m["ingredients"]:
+                if i["status"] != "kept":
+                    continue
+                opts = c.get(f"/api/meals/{m['id']}/ingredients/{i['foodId']}/replacements").json()["options"]
+                for o in opts:
+                    raw = replacement_grams(foods[i["foodId"]], i["grams"], foods[o["foodId"]])
+                    if round(raw) != o["grams"]:  # the offer was held to the food's limit
+                        remove(c, m, i["foodId"], replacement=o["foodId"])
+                        db.expire_all()
+                        row = db.scalar(select(MealIngredientChange).where(MealIngredientChange.meal_plan_item_id == m["id"]))
+                        assert round(row.replacement_grams) == o["grams"], (i["foodId"], o, row.replacement_grams)
+                        shown = ingredient(meal_by_id(c, d, m["id"]), i["foodId"])
+                        assert shown["status"] == "replaced" and shown["replacement"]["grams"] == o["grams"]
+                        return
+    raise AssertionError("no offer on this plan was held to a limit")
+
+
+def meal_by_id(c, d, mid):
+    return next(m for m in day(c, d)["meals"] if m["id"] == mid)
+
+
+def test_undoing_a_food_the_plan_left_out_puts_its_grams_back(planned, db):  # noqa: F811
+    """Review: a new plan leaves a disliked food out of the meals' grams. Undo on one of those rows must bring the food
+    back into the meal's grams, so the row, the calories and the grocery list agree."""
+    from app.models import MealPlanItem
+
+    c = planned.client
+    food = shared_food(c, db)
+    remove(c, meal_with(c, food), food, reason="dislike", scope="always")
+    assert c.post("/api/plan").status_code == 200  # the new plan leaves it out for good
+    m = next(x for x in all_week(c) for i in x["ingredients"] if i["foodId"] == food and i["status"] == "removed")
+    assert c.delete(f"/api/meals/{m['id']}/ingredients/{food}").status_code == 200
+    db.expire_all()
+    item = db.get(MealPlanItem, m["id"])
+    d = item.date.isoformat()
+    row = ingredient(meal_by_id(c, d, m["id"]), food)
+    assert row["status"] == "kept" and item.amounts.get(food, 0) > 0
+    assert round(item.amounts[food]) == row["grams"]
+    foods = foods_from_db(db)
+    mac = {k: sum(getattr(foods[f], k) * g / 100 for f, g in item.amounts.items()) for k in ("protein", "carbs", "fat")}
+    assert abs(item.kcal - kcal_of(mac["protein"], mac["carbs"], mac["fat"])) <= len(item.amounts)
+    assert grocery_grams(db, planned.id, item_of(db, food)) > 0

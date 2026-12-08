@@ -540,6 +540,14 @@ def test_counted_foods_read_as_pieces():
     assert amount_text("egg", 70, "eggsDairy") == {"en": "70 g", "ar": "70 جم"}  # not whole pieces: grams
 
 
+def test_recipe_says_which_book_page_it_comes_from(planned):
+    """Spec 6.6: the recipe page shows the book page it comes from (or "Rafeqi" for its own staples)."""
+    c = planned.client
+    for m in c.get("/api/meals/day/2026-09-28").json()["meals"]:
+        r = c.get(f"/api/recipes/{m['recipeId']}").json()
+        assert r["source"] == "Rafeqi" or (r["source"].startswith("Diet & Cheat") and "p." in r["source"]), r["source"]
+
+
 def test_recipe_groups_in_order(planned):
     c = planned.client
     order = ["protein", "carb", "fibre", "fixed"]
@@ -558,3 +566,22 @@ def test_no_photo_anywhere(planned):
     assert meals and not any("photoUrl" in m for m in meals)
     assert "photoUrl" not in c.get(f"/api/recipes/{meals[0]['recipeId']}").json()
     assert c.get(f"/api/recipes/{meals[0]['recipeId']}/photo").status_code == 404
+
+
+def test_a_retired_recipe_still_shows_its_parts(planned, db):
+    """Review: a past week's meal whose recipe left the catalogue (kind "retired", every ingredient part "fixed") still
+    shows its protein and carb on the card and groups its recipe page by part, from the foods' roles."""
+    from sqlalchemy import update
+
+    from app.models import Recipe, RecipeIngredient
+
+    c = planned.client
+    m = c.get("/api/meals/day/2026-09-28").json()["meals"][0]
+    db.execute(update(Recipe).where(Recipe.id == m["recipeId"]).values(kind="retired"))
+    db.execute(update(RecipeIngredient).where(RecipeIngredient.recipe_id == m["recipeId"]).values(part="fixed"))
+    db.commit()
+    again = next(x for x in c.get("/api/meals/day/2026-09-28").json()["meals"] if x["id"] == m["id"])
+    main = {(p["part"], p["foodId"]) for p in m["parts"] if p["part"] != "fibre"}
+    assert main and main <= {(p["part"], p.get("foodId")) for p in again["parts"]}  # roles stand in: maybe a food more
+    groups = [g["part"] for g in c.get(f"/api/recipes/{m['recipeId']}", params={"meal": m["id"]}).json()["groups"]]
+    assert "protein" in groups and groups != ["fixed"]

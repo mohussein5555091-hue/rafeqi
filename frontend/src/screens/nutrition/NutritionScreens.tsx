@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse, Moon } from 'lucide-react';
 import {
-  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Tabs, Toggle, cn, useToast,
+  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
@@ -227,6 +227,7 @@ export function RecipeDetail() {
   const { t, l, num } = useI18n();
   const q = useQuery(() => api.getRecipe(id, meal), [id, meal]);
   const [running, setRunning] = useState<number | null>(null);
+  const [batch, setBatch] = useState<1 | 3>(1); // "Prep 3": the same meal's amounts for cooking three at once
   return (
     <AppShell back title={q.data ? l(q.data.name) : t('nutrition.recipe')} sub={t('nutrition.recipeSub')}>
       <QueryView query={q}>
@@ -247,11 +248,15 @@ export function RecipeDetail() {
             <div className="flex flex-col gap-5">
               <section className="flex flex-col gap-2">
                 <h2 className="m-0 text-xl">{t('nutrition.ingredients')}</h2>
-                <span className="text-xs text-neutral-700">{t('nutrition.scaledTo', { kcal: num(r.kcal) })}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-neutral-700">{t('nutrition.scaledTo', { kcal: num(r.kcal) })}</span>
+                  <Segmented className="min-h-tap" label={t('nutrition.portions')} value={batch} onChange={setBatch}
+                    options={[{ id: 1, label: t('nutrition.onePortion') }, { id: 3, label: t('nutrition.prepThree') }]} />
+                </div>
                 {r.groups.map((g) => (
                   <div key={g.part} className="flex flex-col gap-1">
                     <h3 className="m-0 text-[13.5px] font-semibold text-neutral-800" data-testid="recipe-group">{t(`nutrition.part.${g.part}`)}</h3>
-                    {r.mealId ? (
+                    {r.mealId && batch === 1 ? (
                       <IngredientList mealId={r.mealId} mealName={l(r.name)} ingredients={g.items} onChanged={() => q.reload()}
                         onSwapMeal={() => nav(`/nutrition/day/${r.mealDate}?swap=${r.mealId}`)} className="rounded-lg bg-surface px-5 py-1.5" />
                     ) : (
@@ -259,7 +264,10 @@ export function RecipeDetail() {
                         {g.items.map((i) => (
                           <li key={i.foodId ?? i.name.en} className="grid min-h-tap grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 border-b border-divider text-sm">
                             <span className="min-w-0 break-words">{l(i.name)}</span>
-                            <strong className="text-end">{l(i.amount)}</strong>
+                            <span className="flex flex-col text-end">
+                              <strong data-testid="ingredient-amount">{batch === 1 || !i.grams ? l(i.amount) : t('units.grams', { n: num(i.grams * batch) })}</strong>
+                              {batch === 1 && i.everyday && <span data-testid="everyday" className="text-xs text-neutral-700">{l(i.everyday)}</span>}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -268,6 +276,7 @@ export function RecipeDetail() {
                 ))}
               </section>
               <section className="flex flex-col gap-3"><h2 className="m-0 text-xl">{t('nutrition.steps')}</h2>
+                {r.source && <span className="text-xs text-neutral-700" data-testid="recipe-source">{t('nutrition.source', { source: r.source })}</span>}
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
                   {r.steps.map((s, i) => (
                     <li key={i} className="flex items-start gap-3">

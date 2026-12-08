@@ -513,6 +513,13 @@ New foods added for the meal list (2026-12-08), values from memory of USDA SR Le
   moves at most 2 steps (`ingredients.max_dial_change`) before a snack is suggested instead. Tighter days mean fewer
   meal combinations fit; if swaps start offering few choices, ±75 is the next step.
 
+- [x] **N11. Protein above target at high calories.** The book's diet meals are lean, so when a day needs a lot of
+  calories and the carb food is at its maximum (N6: rice and pasta at most 125 g raw a meal), the rest comes from protein.
+  Example: an average man building muscle on 3 meals (2,860 kcal, 176 g protein target) gets about 240 g protein a day.
+  The planner now prefers less protein when it can, but the real lever is the carb maximums. **Choose:** raise the
+  maximum raw rice/pasta for one meal (e.g. 150 or 175 g), or accept the extra protein.
+  **Decided (2026-12-08):** keep the maximums as they are (the extra protein is accepted).
+
 ## Part F: muscle focus (`data/rules/training.yaml` `focus`)
 
 Built from the approved design (`docs/superpowers/specs/2026-11-22-muscle-focus-design.md`). The rule section is a

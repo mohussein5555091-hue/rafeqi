@@ -65,6 +65,34 @@ test('recipe page groups ingredients by part', async ({ page }) => {
   expect(seen).toEqual(order.filter((h) => seen.includes(h)));
 });
 
+test('recipe page: everyday amounts, the book it comes from, and Prep 3', async ({ page }) => {
+  await page.goto(await resolve(page, '/nutrition/recipes/:recipe'));
+  await expect(page.getByTestId('recipe-group').first()).toBeVisible();
+  await expect(page.getByTestId('everyday').first()).toBeVisible(); // "1 cup" after the scaled grams
+  await expect(page.getByTestId('recipe-source')).toContainText(/Diet & Cheat|Rafeqi/);
+  // "Prep 3" shows three meals' worth in grams (counted foods too: 4 eggs → 600 g, as before the rebuild).
+  const amounts = page.getByTestId('ingredient-amount');
+  const texts = await amounts.allTextContents();
+  const n = texts.findIndex((x) => /^\d+ g\b/.test(x.trim()));
+  expect(n, texts.join(' | ')).toBeGreaterThanOrEqual(0);
+  const one = Number(texts[n].trim().match(/^\d+/)![0]);
+  await page.locator('label', { hasText: 'Prep 3' }).click();
+  await expect(amounts.nth(n)).toHaveText(`${one * 3} g`);
+});
+
+test('recipe ingredient rows never overflow at phone width in Arabic', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(await resolve(page, '/nutrition/recipes/:recipe'));
+  await page.getByRole('button', { name: /العربية|Arabic/ }).first().click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByTestId('recipe-group').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  for (const row of await page.locator('[data-testid="recipe-group"] + * li').all()) {
+    const box = (await row.boundingBox())!;
+    expect(box.x >= 0 && box.x + box.width <= 360).toBe(true);
+  }
+});
+
 test('no book photos', async ({ page }) => {
   await page.goto('/nutrition');
   await expect(page.getByTestId('meal-card').first()).toBeVisible();

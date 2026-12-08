@@ -131,3 +131,38 @@ def test_replan_a_plan_whose_week_has_passed_goes_by_weekday(aged, db):
     after = _snapshot(_items(db, aged.id))
     assert n == len([v for v in before.values() if v[0] >= WEDNESDAY]) > 0
     assert all(after.get(k) == v for k, v in before.items() if v[0] < WEDNESDAY)
+
+
+def test_replan_refreshes_why_this_plan(aged, db):
+    """Review: the plan's meal reasons ("Why this plan") are the new planning's, not the old portions' (rule 6: every
+    number keeps its reason)."""
+    plan = current_plan(db, aged.id)
+    plan.reasons = {**plan.reasons, "meals": [{"rule": "nutrition.meals.portions", "en": "old", "ar": "old", "source": ""}]}
+    db.commit()
+    replan_from(db, aged.id, WEDNESDAY)
+    db.commit()
+    db.expire_all()
+    rules = [r["rule"] for r in current_plan(db, aged.id).reasons["meals"]]
+    assert "nutrition.energy" in rules and "nutrition.meal_parts" in rules and "nutrition.meals" in rules
+    assert not any(r.get("en") == "old" for r in current_plan(db, aged.id).reasons["meals"])
+
+
+def test_replan_keeps_a_later_eaten_meal_and_past_ingredient_changes(aged, db):
+    """Review focus 5, the cases the first test missed: a meal already eaten on a later day stays (and its slot isn't
+    planned twice), and an ingredient change on a past day survives with its meal."""
+    items = _items(db, aged.id)
+    thursday = next(i for i in items if i.date == dt.date(2026, 10, 1) and i.slot == "breakfast")
+    thursday.eaten = True
+    monday = next(i for i in items if i.date == dt.date(2026, 9, 28) and i.slot == "lunch")
+    db.add(MealIngredientChange(user_id=aged.id, meal_plan_item_id=monday.id, group_id="past", food_id=next(iter(monday.amounts)),
+                                reason="unavailable", scope="meal"))
+    db.commit()
+    kept = _snapshot([thursday, monday])
+
+    replan_from(db, aged.id, WEDNESDAY)
+    db.commit()
+    after = _items(db, aged.id)
+    assert {k: v for k, v in _snapshot(after).items() if k in kept} == kept
+    assert len([i for i in after if i.date == thursday.date and i.slot == "breakfast"]) == 1
+    left = db.scalars(select(MealIngredientChange).where(MealIngredientChange.user_id == aged.id)).all()
+    assert [(c.meal_plan_item_id, c.group_id) for c in left] == [(monday.id, "past")]

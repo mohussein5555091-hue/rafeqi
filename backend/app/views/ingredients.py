@@ -19,8 +19,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.engine.catalogue import foods_from_db, recipes_from_db
-from app.engine.ingredients import DayMeal, effective, rebalance_day, replacement_grams, replacements
-from app.engine.parts import dials_of, macros
+from app.engine.ingredients import DayMeal, effective, rebalance_day, replacements, sized_replacement
+from app.engine.parts import amounts as recipe_amounts, dials_of, macros
 from app.engine.meals import eligible_recipes
 from app.engine.rules import load_rules
 from app.engine.types import FoodInfo
@@ -152,7 +152,7 @@ def remove_ingredient(db: Session, week: Week, item: MealPlanItem, food_id: str,
             if repl in _base(recipes, t):
                 repl = None  # that meal already has it: just leave the food out
             else:
-                grams = replacement_grams(foods[food_id], (t.amounts or {}).get(food_id, _base(recipes, t)[food_id].grams), foods[repl])
+                grams = sized_replacement(foods[food_id], (t.amounts or {}).get(food_id, _base(recipes, t)[food_id].grams), foods[repl])
         db.add(MealIngredientChange(user_id=user_id, meal_plan_item_id=t.id, group_id=group, food_id=food_id, replacement_food_id=repl,
                                     replacement_grams=grams, reason=reason, scope=scope, added_dislike=added))
     db.flush()
@@ -175,10 +175,29 @@ def undo_change(db: Session, week: Week, item: MealPlanItem, food_id: str) -> li
         _set_dislike(db, user_id, food_id, False)
     db.execute(delete(MealIngredientChange).where(MealIngredientChange.user_id == user_id, MealIngredientChange.group_id == row.group_id))
     db.flush()
-    dates = sorted({i.date for i in db.scalars(select(MealPlanItem).where(MealPlanItem.id.in_(item_ids), MealPlanItem.user_id == user_id))})
+    items = list(db.scalars(select(MealPlanItem).where(MealPlanItem.id.in_(item_ids), MealPlanItem.user_id == user_id)))
+    _put_back(db, items, food_id)
+    dates = sorted({i.date for i in items})
     for d in dates:
         recompute_day(db, week, d)
     return dates
+
+
+def _put_back(db: Session, items: list[MealPlanItem], food_id: str) -> None:
+    """A food a new plan left out for good was never in those meals' grams (the planner sized the recipe without it).
+    When it's undone it goes back in at the recipe's ratio for the meal's current dials, so the row, the calories and
+    the grocery list agree."""
+    recipes = {r.id: r for r in recipes_from_db(db)}
+    for i in items:
+        r = recipes[i.recipe_id]
+        if food_id not in dict(r.ingredients):
+            continue
+        for attr in ("amounts", "planned_amounts"):
+            current = getattr(i, attr)
+            if current is None or food_id in current:
+                continue
+            setattr(i, attr, {**current, food_id: recipe_amounts(r, dials_of(r, current))[food_id]})
+    db.flush()
 
 
 def recompute_day(db: Session, week: Week, d: dt.date) -> None:

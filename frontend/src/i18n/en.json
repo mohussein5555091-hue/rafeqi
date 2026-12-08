@@ -179,7 +179,7 @@
     "swapTo": "Swap to {name}", "groceryUpdates": "Your grocery list updates automatically.",
     "recipeSub": "Recipe", "photo": "Dish photo", "prep": "Prep", "cook": "Cook", "fridge": "Fridge", "days": "{n} days",
     "storing": "Storing & reheating", "ingredients": "Ingredients",
-    "ofKcal": "of {n} kcal", "part": {"protein": "Protein", "carb": "Carb", "fibre": "Vegetables & fruit", "fixed": "Sauces & spices"}, "scaledTo": "Scaled to your {kcal} kcal meal", "steps": "Steps", "startTimer": "Start {t} timer", "timerRunning": "Timer running · tap to stop",
+    "ofKcal": "of {n} kcal", "portions": "Portions", "onePortion": "1 portion", "prepThree": "Prep 3", "source": "From {source}", "part": {"protein": "Protein", "carb": "Carb", "fibre": "Vegetables & fruit", "fixed": "Sauces & spices"}, "scaledTo": "Scaled to your {kcal} kcal meal", "steps": "Steps", "startTimer": "Start {t} timer", "timerRunning": "Timer running · tap to stop",
     "prevDay": "Previous day", "nextDay": "Next day", "today": "Today", "openDay": "Meals for {date}"
   },
   "groceries": {

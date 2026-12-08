@@ -4,9 +4,9 @@ import { Badge, Button, Card, Icon, QueryView, Segmented, cn, useToast } from '@
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
-import type { DayNote, IngredientReplacement, MealDay, MealIngredient, RemoveReason, RemoveScope } from '@/types';
+import type { DayNote, IngredientReplacement, LocalizedText, MealDay, MealIngredient, RemoveReason, RemoveScope } from '@/types';
 
-type Row = Pick<MealIngredient, 'name' | 'amount'> & Partial<MealIngredient>;
+type Row = Pick<MealIngredient, 'name' | 'amount'> & Partial<MealIngredient> & { everyday?: LocalizedText | null };
 const REASONS: RemoveReason[] = ['dislike', 'unavailable'];
 
 /**
@@ -51,7 +51,10 @@ export function IngredientList({ mealId, mealName, ingredients, onChanged, onSwa
                 )}
                 {i.status === 'removed' && i.change && <span className="text-xs text-neutral-700">{t(`ingredients.removedBecause.${i.change.reason}`)}</span>}
               </span>
-              <strong className={cn('min-w-0 text-start min-[380px]:text-end', changed && 'font-normal text-neutral-700 line-through')}>{l(i.amount)}</strong>
+              <span className="flex min-w-0 flex-col text-start min-[380px]:text-end">
+                <strong data-testid="ingredient-amount" className={cn(changed && 'font-normal text-neutral-700 line-through')}>{l(i.amount)}</strong>
+                {i.everyday && !changed && <span data-testid="everyday" className="text-xs text-neutral-700">{l(i.everyday)}</span>}
+              </span>
               {i.foodId && (changed ? (
                 <Button variant="secondary" size="sm" icon={Undo2} disabled={busy === i.foodId} aria-label={t('ingredients.undoLabel', { name: l(i.name) })} onClick={() => undo(i)}>{t('ingredients.undo')}</Button>
               ) : (

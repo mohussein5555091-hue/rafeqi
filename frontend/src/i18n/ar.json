@@ -179,7 +179,7 @@
     "swapTo": "بدّل لـ {name}", "groceryUpdates": "قائمة المشتريات بتتحدّث تلقائيًا.",
     "recipeSub": "الوصفة", "photo": "صورة الطبق", "prep": "التحضير", "cook": "الطبخ", "fridge": "التلاجة", "days": "{n} أيام",
     "storing": "التخزين والتسخين", "ingredients": "المكونات",
-    "ofKcal": "من {n} سعرة", "part": {"protein": "بروتين", "carb": "نشويات", "fibre": "خضار وفاكهة", "fixed": "صوصات وبهارات"}, "scaledTo": "محسوبة على وجبتك {kcal} سعرة", "steps": "الخطوات", "startTimer": "شغّل مؤقت {t}", "timerRunning": "المؤقت شغال · اضغط للإيقاف",
+    "ofKcal": "من {n} سعرة", "portions": "الكميات", "onePortion": "وجبة واحدة", "prepThree": "حضّر ٣", "source": "من {source}", "part": {"protein": "بروتين", "carb": "نشويات", "fibre": "خضار وفاكهة", "fixed": "صوصات وبهارات"}, "scaledTo": "محسوبة على وجبتك {kcal} سعرة", "steps": "الخطوات", "startTimer": "شغّل مؤقت {t}", "timerRunning": "المؤقت شغال · اضغط للإيقاف",
     "prevDay": "اليوم اللي قبله", "nextDay": "اليوم اللي بعده", "today": "النهارده", "openDay": "وجبات {date}"
   },
   "groceries": {

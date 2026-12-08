@@ -2,7 +2,8 @@
 
 Used after the meal catalogue or the meal planner changes, so plans made before it don't wait for next week.
 Past days and meals already marked eaten stay exactly as they were. The targets are the ones stored on the current plan
-(no new plan version: the numbers on "Why this plan" don't change). The ingredient changes and day notes of the meals
+(no new plan version: the calorie and macro targets on "Why this plan" don't change; its meal reasons are the new
+planning's). The ingredient changes and day notes of the meals
 planned again go with them, and the grocery list is made again."""
 
 import datetime as dt
@@ -45,6 +46,8 @@ def replan_from(db: Session, user_id: str, today: dt.date) -> int:
         week = plan_week(mp.week_start, person, targets, recipes, banned, foods=foods)
     except NoMealPlan:
         week = plan_week(mp.week_start, person, targets, recipes, foods=foods)
+    # "Why this plan" explains the meals as they are now planned (rule 6: every number keeps its reason).
+    plan.reasons = {**(plan.reasons or {}), "meals": [r.as_dict() for r in week.reasons]}
 
     ids = [i.id for i in redo]
     db.execute(delete(MealIngredientChange).where(MealIngredientChange.user_id == user_id,

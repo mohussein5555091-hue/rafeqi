@@ -46,15 +46,27 @@ def amount_text(food_id: str, grams: float, role: str) -> dict:
     return bi(f"{g} g", f"{g} جم")
 
 
+ROLE_PART = {"protein": "protein", "eggsDairy": "protein", "legume": "protein", "carb": "carb", "vegetable": "fibre", "fruit": "fibre"}
+
+
+def part_of(ing, role: str, kind: str) -> str:
+    """The ingredient's part. A recipe that left the catalogue (kind "retired", still on past weeks) has no parts saved,
+    so its foods' roles stand in for them."""
+    if kind == "retired" and ing.part == "fixed":
+        return ROLE_PART.get(role, "fixed")
+    return ing.part
+
+
 def meal_parts(item: MealPlanItem, ctx: "MealContext") -> list[dict]:
     """The meal card: its protein and carb foods with their amounts (after any changes), then one line naming the
     fibre foods."""
     changes = {c.food_id: c for c in ctx.rows(item)}
     amounts = item.amounts or {}
     ings = ctx.ingredients.get(item.recipe_id, [])
+    kind = ctx.recipes[item.recipe_id].kind
     out, fibre = [], []
     for part in ("protein", "carb", "fibre"):
-        for ing in (i for i in ings if i.part == part):
+        for ing in (i for i in ings if part_of(i, ctx.infos[i.food_id].role, kind) == part):
             c = changes.get(ing.food_id)
             if c is not None and not c.replacement_food_id:
                 continue  # removed
@@ -263,7 +275,7 @@ def pantry_out(db: Session, user_id: str) -> list[dict]:
                    for p in rows), key=lambda x: x["name"]["en"])
 
 
-def recipe_groups(rows: list[dict], ings: list, infos: dict) -> list[dict]:
+def recipe_groups(rows: list[dict], ings: list, infos: dict, kind: str = "meal") -> list[dict]:
     """The recipe's ingredients by part (protein, carb, fibre, then the rest), each with this meal's grams and how it
     reads, and the recipe's everyday measure ("1 cup")."""
     by_food = {i.food_id: i for i in ings}
@@ -272,7 +284,7 @@ def recipe_groups(rows: list[dict], ings: list, infos: dict) -> list[dict]:
         items = []
         for row in rows:
             ing = by_food[row["foodId"]]
-            if ing.part != part:
+            if part_of(ing, infos[row["foodId"]].role, kind) != part:
                 continue
             amount = amount_text(row["foodId"], row["grams"], infos[row["foodId"]].role) if part in ("protein", "carb") else row["amount"]
             items.append({**row, "amount": amount,
@@ -316,8 +328,9 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
         "steps": [{"text": bi(s.text_en, s.text_ar), **({"timerSec": s.timer_sec} if s.timer_sec else {})}
                   for s in db.scalars(select(RecipeStep).where(RecipeStep.recipe_id == r.id).order_by(RecipeStep.position))],
         "storage": bi(r.storage_en, r.storage_ar), "reheating": bi(r.reheating_en, r.reheating_ar),
+        "source": r.source,  # "Diet & Cheat Book 1, p. 34" or "Rafeqi"
     }
-    out["groups"] = recipe_groups(ingredients, ings, infos)
+    out["groups"] = recipe_groups(ingredients, ings, infos, r.kind)
     if r.video_url:
         out["videoUrl"] = r.video_url
     if item is not None:

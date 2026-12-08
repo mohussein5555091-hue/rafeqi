@@ -184,3 +184,15 @@ def test_people_who_answered_before_the_question_keep_their_plan_until_their_nex
     assert u.client.post("/api/plan").status_code == 200
     reasons = [r["en"] for r in u.client.get("/api/plan").json()["reasons"]["calories"]]
     assert any("Until you answer the daily-activity question" in r for r in reasons)
+
+
+def test_a_plan_that_cannot_be_planned_is_a_clear_422_not_a_500(onboarded, monkeypatch):
+    """Review: if no meals fit at all, the person gets a clear answer instead of a server error."""
+    from app.engine.meals import NoMealPlan
+
+    def no_meals(*a, **kw):
+        raise NoMealPlan("nothing fits")
+
+    monkeypatch.setattr("app.plans.plan_week", no_meals)
+    r = onboarded.client.post("/api/plan")
+    assert r.status_code == 422 and r.json()["detail"] == "no_meal_plan"

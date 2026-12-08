@@ -69,9 +69,15 @@ def replacements(food_id: str, grams: float, recipe_foods: set[str], foods: dict
         if (c.role != removed.role or c.base_food == removed.base_food or c.id in recipe_foods or c.id in disliked
                 or c.tags & avoid_tags):
             continue
-        g = _within_limit(c, replacement_grams(removed, grams, c))
+        g = sized_replacement(removed, grams, c)
         out.append((_distance(removed, grams, c, g), c.id, c, g))
     return [(c, g) for _, _, c, g in sorted(out)][: _rules()["max_replacements"]]
+
+
+def sized_replacement(removed: FoodInfo, grams: float, candidate: FoodInfo) -> float:
+    """The grams of a replacement as offered and as saved: matched to the removed food, then held to the candidate's
+    own portion limit for one meal."""
+    return _within_limit(candidate, replacement_grams(removed, grams, candidate))
 
 
 def _within_limit(food: FoodInfo, grams: float) -> float:

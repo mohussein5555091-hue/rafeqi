@@ -9,11 +9,19 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from app.api import auth, body, focus, measurements, me, nutrition, onboarding, plans, program, recovery, training, weights
 from app.config import get_settings
+from app.engine.meals import NoMealPlan
 
 get_settings().check_production()
 app = FastAPI(title="Rafeqi API", version="0.6.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+@app.exception_handler(NoMealPlan)
+async def no_meal_plan(request: Request, exc: NoMealPlan):
+    """No meals fit the targets at all (very rare since a day can get a snack): a clear answer, never a 500. The plan
+    and any change that would have made it are not saved (the request's database session is never committed)."""
+    return JSONResponse({"detail": "no_meal_plan"}, status_code=422)
 
 
 @app.middleware("http")

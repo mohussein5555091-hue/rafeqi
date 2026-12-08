@@ -117,6 +117,10 @@ def test_why_explains_4_4_9_and_portions(planned):  # noqa: F811
     recipes = {m["recipeId"] for w in c.get("/api/meals/week").json() for m in c.get(f"/api/meals/day/{w['date']}").json()["meals"]}
     portions = [d for d in decisions if d["rule"] == "nutrition.meals.portions"]
     assert len(portions) == len(recipes)
+    # Spec 6.6: how the protein and carb were sized and their per-food limits, from the FAQ's exchange table.
+    parts = [d for d in decisions if d["rule"] == "nutrition.meal_parts"]
+    assert len(parts) == 1 and "protein and carb" in parts[0]["result"]["en"] and "25 g steps" in parts[0]["result"]["en"]
+    assert parts[0]["source"]["book"] == "Diet & Cheat Nutrition FAQ"
 
 
 def test_answers_used_come_from_the_plan_inputs(planned):  # noqa: F811

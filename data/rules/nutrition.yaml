@@ -587,12 +587,18 @@ meals:
   slot_lists: {suhoor: breakfast, iftar: lunch}  # Ramadan: suhoor uses the breakfast meals, iftar the lunch meals
   max_uses_per_week: 4           # the same recipe at most this many times a week
   max_uses_per_week_snack: 7     # snacks (zabadi, a sandwich…) can be the same every day
-  # Weights for "close to the carb and fat targets" in the optimizer (calories and protein are hard limits).
-  weights: {kcal: 1.0, carbs: 0.5, fat: 0.5, variety: 20}
+  # Weights for "close to the carb and fat targets" in the optimizer (calories and the protein minimum are hard limits;
+  # protein above its target costs like a carb or fat miss, so spare calories don't all go to protein).
+  weights: {kcal: 1.0, carbs: 0.5, fat: 0.5, protein_over: 0.5, variety: 20}
   explain:
     en: "Meals: {meals} a day from the books, each day within {tol} kcal of {calories} kcal with at least {protein} g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat)."
     ar: "الوجبات: {meals} في اليوم من الكتب، كل يوم في حدود {tol} سعرة من {calories} سعرة وفيه {protein} جم بروتين على الأقل (السعرات محسوبة ٤ لكل جرام بروتين ونشويات و٩ لكل جرام دهون)."
 
+  # When the person's meals can't hold the day within each food's portion limits (meal_parts) at any step of the ladder
+  # below, the day gets a snack (then two) at the snack time, and the plan says so.
+  snack_added:
+    en: "{meals} meals a day can't hold {calories} kcal within the usual portion sizes, so {days} of 7 days have a snack added."
+    ar: "{meals} وجبات في اليوم مش هتكفي {calories} سعرة بالكميات المعتادة، فاتضافت وجبة خفيفة في {days} من ٧ أيام."
   # If no day fits, these limits are eased one at a time (cooking, variety, meal times, protein, calories) and the plan says so.
   relaxed:
     cooking:

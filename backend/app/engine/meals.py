@@ -163,10 +163,12 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
              if (any_slot or slot_list(slot) in r.slots) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
     nc = len(cells)
     lin = [_linear(r) for _, r in cells]
-    # Variables: x (choose) | kp (protein steps) | kc (carb steps) | deviations kcal± carbs± fat± | a constant 1 (see below)
+    # Variables: x (choose) | kp (protein steps) | kc (carb steps) | deviations kcal± carbs± fat± | protein over target |
+    # a constant 1 (see below)
     hard = bool(fibre and t.fiber_min_g)
-    n = 3 * nc + 7
+    n = 3 * nc + 8
     X, KP, KC, DEV = 0, nc, 2 * nc, 3 * nc
+    OVER = DEV + 6
     rows, lo, hi = [], [], []
 
     def add(coefs: dict[int, float], low: float, high: float) -> None:
@@ -195,6 +197,7 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
             add({var: 1, X + c: -kmax}, -np.inf, 0)  # k ≤ kmax·x
     add(value(0), t.calories - aim, t.calories + aim)
     add(value(1), t.protein * protein_pct / 100, np.inf)
+    add({**value(1), OVER: -1}, -np.inf, t.protein)  # over ≥ protein − target: protein above target costs (soft)
     for kind, macro, target in ((0, 0, t.calories), (1, 2, t.carbs), (2, 3, t.fat)):
         coefs = value(macro)
         coefs[DEV + 2 * kind] = -1
@@ -214,6 +217,7 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
         cost[X + c] = w["variety"] * used.get(r.id, 0)  # prefer recipes not eaten yet this week
     for kind, target, weight in ((0, t.calories, w["kcal"]), (1, t.carbs, w["carbs"]), (2, t.fat, w["fat"])):
         cost[DEV + 2 * kind] = cost[DEV + 2 * kind + 1] = weight * 100 / max(target, 1)
+    cost[OVER] = w["protein_over"] * 100 / max(t.protein, 1)  # without it, spare calories went to protein (+100 g a day)
     # The constant: a variable fixed at 1 that adds OBJECTIVE_OFFSET to every plan's cost. HiGHS stops at a relative gap
     # (mip_rel_gap), and a near-perfect day has a cost close to 0, where a relative gap never closes: it then searched
     # until its time limit (10 s for one day, and a result that depends on the machine's speed). With the offset the gap
@@ -325,8 +329,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         kcal = 4 * tot["protein"] + 4 * tot["carbs"] + 9 * tot["fat"]
         return abs(kcal - t.calories) <= allowed and tot["protein"] >= t.protein * protein_pct / 100 - 0.5
 
-    for d, slots in zip(dates, slots_by_day):
-        day: list[MealChoice] | None = None
+    def search(d: dt.date, slots: list[tuple[str, str]]) -> tuple[list[MealChoice], str, bool] | None:
+        """The day at the first step of the ladder that fits, or None."""
         for with_fibre, steps in attempts:
             for step, kwargs, allowed in steps:
                 chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre)
@@ -345,11 +349,25 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
                         day = day_of(d, slots, _repair(again, t, floor, kwargs["aim"], foods))
                 if not fits(day, allowed, kwargs["protein_pct"]) and "calories" not in relaxed:
                     relaxed.append("calories")
+                return day, step, with_fibre
+        return None
+
+    snack_days: list[dt.date] = []
+    for d, slots in zip(dates, slots_by_day):
+        found = search(d, slots)
+        snack_time = (m["ramadan_times"] if any(s == "suhoor" for s, _ in slots) else
+                      m["intermittent_times"] if "intermittent" in p.fasting else m["times"])["snack"]
+        # Too few meals to hold the day within each food's portion limits (2 meals for a big target): add a snack, then two.
+        for extra in (1, 2):
+            if found is not None:
                 break
-            if day is not None:
-                break
-        if day is None:
+            more = sorted(slots + [("snack", snack_time)] * extra, key=lambda st: st[1])
+            found = search(d, more)
+            if found is not None:
+                snack_days.append(d)
+        if found is None:
             raise NoMealPlan(f"no combination of the available recipes fits these targets on {d}")
+        day, step, with_fibre = found
         if t.fiber_min_g and not with_fibre:
             fibre_relaxed = True
         for name in names[1: names.index(step) + 1]:
@@ -362,6 +380,10 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     src = m["source"]
     v = dict(meals=p.meals_per_day, tol=tol, calories=t.calories, protein=t.protein)
     reasons = [Reason("nutrition.meals", m["explain"]["en"].format(**v), m["explain"]["ar"].format(**v), src)]
+    if snack_days:
+        sa = m["snack_added"]
+        v2 = dict(meals=p.meals_per_day, calories=t.calories, days=len(snack_days))
+        reasons.append(Reason("nutrition.meals.snack_added", sa["en"].format(**v2), sa["ar"].format(**v2), src))
     ramadan_days = sorted({x.date for x in meals if x.slot in ("suhoor", "iftar")})
     if ramadan_days:  # Ramadan moves the meal times only; the day's targets stay the same
         rr = load_rules()["nutrition"]["ramadan"]
@@ -380,6 +402,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         reasons.append(Reason(f"nutrition.meals.relaxed.{step}", text["en"].format(**v), text["ar"].format(**v), src))
     e = rules["energy"]  # how every calorie number is worked out (4/4/9), once per plan
     reasons.append(Reason("nutrition.energy", e["explain"]["en"], e["explain"]["ar"], e["source"]))
+    mp_ = rules["meal_parts"]  # how each meal's protein and carb are sized, and their limits for one meal (spec 6.6)
+    reasons.append(Reason("nutrition.meal_parts", mp_["explain"]["en"], mp_["explain"]["ar"], mp_["source"]))
     by_id = {r.id: r for r in pool}
     reasons += portion_reasons(meals, by_id, foods, t.calories)
     return WeekMeals(meals=meals, relaxed=relaxed, reasons=reasons)

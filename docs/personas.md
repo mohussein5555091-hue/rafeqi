@@ -11,7 +11,7 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1+recovery:v1`
 **Answers:** female, 27 years, 163 cm, 74 kg · goal loseFat (steady) · beginner, 3 days × 45 min at homeDumbbells · 3 meals/day, 30 min cooking · dislikes: okra, liver · allergies: none · fasting: none · health flags: none · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 15 of 22 rules from your books · 23 of 73 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 16 of 23 rules from your books · 24 of 74 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -80,37 +80,38 @@ Rules: `nutrition:v1+training:v1+safety:v1+progression:v1+recovery:v1`
 
 - Meals: 3 a day from the books, each day within 50 kcal of 1400 kcal with at least 136 g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat).
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
-- Cottage cheese salad with mint & nigella, rice cakes: 1× this week (breakfast), Cottage cheese (gebna areesh) 75 g and Rice cakes 18 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 10 min to make.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
+- Cinnamon oats cooked in water, whey, strawberries: 1× this week (breakfast), Whey protein powder 15 g and Oats 50 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 7 min to make.
 - Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 25 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 35 min to make.
-- Turkey & light cheese sandwich on brown toast, cucumber: 1× this week (dinner), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Turkey & light cheese sandwich on brown toast, cucumber: 1× this week (dinner), Turkey breast slices 175 g and Brown (whole-wheat) toast bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Greek yogurt, oats & pomegranate: 1× this week (breakfast), Greek yogurt (fat-free) 100 g and Oats 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Herb & yogurt chicken skewers, oven-roasted potatoes, arugula & cucumber: 1× this week (lunch), Chicken breast (grilled) 150 g and Potato (raw) 150 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 30 min to make.
+- Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 225 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 27 min to make.
+- Greek yogurt, oats, apple & cinnamon: 1× this week (breakfast), Greek yogurt (fat-free) 150 g and Oats 70 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 175 g and Basmati rice (raw) 25 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Boiled eggs, cottage cheese, brown toast, cucumber & green pepper: 1× this week (dinner), Egg 200 g and Brown (whole-wheat) toast bread 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Greek yogurt, oats & pineapple: 1× this week (breakfast), Greek yogurt (fat-free) 100 g and Oats 40 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 3 min to make.
 - Oat lasagna with minced beef, green salad: 1× this week (lunch), Lean beef mince (cooked) 200 g and Oat pasta (raw) 25 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 50 min to make.
 - Tandoori chicken wrap with cucumber-yogurt: 1× this week (dinner), Chicken breast (grilled) 150 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Greek yogurt, oats, apple & cinnamon: 1× this week (breakfast), Greek yogurt (fat-free) 150 g and Oats 50 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 175 g and Basmati rice (raw) 25 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Boiled eggs, cottage cheese, brown toast, cucumber & green pepper: 1× this week (dinner), Egg 200 g and Brown (whole-wheat) toast bread 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Overnight cinnamon oats with whey & kiwi: 1× this week (breakfast), Whey protein powder 15 g and Oats 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 5 min to make.
-- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 1× this week (lunch), Chicken breast (grilled) 125 g and Sweet potato (raw) 100 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 27 min to make.
-- Egg, cheese & turkey sandwich, cucumber sticks: 1× this week (breakfast), Egg 100 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 10 min to make.
-- Herb & yogurt chicken skewers, oven-roasted potatoes, arugula & cucumber: 1× this week (lunch), Chicken breast (grilled) 250 g and Potato (raw) 200 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 30 min to make.
-- Tuna wrap with lettuce & peppers: 1× this week (dinner), Tuna in water (canned, drained) 75 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 7 min to make.
-- Boiled eggs, brown toast, cucumber, tomato & green pepper: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Spiced chicken cubes with tomato & onion, freekeh, green beans: 1× this week (lunch), Chicken breast (grilled) 175 g and Freekeh (raw) 50 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Cajun chicken burger in a bun with lettuce & tomato: 1× this week (dinner), Chicken breast (grilled) 100 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Turkey & light cheese toast, cucumber & tomato: 1× this week (breakfast), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 10 min to make.
-- Crispy oven chicken strips, oven fries, green salad: 1× this week (lunch), Chicken breast (grilled) 100 g and Potato (raw) 200 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 30 min to make.
-- Spiced chicken cubes with tomato & onion in oat flatbread: 1× this week (dinner), Chicken breast (grilled) 200 g and Oats 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Egg, cheese & turkey sandwich, cucumber sticks: 1× this week (breakfast), Egg 150 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 10 min to make.
+- Spiced chicken cubes with tomato & onion, freekeh, green beans: 1× this week (lunch), Chicken breast (grilled) 175 g and Freekeh (raw) 25 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Tuna salad with grilled eggplant, brown toast: 1× this week (dinner), Tuna in water (canned, drained) 100 g and Brown (whole-wheat) toast bread 90 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 10 min to make.
+- Boiled eggs, brown toast, cucumber, tomato & green pepper: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 1× this week (lunch), Chicken breast (grilled) 100 g and Sweet potato (raw) 150 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 175 g and Quinoa (raw) 75 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Mocha oat pancake with chocolate peanut butter and banana: 1× this week (breakfast), Egg 150 g and Oats 30 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli: 1× this week (lunch), Chicken breast (grilled) 100 g and Oat pasta (raw) 50 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Cajun chicken burger in a bun with lettuce & tomato: 1× this week (dinner), Chicken breast (grilled) 175 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1400 kcal. No food you dislike or are allergic to; about 20 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Cottage cheese salad with mint & nigella, rice cakes (194)<br>lunch 14:30: Oat pasta bolognese, green salad (645)<br>dinner 21:00: Turkey & light cheese sandwich on brown toast, cucumber (565) | 1404 | 137 g | 130 g | 37 g |
-| Sun 2026-10-04 | breakfast 08:30: Greek yogurt, oats & pineapple (261)<br>lunch 14:30: Oat lasagna with minced beef, green salad (568)<br>dinner 21:00: Tandoori chicken wrap with cucumber-yogurt (570) | 1399 | 137 g | 129 g | 37 g |
-| Mon 2026-10-05 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (347)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (491)<br>dinner 21:00: Boiled eggs, cottage cheese, brown toast, cucumber & green pepper (563) | 1401 | 137 g | 130 g | 37 g |
-| Tue 2026-10-06 | breakfast 08:30: Overnight cinnamon oats with whey & kiwi (226)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (391)<br>dinner 21:00: Beef sambousek, green salad (783) | 1400 | 138 g | 131 g | 37 g |
-| Wed 2026-10-07 | breakfast 08:30: Egg, cheese & turkey sandwich, cucumber sticks (416)<br>lunch 14:30: Herb & yogurt chicken skewers, oven-roasted potatoes, arugula & cucumber (624)<br>dinner 21:00: Tuna wrap with lettuce & peppers (368) | 1408 | 138 g | 131 g | 37 g |
-| Thu 2026-10-08 | breakfast 08:30: Boiled eggs, brown toast, cucumber, tomato & green pepper (472)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (581)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (353) | 1406 | 141 g | 127 g | 37 g |
-| Fri 2026-10-09 | breakfast 08:30: Turkey & light cheese toast, cucumber & tomato (345)<br>lunch 14:30: Crispy oven chicken strips, oven fries, green salad (471)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (599) | 1415 | 153 g | 134 g | 29 g |
+| Sat 2026-10-03 | breakfast 08:30: Cinnamon oats cooked in water, whey, strawberries (290)<br>lunch 14:30: Oat pasta bolognese, green salad (645)<br>dinner 21:00: Turkey & light cheese sandwich on brown toast, cucumber (464) | 1399 | 137 g | 129 g | 37 g |
+| Sun 2026-10-04 | breakfast 08:30: Greek yogurt, oats & pomegranate (233)<br>lunch 14:30: Herb & yogurt chicken skewers, oven-roasted potatoes, arugula & cucumber (428)<br>dinner 21:00: Beef sambousek, green salad (739) | 1400 | 137 g | 131 g | 37 g |
+| Mon 2026-10-05 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (426)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (491)<br>dinner 21:00: Boiled eggs, cottage cheese, brown toast, cucumber & green pepper (487) | 1404 | 137 g | 130 g | 38 g |
+| Tue 2026-10-06 | breakfast 08:30: Greek yogurt, oats & pineapple (261)<br>lunch 14:30: Oat lasagna with minced beef, green salad (568)<br>dinner 21:00: Tandoori chicken wrap with cucumber-yogurt (570) | 1399 | 137 g | 129 g | 37 g |
+| Wed 2026-10-07 | breakfast 08:30: Egg, cheese & turkey sandwich, cucumber sticks (511)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (490)<br>dinner 21:00: Tuna salad with grilled eggplant, brown toast (390) | 1391 | 137 g | 130 g | 37 g |
+| Thu 2026-10-08 | breakfast 08:30: Boiled eggs, brown toast, cucumber, tomato & green pepper (396)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (396)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (601) | 1393 | 137 g | 129 g | 36 g |
+| Fri 2026-10-09 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter and banana (480)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (452)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (470) | 1402 | 137 g | 128 g | 38 g |
 | **Target** | | **1400** (±50 kcal) | **≥ 136 g** | 130 g | 37 g |
 
 ### Grocery list
@@ -121,15 +122,16 @@ Rafeqi grocery list — this week
 Vegetables & fruit
 - Apples · 0.5 kg
 - Arugula (rocket) · 1
+- Bananas · 0.5 kg
 - Bell peppers · 0.5 kg
 - Broccoli · 0.5 kg
-- Cucumbers · 1.5 kg
+- Cucumbers · 1 kg
+- Eggplants · 0.5 kg
 - Fresh coriander · 1
 - Garlic · 0.25 kg
 - Ginger · 0.25 kg
 - Green beans · 0.5 kg
 - Green peppers · 0.5 kg
-- Kiwis · 0.5 kg
 - Lemons · 0.25 kg
 - Lettuce · 0.5 kg
 - Mint · 1
@@ -137,21 +139,25 @@ Vegetables & fruit
 - Onions · 0.5 kg
 - Parsley · 1
 - Pineapple · 0.5 kg
+- Pomegranates · 0.5 kg
 - Potatoes · 0.5 kg
+- Strawberries · 0.5 kg
 - Sweet potatoes · 0.5 kg
 - Tomatoes · 0.5 kg
+- Zucchini · 0.5 kg
 
 Meat, chicken & fish
 - Chicken breast · 2 kg
 - Lean beef mince · 1 kg
-- Smoked turkey slices · 0.5 kg
+- Smoked turkey slices · 0.25 kg
 
 Dairy & eggs
 - Cottage cheese (areesh) · 0.25 kg
-- Eggs · 12
-- Greek yogurt · 2 cups
+- Eggs · 18
+- Greek yogurt · 3 cups
 - Light cheese slices · 0.2 kg
 - Light cheese spread · 0.25 kg
+- Skimmed milk · 1 L
 - Yogurt (zabadi) · 1 cups
 
 Bread & bakery
@@ -162,14 +168,14 @@ Bread & bakery
 Rafeqi grocery list — this month
 
 Pantry staples
-- Baking powder · 50 g
+- Chocolate peanut butter · 1 jars
 - Freekeh · 0.5 kg
-- Oat pasta · 0.4 kg
+- Instant coffee · 50 g
+- Oat pasta · 0.8 kg
 - Oats · 1 kg
+- Quinoa · 0.5 kg
 - Rice · 1 kg
-- Rice cakes · 28
-- Sun-dried tomatoes · 1 jars
-- Tuna in water (canned) · 3
+- Tuna in water (canned) · 4
 - Vegetable oil · 1 L
 - Whey protein powder · 1000 g
 
@@ -184,16 +190,13 @@ Spices & sauces
 - Dried rosemary · 25 g
 - Dried thyme · 50 g
 - Garlic powder · 50 g
-- Hot sauce · 1 jars
 - Italian seasoning · 25 g
 - Mustard · 1 jars
-- Nigella seeds · 50 g
 - Paprika · 50 g
 - Salt · 250 g
 - Seven-spice mix · 50 g
 - Tandoori spice mix · 50 g
 - Tomato paste · 1 jars
-- Turmeric · 50 g
 - Vinegar · 0.5 L
 - Worcestershire sauce · 1 jars
 ```
@@ -220,7 +223,7 @@ Spices & sauces
 **Answers:** male, 29 years, 180 cm, 88 kg · goal loseFat (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: liver, eggplant · allergies: none · fasting: ramadan · health flags: none · injuries: shoulderL (active, painful: overheadPress, benchPress, dips, restrictions: noOverhead) · day outside training: onFeet · waist: 96 cm
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 16 of 22 rules from your books · 32 of 95 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 17 of 23 rules from your books · 33 of 96 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -308,44 +311,45 @@ Spices & sauces
 
 - Meals: 4 a day from the books, each day within 50 kcal of 2390 kcal with at least 180 g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat).
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
 - Egg, cheese & turkey sandwich, cucumber sticks: 1× this week (breakfast), Egg 200 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 10 min to make.
 - Oat lasagna with minced beef, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 50 min to make.
 - Mixed unsalted nuts (almonds, walnuts, hazelnuts): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 0 min to make.
-- Turkey & light cheese sandwich on brown toast, cucumber: 1× this week (dinner), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 5 min to make.
-- Mocha oat pancake with chocolate peanut butter and banana: 1× this week (breakfast), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Sweet potato (raw) 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Turkey & light cheese sandwich on brown toast, cucumber: 1× this week (dinner), Turkey breast slices 175 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Greek yogurt, oats, apple & cinnamon: 1× this week (breakfast), Greek yogurt (fat-free) 100 g and Oats 80 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 35 min to make.
 - Unsalted cashews: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 0 min to make.
-- Spiced chicken cubes with tomato & onion in oat flatbread: 1× this week (dinner), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Greek yogurt, oats & pineapple: 1× this week (breakfast), Greek yogurt (fat-free) 250 g and Oats 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 75 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 35 min to make.
-- Banana & walnuts (before training): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 1 min to make.
 - Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 27 min to make.
-- Turkey & light cheese toast, cucumber & tomato: 1× this week (breakfast), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 10 min to make.
-- Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Oat pasta (raw) 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Turkey breast rolls with lettuce: 1× this week (after the gym), Turkey breast slices 200 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Tandoori chicken wrap with cucumber-yogurt: 1× this week (dinner), Chicken breast (grilled) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Banana-oat protein shake (whey, oats, banana, water): 1× this week (breakfast), Whey protein powder 15 g and Oats 80 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 25 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Cold grilled chicken strips with mustard: 1× this week (after the gym), Chicken breast (grilled) 250 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 250 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Greek yogurt, oats, apple & cinnamon: 1× this week (breakfast), Greek yogurt (fat-free) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Spiced chicken cubes with tomato & onion, freekeh, green beans: 1× this week (lunch), Chicken breast (grilled) 250 g and Freekeh (raw) 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Boiled eggs & cucumber sticks: 1× this week (after the gym), Egg 200 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 12 min to make.
+- Mocha oat pancake with chocolate peanut butter and banana: 1× this week (breakfast), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Sweet potato (raw) 300 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Banana & walnuts (before training): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 1 min to make.
 - Cajun chicken burger in a bun with lettuce & tomato: 1× this week (dinner), Chicken breast (grilled) 250 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Greek yogurt, oats & pomegranate: 1× this week (breakfast), Greek yogurt (fat-free) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 5 min to make.
-- Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 75 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Greek yogurt, oats & pineapple: 1× this week (breakfast), Greek yogurt (fat-free) 150 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Strawberries & pecans: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 2 min to make.
+- Boiled eggs, cottage cheese, brown toast, cucumber & green pepper: 1× this week (dinner), Egg 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Banana-oat protein shake (whey, oats, banana, water): 1× this week (breakfast), Whey protein powder 15 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Chicken shawarma on oat flatbread, garlic yogurt, lettuce, tomato & cucumber: 1× this week (lunch), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 30 min to make.
 - Apple & almonds: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 2 min to make.
-- Chicken sambousek, tomato & cucumber salad: 1× this week (dinner), Chicken breast (grilled) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 27 min to make.
+- Tandoori chicken wrap with cucumber-yogurt: 1× this week (dinner), Chicken breast (grilled) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Turkey & light cheese toast, cucumber & tomato: 1× this week (breakfast), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 10 min to make.
+- Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Oat pasta (raw) 50 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Kiwi & almonds: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 250 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Greek yogurt, oats & pomegranate: 1× this week (breakfast), Greek yogurt (fat-free) 100 g and Oats 100 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Crispy oven chicken strips, oven fries, green salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Potato (raw) 300 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 30 min to make.
+- Pomegranate & hazelnuts: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Crispy oven chicken strips wrap with lettuce: 1× this week (dinner), Chicken breast (grilled) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 2390 kcal. No food you dislike or are allergic to; about 30 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Egg, cheese & turkey sandwich, cucumber sticks (606)<br>lunch 14:30: Oat lasagna with minced beef, green salad (1012)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Turkey & light cheese sandwich on brown toast, cucumber (565) | 2383 | 192 g | 209 g | 86 g |
-| Sun 2026-10-04 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter and banana (826)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>snack 18:30: Unsalted cashews (147)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2395 | 232 g | 210 g | 70 g |
-| Mon 2026-10-05 | breakfast 08:30: Greek yogurt, oats & pineapple (547)<br>lunch 14:30: Oat pasta bolognese, green salad (823)<br>snack 18:30: Banana & walnuts (before training) (204)<br>dinner 21:00: Beef sambousek, green salad (783) | 2357 | 198 g | 238 g | 67 g |
-| Tue 2026-10-06 | breakfast 08:30: Turkey & light cheese toast, cucumber & tomato (572)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (865)<br>snack 18:30: Turkey breast rolls with lettuce (214)<br>dinner 21:00: Tandoori chicken wrap with cucumber-yogurt (727) | 2378 | 271 g | 212 g | 50 g |
-| Wed 2026-10-07 | breakfast 08:30: Banana-oat protein shake (whey, oats, banana, water) (467)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (609)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2389 | 286 g | 209 g | 45 g |
-| Thu 2026-10-08 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (604)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (880)<br>snack 18:30: Boiled eggs & cucumber sticks (298)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 2369 | 251 g | 225 g | 51 g |
-| Fri 2026-10-09 | breakfast 08:30: Greek yogurt, oats & pomegranate (597)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (795)<br>snack 18:30: Apple & almonds (211)<br>dinner 21:00: Chicken sambousek, tomato & cucumber salad (777) | 2380 | 226 g | 255 g | 50 g |
+| Sat 2026-10-03 | breakfast 08:30: Egg, cheese & turkey sandwich, cucumber sticks (606)<br>lunch 14:30: Oat lasagna with minced beef, green salad (1012)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Turkey & light cheese sandwich on brown toast, cucumber (539) | 2357 | 189 g | 208 g | 85 g |
+| Sun 2026-10-04 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (436)<br>lunch 14:30: Oat pasta bolognese, green salad (1001)<br>snack 18:30: Unsalted cashews (147)<br>dinner 21:00: Beef sambousek, green salad (783) | 2367 | 191 g | 249 g | 68 g |
+| Mon 2026-10-05 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter and banana (826)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (762)<br>snack 18:30: Banana & walnuts (before training) (204)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 2379 | 224 g | 224 g | 66 g |
+| Tue 2026-10-06 | breakfast 08:30: Greek yogurt, oats & pineapple (527)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (963)<br>snack 18:30: Strawberries & pecans (166)<br>dinner 21:00: Boiled eggs, cottage cheese, brown toast, cucumber & green pepper (714) | 2370 | 187 g | 278 g | 57 g |
+| Wed 2026-10-07 | breakfast 08:30: Banana-oat protein shake (whey, oats, banana, water) (546)<br>lunch 14:30: Chicken shawarma on oat flatbread, garlic yogurt, lettuce, tomato & cucumber (878)<br>snack 18:30: Apple & almonds (211)<br>dinner 21:00: Tandoori chicken wrap with cucumber-yogurt (727) | 2362 | 228 g | 246 g | 52 g |
+| Thu 2026-10-08 | breakfast 08:30: Turkey & light cheese toast, cucumber & tomato (572)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (687)<br>snack 18:30: Kiwi & almonds (195)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2356 | 244 g | 232 g | 49 g |
+| Fri 2026-10-09 | breakfast 08:30: Greek yogurt, oats & pomegranate (509)<br>lunch 14:30: Crispy oven chicken strips, oven fries, green salad (784)<br>snack 18:30: Pomegranate & hazelnuts (193)<br>dinner 21:00: Crispy oven chicken strips wrap with lettuce (871) | 2357 | 216 g | 264 g | 48 g |
 | **Target** | | **2390** (±50 kcal) | **≥ 180 g** | 208 g | 93 g |
 
 ### Grocery list
@@ -358,40 +362,44 @@ Vegetables & fruit
 - Arugula (rocket) · 1
 - Bananas · 0.5 kg
 - Bell peppers · 0.5 kg
-- Broccoli · 1 kg
+- Broccoli · 0.5 kg
 - Cucumbers · 1 kg
 - Fresh coriander · 1
 - Garlic · 0.25 kg
 - Ginger · 0.25 kg
 - Green beans · 0.5 kg
 - Green peppers · 0.5 kg
+- Kiwis · 0.5 kg
 - Lemons · 0.25 kg
-- Lettuce · 0.5 kg
+- Lettuce · 1 kg
 - Mint · 1
 - Mushrooms · 0.25 kg
 - Onions · 0.5 kg
 - Parsley · 1
 - Pineapple · 0.5 kg
 - Pomegranates · 0.5 kg
+- Potatoes · 0.5 kg
+- Strawberries · 0.5 kg
 - Sweet potatoes · 0.5 kg
 - Tomatoes · 0.5 kg
 - Zucchini · 0.5 kg
 
 Meat, chicken & fish
-- Chicken breast · 4 kg
+- Chicken breast · 3.5 kg
 - Lean beef mince · 1 kg
-- Smoked turkey slices · 0.75 kg
+- Smoked turkey slices · 0.5 kg
 
 Dairy & eggs
+- Cottage cheese (areesh) · 0.25 kg
 - Eggs · 12
-- Greek yogurt · 6 cups
+- Greek yogurt · 4 cups
 - Light cheese slices · 0.2 kg
 - Light cheese spread · 0.25 kg
 - Skimmed milk · 1 L
 - Yogurt (zabadi) · 1 cups
 
 Bread & bakery
-- Brown toast bread · 10
+- Brown toast bread · 20
 - Tortilla bread · 6
 - Whole-wheat sandwich buns · 4
 
@@ -402,13 +410,14 @@ Pantry staples
 - Baking powder · 50 g
 - Cashews · 0.25 kg
 - Chocolate peanut butter · 1 jars
-- Freekeh · 0.5 kg
 - Hazelnuts · 0.25 kg
 - Instant coffee · 50 g
 - Oat pasta · 1.6 kg
 - Oats · 2.5 kg
+- Pecans · 0.25 kg
 - Quinoa · 1 kg
 - Rice · 1 kg
+- Rice cakes · 28
 - Vegetable oil · 1 L
 - Walnuts · 0.25 kg
 - Whey protein powder · 1000 g
@@ -421,14 +430,18 @@ Spices & sauces
 - Cajun seasoning · 50 g
 - Cinnamon · 50 g
 - Cumin · 50 g
-- Curry powder · 50 g
+- Dried basil · 25 g
+- Dried thyme · 50 g
 - Garlic powder · 50 g
+- Ground coriander · 50 g
+- Hot sauce · 1 jars
 - Italian seasoning · 25 g
 - Mustard · 1 jars
+- Onion powder · 50 g
 - Paprika · 50 g
 - Salt · 250 g
 - Seven-spice mix · 50 g
-- Smoked paprika · 50 g
+- Sumac · 50 g
 - Tandoori spice mix · 50 g
 - Tomato paste · 1 jars
 - Turmeric · 50 g
@@ -458,7 +471,7 @@ Spices & sauces
 **Answers:** male, 34 years, 178 cm, 85 kg · goal strength (steady) · advanced, 5 days × 90 min at gym · 5 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: none · health flags: none · injuries: kneeR (recovering) · day outside training: onFeet · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 15 of 23 rules from your books · 49 of 146 decisions · 2 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 16 of 24 rules from your books · 50 of 147 decisions · 2 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -570,51 +583,52 @@ Spices & sauces
 
 - Meals: 5 a day from the books, each day within 50 kcal of 3060 kcal with at least 186 g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat).
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
 - Ful medames with boiled eggs, baladi bread, tomato & cucumber: 1× this week (breakfast), Egg 150 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Mixed unsalted nuts (almonds, walnuts, hazelnuts): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 0 min to make.
-- Grilled salmon, quinoa, asparagus & broccoli: 1× this week (lunch), Salmon (cooked) 250 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
 - Banana & walnuts (before training): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 1 min to make.
-- Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 200 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 27 min to make.
+- Grilled salmon, quinoa, asparagus & broccoli: 1× this week (lunch), Salmon (cooked) 250 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
+- Mixed unsalted nuts (almonds, walnuts, hazelnuts): 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 0 min to make.
+- Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 175 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 27 min to make.
 - Mocha oat pancake with chocolate peanut butter and banana: 1× this week (breakfast), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Rice cakes with chocolate peanut butter: 1× this week (after the gym), Rice cakes 45 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
+- Oat lasagna with minced beef, green salad: 1× this week (lunch), Lean beef mince (cooked) 150 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 50 min to make.
 - One protein oat pancake: 1× this week (after the gym), Egg 200 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Oat lasagna with minced beef, green salad: 1× this week (lunch), Lean beef mince (cooked) 175 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 50 min to make.
-- Apple & almonds: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
 - Boiled eggs, cottage cheese, brown toast, cucumber & green pepper: 1× this week (dinner), Egg 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Protein oat pancakes with strawberries: 1× this week (breakfast), Egg 200 g and Oat flour 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Rice cakes with chocolate peanut butter: 1× this week (after the gym), Rice cakes 45 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
-- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 35 min to make.
 - Boiled eggs & cucumber sticks: 1× this week (after the gym), Egg 200 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 12 min to make.
-- Crispy oven chicken strips wrap with lettuce: 1× this week (dinner), Chicken breast (grilled) 125 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
-- Omelette with onion & coloured peppers, oat flatbread: 1× this week (breakfast), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 35 min to make.
+- Apple & almonds: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
+- Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 100 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Shakshuka, baladi bread: 1× this week (breakfast), Egg 200 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
 - Strawberries & pecans: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
 - Diet sausage & liver pasta in tomato sauce, green salad: 1× this week (lunch), Beef liver (cooked) 225 g and Pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 45 min to make.
 - Unsalted cashews: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 0 min to make.
-- Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 100 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Shakshuka, baladi bread: 1× this week (breakfast), Egg 200 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Crispy oven chicken strips wrap with lettuce: 1× this week (dinner), Chicken breast (grilled) 100 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
+- Quinoa bowl with boiled eggs, cucumber & parsley: 1× this week (breakfast), Egg 200 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
 - Diet sambousek, 2 pieces: 1× this week (after the gym), Chicken breast (grilled) 250 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 27 min to make.
-- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 200 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Kiwi & almonds: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Chicken sambousek, tomato & cucumber salad: 1× this week (dinner), Chicken breast (grilled) 200 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 27 min to make.
-- Egg & cottage cheese salad, mustard-yogurt dressing, brown toast: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Turkey & light cheese sandwich on brown toast, cucumber: 1× this week (dinner), Turkey breast slices 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 5 min to make.
+- Omelette with onion & coloured peppers, oat flatbread: 1× this week (breakfast), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Pomegranate & hazelnuts: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 5 min to make.
 - Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Turkey breast rolls with lettuce: 1× this week (after the gym), Turkey breast slices 200 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 3 min to make.
 - Oat pasta in cauliflower white sauce with mushrooms, grilled chicken: 1× this week (dinner), Chicken breast (grilled) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 35 min to make.
-- Egg, cheese & turkey sandwich, cucumber sticks: 1× this week (breakfast), Egg 200 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 10 min to make.
+- Potato, spinach & egg pan: 1× this week (breakfast), Egg white 264 g and Potato (raw) 400 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
 - Pineapple & walnuts: 1× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 5 min to make.
 - Liver sautéed with green pepper & garlic, basmati rice, green salad: 1× this week (lunch), Beef liver (cooked) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Cold grilled chicken strips with mustard: 1× this week (after the gym), Chicken breast (grilled) 250 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Oat & vegetable soup with shredded chicken breast: 1× this week (dinner), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 30 min to make.
+- Greek yogurt with oats & cinnamon: 1× this week (after the gym), Greek yogurt (fat-free) 250 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 2 min to make.
+- Spiced chicken cubes with tomato & onion in oat flatbread: 1× this week (dinner), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 3060 kcal. No food you dislike or are allergic to; about 25 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (895)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>lunch 14:30: Grilled salmon, quinoa, asparagus & broccoli (1076)<br>snack 18:30: Banana & walnuts (before training) (204)<br>dinner 21:00: Beef sambousek, green salad (695) | 3070 | 200 g | 318 g | 111 g |
-| Sun 2026-10-04 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter and banana (826)<br>snack 18:30: One protein oat pancake (448)<br>lunch 14:30: Oat lasagna with minced beef, green salad (881)<br>snack 18:30: Apple & almonds (211)<br>dinner 21:00: Boiled eggs, cottage cheese, brown toast, cucumber & green pepper (714) | 3080 | 218 g | 305 g | 109 g |
-| Mon 2026-10-05 | breakfast 08:30: Protein oat pancakes with strawberries (850)<br>snack 18:30: Rice cakes with chocolate peanut butter (236)<br>lunch 14:30: Oat pasta bolognese, green salad (1001)<br>snack 18:30: Boiled eggs & cucumber sticks (298)<br>dinner 21:00: Crispy oven chicken strips wrap with lettuce (675) | 3060 | 242 g | 318 g | 90 g |
-| Tue 2026-10-06 | breakfast 08:30: Omelette with onion & coloured peppers, oat flatbread (715)<br>snack 18:30: Strawberries & pecans (166)<br>lunch 14:30: Diet sausage & liver pasta in tomato sauce, green salad (1374)<br>snack 18:30: Unsalted cashews (147)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (668) | 3070 | 245 g | 313 g | 94 g |
-| Wed 2026-10-07 | breakfast 08:30: Shakshuka, baladi bread (725)<br>snack 18:30: Diet sambousek, 2 pieces (559)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (885)<br>snack 18:30: Kiwi & almonds (195)<br>dinner 21:00: Chicken sambousek, tomato & cucumber salad (699) | 3063 | 278 g | 319 g | 75 g |
-| Thu 2026-10-08 | breakfast 08:30: Egg & cottage cheese salad, mustard-yogurt dressing, brown toast (703)<br>snack 18:30: Pomegranate & hazelnuts (193)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (972)<br>snack 18:30: Turkey breast rolls with lettuce (214)<br>dinner 21:00: Oat pasta in cauliflower white sauce with mushrooms, grilled chicken (951) | 3033 | 285 g | 321 g | 68 g |
-| Fri 2026-10-09 | breakfast 08:30: Egg, cheese & turkey sandwich, cucumber sticks (606)<br>snack 18:30: Pineapple & walnuts (188)<br>lunch 14:30: Liver sautéed with green pepper & garlic, basmati rice, green salad (986)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Oat & vegetable soup with shredded chicken breast (866) | 3057 | 313 g | 267 g | 81 g |
+| Sat 2026-10-03 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (895)<br>snack 18:30: Banana & walnuts (before training) (204)<br>lunch 14:30: Grilled salmon, quinoa, asparagus & broccoli (1076)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Beef sambousek, green salad (652) | 3027 | 194 g | 318 g | 109 g |
+| Sun 2026-10-04 | breakfast 08:30: Mocha oat pancake with chocolate peanut butter and banana (826)<br>snack 18:30: Rice cakes with chocolate peanut butter (236)<br>lunch 14:30: Oat lasagna with minced beef, green salad (837)<br>snack 18:30: One protein oat pancake (448)<br>dinner 21:00: Boiled eggs, cottage cheese, brown toast, cucumber & green pepper (714) | 3061 | 213 g | 319 g | 103 g |
+| Mon 2026-10-05 | breakfast 08:30: Protein oat pancakes with strawberries (850)<br>snack 18:30: Boiled eggs & cucumber sticks (298)<br>lunch 14:30: Oat pasta bolognese, green salad (1001)<br>snack 18:30: Apple & almonds (211)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (668) | 3028 | 236 g | 311 g | 93 g |
+| Tue 2026-10-06 | breakfast 08:30: Shakshuka, baladi bread (725)<br>snack 18:30: Strawberries & pecans (166)<br>lunch 14:30: Diet sausage & liver pasta in tomato sauce, green salad (1374)<br>snack 18:30: Unsalted cashews (147)<br>dinner 21:00: Crispy oven chicken strips wrap with lettuce (636) | 3048 | 240 g | 320 g | 89 g |
+| Wed 2026-10-07 | breakfast 08:30: Quinoa bowl with boiled eggs, cucumber & parsley (757)<br>snack 18:30: Diet sambousek, 2 pieces (559)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (963)<br>snack 18:30: Kiwi & almonds (195)<br>dinner 21:00: Turkey & light cheese sandwich on brown toast, cucumber (565) | 3039 | 273 g | 317 g | 76 g |
+| Thu 2026-10-08 | breakfast 08:30: Omelette with onion & coloured peppers, oat flatbread (715)<br>snack 18:30: Pomegranate & hazelnuts (193)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (972)<br>snack 18:30: Turkey breast rolls with lettuce (214)<br>dinner 21:00: Oat pasta in cauliflower white sauce with mushrooms, grilled chicken (951) | 3045 | 272 g | 333 g | 70 g |
+| Fri 2026-10-09 | breakfast 08:30: Potato, spinach & egg pan (754)<br>snack 18:30: Pineapple & walnuts (188)<br>lunch 14:30: Liver sautéed with green pepper & garlic, basmati rice, green salad (986)<br>snack 18:30: Greek yogurt with oats & cinnamon (269)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 3032 | 280 g | 331 g | 66 g |
 | **Target** | | **3060** (±50 kcal) | **≥ 186 g** | 318 g | 116 g |
 
 ### Grocery list
@@ -629,10 +643,9 @@ Vegetables & fruit
 - Bananas · 0.5 kg
 - Bell peppers · 0.5 kg
 - Broccoli · 0.5 kg
-- Carrots · 0.5 kg
 - Cauliflower · 0.5 kg
-- Celery · 1
 - Cucumbers · 1 kg
+- Dill · 1
 - Fresh coriander · 1
 - Garlic · 0.25 kg
 - Ginger · 0.25 kg
@@ -648,13 +661,14 @@ Vegetables & fruit
 - Parsley · 1
 - Pineapple · 0.5 kg
 - Pomegranates · 0.5 kg
+- Potatoes · 0.5 kg
+- Spinach · 0.25 kg
 - Strawberries · 0.5 kg
-- Tomatoes · 1 kg
-- Zucchini · 0.5 kg
+- Tomatoes · 0.5 kg
 
 Meat, chicken & fish
 - Beef liver · 1 kg
-- Chicken breast · 3 kg
+- Chicken breast · 2 kg
 - Lean beef mince · 1.5 kg
 - Salmon fillet · 0.5 kg
 - Smoked turkey slices · 0.5 kg
@@ -662,18 +676,17 @@ Meat, chicken & fish
 Dairy & eggs
 - Almond milk (unsweetened) · 1 L
 - Cottage cheese (areesh) · 0.25 kg
-- Eggs · 42
-- Greek yogurt · 1 cups
+- Eggs · 48
+- Greek yogurt · 2 cups
+- Light cheese slices · 0.2 kg
 - Light cheese spread · 0.25 kg
-- Low-fat yogurt · 1 cups
 - Skimmed milk · 1 L
 - Yogurt (zabadi) · 1 cups
 
 Bread & bakery
 - Baladi bread · 5
 - Brown toast bread · 10
-- Tortilla bread · 12
-- Whole-wheat sandwich buns · 4
+- Tortilla bread · 6
 
 Rafeqi grocery list — this month
 
@@ -690,7 +703,7 @@ Pantry staples
 - Olive oil · 0.5 L
 - Pasta · 1 kg
 - Pecans · 0.25 kg
-- Quinoa · 1.5 kg
+- Quinoa · 2 kg
 - Rice · 2 kg
 - Rice cakes · 42
 - Vegetable oil · 1 L
@@ -703,6 +716,7 @@ Spices & sauces
 - Biryani spice mix · 50 g
 - Black pepper · 50 g
 - Cajun seasoning · 50 g
+- Cinnamon · 50 g
 - Cumin · 50 g
 - Curry powder · 50 g
 - Dried basil · 25 g
@@ -745,7 +759,7 @@ Spices & sauces
 **Answers:** male, 52 years, 172 cm, 101 kg · goal loseFat (faster) · beginner, 3 days × 45 min at gym · 3 meals/day, 30 min cooking · dislikes: none · allergies: lactose · fasting: none · health flags: diabetes, exercise_medication · injuries: none · day outside training: sitting · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 15 of 22 rules from your books · 25 of 74 decisions · 1 standard formula · 1 Rafeqi safety rule
+**Why this plan:** 16 of 23 rules from your books · 26 of 76 decisions · 1 standard formula · 1 Rafeqi safety rule
 
 ### Targets
 
@@ -815,31 +829,33 @@ Spices & sauces
 
 - Meals: 3 a day from the books, each day within 50 kcal of 1870 kcal with at least 169 g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat).
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
-- Eggs with sautéed spinach, brown toast: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 3× this week (lunch), Chicken breast (grilled) 250 g and Sweet potato (raw) 100–150 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Cajun chicken burger in a bun with lettuce & tomato: 3× this week (dinner), Chicken breast (grilled) 250 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Tuna on brown toast with lettuce & cucumber: 2× this week (breakfast), Tuna in water (canned, drained) 150 g and Brown (whole-wheat) toast bread 90–120 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 7 min to make.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
+- Eggs with sautéed spinach, brown toast: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 50 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Cajun chicken burger in a bun with lettuce & tomato: 2× this week (dinner), Chicken breast (grilled) 250 g and Whole-wheat sandwich bun 60 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Scrambled eggs with tomato & green pepper, brown toast: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 60 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 3× this week (lunch), Chicken breast (grilled) 250 g and Sweet potato (raw) 100 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Spiced chicken cubes with tomato & onion in oat flatbread: 2× this week (dinner), Chicken breast (grilled) 250 g and Oats 90–100 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Tuna on brown toast with lettuce & cucumber: 2× this week (breakfast), Tuna in water (canned, drained) 150 g and Brown (whole-wheat) toast bread 120 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 7 min to make.
 - Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Oat pasta (raw) 25 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Beef sambousek, green salad: 1× this week (dinner), Lean beef mince (cooked) 250 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 27 min to make.
-- Scrambled eggs with tomato & green pepper, brown toast: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 60 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Spiced chicken cubes with tomato & onion in oat flatbread: 2× this week (dinner), Chicken breast (grilled) 250 g and Oats 90–100 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Boiled eggs, brown toast, cucumber, tomato & green pepper: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 50 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 25 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 35 min to make.
+- Boiled eggs, brown toast, cucumber, tomato & green pepper: 1× this week (breakfast), Egg 200 g and Brown (whole-wheat) toast bread 60 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Italian balsamic chicken, quinoa, arugula: 1× this week (dinner), Chicken breast (grilled) 250 g and Quinoa (raw) 100 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Ful medames with boiled eggs, baladi bread, tomato & cucumber: 1× this week (breakfast), Egg 150 g and Baladi bread 45 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Spiced chicken cubes with tomato & onion, freekeh, green beans: 1× this week (lunch), Chicken breast (grilled) 250 g and Freekeh (raw) 25 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Egg whites scrambled with spinach & mushrooms in a whole-wheat tortilla: 1× this week (breakfast), Egg white 264 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Oat pasta bolognese, green salad: 1× this week (lunch), Lean beef mince (cooked) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 35 min to make.
+- Tuna wrap with lettuce & peppers: 1× this week (dinner), Tuna in water (canned, drained) 150 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 7 min to make.
+- Egg whites scrambled with spinach & mushrooms in a whole-wheat tortilla: 1× this week (breakfast), Egg white 231 g and Tortilla bread 90 g, sized so the day lands within 50 kcal of 1870 kcal. No food you dislike or are allergic to; about 15 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Eggs with sautéed spinach, brown toast (623)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (631)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 1841 | 214 g | 139 g | 48 g |
-| Sun 2026-10-04 | breakfast 08:30: Tuna on brown toast with lettuce & cucumber (457)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (598)<br>dinner 21:00: Beef sambousek, green salad (783) | 1838 | 207 g | 153 g | 45 g |
-| Mon 2026-10-05 | breakfast 08:30: Scrambled eggs with tomato & green pepper, brown toast (471)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (796) | 1854 | 212 g | 141 g | 48 g |
-| Tue 2026-10-06 | breakfast 08:30: Boiled eggs, brown toast, cucumber, tomato & green pepper (547)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (706)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 1840 | 211 g | 144 g | 47 g |
-| Wed 2026-10-07 | breakfast 08:30: Tuna on brown toast with lettuce & cucumber (382)<br>lunch 14:30: Oat pasta bolognese, green salad (645)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (810) | 1837 | 208 g | 156 g | 43 g |
-| Thu 2026-10-08 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (645)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (607)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 1839 | 215 g | 151 g | 41 g |
-| Fri 2026-10-09 | breakfast 08:30: Egg whites scrambled with spinach & mushrooms in a whole-wheat tortilla (432)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 1854 | 219 g | 164 g | 35 g |
+| Sat 2026-10-03 | breakfast 08:30: Eggs with sautéed spinach, brown toast (547)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (706)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 1840 | 213 g | 141 g | 47 g |
+| Sun 2026-10-04 | breakfast 08:30: Scrambled eggs with tomato & green pepper, brown toast (471)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (796) | 1854 | 212 g | 141 g | 48 g |
+| Mon 2026-10-05 | breakfast 08:30: Tuna on brown toast with lettuce & cucumber (457)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (598)<br>dinner 21:00: Beef sambousek, green salad (783) | 1838 | 207 g | 153 g | 45 g |
+| Tue 2026-10-06 | breakfast 08:30: Boiled eggs, brown toast, cucumber, tomato & green pepper (472)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (810) | 1869 | 212 g | 148 g | 48 g |
+| Wed 2026-10-07 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (645)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (607)<br>dinner 21:00: Cajun chicken burger in a bun with lettuce & tomato (587) | 1839 | 215 g | 151 g | 41 g |
+| Thu 2026-10-08 | breakfast 08:30: Tuna on brown toast with lettuce & cucumber (457)<br>lunch 14:30: Oat pasta bolognese, green salad (1001)<br>dinner 21:00: Tuna wrap with lettuce & peppers (433) | 1891 | 171 g | 218 g | 38 g |
+| Fri 2026-10-09 | breakfast 08:30: Egg whites scrambled with spinach & mushrooms in a whole-wheat tortilla (416)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (587)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 1838 | 216 g | 164 g | 35 g |
 | **Target** | | **1870** (±50 kcal) | **≥ 169 g** | 134 g | 73 g |
 
 ### Grocery list
@@ -866,7 +882,7 @@ Vegetables & fruit
 - Zucchini · 0.5 kg
 
 Meat, chicken & fish
-- Chicken breast · 4.5 kg
+- Chicken breast · 4 kg
 - Lean beef mince · 1 kg
 
 Dairy & eggs
@@ -884,12 +900,12 @@ Pantry staples
 - Baking powder · 50 g
 - Fava beans (ful) · 1 kg
 - Freekeh · 0.5 kg
-- Oat pasta · 0.4 kg
+- Oat pasta · 0.8 kg
 - Oats · 1 kg
 - Olive oil · 0.5 L
 - Quinoa · 0.5 kg
 - Rice · 1 kg
-- Tuna in water (canned) · 11
+- Tuna in water (canned) · 17
 - Vegetable oil · 1 L
 
 Spices & sauces
@@ -935,7 +951,7 @@ Spices & sauces
 **Answers:** female, 36 years, 160 cm, 68 kg · goal recomp (steady) · intermediate, 4 days × 60 min at gym · 2 meals/day, 60 min cooking · dislikes: none · allergies: none · fasting: ramadan · health flags: none · injuries: none · day outside training: onFeet · waist: not given
 **Plan week:** 2027-02-13 (Saturday)
 
-**Why this plan:** 15 of 22 rules from your books · 26 of 71 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 16 of 23 rules from your books · 27 of 72 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -1023,24 +1039,25 @@ Spices & sauces
 - Your cooking time didn't leave enough recipes for every day, so some days take a little longer to cook.
 - Some recipes repeat more often this week because few recipes fit your preferences yet.
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
-- Mocha oat pancake with chocolate peanut butter and banana: 1× this week (suhoor), Egg 200 g and Oats 90 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
+- Mocha oat pancake with chocolate peanut butter and banana: 1× this week (suhoor), Egg 200 g and Oats 100 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Diet sausage & liver pasta in tomato sauce, green salad: 7× this week (iftar), Beef liver (cooked) 200–250 g and Pasta (raw) 125 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 45 min to make.
-- Ful medames with boiled eggs, baladi bread, tomato & cucumber: 1× this week (suhoor), Egg 150 g and Baladi bread 90 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
-- Protein oat pancakes with strawberries: 1× this week (suhoor), Egg 200 g and Oat flour 100 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Quinoa bowl with boiled eggs, cucumber & parsley: 1× this week (suhoor), Egg 200 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 30 min to make.
-- Omelette with onion & coloured peppers, oat flatbread: 1× this week (suhoor), Egg 200 g and Oats 90 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Ful medames with boiled eggs, baladi bread, tomato & cucumber: 1× this week (suhoor), Egg 100 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Shakshuka, baladi bread: 1× this week (suhoor), Egg 150 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Omelette with onion & coloured peppers, oat flatbread: 1× this week (suhoor), Egg 200 g and Oats 90 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Boiled eggs, oven sweet potato, arugula: 1× this week (suhoor), Egg 200 g and Sweet potato (raw) 400 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 40 min to make.
+- Protein oat pancakes with strawberries: 1× this week (suhoor), Egg 200 g and Oat flour 100 g, sized so the day lands within 50 kcal of 2140 kcal. No food you dislike or are allergic to; about 15 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2027-02-13 | suhoor 03:30: Mocha oat pancake with chocolate peanut butter and banana (786)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1374) | 2160 | 190 g | 207 g | 64 g |
-| Sun 2027-02-14 | suhoor 03:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (770)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1374) | 2144 | 190 g | 228 g | 52 g |
-| Mon 2027-02-15 | suhoor 03:30: Protein oat pancakes with strawberries (850)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1284) | 2134 | 196 g | 204 g | 59 g |
-| Tue 2027-02-16 | suhoor 03:30: Quinoa bowl with boiled eggs, cucumber & parsley (757)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1374) | 2131 | 188 g | 211 g | 60 g |
+| Sat 2027-02-13 | suhoor 03:30: Mocha oat pancake with chocolate peanut butter and banana (826)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1284) | 2110 | 177 g | 212 g | 62 g |
+| Sun 2027-02-14 | suhoor 03:30: Quinoa bowl with boiled eggs, cucumber & parsley (757)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1374) | 2131 | 188 g | 211 g | 60 g |
+| Mon 2027-02-15 | suhoor 03:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (742)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1374) | 2116 | 183 g | 238 g | 48 g |
+| Tue 2027-02-16 | suhoor 03:30: Shakshuka, baladi bread (655)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1464) | 2119 | 192 g | 216 g | 55 g |
 | Wed 2027-02-17 | suhoor 03:30: Omelette with onion & coloured peppers, oat flatbread (675)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1464) | 2139 | 199 g | 195 g | 63 g |
-| Thu 2027-02-18 | suhoor 03:30: Shakshuka, baladi bread (655)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1464) | 2119 | 192 g | 216 g | 55 g |
-| Fri 2027-02-19 | suhoor 03:30: Boiled eggs, oven sweet potato, arugula (649)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1464) | 2113 | 190 g | 210 g | 57 g |
+| Thu 2027-02-18 | suhoor 03:30: Boiled eggs, oven sweet potato, arugula (649)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1464) | 2113 | 190 g | 210 g | 57 g |
+| Fri 2027-02-19 | suhoor 03:30: Protein oat pancakes with strawberries (850)<br>iftar 18:00: Diet sausage & liver pasta in tomato sauce, green salad (1284) | 2134 | 196 g | 204 g | 59 g |
 | **Target** | | **2140** (±50 kcal) | **≥ 124 g** | 240 g | 76 g |
 
 ### Grocery list
@@ -1065,11 +1082,11 @@ Vegetables & fruit
 - Tomatoes · 0.5 kg
 
 Meat, chicken & fish
-- Beef liver · 2.5 kg
+- Beef liver · 2 kg
 - Lean beef mince · 2.5 kg
 
 Dairy & eggs
-- Eggs · 30
+- Eggs · 24
 - Skimmed milk · 1 L
 
 Bread & bakery
@@ -1121,7 +1138,7 @@ Spices & sauces
 **Answers:** male, 34 years, 178 cm, 82 kg · goal recomp (steady) · intermediate, 4 days × 60 min at gym · 4 meals/day, 30 min cooking · dislikes: none · allergies: none · fasting: none · health flags: none · injuries: lowerBack (active, restrictions: noBending, noAxialLoad, noTwisting) · day outside training: onFeet · waist: not given
 **Plan week:** 2026-10-03 (Saturday)
 
-**Why this plan:** 16 of 22 rules from your books · 31 of 78 decisions · 1 standard formula · 0 Rafeqi safety rules
+**Why this plan:** 17 of 23 rules from your books · 32 of 79 decisions · 1 standard formula · 0 Rafeqi safety rules
 
 ### Targets
 
@@ -1207,30 +1224,31 @@ Spices & sauces
 
 - Meals: 4 a day from the books, each day within 50 kcal of 2830 kcal with at least 180 g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat).
 - Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values.
-- Protein oat pancakes with strawberries: 2× this week (breakfast), Egg 200 g and Oat flour 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written.
+- Ful medames with boiled eggs, baladi bread, tomato & cucumber: 2× this week (breakfast), Egg 150 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli: 3× this week (lunch), Chicken breast (grilled) 250 g and Sweet potato (raw) 350–400 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 20 min to make.
 - Mixed unsalted nuts (almonds, walnuts, hazelnuts): 3× this week (after the gym), as the recipe says, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 0 min to make.
 - Italian balsamic chicken, quinoa, arugula: 4× this week (dinner), Chicken breast (grilled) 250 g and Quinoa (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Greek yogurt, oats, apple & cinnamon: 2× this week (breakfast), Greek yogurt (fat-free) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Cold grilled chicken strips with mustard: 4× this week (after the gym), Chicken breast (grilled) 250 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 20 min to make.
-- Spiced chicken cubes with tomato & onion in oat flatbread: 3× this week (dinner), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Greek yogurt, oats & pineapple: 1× this week (breakfast), Greek yogurt (fat-free) 200 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 3 min to make.
-- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
 - Banana-oat protein shake (whey, oats, banana, water): 1× this week (breakfast), Whey protein powder 30 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Cold grilled chicken strips with mustard: 4× this week (after the gym), Chicken breast (grilled) 225–250 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 20 min to make.
+- Spiced chicken cubes with tomato & onion in oat flatbread: 3× this week (dinner), Chicken breast (grilled) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Protein oat pancakes with strawberries: 1× this week (breakfast), Egg 200 g and Oat flour 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 15 min to make.
+- Greek yogurt, oats, apple & cinnamon: 2× this week (breakfast), Greek yogurt (fat-free) 250 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 3 min to make.
+- Tandoori chicken, biryani rice, lettuce & cucumber salad: 1× this week (lunch), Chicken breast (grilled) 250 g and Basmati rice (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
+- Greek yogurt, oats & pineapple: 1× this week (breakfast), Greek yogurt (fat-free) 200 g and Oats 100 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 3 min to make.
 - Spiced chicken cubes with tomato & onion, freekeh, green beans: 1× this week (lunch), Chicken breast (grilled) 250 g and Freekeh (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
-- Ful medames with boiled eggs, baladi bread, tomato & cucumber: 1× this week (breakfast), Egg 150 g and Baladi bread 135 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 15 min to make.
 - Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli: 1× this week (lunch), Chicken breast (grilled) 250 g and Oat pasta (raw) 125 g, sized so the day lands within 50 kcal of 2830 kcal. No food you dislike or are allergic to; about 25 min to make.
 
 | Day | Meals (kcal each) | kcal | Protein | Carbs | Fat |
 |---|---|---|---|---|---|
-| Sat 2026-10-03 | breakfast 08:30: Protein oat pancakes with strawberries (850)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (850)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2802 | 257 g | 274 g | 75 g |
-| Sun 2026-10-04 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (604)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (972)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2822 | 310 g | 291 g | 47 g |
-| Mon 2026-10-05 | breakfast 08:30: Greek yogurt, oats & pineapple (557)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (963)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2833 | 305 g | 296 g | 48 g |
-| Tue 2026-10-06 | breakfast 08:30: Banana-oat protein shake (whey, oats, banana, water) (599)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (971)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2816 | 314 g | 285 g | 47 g |
-| Wed 2026-10-07 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (895)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (806)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2803 | 241 g | 312 g | 66 g |
+| Sat 2026-10-03 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (895)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (806)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2803 | 241 g | 312 g | 66 g |
+| Sun 2026-10-04 | breakfast 08:30: Banana-oat protein shake (whey, oats, banana, water) (599)<br>lunch 14:30: Cajun chicken with peppers, yellow basmati rice, roasted green beans & broccoli (972)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2817 | 308 g | 292 g | 47 g |
+| Mon 2026-10-05 | breakfast 08:30: Protein oat pancakes with strawberries (850)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (850)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2802 | 257 g | 274 g | 75 g |
+| Tue 2026-10-06 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (604)<br>lunch 14:30: Tandoori chicken, biryani rice, lettuce & cucumber salad (963)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2813 | 309 g | 287 g | 48 g |
+| Wed 2026-10-07 | breakfast 08:30: Greek yogurt, oats & pineapple (557)<br>lunch 14:30: Spiced chicken cubes with tomato & onion, freekeh, green beans (971)<br>snack 18:30: Cold grilled chicken strips with mustard (371)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2801 | 304 g | 293 g | 46 g |
 | Thu 2026-10-08 | breakfast 08:30: Greek yogurt, oats, apple & cinnamon (604)<br>lunch 14:30: Italian balsamic chicken, oat pasta, sautéed zucchini & broccoli (954)<br>snack 18:30: Cold grilled chicken strips with mustard (411)<br>dinner 21:00: Spiced chicken cubes with tomato & onion in oat flatbread (835) | 2804 | 319 g | 276 g | 47 g |
-| Fri 2026-10-09 | breakfast 08:30: Protein oat pancakes with strawberries (850)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (850)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2802 | 257 g | 274 g | 75 g |
+| Fri 2026-10-09 | breakfast 08:30: Ful medames with boiled eggs, baladi bread, tomato & cucumber (895)<br>lunch 14:30: Worcestershire-mustard chicken strips, oven sweet potato, steamed broccoli (806)<br>snack 18:30: Mixed unsalted nuts (almonds, walnuts, hazelnuts) (200)<br>dinner 21:00: Italian balsamic chicken, quinoa, arugula (902) | 2803 | 241 g | 312 g | 66 g |
 | **Target** | | **2830** (±50 kcal) | **≥ 180 g** | 293 g | 104 g |
 
 ### Grocery list
@@ -1258,7 +1276,7 @@ Vegetables & fruit
 - Pineapple · 0.5 kg
 - Strawberries · 0.5 kg
 - Sweet potatoes · 1.5 kg
-- Tomatoes · 0.5 kg
+- Tomatoes · 1 kg
 - Zucchini · 0.5 kg
 
 Meat, chicken & fish
@@ -1278,12 +1296,12 @@ Rafeqi grocery list — this month
 Pantry staples
 - Almonds · 0.25 kg
 - Baking powder · 50 g
-- Fava beans (ful) · 1 kg
+- Fava beans (ful) · 2 kg
 - Freekeh · 1 kg
 - Hazelnuts · 0.25 kg
 - Instant coffee · 50 g
 - Oat pasta · 0.8 kg
-- Oats · 4 kg
+- Oats · 3.5 kg
 - Olive oil · 0.5 L
 - Quinoa · 2.5 kg
 - Rice · 2 kg
