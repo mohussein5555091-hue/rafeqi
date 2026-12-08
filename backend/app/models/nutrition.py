@@ -126,8 +126,10 @@ class MealPlanItem(Base, UserOwned):
     slot: Mapped[str] = mapped_column(String(10))
     time: Mapped[str] = mapped_column(String(5))  # "08:30"
     recipe_id: Mapped[str] = mapped_column(ForeignKey("recipes.id"))
-    portion: Mapped[float] = mapped_column(default=1.0)  # scale factor: the optimizer's, or rebalanced after an ingredient change
-    planned_portion: Mapped[float | None]  # the optimizer's (or a meal swap's) portion, kept while `portion` is rebalanced
+    # Grams of each recipe food for this meal ({food_id: grams}, in the recipe's order): the optimizer's dials, or moved
+    # after an ingredient change. Kcal and macros below are computed from these (4/4/9).
+    amounts: Mapped[dict] = mapped_column(default=dict, server_default="{}")
+    planned_amounts: Mapped[dict | None]  # the optimizer's (or a meal swap's) amounts, kept while `amounts` are moved
     kcal: Mapped[int]
     protein_g: Mapped[int]
     carbs_g: Mapped[int]

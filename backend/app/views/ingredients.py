@@ -19,11 +19,12 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.engine.catalogue import foods_from_db, recipes_from_db
-from app.engine.ingredients import DayMeal, per_serving, rebalance_day, replacement_grams, replacements
+from app.engine.ingredients import DayMeal, effective, rebalance_day, replacement_grams, replacements
+from app.engine.parts import dials_of, macros
 from app.engine.meals import eligible_recipes
 from app.engine.rules import load_rules
 from app.engine.types import FoodInfo
-from app.meal_changes import by_person, changes_by_item, item_ingredients, recipe_ingredients
+from app.meal_changes import as_changes, by_person, changes_by_item, item_ingredients, recipe_ingredients
 from app.models import MealIngredientChange, MealPlanItem, Profile, Recipe
 from app.plans import person_for
 from app.week import Week
@@ -53,20 +54,22 @@ def _recipe_names(db: Session) -> dict[str, dict]:
 
 
 def ingredient_rows(item: MealPlanItem, recipes: dict, rows: list[MealIngredientChange], foods: dict[str, FoodInfo]) -> list[dict]:
-    """The meal's ingredients for the screens: kept, removed (struck through) or replaced, at this meal's portion."""
+    """The meal's ingredients for the screens: kept, removed (struck through) or replaced, in this meal's grams."""
     by_food = {c.food_id: c for c in rows}
+    amounts = item.amounts or {}
     out = []
     for ing in recipes.get(item.recipe_id, []):
-        grams = round(ing.grams * item.portion)
+        grams = round(amounts.get(ing.food_id, ing.grams))
+        as_written = grams == round(ing.grams) and ing.amount_en
         row = {"foodId": ing.food_id, "name": foods[ing.food_id].name, "grams": grams, "essential": ing.essential,
-               "amount": _bi(ing.amount_en, ing.amount_ar or ing.amount_en) if item.portion == 1 and ing.amount_en else _bi(f"{grams} g", f"{grams} جم"),
+               "amount": _bi(ing.amount_en, ing.amount_ar or ing.amount_en) if as_written else _bi(f"{grams} g", f"{grams} جم"),
                "status": "kept"}
         c = by_food.get(ing.food_id)
         if c is not None:
             row["status"] = "replaced" if c.replacement_food_id else "removed"
             row["change"] = {"reason": c.reason, "scope": c.scope}
             if c.replacement_food_id:
-                g = round((c.replacement_grams or 0) * item.portion)
+                g = round(c.replacement_grams or 0)
                 row["replacement"] = {"foodId": c.replacement_food_id, "name": foods[c.replacement_food_id].name, "grams": g,
                                       "amount": _bi(f"{g} g", f"{g} جم")}
         out.append(row)
@@ -78,7 +81,7 @@ def _base(recipes: dict, item: MealPlanItem) -> dict:
 
 
 def replacement_options(db: Session, week: Week, item: MealPlanItem, food_id: str) -> dict:
-    """What the Remove sheet offers: whether it's essential, and 1–3 same-role replacements (grams at this portion)."""
+    """What the Remove sheet offers: whether it's essential, and 1–3 same-role replacements (grams for this meal)."""
     recipes = recipe_ingredients(db)
     base = _base(recipes, item)
     if food_id not in base:
@@ -86,14 +89,21 @@ def replacement_options(db: Session, week: Week, item: MealPlanItem, food_id: st
     foods = foods_from_db(db)
     p = person_for(db, week.plan.user_id)
     out = {"foodId": food_id, "name": foods[food_id].name, "essential": base[food_id].essential, "role": foods[food_id].role, "options": []}
-    if base[food_id].essential:
+    if base[food_id].essential and not _replaceable(base[food_id]):
         return out
-    for f, grams in replacements(food_id, base[food_id].grams, set(base), foods, p.avoided_food_tags, set(p.disliked_foods)):
-        g = round(grams * item.portion)
-        mac = {k: round(getattr(f, k) * grams * item.portion / 100) for k in ("kcal", "protein", "carbs", "fat")}
+    here = (item.amounts or {}).get(food_id, base[food_id].grams)
+    for f, grams in replacements(food_id, here, set(base), foods, p.avoided_food_tags, set(p.disliked_foods)):
+        g = round(grams)
+        mac = {k: round(getattr(f, k) * grams / 100) for k in ("kcal", "protein", "carbs", "fat")}
         out["options"].append({"foodId": f.id, "name": f.name, "grams": g, "kcal": mac["kcal"], "proteinG": mac["protein"],
                                "carbsG": mac["carbs"], "fatG": mac["fat"]})
     return out
+
+
+def _replaceable(ing) -> bool:
+    """An essential food of the meal's protein or carb part (a lead food) can be replaced by one of the same role, never
+    just dropped; any other essential food (what makes the dish) can't be changed: the meal is swapped instead."""
+    return ing.part in ("protein", "carb")
 
 
 def _set_dislike(db: Session, user_id: str, food_id: str, on: bool) -> bool:
@@ -117,7 +127,7 @@ def remove_ingredient(db: Session, week: Week, item: MealPlanItem, food_id: str,
     base = _base(recipes, item)
     if food_id not in base:
         raise NotInMeal
-    if base[food_id].essential:
+    if base[food_id].essential and (replacement_id is None or not _replaceable(base[food_id])):
         raise Essential
     foods = foods_from_db(db)
     user_id = week.plan.user_id
@@ -142,7 +152,7 @@ def remove_ingredient(db: Session, week: Week, item: MealPlanItem, food_id: str,
             if repl in _base(recipes, t):
                 repl = None  # that meal already has it: just leave the food out
             else:
-                grams = replacement_grams(foods[food_id], _base(recipes, t)[food_id].grams, foods[repl])
+                grams = replacement_grams(foods[food_id], (t.amounts or {}).get(food_id, _base(recipes, t)[food_id].grams), foods[repl])
         db.add(MealIngredientChange(user_id=user_id, meal_plan_item_id=t.id, group_id=group, food_id=food_id, replacement_food_id=repl,
                                     replacement_grams=grams, reason=reason, scope=scope, added_dislike=added))
     db.flush()
@@ -177,33 +187,40 @@ def recompute_day(db: Session, week: Week, d: dt.date) -> None:
     user_id, plan, mp = week.plan.user_id, week.plan, week.meal_plan
     items = list(db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == mp.id, MealPlanItem.user_id == user_id,
                                                        MealPlanItem.date == d).order_by(MealPlanItem.time)))
-    recipes, foods, names = recipe_ingredients(db), foods_from_db(db), _recipe_names(db)
+    foods, names = foods_from_db(db), _recipe_names(db)
+    recipes = {r.id: r for r in recipes_from_db(db)}
     changes = changes_by_item(db, user_id, [i.id for i in items])
     meals, before = [], {"kcal": 0.0, "protein": 0.0}
     for i in items:
-        if i.planned_portion is None:
-            i.planned_portion = i.portion
-        orig = per_serving(item_ingredients(i, recipes, [c for c in changes.get(i.id, []) if not by_person(c)]), foods)
-        before = {k: before[k] + orig[k] * i.planned_portion for k in before}
-        now = per_serving(item_ingredients(i, recipes, changes.get(i.id, [])), foods)
-        meals.append(DayMeal(i.id, names[i.recipe_id], now["kcal"], now["protein"], now["carbs"], now["fat"], i.planned_portion, i.eaten))
+        if i.planned_amounts is None:
+            i.planned_amounts = dict(i.amounts or {})
+        r = recipes[i.recipe_id]
+        planned = dict(i.planned_amounts)
+        meal = DayMeal(i.id, names[i.recipe_id], r, dials_of(r, planned), planned, tuple(as_changes(changes.get(i.id, []))), i.eaten)
+        orig = macros(dict(effective(tuple(planned.items()), as_changes([c for c in changes.get(i.id, []) if not by_person(c)]))), foods)
+        before = {k: before[k] + orig[k] for k in before}
+        meals.append(meal)
     notes = dict(mp.day_notes or {})
     # Only the person's own choices on this day count (foods left out of a new plan for good are already planned for).
     mine = [c for i in items for c in changes.get(i.id, []) if by_person(c)]
     if not mine:
-        portions = {m.id: m.planned for m in meals}
+        dials = {m.id: m.planned for m in meals}
         notes.pop(d.isoformat(), None)
     else:
         p = person_for(db, user_id)
         day_recipes = {i.recipe_id for i in items}
-        snacks = [r for r in eligible_recipes(recipes_from_db(db), p) if "snack" in r.slots and r.id not in day_recipes]
-        rb = rebalance_day(meals, plan.calories, plan.protein_g, before, snacks)
-        portions = rb.portions
+        snacks = [r for r in eligible_recipes(list(recipes.values()), p) if "snack" in r.slots and r.id not in day_recipes]
+        rb = rebalance_day(meals, plan.calories, plan.protein_g, before, snacks, foods)
+        dials = rb.dials
         lines = [_change_line(c, items, names, foods) for c in mine] + [{"en": r.en, "ar": r.ar} for r in rb.reasons]
         notes[d.isoformat()] = {"lines": lines, "snack": rb.snack, "onTarget": rb.on_target}
     for i, m in zip(items, meals):
-        i.portion = portions[m.id]
-        i.kcal, i.protein_g, i.carbs_g, i.fat_g = (round(getattr(m, k) * i.portion) for k in ("kcal", "protein", "carbs", "fat"))
+        i.amounts = m.base(dials[m.id])
+        if i.amounts == i.planned_amounts:
+            i.planned_amounts = None
+        mac = macros(dict(item_ingredients(i, changes.get(i.id, []))), foods)
+        i.protein_g, i.carbs_g, i.fat_g = (round(mac[k]) for k in ("protein", "carbs", "fat"))
+        i.kcal = round(mac["kcal"])
     mp.day_notes = notes
     db.flush()
 
@@ -213,7 +230,7 @@ def _change_line(c: MealIngredientChange, items: list[MealPlanItem], names: dict
     item = next(i for i in items if i.id == c.meal_plan_item_id)
     meal, name = names[item.recipe_id], foods[c.food_id].name
     if c.replacement_food_id:
-        g = round((c.replacement_grams or 0) * item.portion)
+        g = round(c.replacement_grams or 0)
         to = foods[c.replacement_food_id].name
         return {lang: t["replaced"][lang].format(name=name[lang], to=to[lang], grams=g, meal=meal[lang]) for lang in ("en", "ar")}
     return {lang: t["removed"][lang].format(name=name[lang], meal=meal[lang]) for lang in ("en", "ar")}

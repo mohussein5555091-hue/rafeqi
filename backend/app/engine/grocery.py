@@ -1,6 +1,6 @@
 """The grocery list, built from the week's meals. Generic item names only; no prices, costs or brands anywhere.
 
-1. Expand every meal into ingredients and grams (× portion), map each food to its generic grocery item
+1. Expand every meal into its foods and grams (its amounts, after ingredient changes), map each food to its generic grocery item
    (× grams of item per gram of food, e.g. cooked rice → dry rice), and sum per item.
 2. Split by shelf life: weekly items (fresh) use the week's amount; monthly staples use it × monthly_factor (4.3).
 3. Pantry: items the person has plenty of are marked "I have it" and left out of what to buy.
@@ -39,14 +39,13 @@ class GroceryLine:
     have_it: bool = False
 
 
-def item_grams(meals: list[tuple[str, float]], recipe_ingredients: dict[str, list[tuple[str, float]]],
-               food_map: dict[str, tuple[str, float]]) -> dict[str, float]:
-    """meals: [(recipe_id, portion)] for the week → grams of each grocery item."""
+def item_grams(meals: list[dict[str, float]], food_map: dict[str, tuple[str, float]]) -> dict[str, float]:
+    """meals: each meal of the week as {food_id: grams} → grams of each grocery item."""
     totals: dict[str, float] = {}
-    for recipe_id, portion in meals:
-        for food_id, grams in recipe_ingredients[recipe_id]:
+    for amounts in meals:
+        for food_id, grams in amounts.items():
             item_id, ratio = food_map[food_id]
-            totals[item_id] = totals.get(item_id, 0.0) + grams * portion * ratio
+            totals[item_id] = totals.get(item_id, 0.0) + grams * ratio
     return totals
 
 
@@ -56,13 +55,12 @@ def to_buying_units(grams: float, item: GroceryItemInfo) -> float:
     return round(packs * item.pack_size, 3)
 
 
-def build_grocery_list(meals: list[tuple[str, float]], recipe_ingredients: dict[str, list[tuple[str, float]]],
-                       food_map: dict[str, tuple[str, float]], items: dict[str, GroceryItemInfo],
+def build_grocery_list(meals: list[dict[str, float]], food_map: dict[str, tuple[str, float]], items: dict[str, GroceryItemInfo],
                        pantry: dict[str, str] | None = None) -> list[GroceryLine]:
     factor = load_rules()["nutrition"]["grocery"]["monthly_factor"]
     pantry = pantry or {}
     lines = []
-    for item_id, grams in item_grams(meals, recipe_ingredients, food_map).items():
+    for item_id, grams in item_grams(meals, food_map).items():
         item = items[item_id]
         period = "week" if item.shelf_life == "weekly" else "month"
         need = grams if period == "week" else grams * factor

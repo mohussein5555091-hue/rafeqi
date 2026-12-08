@@ -268,18 +268,24 @@ INGREDIENTS = {r.id: list(r.ingredients) for r in RECIPES}
 
 def grocery(pantry=None):
     _, w = week_for(person())
-    meals = [(m.recipe_id, m.portion) for m in w.meals]
-    return meals, build_grocery_list(meals, INGREDIENTS, FOOD_MAP, ITEMS, pantry)
+    meals = [m.amounts_dict for m in w.meals]
+    return meals, build_grocery_list(meals, FOOD_MAP, ITEMS, pantry)
+
+
+def test_grocery_sums_amounts():
+    item, ratio = FOOD_MAP["rice_raw"]
+    assert ratio == 1
+    assert item_grams([{"rice_raw": 75}, {"rice_raw": 50}], FOOD_MAP) == {item: 125}
 
 
 def test_totals_match_the_meal_plan():
     meals, lines = grocery()
     expected: dict[str, float] = {}
-    for rid, portion in meals:
-        for food, grams in BY_ID[rid].ingredients:
+    for amounts in meals:
+        for food, grams in amounts.items():
             item, ratio = FOOD_MAP[food]
-            expected[item] = expected.get(item, 0) + grams * portion * ratio
-    assert item_grams(meals, INGREDIENTS, FOOD_MAP) == pytest.approx(expected)
+            expected[item] = expected.get(item, 0) + grams * ratio
+    assert item_grams(meals, FOOD_MAP) == pytest.approx(expected)
     factor = load_rules()["nutrition"]["grocery"]["monthly_factor"]
     for line in lines:
         want = expected[line.item_id] * (1 if line.period == "week" else factor)
@@ -397,26 +403,62 @@ def test_a_recipe_with_a_bad_kind_source_or_base_amount_is_rejected():
 
 # ── Swapping one meal (engine/meals.py swap_options) ──
 
-def test_swap_options_keep_the_day_within_limits():
+def _swaps(p, t, week):
+    """Every swap option of every meal of the week: (day, index, option)."""
     from app.engine.meals import swap_options
 
-    p = person()
-    t, week = week_for(p)
-    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_pct"]
-    step = load_rules()["nutrition"]["meals"]["portion_step"]
-    found = 0
+    targets = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
     for d in sorted({m.date for m in week.meals}):
         day = week.day(d)
-        for i, current in enumerate(day):
-            for o in swap_options(day, i, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), p, RECIPES):
-                found += 1
-                rest = [m for j, m in enumerate(day) if j != i]
-                assert abs(sum(m.kcal for m in rest) + o.kcal - t.calories) <= t.calories * tol / 100
-                assert sum(m.protein for m in rest) + o.protein >= t.protein_g
-                assert o.slot == current.slot and o.slot in BY_ID[o.recipe_id].slots
-                assert o.recipe_id not in {m.recipe_id for m in day}
-                assert (o.portion / step).is_integer()
-    assert found > 0
+        for i in range(len(day)):
+            for o in swap_options(day, i, targets, p, RECIPES, FOODS):
+                yield day, i, o
+
+
+def _day_with(day, i, o):
+    tot = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
+    for m in day[:i] + [o] + day[i + 1:]:
+        for k, v in macros(m.amounts_dict, FOODS).items():
+            if k in tot:
+                tot[k] += v
+    return kcal_of(tot["protein"], tot["carbs"], tot["fat"]), tot["protein"]
+
+
+def test_swap_options_keep_the_day_within_50_kcal():
+    """Each option is sized (protein and carb dials) so the day stays within ±50 kcal with the protein target; only
+    when a recipe can't, its closest size within ±100 is offered, after the ones that can."""
+    m = load_rules()["nutrition"]["meals"]
+    p = person()
+    t, week = week_for(p)
+    found = within = 0
+    first: dict = {}
+    for day, i, o in _swaps(p, t, week):
+        found += 1
+        kcal, protein = _day_with(day, i, o)
+        assert abs(kcal - t.calories) <= m["relax_calorie_kcal"] + 0.5
+        assert protein >= t.protein_g - 0.5
+        within += abs(kcal - t.calories) <= m["calorie_tolerance_kcal"] + 0.5
+        first.setdefault((day[0].date, i), abs(kcal - t.calories))
+        assert o.slot == day[i].slot and o.recipe_id not in {x.recipe_id for x in day}
+    assert found > 0 and within >= found * 0.9
+    assert all(off <= m["calorie_tolerance_kcal"] + 0.5 for off in first.values())
+
+
+def test_swap_options_are_within_limits_and_add_up():
+    p = person()
+    t, week = week_for(p)
+    options = [o for _, _, o in _swaps(p, t, week)]
+    assert options
+    for o in options:
+        r = BY_ID[o.recipe_id]
+        assert [f for f, _ in o.amounts] == [f for f, _ in r.ingredients]
+        for (fid, _), part in zip(r.ingredients, r.parts):
+            if part in ("protein", "carb"):
+                lim = limit_for(fid)
+                assert lim.min - 0.01 <= o.amounts_dict[fid] <= lim.max + 0.01, (o.recipe_id, fid)
+        mac = macros(o.amounts_dict, FOODS)
+        assert (o.protein, o.carbs, o.fat) == (round(mac["protein"]), round(mac["carbs"]), round(mac["fat"]))
+        assert o.kcal == round(kcal_of(mac["protein"], mac["carbs"], mac["fat"]))
 
 
 def test_swap_options_respect_dislikes_and_bans():
@@ -426,12 +468,16 @@ def test_swap_options_respect_dislikes_and_bans():
     t, week = week_for(p)
     day = week.day(WEEK)
     targets = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+    seen = 0
     for i in range(len(day)):
-        options = swap_options(day, i, targets, p, RECIPES)
+        options = swap_options(day, i, targets, p, RECIPES, FOODS)
+        seen += len(options)
         assert not any(BY_ID[o.recipe_id].tags & {"fish", "eggs"} for o in options)
+        assert all(BY_ID[o.recipe_id].kind == "meal" for o in options)
         if options:
             banned = frozenset(o.recipe_id for o in options)
-            assert not {o.recipe_id for o in swap_options(day, i, targets, p, RECIPES, banned)} & banned
+            assert not {o.recipe_id for o in swap_options(day, i, targets, p, RECIPES, FOODS, banned)} & banned
+    assert seen > 0
 
 
 # ── Recovery: the fibre minimum ──────────────────────────────────────────────

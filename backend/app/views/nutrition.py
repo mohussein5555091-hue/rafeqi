@@ -25,10 +25,10 @@ def _foods(db: Session) -> dict[str, Food]:
     return {f.id: f for f in db.scalars(select(Food))}
 
 
-def portions_text(ingredients: list[tuple[str, float]], portion: float, foods: dict[str, Food]) -> dict:
-    """"Fava beans 200 g · Baladi bread 90 g": the main ingredients (after any changes) for this portion."""
+def portions_text(ingredients: list[tuple[str, float]], foods: dict[str, Food]) -> dict:
+    """"Fava beans 200 g · Baladi bread 90 g": the main ingredients of this meal (its grams, after any changes)."""
     main = sorted(ingredients, key=lambda i: -i[1])[:PORTION_INGREDIENTS]
-    parts = [(foods[f], round(g * portion)) for f, g in main]
+    parts = [(foods[f], round(g)) for f, g in main]
     return bi(" · ".join(f"{f.name_en} {g} g" for f, g in parts), " · ".join(f"{f.name_ar} {g} جم" for f, g in parts))
 
 
@@ -48,13 +48,11 @@ class MealContext:
 def meal_out(item: MealPlanItem, ctx: MealContext) -> dict:
     r = ctx.recipes[item.recipe_id]
     out = {"id": item.id, "slot": item.slot, "time": item.time, "name": bi(r.name_en, r.name_ar),
-           "portions": portions_text(item_ingredients(item, ctx.ingredients, ctx.rows(item)), item.portion, ctx.foods),
+           "portions": portions_text(item_ingredients(item, ctx.rows(item)), ctx.foods),
            "kcal": item.kcal, "proteinG": item.protein_g, "carbsG": item.carbs_g, "fatG": item.fat_g, "recipeId": r.id, "visual": r.visual, "eaten": item.eaten,
            "ingredients": ingredient_rows(item, ctx.ingredients, ctx.rows(item), ctx.infos)}
     if url := photo_url(r.id):
         out["photoUrl"] = url
-    if item.planned_portion is not None and item.portion != item.planned_portion:
-        out["portionChange"] = {"from": item.planned_portion, "to": item.portion}
     return out
 
 
@@ -98,7 +96,7 @@ def meal_week(db: Session, week: Week) -> list[dict]:
 
 
 def _choice(i: MealPlanItem) -> MealChoice:
-    return MealChoice(date=i.date, slot=i.slot, time=i.time, recipe_id=i.recipe_id, portion=i.portion, kcal=i.kcal,
+    return MealChoice(date=i.date, slot=i.slot, time=i.time, recipe_id=i.recipe_id, amounts=tuple((i.amounts or {}).items()), kcal=i.kcal,
                       protein=i.protein_g, carbs=i.carbs_g, fat=i.fat_g)
 
 
@@ -109,7 +107,7 @@ def _options(db: Session, week: Week, item: MealPlanItem) -> list[MealChoice]:
     banned = frozenset(((p.inputs or {}).get("adjustments") or {}).get("banned_recipes") or ())
     person = person_for(db, p.user_id)
     targets = Targets(p.calories, p.protein_g, p.carbs_g, p.fat_g, healing_fibre_min_g(person, week.today))
-    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), targets, person, recipes_from_db(db), banned)
+    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), targets, person, recipes_from_db(db), foods_from_db(db), banned)
 
 
 def meal_item(db: Session, week: Week, item_id: str) -> MealPlanItem | None:
@@ -121,13 +119,12 @@ def meal_item(db: Session, week: Week, item_id: str) -> MealPlanItem | None:
 def swap_options_out(db: Session, week: Week, item: MealPlanItem) -> list[dict]:
     recipes, foods = _recipes(db), _foods(db)
     p = person_for(db, week.plan.user_id)
-    ings = recipe_ingredients(db)
     out = []
     for c in _options(db, week, item):
         r = recipes[c.recipe_id]
-        made_of = [(i.food_id, i.grams) for i in ings.get(r.id, []) if i.food_id not in p.disliked_foods]
+        made_of = [(f, g) for f, g in c.amounts if f not in p.disliked_foods]
         out.append({"id": c.recipe_id, "slot": c.slot, "time": item.time, "name": bi(r.name_en, r.name_ar),
-                    "portions": portions_text(made_of, c.portion, foods), "kcal": c.kcal, "proteinG": c.protein,
+                    "portions": portions_text(made_of, foods), "kcal": c.kcal, "proteinG": c.protein,
                     "carbsG": c.carbs, "fatG": c.fat, "recipeId": r.id})
     return out
 
@@ -137,23 +134,23 @@ class NotAnOption(Exception):
 
 
 def swap_meal(db: Session, week: Week, item: MealPlanItem, recipe_id: str) -> None:
-    """Replaces one meal with one of its swap options (portion from the engine), then rebuilds the grocery list."""
+    """Replaces one meal with one of its swap options (its grams from the engine's dials), then rebuilds the grocery list."""
     choice = next((c for c in _options(db, week, item) if c.recipe_id == recipe_id), None)
     if choice is None:
         raise NotAnOption
     recipes = _recipes(db)
     old, new = recipes[item.recipe_id], recipes[recipe_id]
     item.replaced_recipe_id = item.replaced_recipe_id or item.recipe_id
-    item.recipe_id, item.portion, item.planned_portion = choice.recipe_id, choice.portion, choice.portion
+    item.recipe_id, item.amounts, item.planned_amounts = choice.recipe_id, choice.amounts_dict, None
     # The old recipe's ingredient changes go with it; foods removed for good stay out of the new one.
     db.execute(delete(MealIngredientChange).where(MealIngredientChange.meal_plan_item_id == item.id, MealIngredientChange.user_id == item.user_id))
     db.flush()
     leave_out_disliked(db, item.user_id, [item], person_for(db, item.user_id).disliked_foods)
     item.kcal, item.protein_g, item.carbs_g, item.fat_g = choice.kcal, choice.protein, choice.carbs, choice.fat
-    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_pct"]
+    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_kcal"]
     item.reason = {"rule": "nutrition.meals.swap", "source": load_rules()["nutrition"]["meals"]["source"],
-                   "en": f"You swapped {old.name_en} for {new.name_en}; the day stays within {tol}% of your calories with enough protein.",
-                   "ar": f"بدّلت {old.name_ar} بـ{new.name_ar}؛ اليوم لسه في حدود {tol}% من سعراتك وفيه بروتين كفاية."}
+                   "en": f"You swapped {old.name_en} for {new.name_en}; the day stays within {tol} kcal of your calories with enough protein.",
+                   "ar": f"بدّلت {old.name_ar} بـ{new.name_ar}؛ اليوم لسه في حدود {tol} سعر من سعراتك وفيه بروتين كفاية."}
     db.flush()
     recompute_day(db, week, item.date)
     note = bi(f"Updated: you swapped {old.name_en} for {new.name_en}.", f"اتحدّثت: بدّلت {old.name_ar} بـ{new.name_ar}.")
@@ -234,12 +231,10 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
     ctx_ings = recipe_ingredients(db)
     ings = ctx_ings.get(r.id, [])
     if item is not None:
-        portion = item.portion
         rows = changes_by_item(db, item.user_id, [item.id]).get(item.id, [])
         ingredients = ingredient_rows(item, ctx_ings, rows, infos)
         total = {"kcal": item.kcal, "protein": item.protein_g, "carbs": item.carbs_g, "fat": item.fat_g}
     else:
-        portion = 1.0
         ingredients = [{"foodId": i.food_id, "name": infos[i.food_id].name, "grams": round(i.grams), "essential": i.essential, "status": "kept",
                         "amount": bi(i.amount_en, i.amount_ar or i.amount_en) if i.amount_en else bi(f"{round(i.grams)} g", f"{round(i.grams)} جم")}
                        for i in ings]
@@ -262,5 +257,4 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
     if item is not None:
         out["mealId"] = item.id
         out["mealDate"] = next(d for d in week.dates if week.meal_date(d) == item.date).isoformat()
-        out["portion"] = portion
     return out

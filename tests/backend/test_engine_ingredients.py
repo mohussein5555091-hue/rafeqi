@@ -1,6 +1,7 @@
 """Removing an ingredient (app/engine/ingredients.py): same-role replacements, sized to what they replace; the day kept
 on target afterwards; and later meal plans never using a food the person removed for good (app/engine/meals.py)."""
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -9,6 +10,7 @@ from app.engine.catalogue import foods_from_catalogue
 from app.engine.ingredients import Change, DayMeal, effective, per_serving, rebalance_day, replacement_grams, replacements, totals
 from app.engine.meals import Targets, eligible_recipes, plan_week
 from app.engine.nutrition import compute_targets
+from app.engine.parts import amounts, base_dials, limit_for
 from app.engine.rules import load_rules
 from engine_fixtures import food_catalogue, recipe_infos
 from personas import PERSONAS
@@ -24,11 +26,11 @@ def ids(opts):
 
 
 def test_eggs_are_replaced_by_cheese_or_yogurt_never_meat_or_bread():
-    opts = replacements("egg", 100, {f for f, _ in RECIPES["r_ful_eggs"].ingredients}, FOODS, set(), set())
+    opts = replacements("egg", 100, {f for f, _ in RECIPES["b31_ful_medames"].ingredients}, FOODS, set(), set())
     assert 1 <= len(opts) <= 3
     assert all(FOODS[i].role == "eggsDairy" for i in ids(opts))
-    # Any dairy food of the bigger foods table is fine, but never another egg (egg white is already in the recipe).
-    assert set(ids(opts)) <= {"white_cheese", "cottage_cheese", "yogurt", "yogurt_low_fat", "greek_yogurt", "milk", "skim_milk",
+    # Any dairy food of the bigger foods table is fine, or egg whites (a different food from whole eggs).
+    assert set(ids(opts)) <= {"egg_white", "white_cheese", "cottage_cheese", "yogurt", "yogurt_low_fat", "greek_yogurt", "milk", "skim_milk",
                               "light_cheese", "light_cheese_slices", "mozzarella"}
 
 
@@ -73,7 +75,7 @@ def test_the_same_food_in_another_form_is_never_its_replacement():
 
 
 def test_effective_ingredients_and_their_macros():
-    r = RECIPES["r_ful_eggs"]
+    r = RECIPES["b31_ful_medames"]
     out = effective(r.ingredients, [Change("egg"), Change("olive_oil", "tahini", 10)])
     assert "egg" not in dict(out) and dict(out)["tahini"] == 10 and len(out) == len(r.ingredients) - 1
     full, less = per_serving(list(r.ingredients), FOODS), per_serving(out, FOODS)
@@ -82,59 +84,85 @@ def test_effective_ingredients_and_their_macros():
 
 # ── Rebalancing the day ──
 
-def day_from(recipe_ids, portions):
-    return [DayMeal(f"m{i}", RECIPES[r].name, RECIPES[r].kcal, RECIPES[r].protein, RECIPES[r].carbs, RECIPES[r].fat, p)
-            for i, (r, p) in enumerate(zip(recipe_ids, portions))]
+def day_from(recipe_ids, locked=False):
+    out = []
+    for i, rid in enumerate(recipe_ids):
+        r = RECIPES[rid]
+        d = base_dials(r)
+        out.append(DayMeal(f"m{i}", r.name, r, d, amounts(r, d), (), locked))
+    return out
 
 
-def test_removing_protein_triggers_a_rebalance_that_keeps_protein_at_or_above_target():
-    meals = day_from(["r_ful_eggs", "r_chicken_kofta_oats", "r_cheese_sandwich", "r_lentil_soup_chicken"], [1, 0.75, 0.75, 1.25])
-    before = totals(meals, {m.id: m.planned for m in meals})
+def test_rebalance_moves_other_meals_by_at_most_two_steps():
+    meals = day_from(["b31_ful_medames", "l01_tandoori_chicken_biryani", "s05_greek_yogurt_strawberries", "l13_molokhia_chicken_rice"])
+    planned = {m.id: m.planned for m in meals}
+    before = totals(meals, planned, FOODS)
     calories, protein = round(before["kcal"]), round(before["protein"]) - 2  # the plan was on target
-    # Take the eggs out of the ful (eggs aren't available today).
-    ful = RECIPES["r_ful_eggs"]
-    less = per_serving(effective(ful.ingredients, [Change("egg")]), FOODS)
-    meals[0] = replace(meals[0], kcal=less["kcal"], protein=less["protein"], carbs=less["carbs"], fat=less["fat"])
-    assert totals(meals, {m.id: m.planned for m in meals})["protein"] < protein  # the day fell short
-    rb = rebalance_day(meals, calories, protein, before)
-    after = totals(meals, rb.portions)
-    assert rb.on_target and after["protein"] >= protein - 0.5
-    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_pct"] / 100
-    assert calories * (1 - tol) - 0.5 <= after["kcal"] <= calories * (1 + tol) + 0.5
-    step, most = load_rules()["nutrition"]["meals"]["portion_step"], load_rules()["nutrition"]["ingredients"]["max_portion_change"]
-    for m in meals:  # small, quarter-step changes only
-        assert abs(rb.portions[m.id] - m.planned) <= most + 1e-9 and (rb.portions[m.id] / step) == int(rb.portions[m.id] / step)
+    meals[0] = replace(meals[0], changes=(Change("fava_beans"),))  # a follower of the protein part, gone today
+    assert totals(meals, planned, FOODS)["protein"] < protein  # the day fell short
+    rb = rebalance_day(meals, calories, protein, before, foods=FOODS)
+    after = totals(meals, rb.dials, FOODS)
+    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_kcal"]
+    assert rb.on_target and after["protein"] >= protein - 0.5 and abs(after["kcal"] - calories) <= tol + 0.5
+    most = load_rules()["nutrition"]["ingredients"]["max_dial_change"]
+    assert most == 2
+    for m in meals:
+        d = rb.dials[m.id]
+        assert abs(d.protein - m.planned.protein) <= most and abs(d.carb - m.planned.carb) <= most
     changed = [r for r in rb.reasons if r.rule == "nutrition.ingredients.rebalanced"]
-    assert changed and all(r.en.startswith("To keep the day on target") for r in changed)
+    assert changed and all(re.fullmatch(r".+: .+ \d+ g → \d+ g", r.en) for r in changed), [r.en for r in changed]
 
 
-def test_a_day_still_on_target_keeps_its_portions():
-    meals = day_from(["r_ful_eggs", "r_koshary"], [1, 1])
-    before = totals(meals, {m.id: 1 for m in meals})
-    rb = rebalance_day(meals, round(before["kcal"]), round(before["protein"]), before)
-    assert rb.portions == {"m0": 1, "m1": 1} and rb.reasons[0].rule == "nutrition.ingredients.on_target"
+def test_a_day_still_on_target_keeps_its_dials():
+    meals = day_from(["b31_ful_medames", "l01_tandoori_chicken_biryani"])
+    planned = {m.id: m.planned for m in meals}
+    before = totals(meals, planned, FOODS)
+    rb = rebalance_day(meals, round(before["kcal"]), round(before["protein"]), before, foods=FOODS)
+    assert rb.dials == planned and rb.reasons[0].rule == "nutrition.ingredients.on_target"
 
 
-def test_eaten_meals_never_move_and_a_snack_is_suggested_when_portions_cant_close_the_gap():
-    meals = day_from(["r_ful_eggs", "r_koshary"], [1, 1])
-    meals = [replace(m, locked=True) for m in meals]
-    before = totals(meals, {m.id: 1 for m in meals})
-    snacks = [r for r in recipe_infos() if "snack" in r.slots and r.kind == "meal"]
-    rb = rebalance_day(meals, round(before["kcal"]) + 300, round(before["protein"]) + 15, before | {"protein": before["protein"] + 15}, snacks)
-    assert rb.portions == {"m0": 1, "m1": 1} and not rb.on_target
+def test_eaten_meals_never_move_and_a_snack_is_suggested_when_dials_cant_close_the_gap():
+    meals = day_from(["b31_ful_medames", "l01_tandoori_chicken_biryani"], locked=True)
+    planned = {m.id: m.planned for m in meals}
+    before = totals(meals, planned, FOODS)
+    snacks = [r for r in recipe_infos() if r.slots == ("snack",) and r.kind == "meal"]
+    rb = rebalance_day(meals, round(before["kcal"]) + 300, round(before["protein"]) + 15,
+                       before | {"protein": before["protein"] + 15}, snacks, FOODS)
+    assert rb.dials == planned and not rb.on_target
     assert rb.snack and rb.snack["protein"] >= 14 and rb.reasons[0].rule == "nutrition.ingredients.snack"
-    assert rb.reasons[0].en.startswith("Still 15 g protein short: add ")
+    assert rb.reasons[0].en.startswith("Still 15 g protein short: add ") and f"{rb.snack['grams']} g" in rb.reasons[0].en
+
+
+def test_eaten_meals_never_move():
+    meals = day_from(["b31_ful_medames", "l01_tandoori_chicken_biryani", "l13_molokhia_chicken_rice"])
+    meals[1] = replace(meals[1], locked=True)
+    planned = {m.id: m.planned for m in meals}
+    before = totals(meals, planned, FOODS)
+    meals[0] = replace(meals[0], changes=(Change("fava_beans"),))
+    rb = rebalance_day(meals, round(before["kcal"]), round(before["protein"]), before, foods=FOODS)
+    assert rb.dials["m1"] == planned["m1"]
+
+
+def test_replacement_is_sized_to_the_same_role_and_within_its_limit():
+    opts = dict((f.id, g) for f, g in replacements("chicken_breast", 150, {"chicken_breast"}, FOODS, set(), set()))
+    assert opts and all(FOODS[f].role == "protein" for f in opts)
+    for f, g in opts.items():
+        try:
+            lim = limit_for(f)
+        except KeyError:
+            continue
+        assert lim.min <= g <= lim.max, (f, g)
 
 
 # ── Later plans never bring a removed food back ──
 
 def test_a_disliked_food_is_left_out_and_recipes_it_is_essential_to_are_dropped():
-    p = replace(PERSONAS["beginner_woman"][1], disliked_foods=("egg", "lentils"))
+    p = replace(PERSONAS["beginner_woman"][1], disliked_foods=("egg", "cucumber"))
     pool = {r.id: r for r in eligible_recipes(list(recipe_infos()), p)}
-    assert "r_lentil_soup_chicken" not in pool and "r_koshary" not in pool  # lentils are essential there
-    assert "r_shakshuka" not in pool  # so are eggs
-    ful = pool["r_ful_eggs"]
-    assert "egg" not in dict(ful.ingredients) and ful.protein < RECIPES["r_ful_eggs"].protein
+    assert "b32_shakshuka" not in pool and "b31_ful_medames" not in pool  # eggs are their lead protein
+    biryani = pool["l01_tandoori_chicken_biryani"]
+    full = RECIPES["l01_tandoori_chicken_biryani"].protein
+    assert "cucumber" not in dict(biryani.ingredients) and full - 1 < biryani.protein < full  # cucumber has a little protein
 
 
 @pytest.mark.parametrize("key", sorted(PERSONAS))
@@ -142,7 +170,6 @@ def test_a_regenerated_week_never_uses_a_disliked_food(key):
     _, p, start = PERSONAS[key]
     p = replace(p, disliked_foods=("egg", "tomato"))
     t = compute_targets(p)
-    week = plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), list(recipe_infos()))
-    pool = {r.id: r for r in eligible_recipes(list(recipe_infos()), p)}
+    week = plan_week(start, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), list(recipe_infos()), foods=FOODS)
     for m in week.meals:
-        assert not {"egg", "tomato"} & set(dict(pool[m.recipe_id].ingredients)), (key, m.recipe_id)
+        assert not {"egg", "tomato"} & set(m.amounts_dict), (key, m.recipe_id)

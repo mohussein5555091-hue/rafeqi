@@ -53,13 +53,13 @@ def test_every_number_has_a_reason(key):
 @pytest.mark.parametrize("key", KEYS)
 def test_meals_hit_calories_and_protein_every_day(key):
     r = plan(key)
-    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_pct"] / 100
+    tol = load_rules()["nutrition"]["meals"]["calorie_tolerance_kcal"]
     assert not {"protein", "calories"} & set(r.meals.relaxed), r.meals.relaxed
     days = sorted({m.date for m in r.meals.meals})
     assert len(days) == 7
     for d in days:
         tot = r.meals.totals(d)
-        assert abs(tot["kcal"] - r.targets.calories) <= r.targets.calories * tol + 5, (d, tot)
+        assert abs(tot["kcal"] - r.targets.calories) <= tol + len(r.meals.day(d)), (d, tot)  # each meal rounded
         assert tot["protein"] >= r.targets.protein_g - 2, (d, tot)
         assert len(r.meals.day(d)) == r.person.meals_per_day
 

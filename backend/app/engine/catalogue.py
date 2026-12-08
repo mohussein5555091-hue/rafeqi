@@ -38,7 +38,16 @@ def recipes_from_catalogue(data: dict) -> list[RecipeInfo]:
                               fiber=recipe_fiber(list(ings), {k: f.get("fiber") for k, f in foods.items()}),
                               fiber100=tuple(foods[f].get("fiber") or 0 for f, _ in ings), kind=r.get("kind", "meal"),
                               parts=tuple(i.get("part", "fixed") for i in r["ingredients"]), family=r.get("family", "plate")))
-    return out
+    return [with_leads_essential(r) for r in out]
+
+
+def with_leads_essential(r: RecipeInfo) -> RecipeInfo:
+    """A meal's lead protein and lead carb (the foods its dials move) are essential, as seeding stores them."""
+    from dataclasses import replace
+
+    from app.engine.parts import lead_foods
+
+    return replace(r, essential=r.essential | lead_foods(r)) if r.kind == "meal" and r.parts else r
 
 
 def foods_from_catalogue(data: dict) -> dict[str, FoodInfo]:

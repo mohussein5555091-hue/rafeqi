@@ -9,7 +9,9 @@ from app import clock
 from app.catalogue import read_exercises, seed_exercises
 from app.config import get_settings
 from app.food_catalogue import read_food_catalogue, seed_food_catalogue
-from app.models import CheckIn, CheckInAnswer, GroceryListItem, Injury, PantryItem, Plan, WeeklyReview, WeightLog
+from app.engine.catalogue import foods_from_db
+from app.engine.energy import kcal_of
+from app.models import MealPlanItem, CheckIn, CheckInAnswer, GroceryListItem, Injury, PantryItem, Plan, WeeklyReview, WeightLog
 from app.plans import current_plan, person_for, regenerate_grocery_list, run_weekly_review, week_start
 from app.vocab import get_vocab
 from test_onboarding import ALL, answer_all
@@ -55,6 +57,18 @@ def test_plan_after_onboarding(onboarded):
     assert not used & SHOULDER_EXERCISES  # left shoulder: no overhead press, bench press or dips
     assert any(e["swapKind"] == "swapped" and e["injuryId"] for d in plan["program"]["days"] for e in d["exercises"])
     assert onboarded.client.get("/api/plan").json()["id"] == plan["id"]
+
+
+def test_saved_items_store_amounts_that_add_up(onboarded, db):
+    onboarded.client.post("/api/plan")
+    foods = foods_from_db(db)
+    items = list(db.scalars(select(MealPlanItem).where(MealPlanItem.user_id == onboarded.id)))
+    assert items
+    for i in items:
+        assert i.amounts and all(g > 0 for g in i.amounts.values())
+        sums = {k: sum(getattr(foods[f], k) * g / 100 for f, g in i.amounts.items()) for k in ("protein", "carbs", "fat")}
+        assert (i.protein_g, i.carbs_g, i.fat_g) == tuple(round(sums[k]) for k in ("protein", "carbs", "fat"))
+        assert abs(i.kcal - kcal_of(sums["protein"], sums["carbs"], sums["fat"])) <= len(i.amounts)
 
 
 def test_regenerating_makes_a_new_version(onboarded, db):

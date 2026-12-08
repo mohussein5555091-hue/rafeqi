@@ -555,10 +555,6 @@ meals:
   aim_tolerance_kcal: 35         # the optimizer aims inside ±35, so rounding a part's second food stays within ±50
   relax_calorie_kcal: 100        # the last easing step: ±100 kcal
   slot_lists: {suhoor: breakfast, iftar: lunch}  # Ramadan: suhoor uses the breakfast meals, iftar the lunch meals
-  calorie_tolerance_pct: 5       # ingredient changes (engine/ingredients.py) until they move to dials
-  portion_step: 0.25             # (ingredient changes and swaps only, until they move to dials)
-  portion_min: 0.5
-  portion_max: 2.5
   max_uses_per_week: 4           # the same recipe at most this many times a week
   max_uses_per_week_snack: 7     # snacks (zabadi, a sandwich…) can be the same every day
   # Weights for "close to the carb and fat targets" in the optimizer (calories and protein are hard limits).
@@ -585,7 +581,6 @@ meals:
       en: "Some recipes repeat more often this week because few recipes fit your preferences yet."
       ar: "بعض الوصفات بتتكرر أكتر الأسبوع ده لأن وصفات قليلة لسه مناسبة لاختياراتك."
   relax_protein_pct: 95
-  relax_calorie_pct: 8
   # One line per recipe in the week ("Why this plan": meal choices and portions).
   explain_portions:
     en: "{name}: {times}× this week ({slots}), {sized}, sized so the day lands within {tol} kcal of {calories} kcal. No food you dislike or are allergic to; about {minutes} min to make."
@@ -712,8 +707,9 @@ meal_parts:
 # ── Removing an ingredient from a meal (backend/app/engine/ingredients.py) ──────────────────
 # Replacements have the same role (data/catalogue/foods.yaml `role`) and are sized to match what the removed food gave:
 # its protein for a protein, carbs for a carb, fat for a fat, the same grams for vegetables and fruit; flavours
-# (garlic, cumin, lemon…) are simply left out. Then, if the day fell below its targets (protein first), other meals'
-# portions move by at most `max_portion_change` (in the usual quarter steps and portion limits) to bring it back; if
+# (garlic, cumin, lemon…) are simply left out. A meal's lead protein and lead carb (the foods its dials move) are
+# essential: they can be replaced, never just dropped. Then, if the day fell below its targets (protein first), the
+# meals' dials move by at most `max_dial_change` steps each (within each food's meal_parts limits) to bring it back; if
 # that isn't enough, a small snack is suggested.
 ingredients:
   # The swap itself follows the Diet & Cheat FAQ's exchange table (same food group, same weight for proteins,
@@ -730,13 +726,13 @@ ingredients:
       en: A food can be swapped for another from the same column, vegetables, proteins and unsalted nuts by the same weight, carbs by the amounts the table gives for each, and fruit by the same quantity.
       ar: ممكن تبدّل أي أكلة بأكلة من نفس الخانة، الخضار والبروتين والمكسرات غير المملحة بنفس الوزن، والكربوهيدرات بالأوزان الموضحة لكل نوع، والفاكهة بنفس الكمية.
   summary:
-    en: "A removed ingredient can be replaced by a food with the same role, sized to give about the same protein, carbs or fat; if the day then falls short, other portions grow a little or a snack is suggested."
-    ar: "المكوّن اللي بتشيله ممكن يتبدّل بأكلة ليها نفس الدور، بكمية بتدّي نفس البروتين أو الكربوهيدرات أو الدهون تقريبًا؛ ولو اليوم نقص، الكميات التانية بتزيد شوية أو بنقترح سناك."
+    en: "A removed ingredient can be replaced by a food with the same role, sized to give about the same protein, carbs or fat; if the day then falls short, the protein or carb food of other meals grows a step or two, or a snack is suggested."
+    ar: "المكوّن اللي بتشيله ممكن يتبدّل بأكلة ليها نفس الدور، بكمية بتدّي نفس البروتين أو الكربوهيدرات أو الدهون تقريبًا؛ ولو اليوم نقص، البروتين أو الكارب في الوجبات التانية بيزيد خطوة أو اتنين، أو بنقترح سناك."
   max_replacements: 3
   match_by_role: {protein: protein, eggsDairy: protein, legume: protein, carb: carbs, fat: fat, vegetable: grams, fruit: grams, flavour: none}
   replacement_round_g: 5
   max_replacement_factor: 3      # a replacement is never more than 3 × the grams it replaces
-  max_portion_change: 0.5        # rebalancing moves each other meal's portion by at most this much
+  max_dial_change: 2             # rebalancing moves each dial of a meal by at most this many kitchen steps
   explain:
     removed:
       en: "{name} removed from {meal}."
@@ -745,14 +741,14 @@ ingredients:
       en: "{name} → {to} ({grams} g) in {meal}."
       ar: "{name} ← {to} ({grams} جم) في {meal}."
     rebalanced:
-      en: "To keep the day on target: {meal} now {to} of the recipe (was {from})."
-      ar: "عشان اليوم يفضل على الهدف: {meal} بقت {to} من الوصفة (كانت {from})."
+      en: "{meal}: {food} {from} g → {to} g"
+      ar: "{meal}: {food} {from} جم ← {to} جم"
     on_target:
       en: "The day is still on target: {kcal} kcal and {protein} g protein."
       ar: "اليوم لسه على الهدف: {kcal} سعرة و{protein} جم بروتين."
     snack:
-      en: "Still {short} g protein short: add {name} ({portion} of the recipe, {kcal} kcal, {protein} g protein) as a snack."
-      ar: "لسه ناقص {short} جم بروتين: زوّد {name} ({portion} من الوصفة، {kcal} سعرة، {protein} جم بروتين) كسناك."
+      en: "Still {short} g protein short: add {name} ({food} {grams} g, {kcal} kcal, {protein} g protein) as a snack."
+      ar: "لسه ناقص {short} جم بروتين: زوّد {name} ({food} {grams} جم، {kcal} سعرة، {protein} جم بروتين) كسناك."
     short:
       en: "This day is now {short} g protein under your target; tomorrow's meals are unchanged."
       ar: "اليوم ده بقى أقل من هدفك بـ {short} جم بروتين؛ وجبات بكرة زي ما هي."

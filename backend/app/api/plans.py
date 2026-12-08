@@ -46,7 +46,7 @@ def plan_out(db: Session, plan: Plan) -> dict:
                 } for e in db.scalars(select(ProgramExercise).where(ProgramExercise.program_day_id == d.id).order_by(ProgramExercise.position))],
             } for d in days],
         },
-        "meals": [{"date": m.date.isoformat(), "slot": m.slot, "time": m.time, "recipeId": m.recipe_id, "portion": m.portion,
+        "meals": [{"date": m.date.isoformat(), "slot": m.slot, "time": m.time, "recipeId": m.recipe_id, "amounts": m.amounts,
                    "kcal": m.kcal, "proteinG": m.protein_g, "carbsG": m.carbs_g, "fatG": m.fat_g}
                   for m in (db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == mp.id).order_by(MealPlanItem.date, MealPlanItem.time)) if mp else [])],
         "grocery": [{"itemId": g.grocery_item_id, "period": g.period, "qty": g.qty, "unit": g.unit, "haveIt": g.have_it}

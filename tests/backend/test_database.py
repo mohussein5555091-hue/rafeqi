@@ -1,11 +1,12 @@
 """The migrations match the models, run both ways, and enforce the agreed constraints."""
 
 import datetime as dt
+import json
 
 import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from app.models import Base, CheckIn, Exercise, Injury, LlmCall, Plan, Profile, Recovery, RecoveryStageChange, SymptomCheck, User
@@ -41,6 +42,52 @@ def test_migrations_go_down_and_up_again(tmp_path, db_url):
     assert set(inspect(create_engine(url)).get_table_names()) == {"alembic_version"}
     run_migrations(url)
     assert set(Base.metadata.tables) <= set(inspect(create_engine(url)).get_table_names())
+
+
+def _insert(c, table: str, **values) -> None:
+    """A row with the given values; every other required column gets a plain value of its type (the schema of that
+    revision, read from the database)."""
+    from sqlalchemy import MetaData, Table
+
+    t = Table(table, MetaData(), autoload_with=c)
+    for col in t.columns:
+        if col.name in values or col.nullable or col.server_default is not None or (col.primary_key and col.autoincrement):
+            continue
+        try:
+            py = col.type.python_type
+        except NotImplementedError:
+            py = dict
+        py = dict if py is object else py  # JSON
+        values[col.name] = {str: "x", int: 0, float: 0.0, bool: False, dict: {}, list: [],
+                            dt.date: dt.date(2026, 11, 28), dt.datetime: dt.datetime(2026, 12, 1)}[py]
+    c.execute(t.insert().values(**values))
+
+
+def test_migration_converts_portions_to_amounts(tmp_path, db_url):
+    """Plans saved before 2026-12-08 kept a portion factor; the migration turns it into grams per food."""
+    url = db_url if db_url.startswith("postgresql") else f"sqlite:///{(tmp_path / 'amounts.db').as_posix()}"
+    if url.startswith("postgresql"):
+        run_migrations(url, "base", down=True)
+    run_migrations(url, "10813fd7235e")
+    eng = create_engine(url)
+    with eng.begin() as c:
+        _insert(c, "users", id="u1", email="a@b.c")
+        for f in ("fa", "fb"):
+            _insert(c, "foods", id=f, kcal_100g=100, protein_100g=10, carbs_100g=10, fat_100g=1)
+        _insert(c, "recipes", id="r1")
+        _insert(c, "recipe_ingredients", recipe_id="r1", food_id="fa", grams=100)
+        _insert(c, "recipe_ingredients", recipe_id="r1", food_id="fb", grams=50)
+        _insert(c, "plans", id="p1", user_id="u1")
+        _insert(c, "meal_plans", id="mp1", user_id="u1", plan_id="p1")
+        _insert(c, "meal_plan_items", id="i1", user_id="u1", meal_plan_id="mp1", recipe_id="r1", portion=1.5, planned_portion=1.25, kcal=321)
+    run_migrations(url)
+    with eng.connect() as c:
+        row = c.execute(text("SELECT amounts, planned_amounts, kcal FROM meal_plan_items WHERE id = 'i1'")).one()
+    loads = lambda v: json.loads(v) if isinstance(v, str) else v  # noqa: E731 (SQLite gives text, PostgreSQL a dict)
+    assert loads(row[0]) == {"fa": 150, "fb": 75}
+    assert loads(row[1]) == {"fa": 125, "fb": 62}
+    assert row[2] == 321
+    assert "portion" not in {col["name"] for col in inspect(eng).get_columns("meal_plan_items")}
 
 
 def test_no_units_budget_or_price_columns():

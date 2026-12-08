@@ -6,7 +6,7 @@ Used by test_personas.py (safety checks) and scripts/personas.py (the readable r
 import datetime as dt
 from dataclasses import dataclass, replace
 
-from app.engine.catalogue import grocery_from_catalogue
+from app.engine.catalogue import foods_from_catalogue, grocery_from_catalogue
 from app.engine.grocery import GroceryLine, build_grocery_list
 from app.engine.meals import Targets, WeekMeals, plan_week
 from app.engine.nutrition import NutritionTargets, add_cardio_reason, compute_targets
@@ -75,10 +75,10 @@ def run(key: str) -> PersonaPlan:
     program = build_program(p, exercise_catalogue())
     if program.cardio and program.cardio.sessions:
         add_cardio_reason(targets, p, len(program.cardio.sessions), program.cardio.sessions[0].minutes)
-    meals = plan_week(start, p, Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g), list(recipe_infos()))
+    meals = plan_week(start, p, Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g), list(recipe_infos()),
+                     foods=foods_from_catalogue(food_catalogue()))
     items, food_map = grocery_from_catalogue(food_catalogue())
-    ingredients = {r.id: list(r.ingredients) for r in recipe_infos()}
-    grocery = build_grocery_list([(m.recipe_id, m.portion) for m in meals.meals], ingredients, food_map, items)
+    grocery = build_grocery_list([m.amounts_dict for m in meals.meals], food_map, items)
     return PersonaPlan(p, start, targets, program, meals, grocery)
 
 

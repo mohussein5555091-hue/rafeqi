@@ -7,7 +7,9 @@ The test clock is Monday 2026-09-28. The week runs Saturday 26 September to Frid
 import pytest
 from sqlalchemy import func, select
 
-from app.models import CheckInAnswer, Injury, PainLog, Plan, SetLog, WeightLog
+from app.engine.catalogue import foods_from_db
+from app.engine.energy import kcal_of
+from app.models import MealPlanItem, RecipeIngredient, CheckInAnswer, Injury, PainLog, Plan, SetLog, WeightLog
 from test_plans import catalogue, onboarded  # noqa: F401 (fixtures)
 
 MONEY = ("price", "cost", "budget", "brand", "egp")
@@ -198,6 +200,28 @@ def test_swap_keeps_the_day_inside_the_limits_and_updates_groceries(planned):
     assert abs(total - plan["calories"]) <= plan["calories"] * 0.05
     assert sum(m["proteinG"] for m in after["meals"]) >= plan["proteinG"]
     assert c.get("/api/groceries").json()["changeNote"]["en"].startswith("Updated")
+
+
+def test_swapping_a_meal_stores_its_amounts(planned, db):
+    c = planned.client
+    plan = c.get("/api/plan").json()
+    day = c.get("/api/meals/day/2026-09-28").json()
+    meal, option = next((m, o[0]) for m in day["meals"] if (o := c.get(f"/api/meals/{m['id']}/swap-options").json()))
+    c.post(f"/api/meals/{meal['id']}/swap", json={"recipeId": option["recipeId"]})
+    db.expire_all()
+    item = db.get(MealPlanItem, meal["id"])
+    foods = foods_from_db(db)
+    assert item.recipe_id == option["recipeId"] and item.planned_amounts is None and item.kcal == option["kcal"]
+    recipe_foods = [i.food_id for i in db.scalars(select(RecipeIngredient).where(RecipeIngredient.recipe_id == item.recipe_id))]
+    assert item.amounts and set(item.amounts) <= set(recipe_foods)  # a food left out for good is not there
+    mine = {k: sum(getattr(foods[f], k) * g / 100 for f, g in item.amounts.items()) for k in ("protein", "carbs", "fat")}
+    assert item.kcal == round(kcal_of(mine["protein"], mine["carbs"], mine["fat"]))
+    tot = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
+    for i in db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == item.meal_plan_id, MealPlanItem.date == item.date)):
+        for f, g in i.amounts.items():
+            for k in tot:
+                tot[k] += getattr(foods[f], k) * g / 100
+    assert abs(kcal_of(tot["protein"], tot["carbs"], tot["fat"]) - plan["calories"]) <= 50.5
 
 
 def test_recipe_is_scaled_to_your_portion(planned):

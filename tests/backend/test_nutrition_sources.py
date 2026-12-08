@@ -17,7 +17,7 @@ from app.engine.nutrition import compute_targets
 from app.engine.rules import FILES, _check_external_sources, load_rules
 from app.engine.types import Health, Person
 from app.views.why import checked_against, rule_section, source_out
-from test_engine_meals import RECIPES
+from test_engine_meals import FOODS, RECIPES
 from test_onboarding import HEALTH, answer_all
 from test_plans import catalogue  # noqa: F401 (fixture)
 
@@ -168,7 +168,7 @@ def test_ramadan_with_diabetes_has_its_own_warning_in_the_plan():
     for diabetes in (False, True):
         p = ramadan_person(health=Health(diabetes=diabetes))
         t = compute_targets(p)
-        w = plan_week(RAMADAN_WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES)
+        w = plan_week(RAMADAN_WEEK, p, Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g), RECIPES, foods=FOODS)
         rules = [r.rule for r in w.reasons]
         assert "nutrition.ramadan" in rules
         assert ("nutrition.ramadan.diabetes" in rules) == diabetes

@@ -25,6 +25,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint
 
+from app.engine.energy import kcal_of
 from app.engine.parts import Dials, amounts, dial_part, dial_range, lead, limit_for, macros
 from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
 from app.engine.rules import load_rules
@@ -414,37 +415,42 @@ def portion_reasons(meals: list[MealChoice], recipes: dict[str, RecipeInfo], foo
 
 
 def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recipes: list[RecipeInfo],
-                 banned: frozenset[str] = frozenset(), limit: int = 4) -> list[MealChoice]:
-    """Other recipes for one meal of a day (the "Swap" sheet), each with the portion that keeps the whole day inside the
-    same limits as the plan: within ±calorie_tolerance_pct of the calorie target and at least the protein target.
+                 foods: dict[str, FoodInfo], banned: frozenset[str] = frozenset(), limit: int = 4) -> list[MealChoice]:
+    """Other recipes for one meal of a day (the "Swap" sheet), each sized with its protein and carb dials.
 
-    Same meal time, no disliked foods or allergens, not already eaten that day, within the cooking minutes.
-    Closest to the current meal's calories and protein first.
+    For each recipe the planner could use at that meal time (same slot list, no disliked foods or allergens, not
+    already on that day, within the cooking minutes) every dial setting is tried. The kept size puts the day within
+    ±calorie_tolerance_kcal of the calories with at least the protein target, closest to the replaced meal's calories;
+    when no size can, the size closest to the calories, if within ±relax_calorie_kcal (protein still met). Options that
+    keep the day within ±calorie_tolerance_kcal come first, closest to the replaced meal first.
     """
     m = load_rules()["nutrition"]["meals"]
-    q = round(1 / m["portion_step"])
-    kmin, kmax = round(m["portion_min"] * q), round(m["portion_max"] * q)
-    tol = m["calorie_tolerance_pct"]
+    tol, wide = m["calorie_tolerance_kcal"], m["relax_calorie_kcal"]
     current = day[index]
-    others = [x for i, x in enumerate(day) if i != index]
-    kcal_rest, protein_rest = sum(x.kcal for x in others), sum(x.protein for x in others)
-    taken = {x.recipe_id for x in day}
-    found: list[tuple[float, MealChoice]] = []
+    rest = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
+    for i, x in enumerate(day):
+        if i != index:
+            for k, v in macros(x.amounts_dict, foods).items():
+                if k in rest:
+                    rest[k] += v
+    taken, wanted = {x.recipe_id for x in day}, slot_list(current.slot)
+    found: list[tuple[tuple, MealChoice]] = []
     for r in eligible_recipes(recipes, p, banned):
-        if r.id in taken or current.slot not in r.slots or (r.prep_min + r.cook_min) / r.batch > p.cooking_minutes:
+        if r.id in taken or wanted not in r.slots or (r.prep_min + r.cook_min) / r.batch > p.cooking_minutes:
             continue
-        best: tuple[float, MealChoice] | None = None
-        for k in range(kmin, kmax + 1):
-            portion = k / q
-            c = MealChoice(date=current.date, slot=current.slot, time=current.time, recipe_id=r.id, portion=portion,
-                           kcal=round(r.kcal * portion), protein=round(r.protein * portion),
-                           carbs=round(r.carbs * portion), fat=round(r.fat * portion))
-            day_kcal = kcal_rest + c.kcal
-            if abs(day_kcal - t.calories) > t.calories * tol / 100 or protein_rest + c.protein < t.protein:
-                continue
-            score = abs(c.kcal - current.kcal) / max(current.kcal, 1) + abs(c.protein - current.protein) / max(current.protein, 1)
-            if best is None or score < best[0]:
-                best = (score, c)
+        _, _, _, rp, rc = _linear(r)
+        best: tuple[tuple, dict[str, float]] | None = None
+        for kp in range(rp[0], rp[1] + 1):
+            for kc in range(rc[0], rc[1] + 1):
+                a = amounts(r, Dials(kp, kc))
+                mac = macros(a, foods)
+                protein = rest["protein"] + mac["protein"]
+                off = abs(kcal_of(protein, rest["carbs"] + mac["carbs"], rest["fat"] + mac["fat"]) - t.calories)
+                if protein < t.protein - 0.5 or off > wide:
+                    continue
+                key = (0, abs(mac["kcal"] - current.kcal)) if off <= tol else (1, off)
+                if best is None or key < best[0]:
+                    best = (key, a)
         if best is not None:
-            found.append(best)
+            found.append((best[0], choice(current.date, current.slot, current.time, r, best[1], foods)))
     return [c for _, c in sorted(found, key=lambda x: (x[0], x[1].recipe_id))[:limit]]

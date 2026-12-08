@@ -15,6 +15,7 @@ import yaml
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.engine.catalogue import recipes_from_catalogue
 from app.catalogue import CatalogueError, _bilingual
 from app.models import Food, FoodGroceryItem, GroceryItem, Recipe, RecipeIngredient, RecipeStep
 from app.schemas.onboarding import ALLERGIES, FOODS
@@ -255,6 +256,7 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
     tags = {f["id"]: set(f.get("tags") or []) for f in data["foods"]}
     recipes = [expand_sides(r, data.get("sides") or {}) for r in data["recipes"]]
     keep = {r["id"] for r in recipes}
+    essential = {r.id: r.essential for r in recipes_from_catalogue(data)}  # the YAML's, plus each meal's lead foods
     for old in db.scalars(select(Recipe).where(Recipe.id.not_in(keep))):
         old.kind = "retired"  # past plans still open; the planner never picks it again
     for r in recipes:
@@ -269,7 +271,7 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
         db.execute(delete(RecipeStep).where(RecipeStep.recipe_id == r["id"]))
         for ing in r["ingredients"]:
             db.add(RecipeIngredient(recipe_id=r["id"], food_id=ing["food"], grams=ing["grams"], amount_en=ing["en"], amount_ar=ing["ar"],
-                                    essential=bool(ing.get("essential")), base_amount=ing.get("base_amount"), part=ing.get("part", "fixed")))
+                                    essential=ing["food"] in essential.get(r["id"], ()), base_amount=ing.get("base_amount"), part=ing.get("part", "fixed")))
         for n, s in enumerate(r["steps"], 1):
             db.add(RecipeStep(recipe_id=r["id"], position=n, text_en=s["en"], text_ar=s["ar"], timer_sec=s.get("timer_sec")))
     db.flush()

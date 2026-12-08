@@ -43,9 +43,9 @@ def as_changes(rows: list[MealIngredientChange]) -> list[Change]:
     return [Change(c.food_id, c.replacement_food_id, c.replacement_grams) for c in rows]
 
 
-def item_ingredients(item: MealPlanItem, recipes: dict[str, list[RecipeIngredient]], rows: list[MealIngredientChange]) -> list[tuple[str, float]]:
-    """What this meal is really made of (per serving), after the person's changes."""
-    return effective(tuple((i.food_id, i.grams) for i in recipes.get(item.recipe_id, [])), as_changes(rows))
+def item_ingredients(item: MealPlanItem, rows: list[MealIngredientChange]) -> list[tuple[str, float]]:
+    """What this meal is really made of (grams for this meal), after the person's changes."""
+    return effective(tuple((f, float(g)) for f, g in (item.amounts or {}).items()), as_changes(rows))
 
 
 def leave_out_disliked(db: Session, user_id: str, items: list[MealPlanItem], disliked: tuple[str, ...],

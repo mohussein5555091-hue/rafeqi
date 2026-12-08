@@ -13,7 +13,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.engine.catalogue import exercises_from_db, grocery_from_db, recipes_from_db
+from app.engine.catalogue import exercises_from_db, foods_from_db, grocery_from_db, recipes_from_db
 from app.engine.grocery import build_grocery_list
 from app.engine.meals import NoMealPlan, Targets, plan_week
 from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g
@@ -22,7 +22,7 @@ from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
 from app.engine.training import Adjustments, build_program, choice_starts
 from app.engine.types import Health, InjuryInfo, Person, Reason, RecoveryInfo
-from app.meal_changes import changes_by_item, copy_changes, item_ingredients, leave_out_disliked, recipe_ingredients
+from app.meal_changes import changes_by_item, copy_changes, item_ingredients, leave_out_disliked
 from app.models import (
     CheckIn, CheckInAnswer, ExerciseSwap, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, PainLog, PantryItem, Plan, Profile, Recovery,
     ProgramDay, ProgramExercise, TrainingProgram, WeeklyReview, WeightLog, WorkoutLog,
@@ -205,11 +205,11 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     recipes = recipes_from_db(db)
     meal_reasons: list[Reason] = []
     try:
-        week = plan_week(start, person, meal_targets, recipes, banned)
+        week = plan_week(start, person, meal_targets, recipes, banned, foods=foods_from_db(db))
     except NoMealPlan:
         if not banned:
             raise
-        week = plan_week(start, person, meal_targets, recipes)
+        week = plan_week(start, person, meal_targets, recipes, foods=foods_from_db(db))
         meal_reasons.append(Reason("nutrition.review.meals", "Meals you asked to change came back: nothing else fits your targets yet.",
                                    "الوجبات اللي طلبت تغييرها رجعت: لسه مفيش غيرها مناسب لأهدافك.", ""))
     meal_reasons = week.reasons + meal_reasons
@@ -240,7 +240,7 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     db.add(mp)
     db.flush()
     items = [MealPlanItem(user_id=user_id, meal_plan_id=mp.id, date=m.date, slot=m.slot, time=m.time, recipe_id=m.recipe_id,
-                          portion=m.portion, planned_portion=m.portion, kcal=m.kcal, protein_g=m.protein, carbs_g=m.carbs, fat_g=m.fat)
+                          amounts=m.amounts_dict, planned_amounts=None, kcal=m.kcal, protein_g=m.protein, carbs_g=m.carbs, fat_g=m.fat)
              for m in week.meals]
     db.add_all(items)
     db.flush()
@@ -312,7 +312,7 @@ def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, 
         id_map = {}
         for m in db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == old_mp.id)):
             new = MealPlanItem(user_id=user_id, meal_plan_id=mp.id, date=m.date, slot=m.slot, time=m.time, recipe_id=m.recipe_id,
-                               portion=m.portion, planned_portion=m.planned_portion, kcal=m.kcal, protein_g=m.protein_g, carbs_g=m.carbs_g,
+                               amounts=dict(m.amounts), planned_amounts=m.planned_amounts, kcal=m.kcal, protein_g=m.protein_g, carbs_g=m.carbs_g,
                                fat_g=m.fat_g, eaten=m.eaten, replaced_recipe_id=m.replaced_recipe_id, reason=m.reason)
             db.add(new)
             db.flush()
@@ -332,17 +332,16 @@ def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, 
 
 def regenerate_grocery_list(db: Session, user_id: str, meal_plan: MealPlan, change_note: dict | None = None) -> GroceryList:
     """Runs whenever a meal plan is created or changes. Each meal counts what it's really made of: its recipe after
-    the person's ingredient changes (removed foods out, replacements in), × its portion."""
+    the person's ingredient changes (removed foods out, replacements in), in its own grams."""
     items_ = list(db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == meal_plan.id, MealPlanItem.user_id == user_id)))
-    recipes, changes = recipe_ingredients(db), changes_by_item(db, user_id, [i.id for i in items_])
-    ingredients = {i.id: item_ingredients(i, recipes, changes.get(i.id, [])) for i in items_}
-    week_meals = [(i.id, i.portion) for i in items_]
+    changes = changes_by_item(db, user_id, [i.id for i in items_])
+    week_meals = [dict(item_ingredients(i, changes.get(i.id, []))) for i in items_]
     items, food_map = grocery_from_db(db)
     pantry = {p.grocery_item_id: p.level for p in db.scalars(select(PantryItem).where(PantryItem.user_id == user_id))}
     gl = GroceryList(user_id=user_id, meal_plan_id=meal_plan.id, week_start=meal_plan.week_start, change_note=change_note, created_at=clock.now())
     db.add(gl)
     db.flush()
-    for line in build_grocery_list(week_meals, ingredients, food_map, items, pantry):
+    for line in build_grocery_list(week_meals, food_map, items, pantry):
         db.add(GroceryListItem(user_id=user_id, grocery_list_id=gl.id, grocery_item_id=line.item_id, period=line.period,
                                grams_needed=line.grams_needed, qty=line.qty, unit=line.unit, have_it=line.have_it))
     db.flush()

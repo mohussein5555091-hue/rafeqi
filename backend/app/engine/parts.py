@@ -104,6 +104,28 @@ def _snap(g: float, lim: Limit) -> float:
     return round(steps * lim.step, 2)
 
 
+def dial_ranges(r: RecipeInfo) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Each dial's (min, max) steps; (0, 0) for a dial the meal doesn't have (a snack's second dial)."""
+    pd, cd = dial_part(r)
+    return (dial_range(r, pd) if pd else (0, 0)), (dial_range(r, cd) if cd else (0, 0))
+
+
+def dials_of(r: RecipeInfo, a: dict[str, float]) -> Dials:
+    """The dial steps closest to these grams (a meal's stored amounts → its dials)."""
+    pd, cd = dial_part(r)
+    out = []
+    for part in (pd, cd):
+        fid = lead(r, part) if part else None
+        out.append(round(a.get(fid, dict(r.ingredients)[fid]) / limit_for(fid).step) if fid else 0)
+    return Dials(*out)
+
+
+def lead_foods(r: RecipeInfo) -> frozenset[str]:
+    """The foods the dials move (the lead protein and lead carb): a meal can't be made without them, so they are
+    essential: replaced by a food of the same role, never just dropped."""
+    return frozenset(f for f in (lead(r, part) for part in dial_part(r) if part) if f)
+
+
 def amounts(r: RecipeInfo, d: Dials) -> dict[str, float]:
     """Grams per food for these dials. The lead food is steps × step; others in its part keep their recipe ratio to it."""
     out = {fid: g for fid, g in r.ingredients}
