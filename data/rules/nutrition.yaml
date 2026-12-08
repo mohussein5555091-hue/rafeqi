@@ -633,6 +633,77 @@ ramadan:
         ar: "اللي عندهم سكر وبيصوموا لازم ياخدوا التوجيه الصح والرعاية المناسبة."
       supports: exact
 
+# ── Sizing a meal: the protein dial and the carb dial (backend/app/engine/parts.py) ─────────────────────────
+# Each breakfast, lunch and dinner has two dials: the grams of its main protein food and of its main carb food, moved in
+# kitchen steps (one egg, half a loaf, 25 g of chicken) between a min and a max for one meal. A second food in the same
+# part (cottage cheese next to the eggs) keeps its ratio to the main one. Vegetables, fruit, sauces and spices stay as
+# the recipe says. Weights follow the Diet & Cheat FAQ: rice, pasta, oats and potatoes raw; meat, chicken and fish
+# cooked. Where the FAQ's swap table (p. 2) gives a unit it is used; the rest are app settings (placeholder: true),
+# listed in data/REVIEW.md Part N for the owner.
+meal_parts:
+  placeholder: false
+  source: "Diet & Cheat Nutrition FAQ, p. 2 (the exchange table's units: 100 g of protein, 4 eggs, 6-8 egg whites, 1 scoop, 100 g of rice or pasta, 400 g of potato, 5-6 toast slices, 8-9 rice cakes); placeholders in data/REVIEW.md Part N"
+  uses: [calories, protein]
+  summary:
+    en: Each meal is sized by two amounts only, its protein food and its carb food, in kitchen steps and within a sensible range for one meal. Vegetables, fruit, sauces and spices stay as the recipe says. Rice, pasta, oats and potatoes are weighed raw, meat, chicken and fish cooked.
+    ar: كل وجبة بتتظبط بكميتين بس، البروتين والنشويات، بخطوات سهلة في المطبخ وفي حدود معقولة للوجبة الواحدة. الخضار والفاكهة والصوصات والبهارات زي ما الوصفة بتقول. الرز والمكرونة والشوفان والبطاطس بيتوزنوا ني، واللحمة والفراخ والسمك مطبوخين.
+  explain:
+    en: "Portions: each meal's protein and carb move in kitchen steps (for example chicken in 25 g steps from 100 to 250 g, rice in 25 g steps from 25 to 125 g raw); vegetables and sauces stay as written."
+    ar: "الكميات: البروتين والنشويات في كل وجبة بيتغيروا بخطوات سهلة (مثلاً الفراخ كل 25 جم من 100 لـ250 جم، والرز كل 25 جم من 25 لـ125 جم ني)؛ الخضار والصوصات زي ما هي."
+  ref:
+    book: Diet & Cheat Nutrition FAQ
+    chapter: "البدائل (the exchange table)"
+    page: "2"
+    quote:
+      en: The exchange table lists equal amounts of each food group, such as 100 g of cooked chicken or fish, 4 whole eggs or 6-8 egg whites, a scoop of whey, 100 g of rice or pasta, 400 g of potato and 8-9 rice cakes.
+      ar: جدول البدائل بيدّي كميات متساوية من كل مجموعة أكل، زي ١٠٠ جم فراخ أو سمك مطبوخ، أو ٤ بيضات أو ٦-٨ بياض بيض، أو سكوب واي، أو ١٠٠ جم رز أو مكرونة، أو ٤٠٠ جم بطاطس، أو ٨-٩ رايس كيك.
+  # grams per step, smallest and largest amount for one meal (as weighed: carbs raw, meat cooked)
+  foods:
+    chicken_breast: {step: 25, min: 100, max: 250}
+    beef_lean: {step: 25, min: 100, max: 250}
+    beef_mince: {step: 25, min: 50, max: 250, placeholder: true}   # 50: half of a two-protein dish (sausage + liver)
+    beef_liver: {step: 25, min: 50, max: 250, placeholder: true}
+    fish_fillet: {step: 25, min: 100, max: 250}
+    salmon: {step: 25, min: 100, max: 250}
+    mullet: {step: 25, min: 100, max: 250}
+    shrimp: {step: 25, min: 100, max: 250}
+    pigeon: {step: 25, min: 100, max: 250, placeholder: true}
+    turkey_breast: {step: 25, min: 50, max: 200, placeholder: true}   # smoked slices: lighter than a cooked breast
+    tuna: {step: 25, min: 50, max: 150, placeholder: true}
+    egg: {step: 50, min: 50, max: 200}                               # 1 egg = 50 g; 1 to 4 eggs
+    egg_white: {step: 33, min: 66, max: 264}                         # 1 white = 33 g; 2 to 8 whites
+    cottage_cheese: {step: 25, min: 50, max: 150, placeholder: true}
+    greek_yogurt: {step: 50, min: 100, max: 250, placeholder: true}
+    whey_protein: {step: 15, min: 15, max: 30}                       # ½ to 1 scoop
+    fava_beans: {step: 25, min: 100, max: 250, placeholder: true}
+    lentils: {step: 25, min: 100, max: 250, placeholder: true}
+    chickpeas: {step: 25, min: 100, max: 250, placeholder: true}
+    rice_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    basmati_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    jasmine_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    brown_rice_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    freekeh_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    quinoa_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    pasta_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    oat_pasta_raw: {step: 25, min: 25, max: 125, placeholder: true}
+    potato_raw: {step: 50, min: 100, max: 400}
+    sweet_potato_raw: {step: 50, min: 100, max: 400}
+    oats: {step: 10, min: 30, max: 100}
+    oat_flour: {step: 10, min: 30, max: 100, placeholder: true}
+    whole_wheat_flour: {step: 10, min: 50, max: 150, placeholder: true}
+    brown_bread: {step: 30, min: 30, max: 120}                       # 1 slice = 30 g; 1 to 4 slices
+    oat_bread: {step: 30, min: 30, max: 90, placeholder: true}
+    tortilla: {step: 45, min: 45, max: 90, placeholder: true}        # 1 or 2 tortillas
+    bun: {step: 60, min: 60, max: 60, placeholder: true}             # one bun
+    rice_cakes: {step: 9, min: 18, max: 54}                          # 2 to 6 rice cakes
+    baladi_bread: {step: 45, min: 45, max: 135, placeholder: true}   # ½ to 1½ loaves
+  # for a food not listed above (by its role in foods.yaml)
+  by_role:
+    protein: {step: 25, min: 100, max: 250}
+    eggsDairy: {step: 25, min: 50, max: 150}
+    legume: {step: 25, min: 100, max: 250}
+    carb: {step: 25, min: 25, max: 125}
+
 # ── Removing an ingredient from a meal (backend/app/engine/ingredients.py) ──────────────────
 # Replacements have the same role (data/catalogue/foods.yaml `role`) and are sized to match what the removed food gave:
 # its protein for a protein, carbs for a carb, fat for a fat, the same grams for vegetables and fruit; flavours

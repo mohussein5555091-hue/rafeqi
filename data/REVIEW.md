@@ -478,6 +478,34 @@ The foods table now has 150 foods (52 added for the recipes), all from USDA Food
 
 ---
 
+## Part N: portion limits per meal (`data/rules/nutrition.yaml` `meal_parts`)
+
+Since 2026-12-08 every meal is sized by two dials only, its protein food and its carb food (spec
+`docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md` 6.2). Each food moves in kitchen steps between a min and a
+max for one meal. The values the FAQ's exchange table (p. 2) gives are used as they are; these are Rafeqi's guesses
+(`placeholder: true`). Confirm or change them after a week of use.
+
+- [ ] **N1. Meat and fish in two-protein dishes:** `beef_mince` and `beef_liver` 50–250 g in 25 g steps (50 g so the
+  sausage-and-liver pasta can split its protein); `pigeon` 100–250 g cooked.
+- [ ] **N2. Turkey slices:** `turkey_breast` 50–200 g in 25 g steps. The spec's 100–250 g is for a cooked breast; the
+  catalogue's turkey is smoked slices, which a sandwich uses in smaller amounts.
+- [ ] **N3. Tuna:** `tuna` 50–150 g drained, 25 g steps.
+- [ ] **N4. Dairy:** `cottage_cheese` 50–150 g (25 g steps; never the old 250 g), `greek_yogurt` 100–250 g (50 g steps).
+- [ ] **N5. Beans:** `fava_beans`, `lentils`, `chickpeas` 100–250 g cooked, 25 g steps.
+- [ ] **N6. Rice and grains, raw:** `rice_raw`, `basmati_raw`, `jasmine_raw`, `brown_rice_raw`, `freekeh_raw`,
+  `quinoa_raw`, `pasta_raw`, `oat_pasta_raw` 25–125 g raw in 25 g steps (the FAQ's unit is 100 g; the max is a guess).
+- [ ] **N7. Flours:** `oat_flour` 30–100 g (10 g steps), `whole_wheat_flour` 50–150 g (pizza dough).
+- [ ] **N8. Breads:** `oat_bread` 1–3 slices (30 g), `tortilla` 1–2 (45 g), `bun` exactly one (60 g, so a burger's carb
+  doesn't move), `baladi_bread` ½–1½ loaves (45 g steps).
+
+New foods added for the meal list (2026-12-08), values from memory of USDA SR Legacy, to check against FoodData Central:
+
+- [ ] **N9.** `kiwi` (168153), `pineapple` (169124), `salmon` (175168, farmed, cooked), `mullet` (173690: the id is the
+  least sure), `asparagus` (168389), `hazelnuts` (170581), `cashews` (170162, raw), `pecans` (170182); and the raw carbs
+  `rice_raw` (169756), `brown_rice_raw` (169703), `quinoa_raw` (168874), `pasta_raw` (169736), `potato_raw` (170026),
+  `sweet_potato_raw` (168482). Approximate entries: `basmati_raw` and `jasmine_raw` use long-grain white rice,
+  `freekeh_raw` uses dry bulgur, `oat_pasta_raw` uses dry whole-wheat pasta.
+
 ## Part F: muscle focus (`data/rules/training.yaml` `focus`)
 
 Built from the approved design (`docs/superpowers/specs/2026-11-22-muscle-focus-design.md`). The rule section is a
