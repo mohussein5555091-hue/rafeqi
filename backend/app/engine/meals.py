@@ -378,6 +378,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         text = m["relaxed"][step]
         v = {"protein": {"pct": m["relax_protein_pct"]}, "calories": {"wide": wide, "tol": tol}}.get(step, {})
         reasons.append(Reason(f"nutrition.meals.relaxed.{step}", text["en"].format(**v), text["ar"].format(**v), src))
+    e = rules["energy"]  # how every calorie number is worked out (4/4/9), once per plan
+    reasons.append(Reason("nutrition.energy", e["explain"]["en"], e["explain"]["ar"], e["source"]))
     by_id = {r.id: r for r in pool}
     reasons += portion_reasons(meals, by_id, foods, t.calories)
     return WeekMeals(meals=meals, relaxed=relaxed, reasons=reasons)

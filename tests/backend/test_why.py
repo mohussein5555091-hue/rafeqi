@@ -108,6 +108,17 @@ def test_every_kind_of_decision_is_covered(planned):  # noqa: F811
             "training.injuries", "nutrition.meals", "nutrition.meals.portions"} <= rules
 
 
+def test_why_explains_4_4_9_and_portions(planned):  # noqa: F811
+    c = planned.client
+    why = c.get("/api/plan/why").json()
+    decisions = [d for g in why["groups"] for d in g["decisions"]]
+    energy = [d for d in decisions if d["rule"] == "nutrition.energy"]
+    assert len(energy) == 1 and "4 per gram" in energy[0]["result"]["en"] and "9 per gram" in energy[0]["result"]["en"]
+    recipes = {m["recipeId"] for w in c.get("/api/meals/week").json() for m in c.get(f"/api/meals/day/{w['date']}").json()["meals"]}
+    portions = [d for d in decisions if d["rule"] == "nutrition.meals.portions"]
+    assert len(portions) == len(recipes)
+
+
 def test_answers_used_come_from_the_plan_inputs(planned):  # noqa: F811
     why = planned.client.get("/api/plan/why").json()
     by_rule = {d["rule"]: d for g in why["groups"] for d in g["decisions"]}

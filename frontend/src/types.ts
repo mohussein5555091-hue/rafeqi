@@ -352,21 +352,39 @@ export interface Meal {
   slot: MealSlot;
   time: string; // "08:30"
   name: LocalizedText;
-  portions: LocalizedText; // everyday Egyptian portions: "1 baladi bread", "1 ladle"
+  /** The protein and carb foods with their amounts ("175 g cooked", "75 g raw", "2 eggs"), then one line naming the fibre foods. */
+  parts: MealPart[];
   kcal: number;
   proteinG: number;
   carbsG: number;
   fatG: number;
   recipeId?: string;
-  /** Which MealArt illustration to show when there is no photo (the recipe's `visual` in the catalogue). */
-  visual?: MealVisual;
-  /** The book's photo of the dish: only on the owner's PC (RAFEQI_PRIVATE_PHOTOS), see backend/app/recipe_photos.py. */
-  photoUrl?: string;
+  /** Which animated picture to show (the recipe's family in the catalogue); drawn by components/MealArt.tsx. */
+  visual?: MealFamily;
   eaten?: boolean;
-  /** What the meal is made of, after the person's removals and replacements (at this meal's portion). */
+  /** What the meal is made of, after the person's removals and replacements (this meal's grams). */
   ingredients?: MealIngredient[];
-  /** The engine moved this portion to keep the day on target after an ingredient change. */
-  portionChange?: { from: number; to: number };
+  /** The planned grams of the foods the engine moved after an ingredient change ({foodId: grams}). */
+  changedFrom?: Record<string, number>;
+}
+
+export type MealPart =
+  | { part: 'protein' | 'carb'; foodId: string; name: LocalizedText; grams: number; amount: LocalizedText }
+  | { part: 'fibre'; name: LocalizedText };
+
+/** A meal the Swap sheet offers instead (sized by the engine to keep the day on target). */
+export interface SwapOption {
+  id: string;
+  slot: MealSlot;
+  time: string;
+  name: LocalizedText;
+  /** Its two biggest foods with grams: "Chicken breast 150 g · Basmati rice 75 g". */
+  portions: LocalizedText;
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  recipeId: string;
 }
 
 // ── Removing an ingredient (backend/app/views/ingredients.py) ──
@@ -385,10 +403,11 @@ export interface MealIngredient {
 }
 export interface IngredientReplacement { foodId: string; name: LocalizedText; grams: number; kcal: number; proteinG: number; carbsG: number; fatG: number }
 export interface ReplacementOptions { foodId: string; name: LocalizedText; essential: boolean; role: string; options: IngredientReplacement[] }
-/** What the engine changed on a day after an ingredient change, and a snack when portions couldn't close the gap. */
+/** What the engine changed on a day after an ingredient change, and a snack when the dials couldn't close the gap. */
 export interface DayNote {
   lines: LocalizedText[];
-  snack: { recipeId: string; name: LocalizedText; portion: number; kcal: number; protein: number } | null;
+  /** `food` and `grams`: the snack's main food and how much ("Greek yogurt 200 g"). */
+  snack: { recipeId: string; name: LocalizedText; food: LocalizedText; grams: number; kcal: number; protein: number } | null;
   onTarget: boolean;
 }
 
@@ -397,6 +416,9 @@ export interface MealDay {
   day: Weekday;
   isTrainingDay: boolean;
   meals: Meal[];
+  /** The meals added up, and the plan's targets (the day lands within ±50 kcal). */
+  totals: DayMacros;
+  targets: DayMacros;
   note?: DayNote;
   /** A Ramadan day (suhoor and iftar): the water tip, and the warning for people with diabetes. */
   ramadanTip?: LocalizedText;
@@ -411,14 +433,20 @@ export interface MealWeekDay {
   others: LocalizedText;
 }
 
-/** The meal illustration categories (RECIPE_VISUALS in backend/app/food_catalogue.py); drawn by components/MealArt.tsx. */
-export type MealVisual = 'chicken' | 'meat' | 'fish' | 'eggs' | 'beans' | 'dairy' | 'rice_pasta' | 'bread' | 'veg' | 'oats' | 'soup' | 'sweet' | 'plate';
+export interface DayMacros { kcal: number; proteinG: number; carbsG: number; fatG: number }
+
+/** The 23 meal families (MEAL_FAMILIES in backend/app/food_catalogue.py); each has an animated picture in components/MealArt.tsx. */
+export type MealFamily =
+  | 'chicken_rice' | 'molokhia' | 'ful' | 'egg_pan' | 'fish' | 'oats' | 'yogurt' | 'pasta' | 'tagine' | 'wrap' | 'toast' | 'salad'
+  | 'soup' | 'stuffed' | 'eggs' | 'pancakes' | 'steak' | 'shrimp' | 'pizza' | 'fruit_nuts' | 'shake' | 'rice_cakes' | 'sambousek';
+
+export type RecipePart = 'protein' | 'carb' | 'fibre' | 'fixed';
+export type RecipeItem = Pick<MealIngredient, 'name' | 'amount'> & Partial<MealIngredient> & { everyday: LocalizedText | null };
 
 export interface Recipe {
   id: string;
-  visual?: MealVisual;
+  visual?: MealFamily;
   name: LocalizedText;
-  photoUrl?: string;
   prepMin: number;
   cookMin: number;
   fridgeDays: number;
@@ -428,17 +456,16 @@ export interface Recipe {
   fatG: number;
   /** Quantities are already scaled to the user's portion. With a meal, each says if it was removed or replaced. */
   ingredients: (Pick<MealIngredient, 'name' | 'amount'> & Partial<MealIngredient>)[];
+  /** The same ingredients by part (protein, carb, fibre, then sauces and spices), each with this meal's grams and the everyday measure. */
+  groups: { part: RecipePart; items: RecipeItem[] }[];
   /** The meal this recipe page belongs to (opened from its card): Remove / Undo act on it. */
   mealId?: string;
   mealDate?: ISODate;
-  portion?: number;
   steps: { text: LocalizedText; timerSec?: number }[];
   storage: LocalizedText;
   reheating: LocalizedText;
   /** The recipe book's video for this recipe, when it has one. */
   videoUrl?: string;
-  /** "treat": one of the book's cheat desserts. The meal plan never includes treats. */
-  kind?: 'treat';
 }
 
 // ── Groceries ────────────────────────────────────────────────────────

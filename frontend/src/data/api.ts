@@ -3,7 +3,7 @@
 // The function names and types are the same ones the screens were designed against.
 import type {
   CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
-  Meal, MealDay, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
+  MealDay, SwapOption, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
 
@@ -382,16 +382,16 @@ export const api = {
   /** One date's meals (today when no date). */
   async getMealDay(date?: string): Promise<MealDay> { return get<MealDay>(`/meals/day/${date ?? 'today'}`); },
   async getMealWeek(): Promise<MealWeekDay[]> { return get<MealWeekDay[]>('/meals/week'); },
-  /** Other recipes for this meal, each with the portion that keeps the day on target (backend/app/engine/meals.py). */
-  async getSwapOptions(mealId: string): Promise<Meal[]> { return get<Meal[]>(`/meals/${encodeURIComponent(mealId)}/swap-options`); },
-  async swapMeal(_date: string, mealId: string, replacement: Meal): Promise<MealDay> {
+  /** Other recipes for this meal, each sized to keep the day on target (backend/app/engine/meals.py swap_options). */
+  async getSwapOptions(mealId: string): Promise<SwapOption[]> { return get<SwapOption[]>(`/meals/${encodeURIComponent(mealId)}/swap-options`); },
+  async swapMeal(_date: string, mealId: string, replacement: SwapOption): Promise<MealDay> {
     return send<MealDay>('POST', `/meals/${encodeURIComponent(mealId)}/swap`, { recipeId: replacement.recipeId ?? replacement.id });
   },
-  /** `mealId`: the meal it was opened from (that meal's portion and ingredient changes). */
+  /** `mealId`: the meal it was opened from (that meal's grams and ingredient changes). */
   async getRecipe(id: string, mealId?: string): Promise<Recipe> {
     return get<Recipe>(`/recipes/${encodeURIComponent(id)}${mealId ? `?meal=${encodeURIComponent(mealId)}` : ''}`);
   },
-  /** Removing an ingredient: is it essential, and 1–3 same-role replacements for this meal's portion. */
+  /** Removing an ingredient: is it essential, and 1–3 same-role replacements sized for this meal. */
   async getReplacements(mealId: string, foodId: string): Promise<ReplacementOptions> {
     return get<ReplacementOptions>(`/meals/${encodeURIComponent(mealId)}/ingredients/${encodeURIComponent(foodId)}/replacements`);
   },

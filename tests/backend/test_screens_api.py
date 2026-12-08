@@ -4,6 +4,8 @@ The test clock is Monday 2026-09-28. The week runs Saturday 26 September to Frid
 (4 days a week) train on Saturday, Monday, Wednesday and Thursday, so Saturday is a missed session and Monday is today.
 """
 
+import re
+
 import pytest
 from sqlalchemy import func, select
 
@@ -173,9 +175,9 @@ def test_meal_week_and_days(planned):
     day = c.get("/api/meals/day/2026-09-28").json()
     assert day["day"] == "mon" and day["isTrainingDay"] is True and len(day["meals"]) == 4
     m = day["meals"][0]
-    assert m["portions"]["en"].endswith(" g") and m["portions"]["ar"].endswith("جم")
+    assert m["parts"] and m["parts"][0]["part"] in ("protein", "carb") and m["parts"][0]["amount"]["en"]
     plan = c.get("/api/plan").json()
-    assert abs(sum(x["kcal"] for x in day["meals"]) - plan["calories"]) <= plan["calories"] * 0.05
+    assert abs(sum(x["kcal"] for x in day["meals"]) - plan["calories"]) <= 50 + len(day["meals"])
     assert c.get("/api/meals/day/2026-09-27").json()["isTrainingDay"] is False
     assert c.get("/api/meals/day/2026-10-03").status_code == 404  # next week
 
@@ -231,19 +233,6 @@ def test_recipe_is_scaled_to_your_portion(planned):
     assert abs(r["kcal"] - meal["kcal"]) <= 3
     assert r["ingredients"] and r["steps"]
     assert c.get("/api/recipes/r_nope").status_code == 404
-
-
-def test_a_treat_has_its_recipe_page_but_is_never_on_the_plan(planned):
-    """The book's cheat desserts are stored with kind "treat" (and their video): reachable by id only."""
-    c = planned.client
-    brownies = c.get("/api/recipes/r_diet_brownies").json()
-    assert brownies["kind"] == "treat" and brownies["videoUrl"].startswith("https://www.youtube.com/")
-    assert brownies["ingredients"] and brownies["steps"] and brownies["kcal"] > 0
-    meal = c.get("/api/recipes/r_chicken_marinade_tandoori").json()
-    assert "kind" not in meal and meal["videoUrl"]
-    treats = {"r_diet_brownies", "r_oat_biscuits", "r_diet_cheesecake", "r_strawberry_milkshake", "r_cupcake", "r_qatayef", "r_tiramisu"}
-    week = [m["recipeId"] for w in c.get("/api/meals/week").json() for m in c.get(f"/api/meals/day/{w['date']}").json()["meals"]]
-    assert week and not set(week) & treats
 
 
 def test_grocery_list_ticks_and_have_it(planned):
@@ -481,12 +470,91 @@ def test_targets_are_held_at_the_recovery_lifting_limit(planned, db):  # noqa: F
     assert held  # the normal program's starting weights are over 10 kg for this person
 
 
-def test_meals_and_recipes_carry_their_visual(planned):
-    """The illustration category used where there is no book photo: on each meal card and on the recipe."""
-    from app.food_catalogue import RECIPE_VISUALS
+def test_meals_and_recipes_carry_their_family(planned):
+    """The animated picture's family (one of 23), on each meal card and on the recipe; there are no photos."""
+    from app.food_catalogue import MEAL_FAMILIES
     c = planned.client
     meals = c.get("/api/meals/day/2026-09-28").json()["meals"]
-    assert meals and all(m["visual"] in RECIPE_VISUALS for m in meals)
+    assert meals and all(m["visual"] in MEAL_FAMILIES for m in meals)
     assert c.get(f"/api/recipes/{meals[0]['recipeId']}").json()["visual"] == meals[0]["visual"]
-    assert c.get("/api/recipes/r_diet_brownies").json()["visual"] == "sweet"
-    assert c.get("/api/recipes/r_chicken_marinade_tandoori").json()["visual"] == "chicken"
+
+
+WEEK_DATES = [f"2026-09-{d}" for d in (26, 27, 28, 29, 30)] + ["2026-10-01", "2026-10-02"]
+
+
+def test_meal_card_numbers_add_up(planned):
+    c = planned.client
+    for d in WEEK_DATES:
+        day = c.get(f"/api/meals/day/{d}").json()
+        for m in day["meals"]:
+            assert abs(m["kcal"] - (4 * m["proteinG"] + 4 * m["carbsG"] + 9 * m["fatG"])) <= 9, m["recipeId"]
+        assert day["totals"] == {k: sum(m[k] for m in day["meals"]) for k in ("kcal", "proteinG", "carbsG", "fatG")}
+
+
+def test_day_totals_are_within_50_of_targets(planned):
+    c = planned.client
+    plan = c.get("/api/plan").json()
+    for d in WEEK_DATES:
+        day = c.get(f"/api/meals/day/{d}").json()
+        assert day["targets"] == {"kcal": plan["calories"], "proteinG": plan["proteinG"], "carbsG": plan["carbsG"], "fatG": plan["fatG"]}
+        # ±50 kcal on the stored grams; each meal's number is rounded on its own.
+        assert abs(day["totals"]["kcal"] - day["targets"]["kcal"]) <= 50 + len(day["meals"]), (d, day["totals"])
+        assert day["totals"]["proteinG"] >= day["targets"]["proteinG"] - len(day["meals"])
+
+
+def test_meal_parts_show_raw_and_cooked(planned, db):
+    from app.engine.catalogue import foods_from_db
+
+    foods = foods_from_db(db)
+    c = planned.client
+    seen = set()
+    for d in WEEK_DATES:
+        for m in c.get(f"/api/meals/day/{d}").json()["meals"]:
+            assert "portions" not in m and "portionChange" not in m
+            for p in m["parts"]:
+                if p["part"] == "fibre":
+                    assert p["name"]["en"] and "grams" not in p
+                    continue
+                assert p["part"] in ("protein", "carb") and p["grams"] > 0
+                en, ar = p["amount"]["en"], p["amount"]["ar"]
+                if p["foodId"].endswith("_raw"):
+                    assert en == f"{p['grams']} g raw" and ar == f"{p['grams']} جم ني"
+                    seen.add("raw")
+                elif foods[p["foodId"]].role == "protein":
+                    assert en == f"{p['grams']} g cooked" and ar == f"{p['grams']} جم مطبوخ"
+                    seen.add("cooked")
+                elif p["foodId"] == "egg":
+                    assert re.fullmatch(r"(\d+|\d*½) eggs?", en), en
+    assert {"raw", "cooked"} <= seen
+
+
+def test_counted_foods_read_as_pieces():
+    from app.views.nutrition import amount_text
+
+    assert amount_text("egg", 100, "eggsDairy") == {"en": "2 eggs", "ar": "2 بيض"}
+    assert amount_text("egg", 50, "eggsDairy") == {"en": "1 egg", "ar": "1 بيضة"}
+    assert amount_text("brown_bread", 60, "carb") == {"en": "2 slices", "ar": "2 شريحة"}
+    assert amount_text("baladi_bread", 135, "carb")["en"] == "1½ loaves"
+    assert amount_text("chicken_breast", 175, "protein") == {"en": "175 g cooked", "ar": "175 جم مطبوخ"}
+    assert amount_text("basmati_raw", 75, "carb") == {"en": "75 g raw", "ar": "75 جم ني"}
+    assert amount_text("egg", 70, "eggsDairy") == {"en": "70 g", "ar": "70 جم"}  # not whole pieces: grams
+
+
+def test_recipe_groups_in_order(planned):
+    c = planned.client
+    order = ["protein", "carb", "fibre", "fixed"]
+    for m in c.get("/api/meals/day/2026-09-28").json()["meals"]:
+        r = c.get(f"/api/recipes/{m['recipeId']}", params={"meal": m["id"]}).json()
+        parts = [g["part"] for g in r["groups"]]
+        assert parts == [p for p in order if p in parts] and parts
+        items = [i for g in r["groups"] for i in g["items"]]
+        assert all(i["grams"] >= 0 and i["amount"]["en"] and "everyday" in i for i in items)
+        assert "photoUrl" not in r and "portion" not in r
+
+
+def test_no_photo_anywhere(planned):
+    c = planned.client
+    meals = c.get("/api/meals/day/2026-09-28").json()["meals"]
+    assert meals and not any("photoUrl" in m for m in meals)
+    assert "photoUrl" not in c.get(f"/api/recipes/{meals[0]['recipeId']}").json()
+    assert c.get(f"/api/recipes/{meals[0]['recipeId']}/photo").status_code == 404

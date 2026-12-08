@@ -463,6 +463,36 @@ carbs:
     en: "Carbs {carbs} g: your calories leave no room for the 130 g a day adults need, even after trimming fat and protein. Please ask a dietitian about your plan."
     ar: "كربوهيدرات {carbs} جم: سعراتك مش سايبة مكان للـ ١٣٠ جم اللي الكبار محتاجينها في اليوم، حتى بعد تقليل الدهون والبروتين. من فضلك اسأل أخصائي تغذية عن خطتك."
 
+energy:
+  # Every calorie number in the app (each meal, each day, the grocery-free totals) is 4 kcal per gram of protein and
+  # carbs and 9 per gram of fat, summed from each ingredient's grams and its USDA values (data/catalogue/foods.yaml
+  # `source`). The foods table's own kcal column is for reference only, so the numbers always match a lookup.
+  placeholder: false
+  source: "The Ultimate Guide to Body Recomposition, ch. 8, p. 111 (steps 8–10: 9 calories per gram of fat, 4 per gram of carbs and protein); also Encyclopedia of Foods p. 65; ingredient values: USDA FoodData Central"
+  uses: []
+  summary:
+    en: Calories are always worked out the same way, 4 per gram of protein, 4 per gram of carbs and 9 per gram of fat, from each ingredient's values in the USDA food database, so any meal adds up if you check it yourself.
+    ar: السعرات دايمًا بتتحسب بنفس الطريقة، ٤ لكل جرام بروتين و٤ لكل جرام كربوهيدرات و٩ لكل جرام دهون، من قيم كل مكوّن في قاعدة بيانات الأكل الأمريكية (USDA)، فأي وجبة تقدر تراجع حسابها بنفسك.
+  ref:
+    book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
+    chapter: "Chapter 8: Unpacking macros and micros"
+    page: "111"
+    quote:
+      en: Fat is 9 calories per gram; protein and carbs are 4 calories per gram, so the calories left after protein and fat are divided by four to give your carbs.
+      ar: الدهون ٩ سعرات للجرام؛ البروتين والكربوهيدرات ٤ سعرات للجرام، فالسعرات اللي فاضلة بعد البروتين والدهون بتتقسم على ٤ عشان تطلع الكربوهيدرات.
+  sources:
+    - title: "Energy value of foods: basis and derivation (Agriculture Handbook No. 74)"
+      org: "Merrill AL, Watt BK (USDA)"
+      year: 1973
+      url: "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/Classics/ah74.pdf"
+      quote:
+        en: "The Atwater general factors: 4 kcal per gram of protein, 4 per gram of carbohydrate and 9 per gram of fat."
+        ar: "معاملات أتواتر العامة: ٤ سعرات لكل جرام بروتين، و٤ لكل جرام كربوهيدرات، و٩ لكل جرام دهون."
+      supports: exact
+  explain:
+    en: "Calories are worked out as 4 per gram of protein and carbs and 9 per gram of fat, from each ingredient's USDA values."
+    ar: "السعرات بتتحسب ٤ لكل جرام بروتين وكربوهيدرات و٩ لكل جرام دهون، من قيم كل مكوّن في USDA."
+
 water:
   # A daily water guide: about 1 ml of fluid per kcal of the day's calorie target (book 2 p. 162: someone eating 2,500
   # kcal should drink at least 2,500 ml), rounded to the nearest quarter litre. Shown as advice only; nothing in the
@@ -703,6 +733,18 @@ meal_parts:
     eggsDairy: {step: 25, min: 50, max: 150}
     legume: {step: 25, min: 100, max: 250}
     carb: {step: 25, min: 25, max: 125}
+  # Foods sized in whole pieces read as pieces ("2 eggs", "1½ loaves") when the grams are whole or half pieces;
+  # otherwise in grams. grams = one piece; en/ar = [one, more].
+  counted:
+    egg: {grams: 50, en: [egg, eggs], ar: [بيضة, بيض]}
+    egg_white: {grams: 33, en: [egg white, egg whites], ar: [بياض بيضة, بياض بيض]}
+    brown_bread: {grams: 30, en: [slice, slices], ar: [شريحة, شريحة]}
+    oat_bread: {grams: 30, en: [slice, slices], ar: [شريحة, شريحة]}
+    baladi_bread: {grams: 90, en: [loaf, loaves], ar: [رغيف, رغيف]}
+    tortilla: {grams: 45, en: [tortilla, tortillas], ar: [رغيف تورتيلا, رغيف تورتيلا]}
+    bun: {grams: 60, en: [bun, buns], ar: [رغيف, رغيف]}
+    rice_cakes: {grams: 9, en: [rice cake, rice cakes], ar: [رايس كيك, رايس كيك]}
+    whey_protein: {grams: 30, en: [scoop, scoops], ar: [سكوب, سكوب]}
 
 # ── Removing an ingredient from a meal (backend/app/engine/ingredients.py) ──────────────────
 # Replacements have the same role (data/catalogue/foods.yaml `role`) and are sized to match what the removed food gave:

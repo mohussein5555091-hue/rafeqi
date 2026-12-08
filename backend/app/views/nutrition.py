@@ -12,7 +12,6 @@ from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
 from app.meal_changes import changes_by_item, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import Food, GroceryItem, GroceryList, GroceryListItem, MealIngredientChange, MealPlanItem, PantryItem, Recipe, RecipeStep
-from app.recipe_photos import photo_url
 from app.plans import person_for, regenerate_grocery_list
 from app.views.ingredients import ingredient_rows, recompute_day
 from app.views.training import bi
@@ -23,6 +22,52 @@ PORTION_INGREDIENTS = 2  # the meal card names the biggest ingredients, with gra
 
 def _foods(db: Session) -> dict[str, Food]:
     return {f.id: f for f in db.scalars(select(Food))}
+
+
+PART_ORDER = ("protein", "carb", "fibre", "fixed")
+
+
+def amount_text(food_id: str, grams: float, role: str) -> dict:
+    """How an amount reads: whole or half pieces for counted foods ("2 eggs", "1½ loaves"), else grams: raw for
+    rice, pasta, oats and potatoes weighed raw, cooked for meat, chicken and fish."""
+    g = round(grams)
+    c = (load_rules()["nutrition"]["meal_parts"].get("counted") or {}).get(food_id)
+    if c and grams > 0:
+        halves = grams / c["grams"] * 2
+        if abs(halves - round(halves)) < 0.02:
+            whole, half = divmod(round(halves), 2)
+            num = (str(whole) if whole else "") + ("½" if half else "")
+            many = round(halves) > 2
+            return bi(f"{num} {c['en'][many]}", f"{num} {c['ar'][many]}")
+    if food_id.endswith("_raw"):
+        return bi(f"{g} g raw", f"{g} جم ني")
+    if role == "protein":
+        return bi(f"{g} g cooked", f"{g} جم مطبوخ")
+    return bi(f"{g} g", f"{g} جم")
+
+
+def meal_parts(item: MealPlanItem, ctx: "MealContext") -> list[dict]:
+    """The meal card: its protein and carb foods with their amounts (after any changes), then one line naming the
+    fibre foods."""
+    changes = {c.food_id: c for c in ctx.rows(item)}
+    amounts = item.amounts or {}
+    ings = ctx.ingredients.get(item.recipe_id, [])
+    out, fibre = [], []
+    for part in ("protein", "carb", "fibre"):
+        for ing in (i for i in ings if i.part == part):
+            c = changes.get(ing.food_id)
+            if c is not None and not c.replacement_food_id:
+                continue  # removed
+            fid = c.replacement_food_id if c is not None else ing.food_id
+            grams = (c.replacement_grams or 0) if c is not None else amounts.get(ing.food_id, ing.grams)
+            f = ctx.infos[fid]
+            if part == "fibre":
+                fibre.append(f.name)
+            else:
+                out.append({"part": part, "foodId": fid, "name": f.name, "grams": round(grams), "amount": amount_text(fid, grams, f.role)})
+    if fibre:
+        out.append({"part": "fibre", "name": bi(" · ".join(n["en"] for n in fibre), " · ".join(n["ar"] for n in fibre))})
+    return out
 
 
 def portions_text(ingredients: list[tuple[str, float]], foods: dict[str, Food]) -> dict:
@@ -48,11 +93,12 @@ class MealContext:
 def meal_out(item: MealPlanItem, ctx: MealContext) -> dict:
     r = ctx.recipes[item.recipe_id]
     out = {"id": item.id, "slot": item.slot, "time": item.time, "name": bi(r.name_en, r.name_ar),
-           "portions": portions_text(item_ingredients(item, ctx.rows(item)), ctx.foods),
+           "parts": meal_parts(item, ctx),
            "kcal": item.kcal, "proteinG": item.protein_g, "carbsG": item.carbs_g, "fatG": item.fat_g, "recipeId": r.id, "visual": r.visual, "eaten": item.eaten,
            "ingredients": ingredient_rows(item, ctx.ingredients, ctx.rows(item), ctx.infos)}
-    if url := photo_url(r.id):
-        out["photoUrl"] = url
+    planned = item.planned_amounts or {}
+    if planned and planned != (item.amounts or {}):
+        out["changedFrom"] = {f: round(g) for f, g in planned.items() if round(g) != round((item.amounts or {}).get(f, 0))}
     return out
 
 
@@ -68,8 +114,12 @@ def _recipes(db: Session) -> dict[str, Recipe]:
 def meal_day(db: Session, week: Week, d: dt.date) -> dict:
     items = _items(db, week, d)
     ctx = MealContext(db, week.plan.user_id, items)
+    p = week.plan
     out = {"date": d.isoformat(), "day": weekday_of(d), "isTrainingDay": week.day_on(d) is not None,
-           "meals": [meal_out(i, ctx) for i in items]}
+           "meals": [meal_out(i, ctx) for i in items],
+           "totals": {"kcal": sum(i.kcal for i in items), "proteinG": sum(i.protein_g for i in items),
+                      "carbsG": sum(i.carbs_g for i in items), "fatG": sum(i.fat_g for i in items)},
+           "targets": {"kcal": p.calories, "proteinG": p.protein_g, "carbsG": p.carbs_g, "fatG": p.fat_g}}
     if note := (week.meal_plan.day_notes or {}).get(week.meal_date(d).isoformat()):
         out["note"] = note  # what the engine changed after an ingredient was removed
     if any(i.slot in ("suhoor", "iftar") for i in items):  # a Ramadan day: the water tip, and the diabetes warning
@@ -213,6 +263,25 @@ def pantry_out(db: Session, user_id: str) -> list[dict]:
                    for p in rows), key=lambda x: x["name"]["en"])
 
 
+def recipe_groups(rows: list[dict], ings: list, infos: dict) -> list[dict]:
+    """The recipe's ingredients by part (protein, carb, fibre, then the rest), each with this meal's grams and how it
+    reads, and the recipe's everyday measure ("1 cup")."""
+    by_food = {i.food_id: i for i in ings}
+    groups = []
+    for part in PART_ORDER:
+        items = []
+        for row in rows:
+            ing = by_food[row["foodId"]]
+            if ing.part != part:
+                continue
+            amount = amount_text(row["foodId"], row["grams"], infos[row["foodId"]].role) if part in ("protein", "carb") else row["amount"]
+            items.append({**row, "amount": amount,
+                          "everyday": bi(ing.amount_en, ing.amount_ar or ing.amount_en) if ing.amount_en else None})
+        if items:
+            groups.append({"part": part, "items": items})
+    return groups
+
+
 def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | None = None) -> dict | None:
     """Ingredient amounts are scaled to the person's portion of this recipe in the current plan (1 when it isn't in it):
     the meal `meal_id` when given (the meal card's Recipe button), else the next time it's on the plan. With a meal,
@@ -248,12 +317,9 @@ def recipe_out(db: Session, recipe_id: str, week: Week | None, meal_id: str | No
                   for s in db.scalars(select(RecipeStep).where(RecipeStep.recipe_id == r.id).order_by(RecipeStep.position))],
         "storage": bi(r.storage_en, r.storage_ar), "reheating": bi(r.reheating_en, r.reheating_ar),
     }
-    if url := photo_url(r.id) or r.photo_url:
-        out["photoUrl"] = url
+    out["groups"] = recipe_groups(ingredients, ings, infos)
     if r.video_url:
         out["videoUrl"] = r.video_url
-    if r.kind == "treat":
-        out["kind"] = "treat"  # the book's cheat desserts: never on a plan, only here
     if item is not None:
         out["mealId"] = item.id
         out["mealDate"] = next(d for d in week.dates if week.meal_date(d) == item.date).isoformat()
