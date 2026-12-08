@@ -151,3 +151,11 @@ grocery_items:
 - {id: gi_celery, en: "Celery", ar: "كرفس", category: produce, shelf_life: weekly, buying_unit: pcs, pack_size: 1, grams_per_unit: 300}
 - {id: gi_vine_leaves, en: "Vine leaves", ar: "ورق عنب", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
 - {id: gi_sun_dried_tomatoes, en: "Sun-dried tomatoes", ar: "طماطم مجففة", category: pantry, shelf_life: monthly, buying_unit: jars, pack_size: 1, grams_per_unit: 200}
+- {id: gi_kiwis, en: "Kiwis", ar: "كيوي", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_pineapples, en: "Pineapple", ar: "أناناس", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_salmon, en: "Salmon fillet", ar: "فيليه سلمون", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_mullet, en: "Mullet (bouri)", ar: "سمك بوري", category: meat, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_asparagus, en: "Asparagus", ar: "هليون", category: produce, shelf_life: weekly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_hazelnuts, en: "Hazelnuts", ar: "بندق", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_cashews, en: "Cashews", ar: "كاجو", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
+- {id: gi_pecans, en: "Pecans", ar: "بيكان", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}

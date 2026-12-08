@@ -73,7 +73,8 @@ def test_sides_are_expanded_into_the_meal():
     r = expand_sides(own, SIDES)
     assert [i["food"] for i in r["ingredients"]] == ["chicken_breast", "tomato", "olive_oil", "basmati_raw", "turmeric"]
     assert [i["part"] for i in r["ingredients"]][-2:] == ["carb", "fixed"]
-    assert [s["en"] for s in r["steps"]] == ["Cook it.", "Boil the rice with turmeric."]
+    assert [s["en"] for s in r["steps"]] == ["Cook it.", "Yellow basmati rice: boil the rice with turmeric."]
+    assert r["steps"][-1]["ar"] == "رز بسمتي أصفر: اسلق الرز بالكركم."
     assert own["ingredients"][-1]["food"] == "olive_oil"  # the input is not changed
     with pytest.raises(KeyError):
         expand_sides(meal(sides=["S-NOPE"]), SIDES)

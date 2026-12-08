@@ -67,7 +67,10 @@ def expand_sides(recipe: dict, sides: dict[str, dict]) -> dict:
             else:
                 same["grams"] = same["grams"] + i["grams"]
                 same["en"], same["ar"] = f"{same['en']} + {i['en']}", f"{same['ar']} + {i['ar']}"
-        steps += list(side.get("steps") or [])
+        name = side.get("name") or {}
+        for s in side.get("steps") or []:  # "Yellow basmati rice: boil the rice…", so a side's steps read on their own
+            steps.append({**s, "en": f"{name.get('en', sid)}: {s['en'][:1].lower()}{s['en'][1:]}",
+                          "ar": f"{name.get('ar', sid)}: {s['ar']}"})
     r["ingredients"], r["steps"] = ings, steps
     return r
 
