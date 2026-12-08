@@ -74,3 +74,10 @@ def test_target_is_held_at_the_surgeons_limit():
                        weight_offset_kg=5, max_weight_kg=10)
     assert (t.weight_kg, t.reason) == (10, "heldAtLimit")
     assert session_target(3, "8–12", 5, 30, None, last_in_this_program=False, max_weight_kg=10).weight_kg == 10
+
+
+def test_max_reps_starts_without_a_number_then_beats_last_time():
+    """"max" (as many as you can, e.g. pull-ups in the Upper/Lower program) used to crash the workout pages."""
+    assert next_target(3, "max", 0, 0, None).reason == "start"
+    t = next_target(3, "max", 0, 0, ExerciseResult(sets=3, reps=8, weight_kg=0, struggled=False))
+    assert (t.sets, t.reps, t.weight_kg, t.reason) == (3, 9, 0, "addReps")

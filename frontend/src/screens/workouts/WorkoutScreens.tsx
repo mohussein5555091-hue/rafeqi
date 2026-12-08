@@ -123,8 +123,8 @@ function ExerciseRow({ e, i, ex, result, onSwap }: { e: SessionExercise; i: numb
           <div className="min-w-0 flex-1">
             <strong className="block text-[15.5px] leading-snug">{l(ex?.name)}</strong>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12.5px] text-neutral-800">
-              <span><strong>{e.target.sets}</strong> × <strong>{e.target.reps}</strong>{e.target.weightKg ? <> @ <strong>{num(e.target.weightKg, 1)}</strong> {t('units.kg')}</> : null}</span>
-              <span>{t('workouts.range', { reps: e.reps })}</span>
+              <span><strong>{e.target.sets}</strong> × <strong>{e.reps === 'max' && (e.target.reason === 'start' || e.target.reason === 'findWeight') ? t('workouts.maxReps') : e.target.reps}</strong>{e.target.weightKg ? <> @ <strong>{num(e.target.weightKg, 1)}</strong> {t('units.kg')}</> : null}</span>
+              <span>{t('workouts.range', { reps: e.reps === 'max' ? t('workouts.maxReps') : e.reps })}</span>
               <span>{t('workouts.rest', { t: fmtRest(e.restSec, t) })}</span>{e.rpe > 0 && <span>{t('workouts.rpe', { n: e.rpe })}</span>}
             </div>
             {result === undefined && <span className="mt-1.5 inline-block rounded-pill bg-accent-100 px-2.5 py-0.5 text-xs font-semibold text-accent-800">{fmt.reason(e)}</span>}
