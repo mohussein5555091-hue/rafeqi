@@ -78,13 +78,27 @@ test('"I don\'t like it" + Always: gone from every meal this week, and the day s
   }
 });
 
-test('an essential ingredient offers to swap the whole meal instead', async ({ page }) => {
+test('an essential ingredient with nothing similar offers to swap the whole meal instead', async ({ page }) => {
   await freshUser(page);
-  const { n, ingredient } = await find(page, (i) => i.essential);
+  const { n, ingredient } = await find(page, (i, o) => i.essential && o.options.length === 0);
   const card = await openIngredients(page, n);
   await card.locator(`[data-food="${ingredient.foodId}"]`).getByRole('button', { name: /^Remove: / }).click();
   const sheet = page.getByRole('dialog', { name: `Remove ${ingredient.name.en}` });
   await expect(sheet.getByTestId('essential')).toContainText(`${ingredient.name.en} is what makes this meal`);
+  await sheet.getByRole('button', { name: 'Swap the meal' }).click();
+  await expect(page.getByRole('dialog', { name: /^Swap / })).toBeVisible();
+});
+
+test('a main protein or carb can be replaced, never just dropped', async ({ page }) => {
+  await freshUser(page);
+  const { n, ingredient } = await find(page, (i, o) => i.essential && o.options.length > 0);
+  const card = await openIngredients(page, n);
+  await card.locator(`[data-food="${ingredient.foodId}"]`).getByRole('button', { name: /^Remove: / }).click();
+  const sheet = page.getByRole('dialog', { name: `Remove ${ingredient.name.en}` });
+  await expect(sheet.getByTestId('must-replace')).toContainText(`${ingredient.name.en} is what makes this meal`);
+  await expect(sheet.getByText('Remove without replacing')).toHaveCount(0);
+  await sheet.getByRole('radio', { name: /^I don't like it/ }).click();
+  await expect(sheet.getByRole('button', { name: /^Replace with / })).toBeEnabled();
   await sheet.getByRole('button', { name: 'Swap the meal' }).click();
   await expect(page.getByRole('dialog', { name: /^Swap / })).toBeVisible();
 });

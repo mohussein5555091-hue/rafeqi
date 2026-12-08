@@ -1,6 +1,6 @@
 import { expect, resolve, test } from './helpers';
 
-// Meal illustrations (frontend/src/components/MealArt.tsx): shown in the meal card's image box when there is no book photo.
+// Meal illustrations (frontend/src/components/MealArt.tsx): shown in every meal card's image box (there are no photos).
 // They are decorative: the meal name is already text beside them, so screen readers skip them. Read-only: uses the shared account.
 test('a meal card shows its illustration, hidden from screen readers, in English and Arabic', async ({ page }) => {
   await page.goto('/nutrition');
@@ -9,7 +9,7 @@ test('a meal card shows its illustration, hidden from screen readers, in English
   await expect(art).toBeVisible();
   const svg = art.locator('svg');
   await expect(svg).toHaveAttribute('aria-hidden', 'true');
-  await expect(svg).toHaveAttribute('data-meal-art', /^(chicken|meat|fish|eggs|beans|dairy|rice_pasta|bread|veg|oats|soup|sweet|plate)$/);
+  await expect(svg).toHaveAttribute('data-meal-art', /^(chicken_rice|molokhia|ful|egg_pan|fish|oats|yogurt|pasta|tagine|wrap|toast|salad|soup|stuffed|eggs|pancakes|steak|shrimp|pizza|fruit_nuts|shake|rice_cakes|sambousek)$/);
   expect((await art.boundingBox())?.width).toBe(84);
   await expect(page.getByRole('img', { name: /./ })).toHaveCount(0); // the art adds no named images
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse, Moon } from 'lucide-react';
 import {
-  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
+  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Tabs, Toggle, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
@@ -101,7 +101,6 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
   const [swapFor, setSwapFor] = useState<Meal | null>(() => day.meals.find((m) => m.id === params.get('swap')) ?? null);
   const [open, setOpen] = useState<string[]>([]);
   const closeSwap = () => { setSwapFor(null); if (params.has('swap')) { params.delete('swap'); setParams(params, { replace: true }); } };
-  const total = (k: 'kcal' | 'proteinG' | 'carbsG' | 'fatG') => day.meals.reduce((a, m) => a + m[k], 0);
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="order-2 grid gap-4 lg:order-1 lg:grid-cols-2">
@@ -121,15 +120,19 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
         {day.meals.map((m) => (
           <Card key={m.id} className="p-3.5" data-testid="meal-card">
             <div className="flex gap-3.5">
-              {m.photoUrl
-                ? <img src={m.photoUrl} alt="" loading="lazy" data-testid="meal-photo" className="h-[84px] w-[84px] shrink-0 rounded-lg bg-white object-contain ring-1 ring-inset ring-neutral-300" />
-                : <div className="grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 p-1.5" data-testid="meal-art"><MealArt kind={m.visual} /></div>}
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="text-xs text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.time}</span><strong className="text-base leading-snug">{l(m.name)}</strong><span className="text-[12.5px] text-neutral-800">{l(m.portions)}</span></div>
+              <div className="grid h-[84px] w-[84px] shrink-0 place-items-center rounded-lg bg-accent-200 p-1.5" data-testid="meal-art"><MealArt kind={m.visual} /></div>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5"><span className="text-xs text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.time}</span><strong className="text-base leading-snug">{l(m.name)}</strong>
+                <ul className="m-0 flex list-none flex-col p-0 text-[12.5px] text-neutral-800">
+                  {m.parts.map((p, i) => (p.part === 'fibre'
+                    ? <li key={i} data-testid="meal-part-fibre">{l(p.name)}</li>
+                    : <li key={i} data-testid="meal-part"><strong className="font-semibold text-ink">{l(p.amount)}</strong> {l(p.name)}</li>))}
+                </ul>
+              </div>
             </div>
             <div className="flex flex-wrap gap-1.5 text-xs">
-              <span className="rounded-pill bg-bg px-2.5 py-1 font-bold">{t('units.kcalN', { n: num(m.kcal) })}</span>
-              {([['p', m.proteinG], ['c', m.carbsG], ['f', m.fatG]] as const).map(([k, v]) => <span key={k} className="rounded-pill bg-neutral-100 px-2.5 py-1">{t(`macros.${k}Short`, { n: v })}</span>)}
-              {m.portionChange && <span className="inline-flex items-center gap-1 rounded-pill bg-sage-100 px-2.5 py-1 font-semibold text-sage-800" data-testid="portion-change"><Icon as={Scale} size={13} />{t('ingredients.portion', { from: num(m.portionChange.from, 2), to: num(m.portionChange.to, 2) })}</span>}
+              <span className="rounded-pill bg-bg px-2.5 py-1 font-bold" data-testid="meal-kcal">{t('units.kcalN', { n: num(m.kcal) })}</span>
+              {([['p', m.proteinG], ['c', m.carbsG], ['f', m.fatG]] as const).map(([k, v]) => <span key={k} data-testid={`meal-${k}`} className="rounded-pill bg-neutral-100 px-2.5 py-1">{t(`macros.${k}Short`, { n: v })}</span>)}
+              {m.changedFrom && <span className="inline-flex items-center gap-1 rounded-pill bg-sage-100 px-2.5 py-1 font-semibold text-sage-800" data-testid="amounts-changed"><Icon as={Scale} size={13} />{t('ingredients.adjusted')}</span>}
             </div>
             {m.ingredients && m.ingredients.length > 0 && (
               <>
@@ -154,12 +157,14 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
         ))}
       </div>
       <Card className="order-1 lg:order-2 lg:self-start" data-testid="daily-total">
-        <div className="flex items-baseline justify-between"><span className="text-[13px] text-neutral-700">{t('nutrition.dailyTotal')}</span><span><span className="font-heading text-3xl">{num(total('kcal'))}</span> {t('units.kcal')}</span></div>
+        <div className="flex items-baseline justify-between gap-2"><span className="text-[13px] text-neutral-700">{t('nutrition.dailyTotal')}</span>
+          <span><span className="font-heading text-3xl" data-testid="day-total-kcal">{num(day.totals.kcal)}</span> <span className="text-[13px] text-neutral-700" data-testid="day-target-kcal">{t('nutrition.ofKcal', { n: num(day.targets.kcal) })}</span></span></div>
         <div className="grid grid-cols-3 gap-2 text-center">
-          {([['protein', total('proteinG'), plan.proteinG, 'bg-sage-600'], ['carbs', total('carbsG'), plan.carbsG, 'bg-accent-500'], ['fat', total('fatG'), plan.fatG, 'bg-neutral-600']] as const).map(([k, v, target, dot]) => (
-            <div key={k} className="rounded-md bg-bg px-1 py-2.5">
+          {([['protein', day.totals.proteinG, day.targets.proteinG, 'bg-sage-600'], ['carbs', day.totals.carbsG, day.targets.carbsG, 'bg-accent-500'], ['fat', day.totals.fatG, day.targets.fatG, 'bg-neutral-600']] as const).map(([k, v, target, dot]) => (
+            <div key={k} className="flex flex-col gap-1 rounded-md bg-bg px-2 py-2.5">
               <span className="block text-base font-bold">{t('units.grams', { n: v })}</span>
-              <span className="inline-flex items-center gap-1 text-[11.5px]"><span className={`h-2 w-2 rounded-full ${dot}`} />{t(`macros.${k}`)}</span>
+              <span className="inline-flex items-center justify-center gap-1 text-[11.5px]"><span className={`h-2 w-2 rounded-full ${dot}`} />{t(`macros.${k}`)}</span>
+              <span className="h-1.5 overflow-hidden rounded-pill bg-neutral-200" aria-hidden="true"><span className={`block h-full rounded-pill ${dot}`} style={{ width: `${Math.min(100, target ? (v / target) * 100 : 0)}%` }} /></span>
               <span className="block text-[10.5px] text-neutral-700">{t('nutrition.target', { n: target })}</span>
             </div>
           ))}
@@ -221,7 +226,6 @@ export function RecipeDetail() {
   const nav = useNavigate();
   const { t, l, num } = useI18n();
   const q = useQuery(() => api.getRecipe(id, meal), [id, meal]);
-  const [batch, setBatch] = useState<1 | 3>(1);
   const [running, setRunning] = useState<number | null>(null);
   return (
     <AppShell back title={q.data ? l(q.data.name) : t('nutrition.recipe')} sub={t('nutrition.recipeSub')}>
@@ -229,11 +233,9 @@ export function RecipeDetail() {
         {(r) => (
           <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
             <div className="flex flex-col gap-4">
-              {r.photoUrl
-                ? <RecipePhoto url={r.photoUrl} alt={l(r.name)} />
-                : <div className="grid h-56 place-items-center overflow-hidden rounded-card bg-sage-200 p-4" data-testid="recipe-art"><MealArt kind={r.visual} className="max-h-full" /></div>}
+              <div className="grid h-56 place-items-center overflow-hidden rounded-card bg-sage-200 p-4" data-testid="recipe-art"><MealArt kind={r.visual} className="max-h-full" /></div>
               <div className="grid grid-cols-4 gap-2 text-center">
-                {([[Timer, t('units.minutesShort', { n: r.prepMin }), t('nutrition.prep')], [Flame, t('units.minutesShort', { n: r.cookMin }), t('nutrition.cook')], [Refrigerator, t('nutrition.days', { n: r.fridgeDays }), t('nutrition.fridge')], [Zap, num(r.kcal * batch), t('units.kcal')]] as const).map(([ic, v, k]) => (
+                {([[Timer, t('units.minutesShort', { n: r.prepMin }), t('nutrition.prep')], [Flame, t('units.minutesShort', { n: r.cookMin }), t('nutrition.cook')], [Refrigerator, t('nutrition.days', { n: r.fridgeDays }), t('nutrition.fridge')], [Zap, num(r.kcal), t('units.kcal')]] as const).map(([ic, v, k]) => (
                   <div key={k} className="flex flex-col items-center rounded-md bg-surface px-0.5 py-2.5"><Icon as={ic} size={18} /><span className="text-sm font-bold">{v}</span><span className="text-[11px]">{k}</span></div>
                 ))}
               </div>
@@ -244,23 +246,26 @@ export function RecipeDetail() {
             </div>
             <div className="flex flex-col gap-5">
               <section className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3"><h2 className="m-0 text-xl">{t('nutrition.ingredients')}</h2>
-                  <Segmented className="min-h-tap" label={t('nutrition.portions')} value={batch} onChange={setBatch} options={[{ id: 1, label: t('nutrition.onePortion') }, { id: 3, label: t('nutrition.prepThree') }]} /></div>
+                <h2 className="m-0 text-xl">{t('nutrition.ingredients')}</h2>
                 <span className="text-xs text-neutral-700">{t('nutrition.scaledTo', { kcal: num(r.kcal) })}</span>
-                {r.mealId && batch === 1 ? (
-                  <IngredientList mealId={r.mealId} mealName={l(r.name)} ingredients={r.ingredients} onChanged={() => q.reload()}
-                    onSwapMeal={() => nav(`/nutrition/day/${r.mealDate}?swap=${r.mealId}`)} className="rounded-lg bg-surface px-5 py-1.5" />
-                ) : (
-                <ul className="m-0 grid list-none rounded-lg bg-surface px-5 py-1.5 lg:grid-cols-2 lg:gap-x-7">
-                  {/* Batch cooking: what's really cooked (removed foods out, replacements in), × 3. */}
-                  {r.ingredients.filter((i) => i.status !== 'removed').map((i) => (i.status === 'replaced' && i.replacement ? { ...i, ...i.replacement } : i)).map((i) => (
-                    <li key={i.name.en} className="flex min-h-tap items-center justify-between gap-2.5 border-b border-divider text-sm">
-                      <span className="min-w-0 flex-1 truncate">{l(i.name)}</span>
-                      <strong className="whitespace-nowrap">{batch === 1 || !i.grams ? l(i.amount) : t('units.grams', { n: i.grams * batch })}</strong>
-                    </li>
-                  ))}
-                </ul>
-                )}
+                {r.groups.map((g) => (
+                  <div key={g.part} className="flex flex-col gap-1">
+                    <h3 className="m-0 text-[13.5px] font-semibold text-neutral-800" data-testid="recipe-group">{t(`nutrition.part.${g.part}`)}</h3>
+                    {r.mealId ? (
+                      <IngredientList mealId={r.mealId} mealName={l(r.name)} ingredients={g.items} onChanged={() => q.reload()}
+                        onSwapMeal={() => nav(`/nutrition/day/${r.mealDate}?swap=${r.mealId}`)} className="rounded-lg bg-surface px-5 py-1.5" />
+                    ) : (
+                      <ul className="m-0 grid list-none rounded-lg bg-surface px-5 py-1.5 lg:grid-cols-2 lg:gap-x-7">
+                        {g.items.map((i) => (
+                          <li key={i.foodId ?? i.name.en} className="grid min-h-tap grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 border-b border-divider text-sm">
+                            <span className="min-w-0 break-words">{l(i.name)}</span>
+                            <strong className="text-end">{l(i.amount)}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
               </section>
               <section className="flex flex-col gap-3"><h2 className="m-0 text-xl">{t('nutrition.steps')}</h2>
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
@@ -395,12 +400,3 @@ export function Pantry() {
 }
 
 /** The recipe's photo, whole and never cropped (like the exercise photos): the box takes the photo's own proportions. */
-function RecipePhoto({ url, alt }: { url: string; alt: string }) {
-  const [ratio, setRatio] = useState(4 / 3);
-  return (
-    <figure className="m-0 w-full overflow-hidden rounded-card bg-white" style={{ aspectRatio: ratio }} data-testid="recipe-photo">
-      <img src={url} alt={alt} onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight); }}
-        className="h-full w-full object-contain" />
-    </figure>
-  );
-}

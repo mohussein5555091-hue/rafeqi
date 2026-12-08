@@ -37,9 +37,11 @@ export function IngredientList({ mealId, mealName, ingredients, onChanged, onSwa
         {ingredients.map((i) => {
           const changed = i.status === 'removed' || i.status === 'replaced';
           return (
+            // Two lines on a phone: the name takes the whole first line; the amount and Remove sit under it. From 380 px
+            // the amount moves up beside the name, at the end of the line. The name always wraps, never overflows.
             <li key={i.foodId ?? l(i.name)} data-testid="ingredient" data-food={i.foodId} data-status={i.status ?? 'kept'}
-              className="flex min-h-tap items-center gap-2.5 border-b border-divider py-1.5 text-sm last:border-b-0">
-              <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              className="grid min-h-tap grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 border-b border-divider py-1.5 text-sm last:border-b-0 min-[380px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+              <span data-testid="ingredient-name" className="col-span-2 flex min-w-0 flex-col break-words leading-tight min-[380px]:col-span-1">
                 <span className={cn('flex flex-wrap items-center gap-x-2', changed && 'text-neutral-700 line-through')}>
                   {l(i.name)}
                   {i.essential && !changed && <span className="text-[11px] font-semibold text-sage-800 no-underline">{t('ingredients.essential')}</span>}
@@ -49,7 +51,7 @@ export function IngredientList({ mealId, mealName, ingredients, onChanged, onSwa
                 )}
                 {i.status === 'removed' && i.change && <span className="text-xs text-neutral-700">{t(`ingredients.removedBecause.${i.change.reason}`)}</span>}
               </span>
-              <strong className={cn('whitespace-nowrap', changed && 'font-normal text-neutral-700 line-through')}>{l(i.amount)}</strong>
+              <strong className={cn('min-w-0 text-start min-[380px]:text-end', changed && 'font-normal text-neutral-700 line-through')}>{l(i.amount)}</strong>
               {i.foodId && (changed ? (
                 <Button variant="secondary" size="sm" icon={Undo2} disabled={busy === i.foodId} aria-label={t('ingredients.undoLabel', { name: l(i.name) })} onClick={() => undo(i)}>{t('ingredients.undo')}</Button>
               ) : (
@@ -77,6 +79,7 @@ function RemoveSheet({ mealId, mealName, ingredient, onClose, onDone, onSwapMeal
   const q = useQuery(() => api.getReplacements(mealId, ingredient.foodId!), [mealId, ingredient.foodId]);
   const [reason, setReason] = useState<RemoveReason>();
   const [pick, setPick] = useState<IngredientReplacement | null>(null);
+  const mustReplace = (q.data?.essential ?? false) && (q.data?.options.length ?? 0) > 0; // a main food: replaced, never just dropped
   const [scope, setScope] = useState<RemoveScope>('meal');
   const [busy, setBusy] = useState(false);
   const name = l(ingredient.name);
@@ -99,7 +102,7 @@ function RemoveSheet({ mealId, mealName, ingredient, onClose, onDone, onSwapMeal
         <span className="h-1.5 w-11 self-center rounded-pill bg-neutral-400 lg:hidden" />
         <div className="flex items-center justify-between gap-3"><h2 className="m-0 text-2xl">{t('ingredients.sheetTitle', { name })}</h2><Button variant="secondary" size="icon" icon={X} aria-label={t('common.close')} onClick={onClose} /></div>
         <QueryView query={q}>
-          {(opts) => opts.essential ? (
+          {(opts) => opts.essential && opts.options.length === 0 ? (
             <div className="flex flex-col gap-3" data-testid="essential">
               <div className="rounded-lg bg-attn-100 px-4 py-4 text-attn-800"><strong className="mb-0.5 block text-[15px]">{t('ingredients.essentialTitle', { name })}</strong>
                 <span className="text-sm">{t('ingredients.essentialBody', { meal: mealName })}</span></div>
@@ -108,10 +111,11 @@ function RemoveSheet({ mealId, mealName, ingredient, onClose, onDone, onSwapMeal
             </div>
           ) : (
             <div className="flex flex-col gap-3">
+              {mustReplace && <span className="rounded-lg bg-attn-100 px-4 py-3 text-sm text-attn-800" data-testid="must-replace">{t('ingredients.essentialReplace', { name })}</span>}
               <span className="text-[13.5px] font-semibold">{t('ingredients.why')}</span>
               <div role="radiogroup" aria-label={t('ingredients.why')} className="flex flex-col gap-2">
                 {REASONS.map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={reason === r} onClick={() => { setReason(r); if (r === 'dislike') setScope('always'); }}
+                  <button key={r} type="button" role="radio" aria-checked={reason === r} onClick={() => { setReason(r); if (r === 'dislike') setScope('always'); if (mustReplace && !pick) setPick(opts.options[0]); }}
                     className={cn('flex min-h-[56px] flex-col justify-center rounded-lg px-4 py-2 text-start', reason === r ? 'bg-accent-100 ring-2 ring-inset ring-accent-700' : 'bg-surface hover:bg-neutral-300')}>
                     <strong className="text-[15px]">{t(`ingredients.reason.${r}`)}</strong><span className="text-[12.5px] text-neutral-700">{t(`ingredients.reasonHint.${r}`)}</span>
                   </button>
@@ -128,19 +132,22 @@ function RemoveSheet({ mealId, mealName, ingredient, onClose, onDone, onSwapMeal
                         <span className="text-[12.5px] text-neutral-800">{t('ingredients.option', { g: num(o.grams), kcal: num(o.kcal), p: num(o.proteinG) })}</span>
                       </button>
                     ))}
-                    <button type="button" role="radio" aria-checked={pick === null} onClick={() => setPick(null)}
-                      className={cn('flex min-h-tap items-center rounded-lg px-4 py-2.5 text-start', pick === null ? 'bg-accent-100 ring-2 ring-inset ring-accent-700' : 'bg-surface')}>
-                      <strong>{t('ingredients.none')}</strong>
-                    </button>
+                    {!mustReplace && (
+                      <button type="button" role="radio" aria-checked={pick === null} onClick={() => setPick(null)}
+                        className={cn('flex min-h-tap items-center rounded-lg px-4 py-2.5 text-start', pick === null ? 'bg-accent-100 ring-2 ring-inset ring-accent-700' : 'bg-surface')}>
+                        <strong>{t('ingredients.none')}</strong>
+                      </button>
+                    )}
                   </div>
                   {opts.options.length === 0 && <span className="text-xs text-neutral-700">{t('ingredients.noReplacements')}</span>}
                   <span className="text-[13.5px] font-semibold">{t('ingredients.scope')}</span>
                   <Segmented className="min-h-tap" label={t('ingredients.scope')} value={scope} onChange={setScope}
                     options={[{ id: 'meal', label: t('ingredients.meal') }, { id: 'always', label: t('ingredients.always') }]} />
                   <span className="text-xs text-neutral-700">{t(scope === 'always' ? 'ingredients.alwaysHint' : reason === 'dislike' ? 'ingredients.dislikeHint' : 'ingredients.mealHint')}</span>
-                  <Button size="lg" icon={MinusCircle} disabled={busy} onClick={confirm}>
+                  <Button size="lg" icon={MinusCircle} disabled={busy || (mustReplace && !pick)} onClick={confirm}>
                     {pick ? t('ingredients.confirmReplace', { name: l(pick.name) }) : t('ingredients.confirmRemove', { name })}
                   </Button>
+                  {mustReplace && <Button variant="secondary" icon={Repeat} onClick={onSwapMeal}>{t('ingredients.swapMeal')}</Button>}
                   <span className="text-center text-xs text-neutral-700">{t('ingredients.updates')}</span>
                 </>
               )}
@@ -152,7 +159,7 @@ function RemoveSheet({ mealId, mealName, ingredient, onClose, onDone, onSwapMeal
   );
 }
 
-/** What the engine did to keep the day on target after an ingredient change (and a snack, if portions couldn't). */
+/** What the engine did to keep the day on target after an ingredient change (and a snack, if the dials couldn't). */
 export function DayNoteCard({ note }: { note: DayNote }) {
   const { t, l, num } = useI18n();
   return (
@@ -162,7 +169,7 @@ export function DayNoteCard({ note }: { note: DayNote }) {
         {note.lines.map((line, i) => <li key={i}>{l(line)}</li>)}
       </ul>
       {note.snack && (
-        <Badge className="bg-bg font-semibold">{t('ingredients.snack', { name: l(note.snack.name), kcal: num(note.snack.kcal), p: num(note.snack.protein) })}</Badge>
+        <Badge className="bg-bg font-semibold">{t('ingredients.snack', { name: l(note.snack.name), food: l(note.snack.food), grams: num(note.snack.grams), kcal: num(note.snack.kcal), p: num(note.snack.protein) })}</Badge>
       )}
     </Card>
   );

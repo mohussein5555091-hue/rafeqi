@@ -1,9 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from './Button';
-import type { MealVisual } from '@/types';
+import type { MealFamily } from '@/types';
 
-/** The illustration categories; keep in step with RECIPE_VISUALS in backend/app/food_catalogue.py. */
-export const MEAL_VISUALS: MealVisual[] = ['chicken', 'meat', 'fish', 'eggs', 'beans', 'dairy', 'rice_pasta', 'bread', 'veg', 'oats', 'soup', 'sweet', 'plate'];
+/** The drawings this file has. Until the 23 family drawings replace them, each family uses the closest one. */
+type MealVisual = 'chicken' | 'meat' | 'fish' | 'eggs' | 'beans' | 'dairy' | 'rice_pasta' | 'bread' | 'veg' | 'oats' | 'soup' | 'sweet' | 'plate';
+const FAMILY_ART: Record<MealFamily, MealVisual> = {
+  chicken_rice: 'chicken', molokhia: 'soup', ful: 'beans', egg_pan: 'eggs', fish: 'fish', oats: 'oats', yogurt: 'dairy', pasta: 'rice_pasta',
+  tagine: 'meat', wrap: 'bread', toast: 'bread', salad: 'veg', soup: 'soup', stuffed: 'veg', eggs: 'eggs', pancakes: 'sweet', steak: 'meat',
+  shrimp: 'fish', pizza: 'bread', fruit_nuts: 'sweet', shake: 'dairy', rice_cakes: 'bread', sambousek: 'bread',
+};
 
 // Only the app's colour tokens, so the art follows light and dark mode.
 const C = {
@@ -139,10 +144,10 @@ const art: Record<MealVisual, () => ReactNode> = {
 
 /** A small flat illustration of the meal's kind. Decorative (the name sits next to it), so hidden from screen readers.
  *  Animates gently (see .ma-* in index.css) unless the person prefers reduced motion. */
-export function MealArt({ kind, className }: { kind?: string; className?: string }) {
-  const k = (kind && kind in art ? kind : 'plate') as MealVisual;
+export function MealArt({ kind, className }: { kind?: MealFamily; className?: string }) {
+  const k = (kind && FAMILY_ART[kind]) || 'plate';
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={cn('block h-full w-full', className)} data-meal-art={k}>
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={cn('block h-full w-full', className)} data-meal-art={kind ?? 'plate'}>
       {art[k]()}
     </svg>
   );
