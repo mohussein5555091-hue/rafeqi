@@ -88,6 +88,7 @@ class RecipeIngredient(Base):
     amount_ar: Mapped[str] = mapped_column(String(80), default="")
     essential: Mapped[bool] = mapped_column(default=False, server_default="0")  # what makes the dish: removing it means swapping the meal
     base_amount: Mapped[str | None] = mapped_column(String(10))  # "rafeqi": the book leaves this amount to the diet plan
+    part: Mapped[str] = mapped_column(String(8), default="fixed", server_default="fixed")  # protein | carb | fibre | fixed
 
 
 class RecipeStep(Base):

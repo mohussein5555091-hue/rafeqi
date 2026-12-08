@@ -90,7 +90,7 @@ def eligible_recipes(recipes: list[RecipeInfo], p: Person, banned: frozenset[str
     avoid, drop = p.avoided_food_tags, frozenset(p.disliked_foods)
     out = []
     for r in sorted(recipes, key=lambda r: r.id):
-        if r.kind == "treat" or r.id in banned or r.tags & avoid or r.essential & drop:
+        if r.kind != "meal" or r.id in banned or r.tags & avoid or r.essential & drop:
             continue
         out.append(without_foods(r, drop) if drop & {f for f, _ in r.ingredients} else r)
     return out

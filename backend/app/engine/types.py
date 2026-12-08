@@ -137,7 +137,9 @@ class RecipeInfo:
     per100: tuple[tuple[float, float, float, float], ...] = ()  # each ingredient's kcal, protein, carbs, fat per 100 g
     fiber100: tuple[float, ...] = ()  # each ingredient's fibre per 100 g
     fiber: float = 0  # grams per serving, from the foods' fibre per 100 g
-    kind: str = "meal"  # meal | treat: a treat (the book's cheat desserts) is never put on a plan
+    kind: str = "meal"  # meal | treat | retired: only a meal is ever put on a plan
+    parts: tuple[str, ...] = ()  # each ingredient's part (protein, carb, fibre, fixed), same order as ingredients
+    family: str = "plate"  # the meal illustration's dish family
 
 
 @dataclass(frozen=True)

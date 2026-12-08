@@ -1,16 +1,18 @@
 """Foods, generic grocery items and recipes (data/catalogue/foods.yaml, grocery_items.yaml, recipes.yaml).
 
 Checked before loading: every link points at something that exists, names are in both languages, every food
-has a source (a USDA FoodData Central entry, or a book and page), every recipe a source (a book and page, or Rafeqi)
-and a kind (meal, or treat: never put on a plan), tags come from the questionnaire's
+has a source (a USDA FoodData Central entry, or a book and page), every recipe a source (a book and page, or the owner's
+choice) and a kind (meal; treat and retired are never put on a plan), every ingredient a part (protein, carb, fibre or
+fixed) and every breakfast, lunch and dinner at least one protein, one carb and one fibre part; tags come from the questionnaire's
 dislike/allergy lists, and nothing has a price or a brand. If anything is wrong,
 nothing is written and every problem is listed. Recipe calories and macros are worked out from the ingredients.
+Shared sides (recipes.yaml `sides:`) are written once and added to each meal that lists them (expand_sides).
 """
 
 from pathlib import Path
 
 import yaml
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.catalogue import CatalogueError, _bilingual
@@ -21,29 +23,53 @@ FOOD_TAGS = set(FOODS) | (set(ALLERGIES) - {"none"})
 CATEGORIES = {"produce", "meat", "dairy", "bakery", "pantry", "spices"}
 SHELF_LIVES = {"weekly", "monthly"}
 UNITS = {"kg", "g", "L", "pcs", "cups", "jars"}
-SLOTS = {"breakfast", "lunch", "snack", "dinner", "suhoor", "iftar"}
+SLOTS = {"breakfast", "lunch", "snack", "dinner"}  # suhoor and iftar use the breakfast and lunch meals (the planner maps them)
 NUTRIENTS = ("kcal", "protein", "carbs", "fat", "fiber")
 ROLES = {"protein", "eggsDairy", "legume", "carb", "fat", "vegetable", "fruit", "flavour"}
 FORBIDDEN_KEYS = {"price", "cost", "brand", "budget"}
-RECIPE_VISUALS = {"chicken", "meat", "fish", "eggs", "beans", "dairy", "rice_pasta", "bread", "veg", "oats", "soup", "sweet",
-                  "plate"}  # the meal illustration (frontend MealArt); "plate" is the generic one
-RECIPE_KINDS = {"meal", "treat"}  # a treat (the book's cheat desserts) is never put on a plan
+MEAL_FAMILIES = {"chicken_rice", "molokhia", "ful", "egg_pan", "fish", "oats", "yogurt", "pasta", "tagine", "wrap", "toast", "salad",
+                 "soup", "stuffed", "eggs", "pancakes", "steak", "shrimp", "pizza", "fruit_nuts", "shake", "rice_cakes",
+                 "sambousek"}  # the meal illustration (frontend MealArt), one of 23 dish families
+RECIPE_KINDS = {"meal", "treat", "retired"}  # only a meal is planned; retired = no longer in recipes.yaml (old plans still open)
+PARTS = {"protein", "carb", "fibre", "fixed"}  # fixed: sauces, spices, oil, dressings (never scaled)
 BASE_AMOUNTS = {"rafeqi"}  # the book leaves the amount to "your diet plan"; Rafeqi chose a base serving
 
 
 def recipe_source_text(source: object) -> str:
-    """One line for the recipes table's `source` column: "Diet & Cheat Book 1, p. 12", or "Rafeqi"."""
+    """One line for the recipes table's `source` column: "Diet & Cheat Book 1, p. 12", or "Owner's choice"."""
+    if isinstance(source, dict) and source.get("owner") is True:
+        return "Owner's choice"
     if isinstance(source, dict):
         return f"{source.get('book', '')}, p. {source.get('page', '')}"[:200]
     return str(source or "")[:200]
 
 
 def _recipe_source_problems(where: str, source: object) -> list[str]:
-    if source == "Rafeqi":
+    if isinstance(source, dict) and source.get("owner") is True:
         return []
     if isinstance(source, dict) and str(source.get("book", "")).strip() and str(source.get("page", "")).strip():
         return []
-    return [f"{where}: source must be {{book, page}} or Rafeqi (a staple Rafeqi added, not from the books)"]
+    return [f"{where}: source must be {{book, page}} or {{owner: true}} (ful medames and shakshuka, the owner's choice)"]
+
+
+def expand_sides(recipe: dict, sides: dict[str, dict]) -> dict:
+    """The recipe with each listed side's ingredients added after its own (a food already there is added up in one line)
+    and the side's steps after its own. Raises KeyError for an unknown side id. The input is not changed."""
+    r = {k: v for k, v in recipe.items() if k != "sides"}
+    ings = [dict(i) for i in recipe.get("ingredients") or []]
+    steps = list(recipe.get("steps") or [])
+    for sid in recipe.get("sides") or []:
+        side = sides[sid]
+        for i in side.get("ingredients") or []:
+            same = next((x for x in ings if x.get("food") == i.get("food")), None)
+            if same is None:
+                ings.append(dict(i))
+            else:
+                same["grams"] = same["grams"] + i["grams"]
+                same["en"], same["ar"] = f"{same['en']} + {i['en']}", f"{same['ar']} + {i['ar']}"
+        steps += list(side.get("steps") or [])
+    r["ingredients"], r["steps"] = ings, steps
+    return r
 
 
 def food_source_text(source: object) -> str:
@@ -79,10 +105,19 @@ def read_food_catalogue(folder: Path) -> dict:
     foods, _ = _load(folder / "foods.yaml", "foods")
     items, _ = _load(folder / "grocery_items.yaml", "grocery_items")
     recipes, _ = _load(folder / "recipes.yaml", "recipes")
-    problems = validate_food_catalogue(foods, items, recipes)
+    with open(folder / "recipes.yaml", encoding="utf-8") as f:
+        sides = (yaml.safe_load(f) or {}).get("sides") or {}
+    problems: list[str] = []
+    expanded = []
+    for r in recipes:
+        if missing := [s for s in r.get("sides") or [] if s not in sides]:
+            problems.append(f"recipe {r.get('id')}: unknown sides {missing}")
+            continue
+        expanded.append(expand_sides(r, sides))
+    problems += validate_food_catalogue(foods, items, expanded)
     if problems:
         raise CatalogueError(problems)
-    return {"foods": foods, "grocery_items": items, "recipes": recipes}
+    return {"foods": foods, "grocery_items": items, "recipes": expanded, "sides": sides}
 
 
 def _forbidden(where: str, obj: object, problems: list[str]) -> None:
@@ -154,10 +189,10 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
         for field in ("name", "storage", "reheating"):
             if not _bilingual(r.get(field)):
                 problems.append(f"{where}: {field} needs en and ar")
-        if r.get("kind", "meal") not in RECIPE_KINDS:
+        if r.get("kind", "meal") not in RECIPE_KINDS - {"retired"}:
             problems.append(f"{where}: kind must be meal or treat")
-        if r.get("visual") not in RECIPE_VISUALS:
-            problems.append(f"{where}: visual must be one of {sorted(RECIPE_VISUALS)}")
+        if r.get("family") not in MEAL_FAMILIES:
+            problems.append(f"{where}: family must be one of {sorted(MEAL_FAMILIES)}")
         problems += _recipe_source_problems(where, r.get("source"))
         if r.get("video_url") is not None and not str(r["video_url"]).startswith("https://"):
             problems.append(f"{where}: video_url must be an https:// link")
@@ -186,6 +221,12 @@ def validate_food_catalogue(foods: list[dict], items: list[dict], recipes: list[
                 problems.append(f"{where}: ingredient {ing.get('food')} must be written in grams: en '{round(ing['grams'])} g', ar '{round(ing['grams'])} جم'")
             if ing.get("base_amount") is not None and ing["base_amount"] not in BASE_AMOUNTS:
                 problems.append(f"{where}: ingredient {ing.get('food')}: base_amount must be rafeqi")
+        for ing in ings:
+            if ing.get("part") not in PARTS:
+                problems.append(f"{where}: ingredient {ing.get('food')}: part must be one of {sorted(PARTS)}")
+        if r.get("kind", "meal") == "meal" and set(r.get("slots") or []) - {"snack"}:
+            if not {"protein", "carb", "fibre"} <= {i.get("part") for i in ings}:
+                problems.append(f"{where}: a breakfast, lunch or dinner needs protein, carb and fibre parts")
         foods_in = [i.get("food") for i in ings]
         for dup in {x for x in foods_in if foods_in.count(x) > 1}:
             problems.append(f"{where}: ingredient {dup} is listed twice (add the grams up in one line)")
@@ -209,19 +250,23 @@ def seed_food_catalogue(db: Session, data: dict) -> tuple[int, int, int]:
     for f in data["foods"]:
         db.add(FoodGroceryItem(food_id=f["id"], grocery_item_id=f["grocery"]["item"], raw_grams_per_gram=f["grocery"]["ratio"]))
     tags = {f["id"]: set(f.get("tags") or []) for f in data["foods"]}
-    for r in data["recipes"]:
+    recipes = [expand_sides(r, data.get("sides") or {}) for r in data["recipes"]]
+    keep = {r["id"] for r in recipes}
+    for old in db.scalars(select(Recipe).where(Recipe.id.not_in(keep))):
+        old.kind = "retired"  # past plans still open; the planner never picks it again
+    for r in recipes:
         db.merge(Recipe(id=r["id"], name_en=r["name"]["en"], name_ar=r["name"]["ar"], slots=r["slots"], prep_min=r["prep_min"],
                         cook_min=r["cook_min"], fridge_days=r["fridge_days"], servings=r["batch"],
                         storage_en=r["storage"]["en"], storage_ar=r["storage"]["ar"],
                         reheating_en=r["reheating"]["en"], reheating_ar=r["reheating"]["ar"],
                         tags=sorted(set().union(*(tags[i["food"]] for i in r["ingredients"]))), source=recipe_source_text(r["source"]),
-                        kind=r.get("kind", "meal"), visual=r["visual"], video_url=r.get("video_url")))
+                        kind=r.get("kind", "meal"), visual=r["family"], video_url=r.get("video_url")))
         db.flush()
         db.execute(delete(RecipeIngredient).where(RecipeIngredient.recipe_id == r["id"]))
         db.execute(delete(RecipeStep).where(RecipeStep.recipe_id == r["id"]))
         for ing in r["ingredients"]:
             db.add(RecipeIngredient(recipe_id=r["id"], food_id=ing["food"], grams=ing["grams"], amount_en=ing["en"], amount_ar=ing["ar"],
-                                    essential=bool(ing.get("essential")), base_amount=ing.get("base_amount")))
+                                    essential=bool(ing.get("essential")), base_amount=ing.get("base_amount"), part=ing.get("part", "fixed")))
         for n, s in enumerate(r["steps"], 1):
             db.add(RecipeStep(recipe_id=r["id"], position=n, text_en=s["en"], text_ar=s["ar"], timer_sec=s.get("timer_sec")))
     db.flush()

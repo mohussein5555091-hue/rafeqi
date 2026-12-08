@@ -36,7 +36,8 @@ def recipes_from_catalogue(data: dict) -> list[RecipeInfo]:
                               essential=frozenset(i["food"] for i in r["ingredients"] if i.get("essential")),
                               per100=tuple(_per100(foods[f]) for f, _ in ings),
                               fiber=recipe_fiber(list(ings), {k: f.get("fiber") for k, f in foods.items()}),
-                              fiber100=tuple(foods[f].get("fiber") or 0 for f, _ in ings), kind=r.get("kind", "meal")))
+                              fiber100=tuple(foods[f].get("fiber") or 0 for f, _ in ings), kind=r.get("kind", "meal"),
+                              parts=tuple(i.get("part", "fixed") for i in r["ingredients"]), family=r.get("family", "plate")))
     return out
 
 
@@ -64,9 +65,11 @@ def recipes_from_db(db) -> list[RecipeInfo]:
              for f in db.scalars(select(Food))}
     fibre = {f.id: f.fiber_100g for f in db.scalars(select(Food))}
     ings: dict[str, list[tuple[str, float]]] = {}
+    parts: dict[str, list[str]] = {}
     essential: dict[str, set[str]] = {}
     for i in db.scalars(select(RecipeIngredient).order_by(RecipeIngredient.id)):
         ings.setdefault(i.recipe_id, []).append((i.food_id, i.grams))
+        parts.setdefault(i.recipe_id, []).append(i.part)
         if i.essential:
             essential.setdefault(i.recipe_id, set()).add(i.food_id)
     out = []
@@ -77,7 +80,8 @@ def recipes_from_db(db) -> list[RecipeInfo]:
                               cook_min=r.cook_min, batch=r.servings, tags=frozenset().union(*(set(foods[f]["tags"]) for f, _ in lst)),
                               ingredients=tuple(lst), **mac, essential=frozenset(essential.get(r.id, ())),
                               per100=tuple(_per100(foods[f]) for f, _ in lst),
-                              fiber=recipe_fiber(lst, fibre), fiber100=tuple(fibre.get(f) or 0 for f, _ in lst), kind=r.kind))
+                              fiber=recipe_fiber(lst, fibre), fiber100=tuple(fibre.get(f) or 0 for f, _ in lst), kind=r.kind,
+                              parts=tuple(parts.get(r.id, ())), family=r.visual or "plate"))
     return out
 
 
