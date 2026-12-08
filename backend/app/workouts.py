@@ -65,8 +65,14 @@ class ExerciseResult:
         return list(self.per_set) if self.per_set is not None else [(self.reps, self.weight_kg)] * self.sets
 
 
+MAX_REPS = "max"   # as many as you can (pull-ups in some book programs): no top, so the target is to beat last time
+OPEN_TOP = 1000    # the top of a "max" range: never reached, so a "max" exercise only ever adds reps
+
+
 def rep_range(reps: str) -> tuple[int, int]:
-    """'8-10' or '8–10' → (8, 10); '15' or '10 each side' → (15, 15) / (10, 10)."""
+    """'8-10' or '8–10' → (8, 10); '15' or '10 each side' → (15, 15) / (10, 10); 'max' → (1, OPEN_TOP)."""
+    if reps.strip().lower() == MAX_REPS:
+        return 1, OPEN_TOP
     numbers = [int(n) for n in re.findall(r"\d+", reps)]
     if not numbers:
         raise ValueError(f"no rep count in {reps!r}")

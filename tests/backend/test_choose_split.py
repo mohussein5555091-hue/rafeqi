@@ -146,3 +146,17 @@ def test_the_why_page_shows_the_choice_with_its_rule(onboarded, clock):
     mine = [d for g in why["groups"] for d in g["decisions"] if d["rule"] == "training.template_choice.user"]
     assert mine and mine[0]["group"] == "program" and mine[0]["summary"]["ar"]
     assert {"key": "program_choice", "value": CHOSEN} in mine[0]["answers"]
+
+
+def test_a_max_reps_exercise_does_not_break_the_workout_week(onboarded, db):
+    """The Upper/Lower program writes pull-ups as "max" reps; the week, Home and the session must still load."""
+    from app.models import ProgramExercise
+    onboarded.client.post("/api/plan")
+    assert onboarded.client.get("/api/workouts/week").status_code == 200
+    pe = db.scalars(select(ProgramExercise).where(ProgramExercise.user_id == onboarded.id)).first()
+    pe.reps = "max"
+    db.commit()
+    week = onboarded.client.get("/api/workouts/week")
+    assert week.status_code == 200
+    shown = [e for s in week.json()["sessions"] for e in s.get("exercises", []) if e["reps"] == "max"]
+    assert shown and all(e["target"]["reason"] == "start" for e in shown)
