@@ -47,7 +47,7 @@ All numbers come from deterministic, tested Python code, never from an LLM. The 
 - Nutrition: BMR (Mifflin-St Jeor) x activity factor, goal adjustment, protein per kg, fat minimum, carbs from the remainder. Safety bounds: calorie floor, maximum weekly weight-loss rate, more conservative targets when the health flag is set. Every number stores a one-line reason.
 - Training: choose a program template by experience, days per week, goal, and equipment. Templates will come from: Fundamentals Hypertrophy Program (beginners), Upper Lower Strength and Size Program (intermediate, 4 days), Intermediate Advanced LPP Program, all by Jeff Nippard, encoded as JSON in data/programs/. Start with one small sample template so the pipeline works end to end.
 - Injuries: exclude exercises whose tags match an active injury's painful movements or restrictions; substitute the closest exercise with the same movement pattern that avoids them; reduce load for "recovering" injuries; store the reason for each swap. Red flags (sharp pain, swelling, numbness, worsening pain, or pain rising in pain_logs) pause that body area and show "see a doctor or physiotherapist". Never diagnose.
-- Meals: pick recipes and scale portions to hit daily calories within +/-5% and protein at or above target, respecting dislikes, allergies, meals per day, and cooking time. There is no budget or price logic anywhere. Use a small optimizer (scipy or PuLP), not guessing. Seed 10 sample Egyptian recipes for now; the real ones come from the Arabic recipe book next session.
+- Meals: pick recipes and size each meal's protein and carb to hit daily calories within ±50 kcal (±5% before 2026-12-08) and protein at or above target, respecting dislikes, allergies, meals per day, and cooking time. There is no budget or price logic anywhere. Use a small optimizer (scipy or PuLP), not guessing. Seed 10 sample Egyptian recipes for now; the real ones come from the Arabic recipe book next session.
 - Grocery list (generated automatically whenever the meal plan is created or changes):
   1. Expand the week's meals into ingredients and grams, map each ingredient to a generic grocery item, and sum per item.
   2. Split by shelf life: weekly list = fresh items (vegetables, fruit, bread, chicken, meat, fish, milk, yogurt, eggs, cheese); monthly list = staples (rice, pasta, lentils, fava beans, oats, oil, tahini, spices, frozen items) using the week's amount x 4.3.
@@ -157,7 +157,7 @@ Run the tests, show me how to try it by hand, and list anything you assumed.
    ±5%, else ±8%), or a snack is suggested, and the day says what changed. The grocery list is rebuilt from what's
    really cooked. Removed and replaced ingredients are struck through with Undo (undo reverses the whole choice,
    including the dislike). Rules: `nutrition.yaml` `ingredients` (placeholder).
-- **Meal photos, part 1 (private).** `scripts/recipe_photos.py` crops each book recipe's dish photo from the page images
+- **Meal photos, part 1 (private; removed 2026-12-08, see "Nutrition rebuild" below: no photos at all).** `scripts/recipe_photos.py` crops each book recipe's dish photo from the page images
   into `data/private/recipe_photos/<recipe_id>.jpg` (git-ignored, never deployed; `scripts/recipe_photo_boxes.json` holds
   the crop box and the recipes left out, `MISSING.md` lists them with the reason). `GET /api/recipes/{id}/photo` serves a
   file only when it exists and `RAFEQI_PRIVATE_PHOTOS` is on (default on in dev, always off in production); the recipe
@@ -188,3 +188,21 @@ meat, fish, eggs, beans, dairy, rice_pasta, bread, veg, oats, soup, sweet, plate
 `npm run db:seed` and the tests. It is stored in `recipes.visual` and returned as `visual` on each meal card and on the recipe.
 The drawings are inline SVG in `frontend/src/components/MealArt.tsx` (colour tokens only, so light and dark both work;
 `aria-hidden`; gentle CSS loops that stop under `prefers-reduced-motion`). No new dependency, no external image.
+
+### Nutrition rebuild (2026-12-08; spec `docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md`, plan `docs/superpowers/plans/2026-12-08-nutrition-rebuild.md`)
+
+Meals come only from the Diet & Cheat books (the 122 the owner approved) plus ful medames and shakshuka; treats are gone.
+Every recipe ingredient has a `part` (protein, carb, fibre or fixed). Breakfast, lunch and dinner have all three of
+protein, carb and fibre; snacks don't have to. Only the protein and the carb are sized, each by a "dial" in steps per
+food (`nutrition.yaml` `meal_parts`: step, minimum and maximum per food); the other ingredients keep their recipe
+amounts. The optimizer (`engine/meals.py`) picks the recipes and the two dials so each day is within ±50 kcal of the
+target and protein is at or above it. Each meal stores its grams (`meal_plan_items.amounts`; `planned_amounts` while an
+ingredient change moves them), so the card's kcal and macros are always the sum of its ingredients. Calories are always
+4/4/9 from each food's USDA protein, carbs and fat (`nutrition.yaml` `energy`). Swapping a meal offers meals within ±50
+kcal of the one it replaces. Removing an ingredient: the main protein and carb (the dials' foods) can be replaced but not
+dropped; the day is rebalanced by moving each dial at most 2 steps, or a snack. The meal card lists the protein and carb
+(raw or cooked, counted foods in pieces) and one vegetables line; the day shows totals against targets; the recipe page
+groups its ingredients by part. The art is 23 animated dish families (`recipes.yaml` `visual`, `MealArt.tsx`), and
+there are no photos at all: the private book photos, their API route, script and settings are removed. Existing plans
+were converted by a migration (grams = recipe grams × the old portion), and `npm run meals:replan` plans everyone's
+meals again from today with the new catalogue.

@@ -1,4 +1,4 @@
-import { expect, resolve, test } from './helpers';
+import { expect, freshUser, resolve, test, waitForContent } from './helpers';
 
 // The rebuilt Nutrition screens (docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md): meal cards whose
 // numbers add up (4/4/9), the day total against the targets, ingredient rows that fit a phone in English and Arabic,
@@ -73,3 +73,23 @@ test('no book photos', async ({ page }) => {
   await expect(page.getByTestId('recipe-art')).toBeVisible();
   await expect(page.locator('[data-testid="meal-photo"], [data-testid="recipe-photo"]')).toHaveCount(0);
 });
+
+// The book meals have long names: in the weekly check-in's "Meals you'd like to change" they wrap inside the phone's
+// width, and the Next button stays reachable.
+test('long meal names wrap in the check-in, and Next still works', async ({ page }) => {
+  await freshUser(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const lang of ['en', 'ar']) {
+    if (lang === 'ar') await page.getByRole('button', { name: /العربية|Arabic/ }).first().click();
+    await page.goto('/check-in/nutrition');
+    await waitForContent(page);
+    await expect(page.locator('[role="group"] button').first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, lang).toBeLessThanOrEqual(0);
+    const chips = await page.locator('[role="group"] button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    for (const [left, right] of chips) expect(left >= 0 && right <= 360, `${lang}: ${left}-${right}`).toBe(true);
+  }
+  await page.getByRole('button', { name: /^(Next|التالي)$/ }).click({ timeout: 5000 });
+  await expect(page).toHaveURL(/\/check-in\/life$/);
+});
+

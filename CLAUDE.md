@@ -30,7 +30,7 @@ database notes, the engine's rule table).
   Path B, the generic protocol and R3–R4 are slice 2.
 - Done 2026-11-29, before the AI phase: "nutrition only" plan mode (`profiles.plan_mode`; spec
   `docs/superpowers/specs/2026-11-29-nutrition-only-design.md`), choose your split, muscle focus, meal photos part 1
-  (private book photos), and the original Organic palette (cream/terracotta/sage; `on-accent` is dark ink for contrast).
+  (private book photos, removed 2026-12-08), and the original Organic palette (cream/terracotta/sage; `on-accent` is dark ink for contrast).
   Also 2026-11-30: meal art (13 animated SVG types, `recipes.yaml` `visual`), "Swap" button text, cheese always in
   grams (`foods.yaml` `amount_in_grams`), and two deploy blockers fixed (`exercises.source` length on PostgreSQL;
   `httpx` as a production dependency; `test_column_lengths.py` and `test_production_dependencies.py` guard them).
@@ -40,8 +40,14 @@ database notes, the engine's rule table).
   Also 2026-11-30 (branch `feat/progress-checkin-card`): the Progress tab has the check-in card + Past reviews (phones
   have no Check-in/Reviews tab), weights for any day with edit/delete, and measurements any day (`body_measurements`;
   the newest of check-in or added is "the latest", also the engine's waist).
+  Done 2026-12-08 (branch `feat/nutrition-rebuild`; spec `docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md`):
+  meals only from the books (+ ful, shakshuka); each ingredient has a `part` (protein/carb/fibre/fixed) and only the
+  protein and carb are sized, by "dials" (`engine/parts.py`, limits in `nutrition.yaml` `meal_parts`); meals store their
+  grams (`meal_plan_items.amounts`, no portion factor); days within ±50 kcal; calories always 4/4/9; 23 animated dish
+  families (`MealArt.tsx`, `/dev/meal-art` in development). **No meal photos at all** (the owner's decision: the book
+  photos and their settings are removed). `npm run meals:replan` re-plans everyone's meals from today after a meals change.
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
-  Still open: meal photos part 2 (needs an image service), recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
+  Still open: recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 
 Update this section and the Status list in README.md at the end of every phase.
 

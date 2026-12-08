@@ -10,6 +10,7 @@
     "db:migrate": "uv --directory backend run alembic upgrade head",
     "db:seed": "uv --directory backend run python -m app.catalogue",
     "reset-password": "uv --directory backend run python ../scripts/reset_password.py",
+    "meals:replan": "npm run db:migrate && npm run db:seed && uv --directory backend run python ../scripts/replan_meals.py",
     "typecheck": "npm --prefix frontend run typecheck",
     "test": "npm run test:backend && npm run typecheck && npm run test:e2e",
     "test:backend": "uv --directory backend run pytest",

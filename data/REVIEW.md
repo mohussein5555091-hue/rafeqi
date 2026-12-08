@@ -133,6 +133,8 @@ Books: (1) Upper Lower Strength and Size, (2) The Ultimate Guide to Body Recompo
 - [x] **N6. Meal optimizer settings** (±5% calories, quarter portions, ½–2½ servings, a recipe at most 4 times a week)
   and the 4.3 weeks a month for staples: app settings.
   **Decided (2026-11-21):** keep as it is (the current behaviour).
+  **Changed 2026-12-08** (the nutrition rebuild): no portion factor any more. Each day is within ±50 kcal and each meal's
+  protein and carb move in kitchen steps (Part N, N10).
 - [x] **N7. Check-in trigger for a lighter week** (difficulty 5/5, soreness 4/5 or effort RPE 9+): the app's thresholds.
   **Decided (2026-11-21):** keep as it is (the current behaviour).
 - [x] **N8. Nutrition only: the activity factor without training** (decided with S1: 1.4 / 1.6 / 1.8, EFSA 2013) (added 2026-11-29, `nutrition.activity_standard`).
@@ -505,6 +507,11 @@ New foods added for the meal list (2026-12-08), values from memory of USDA SR Le
   `rice_raw` (169756), `brown_rice_raw` (169703), `quinoa_raw` (168874), `pasta_raw` (169736), `potato_raw` (170026),
   `sweet_potato_raw` (168482). Approximate entries: `basmati_raw` and `jasmine_raw` use long-grain white rice,
   `freekeh_raw` uses dry bulgur, `oat_pasta_raw` uses dry whole-wheat pasta.
+
+- [ ] **N10. Day accuracy and rebalancing (app settings):** each day within ±50 kcal of the target
+  (`meals.calorie_tolerance_kcal`; it was ±5%, about ±100 kcal at 2,000 kcal), and after an ingredient change each dial
+  moves at most 2 steps (`ingredients.max_dial_change`) before a snack is suggested instead. Tighter days mean fewer
+  meal combinations fit; if swaps start offering few choices, ±75 is the next step.
 
 ## Part F: muscle focus (`data/rules/training.yaml` `focus`)
 

@@ -27,7 +27,7 @@ export function Kicker({ children, className }: { children: ReactNode; className
 export function Chip({ selected, onToggle, children, icon }: { selected: boolean; onToggle?: () => void; children: ReactNode; icon?: LucideIcon }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onToggle}
-      className={cn('inline-flex min-h-tap items-center gap-1.5 whitespace-nowrap rounded-pill border-[1.5px] px-4 text-sm transition-colors',
+      className={cn('inline-flex min-h-tap max-w-full items-center gap-1.5 rounded-pill border-[1.5px] px-4 py-1.5 text-start text-sm transition-colors',
         selected ? 'border-accent-700 bg-accent-100 font-bold text-accent-800' : 'border-divider text-ink hover:bg-neutral-200')}>
       {selected ? <Icon as={Check} size={15} /> : icon && <Icon as={icon} size={15} />}
       {children}

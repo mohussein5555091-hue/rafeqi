@@ -164,8 +164,8 @@ only writes the explanations and the weekly-review text. Each number keeps a one
 | Program: template choice, equipment and injury swaps, lighter loads, starting weights (capped per experience), exercises that fit the session length, a leg exercise on every full-body day, the time estimate, the person's own swaps and missing equipment | `data/rules/training.yaml`, `data/programs/*.json` | `engine/training.py`, `engine/injuries.py` |
 | Warm-up (general, mobility moves, ramp-up sets) and cool-down (stretches, breathing) | `data/rules/training.yaml` (`warmup`, `cooldown`) | `engine/warmup.py` |
 | Cardio: sessions and minutes by goal, type by equipment and injuries, placement, daily steps (counted once in calories) | `data/rules/training.yaml` (`cardio`), `nutrition.yaml` (`cardio_counted`) | `engine/cardio.py` |
-| Meals: recipes and portions picked by an optimizer (scipy MILP), every day ±5% calories, protein ≥ target; foods the person removed for good are left out | `data/rules/nutrition.yaml` (`meals`) | `engine/meals.py` |
-| Removing an ingredient: same-role replacements sized to match, essential ingredients (swap the meal instead), the day rebalanced (small portion changes, or a snack) | `data/rules/nutrition.yaml` (`ingredients`), `data/catalogue/foods.yaml` (`role`), `recipes.yaml` (`essential`) | `engine/ingredients.py` |
+| Meals: book recipes picked by an optimizer (scipy MILP) that sizes each meal's protein and carb (the two dials), every day within ±50 kcal, protein ≥ target; foods the person removed for good are left out | `data/rules/nutrition.yaml` (`meals`, `meal_parts`), `data/catalogue/recipes.yaml` (`part`) | `engine/meals.py`, `engine/parts.py` |
+| Removing an ingredient: same-role replacements sized to match; the main protein and carb can be replaced but not dropped, other essential ingredients mean swapping the meal; the day rebalanced (each dial moves at most 2 steps, or a snack) | `data/rules/nutrition.yaml` (`ingredients`), `data/catalogue/foods.yaml` (`role`), `recipes.yaml` (`essential`) | `engine/ingredients.py` |
 | Grocery list: weekly fresh items, monthly staples × 4.3, pantry, pack sizes, WhatsApp text | `data/catalogue/grocery_items.yaml` | `engine/grocery.py` |
 | Weekly check-in questions | `data/checkin_questions.yaml` | `engine/checkin.py` |
 | Weekly review: calories, deload, too easy / too hard / uncomfortable, pain, meals to change | all of the above | `engine/review.py` |
@@ -181,6 +181,22 @@ only writes the explanations and the weekly-review text. Each number keeps a one
   (`backend/app/views/why.py`). Rules still marked `placeholder: true` show "Not yet from a book"; the top says how many
   decisions are backed by the books. Never AI text: the AI summary slot at the top is filled in the AI phase.
 
+### Meals
+
+- **Where meals come from:** the Diet & Cheat books (the 122 meals the owner approved), plus ful medames and shakshuka.
+  Breakfast, lunch and dinner each have a protein, a carb and vegetables or fruit; snacks don't have to.
+- **Sizing:** only the protein and the carb are sized (the "dials", in steps per food, within each food's limits in
+  `nutrition.yaml` `meal_parts`). The other ingredients follow their recipe. Each meal stores its grams
+  (`meal_plan_items.amounts`), so a meal card's numbers always add up.
+- **Calories are always 4/4/9:** 4 kcal per gram of protein and carbs, 9 per gram of fat, from each food's USDA values.
+- **Raw or cooked:** meat, chicken and fish are in cooked grams; rice, pasta, freekeh, quinoa and potatoes in raw
+  grams, and the card says which. Eggs, bread loaves, rice cakes and scoops are counted in pieces.
+- **The art:** each meal shows one of 23 animated dish drawings (`components/MealArt.tsx`); there are no photos. While
+  developing, `/dev/meal-art` shows all 23.
+- **After the meals change** (a new catalogue or planner), `npm run backup`, then `npm run meals:replan` plans everyone's
+  meals again from today on. Past days and meals marked eaten stay as they were and the targets don't change. It prints
+  only how many meals and people changed.
+
 ## Settings (.env)
 
 `.env` is created by `npm run setup` and is never committed. The template is `.env.example`.
@@ -192,7 +208,6 @@ only writes the explanations and the weekly-review text. Each number keeps a one
 | `RAFEQI_DATABASE_URL` | Optional. Defaults to SQLite at `data/rafeqi.db`. PostgreSQL: paste the connection string (`postgres://…` from Neon/Supabase works as is). |
 | `RAFEQI_INVITE_CODE` | Optional. When set, sign-up needs this code. |
 | `RAFEQI_PHOTO_STORAGE` | `disk` (default, `data/uploads/`) or `database` (hosts that wipe the disk on deploy, like Render's free plan). |
-| `RAFEQI_PRIVATE_PHOTOS` / `RAFEQI_RECIPE_PHOTOS_DIR` | Book dish photos on your own PC (default on in development, always off in production; folder `data/private/recipe_photos`). Made by `scripts/recipe_photos.py`; never committed. |
 | `RAFEQI_AI_ENABLED`, `ANTHROPIC_API_KEY` | AI texts (plan summary, weekly review). Off unless both are set. Limits: `RAFEQI_AI_RUNS_PER_WEEK`, `RAFEQI_AI_MONTHLY_LIMIT_USD`; models: `RAFEQI_AI_MODEL_PLAN`, `RAFEQI_AI_MODEL_REVIEW`. |
 | `RAFEQI_TODAY` | Testing only, e.g. `2026-10-05`: the app acts as if today were that date (the browser tests use it). Ignored in production. |
 
@@ -287,4 +302,8 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
 - [x] 2026-11-30: meal art (animated drawings by meal type), a shorter "Swap" button, cheese always in grams, two
       PostgreSQL/production start-up fixes, and the nutrition sources research with the owner's decisions S1-S11 built
       (`data/REVIEW.md` Part S: published sources on "Why this plan", kidney and pregnancy-stage health answers)
+- [x] 2026-12-08: the nutrition rebuild. Meals only from the books (plus ful and shakshuka), protein and carb dials,
+      every day within ±50 kcal, calories always 4/4/9, meal cards that add up, raw/cooked amounts, recipe ingredients
+      grouped by part, ingredient rows that fit a phone, 23 animated dish drawings, the book photos removed,
+      `npm run meals:replan` (`docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md`)
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

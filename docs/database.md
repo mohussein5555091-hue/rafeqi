@@ -323,7 +323,7 @@ isn't available; plans avoid it).
 
 ## Food, meals and groceries
 
-Foods, recipes and grocery items form a shared catalogue. Your weekly meal plan picks recipes and scales portions. The grocery list is generated from it, minus your pantry. There are no prices or brands anywhere.
+Foods, recipes and grocery items form a shared catalogue. Your weekly meal plan picks recipes and sizes each meal's protein and carb. The grocery list is generated from it, minus your pantry. There are no prices or brands anywhere.
 
 ```mermaid
 erDiagram
@@ -399,6 +399,7 @@ erDiagram
     text amount_ar
     bool essential
     text base_amount "rafeqi: the book leaves it to the diet plan"
+    text part "protein, carb, fibre or fixed"
   }
   recipe_steps {
     int id PK
@@ -424,7 +425,8 @@ erDiagram
     text slot
     text time
     text recipe_id FK
-    real portion "scale factor from the optimizer"
+    json amounts "food id to grams, as planned or moved"
+    json planned_amounts "the optimizer's grams while amounts are moved"
     int kcal
     int protein_g
     int carbs_g
@@ -476,12 +478,18 @@ erDiagram
 
 Added for removing ingredients: `foods.role` (protein, eggsDairy, legume, carb, fat, vegetable, fruit, flavour: what
 a replacement must match), `recipe_ingredients.essential`, `profiles.disliked_foods` (food ids every later plan leaves
-out), `meal_plan_items.planned_portion` (the optimizer's portion, kept while `portion` is rebalanced) and
+out), `meal_plan_items.planned_portion` (the optimizer's portion, kept while `portion` is rebalanced; replaced by
+`planned_amounts` on 2026-12-08) and
 `meal_plans.day_notes` (what the engine changed on each day after an ingredient change).
 
 Added with the recipe book (PLAN-AI B3): `recipes.kind` (meal, or treat: the book's cheat desserts, never put on a
 plan), `recipes.video_url`, a per-recipe `recipes.source`, `recipe_ingredients.base_amount` and `foods.base` (the same
 food in another form, e.g. oat flour → oats, never offered as its replacement).
+
+Changed by the nutrition rebuild (2026-12-08, migration `5c1a7e0d2b44`): `recipe_ingredients.part` (protein, carb, fibre
+or fixed: which ingredients the meal planner sizes); `meal_plan_items.portion` and `planned_portion` are replaced by
+`amounts` and `planned_amounts` (each meal's grams per food; old plans were converted as recipe grams × portion).
+`recipes.photo_url` is no longer used (there are no meal photos); treats are no longer in the catalogue.
 
 ## Check-ins, reviews and the AI log
 
