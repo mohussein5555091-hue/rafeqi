@@ -33,7 +33,8 @@ def week_for(p: Person, start=WEEK, banned=frozenset()):
 def test_recipe_macros_come_from_the_ingredients():
     foods = {f["id"]: f for f in food_catalogue()["foods"]}
     r = BY_ID["r_zabadi_oats"]
-    assert r.kcal == pytest.approx(sum(foods[f]["kcal"] * g / 100 for f, g in r.ingredients))
+    p, c, f_ = (sum(foods[f][k] * g / 100 for f, g in r.ingredients) for k in ("protein", "carbs", "fat"))
+    assert r.kcal == pytest.approx(4 * p + 4 * c + 9 * f_)  # 4/4/9, never the foods' USDA kcal
     assert r.tags == {"dairy", "lactose", "gluten"}
 
 
@@ -202,11 +203,15 @@ def test_monthly_staples_never_appear_in_the_weekly_list():
 
 
 def test_pantry_items_are_marked_and_left_out_of_the_text():
-    _, lines = grocery(pantry={"gi_rice": "plenty", "gi_tomatoes": "low"})
+    _, plain = grocery()
+    monthly = next(line.item_id for line in plain if line.period == "month")  # any pantry item this week's plan needs
+    weekly = next(line.item_id for line in plain if line.period == "week")
+    _, lines = grocery(pantry={monthly: "plenty", weekly: "low"})
     by_id = {line.item_id: line for line in lines}
-    assert by_id["gi_rice"].have_it and not by_id["gi_tomatoes"].have_it
+    assert by_id[monthly].have_it and not by_id[weekly].have_it
     month = as_text(lines, ITEMS, "month")
-    assert not re.search(r"^- Rice(?! cakes)", month, re.M) and "Tomatoes" in as_text(lines, ITEMS, "week")  # rice cakes may stay
+    assert not re.search(rf"^- {re.escape(ITEMS[monthly].name['en'])}$", month, re.M)
+    assert ITEMS[weekly].name["en"] in as_text(lines, ITEMS, "week")
 
 
 def test_text_is_grouped_by_category_with_generic_names_and_no_prices_or_brands():

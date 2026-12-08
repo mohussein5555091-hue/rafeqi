@@ -75,6 +75,8 @@ grocery_items:
 - {id: gi_mozzarella, en: "Mozzarella", ar: "جبنة موتزاريلا", category: dairy, shelf_life: weekly, buying_unit: kg, pack_size: 0.25, grams_per_unit: 1000}
 - {id: gi_brown_rice, en: "Brown rice", ar: "رز بني", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 1, grams_per_unit: 1000}
 - {id: gi_bulgur, en: "Bulgur", ar: "برغل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_freekeh, en: "Freekeh", ar: "فريك", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
+- {id: gi_quinoa, en: "Quinoa", ar: "كينوا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
 - {id: gi_whole_wheat_pasta, en: "Whole-wheat pasta", ar: "مكرونة بالقمح الكامل", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
 - {id: gi_white_beans, en: "White beans", ar: "فاصوليا بيضا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
 - {id: gi_kidney_beans, en: "Red kidney beans", ar: "فاصوليا حمرا", category: pantry, shelf_life: monthly, buying_unit: kg, pack_size: 0.5, grams_per_unit: 1000}
