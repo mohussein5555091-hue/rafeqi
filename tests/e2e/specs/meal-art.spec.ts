@@ -24,3 +24,28 @@ test('the recipe page and Home show the illustration too', async ({ page }) => {
   await page.goto(await resolve(page, '/nutrition/recipes/:recipe'));
   await expect(page.getByTestId('recipe-art').locator('svg[aria-hidden="true"]')).toBeVisible();
 });
+
+// /dev/meal-art is a development-only page (import.meta.env.DEV) that draws every dish family once.
+test('every family renders', async ({ page }) => {
+  await page.goto('/dev/meal-art');
+  const arts = page.locator('svg[data-meal-art]');
+  await expect(arts).toHaveCount(23);
+  const names = await arts.evaluateAll((els) => els.map((e) => e.getAttribute('data-meal-art')));
+  expect(new Set(names).size).toBe(23);
+  expect(names).not.toContain('plate');
+  for (const art of await arts.all()) await expect(art).toBeVisible();
+});
+
+test('the art keeps still for people who prefer reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/dev/meal-art');
+  await expect(page.locator('svg[data-meal-art]')).toHaveCount(23);
+  const moving = await page.locator('svg [class*="ma-"]').evaluateAll((els) =>
+    els.filter((e) => getComputedStyle(e).animationName !== 'none').length);
+  expect(moving).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const animated = await page.locator('svg [class*="ma-"]').evaluateAll((els) =>
+    els.filter((e) => getComputedStyle(e).animationName !== 'none').length);
+  expect(animated).toBeGreaterThan(0); // the check above isn't passing just because nothing ever animates
+});

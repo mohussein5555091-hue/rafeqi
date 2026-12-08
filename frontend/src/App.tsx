@@ -1,4 +1,5 @@
 import { RecoverySetup } from '@/screens/recovery/RecoverySetup';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAuth, useSession } from '@/data/session';
 import { Login, SignUp, ForgotPassword } from '@/screens/auth/AuthScreens';
@@ -13,6 +14,9 @@ import { Injuries, InjuryDetail, InjuryEdit, InjuryWarning } from '@/screens/inj
 import { CheckIn } from '@/screens/checkin/CheckIn';
 import { WeeklyReview, ReviewHistory, Progress, Profile, ProfileEquipment, ProfileProgram, SendFeedback, ChangePassword } from '@/screens/review/ReviewAndProgress';
 import { ProfileFocus } from '@/screens/focus/FocusScreens';
+
+// Development only: Vite turns import.meta.env.DEV into false in production builds, so this page isn't shipped.
+const DevMealArt = import.meta.env.DEV ? lazy(() => import('@/screens/dev/DevMealArt')) : null;
 
 const auth = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
 
@@ -71,6 +75,7 @@ export function App() {
       <Route path="/profile/plan-mode" element={auth(<PlanModeScreen />)} />
       <Route path="/profile/plan-mode/full/:step" element={auth(<SwitchToFull />)} />
 
+      {DevMealArt && <Route path="/dev/meal-art" element={<Suspense fallback={null}><DevMealArt /></Suspense>} />}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

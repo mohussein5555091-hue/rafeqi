@@ -53,14 +53,25 @@
   ::selection { background: var(--color-accent-300); }
 }
 
-/* Meal illustrations (components/MealArt.tsx): gentle 2-4 s loops, off for people who prefer reduced motion. */
-@keyframes ma-steam { 0% { opacity: 0; transform: translateY(3px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-5px); } }
-@keyframes ma-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
-@keyframes ma-spark { 0%, 100% { opacity: .15; transform: scale(.5); } 50% { opacity: 1; transform: scale(1); } }
-.ma-steam { animation: ma-steam 3s ease-in-out infinite; transform-box: fill-box; }
-.ma-bob { animation: ma-bob 3.4s ease-in-out infinite; }
-.ma-spark { animation: ma-spark 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@media (prefers-reduced-motion: reduce) { .ma-steam, .ma-bob, .ma-spark { animation: none; } .ma-steam { opacity: .7; } .ma-spark { opacity: 1; } }
+/* Meal illustrations (components/MealArt.tsx): gentle 2-5 s loops, only for people who haven't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ma-steam { 0% { opacity: 0; transform: translateY(8px); } 35% { opacity: .75; } 100% { opacity: 0; transform: translateY(-18px); } }
+  @keyframes ma-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes ma-bubble { 0% { opacity: 0; transform: scale(.3); } 50% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+  @keyframes ma-glint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: .95; } }
+  @keyframes ma-shimmer { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+  @keyframes ma-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes ma-rise { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-10px); } }
+  .ma-steam { animation: ma-steam 3.4s ease-in-out infinite; }
+  .ma-bob { animation: ma-bob 4.5s ease-in-out infinite; }
+  .ma-bubble { transform-box: fill-box; transform-origin: center; animation: ma-bubble 2.6s ease-in-out infinite; }
+  .ma-glint { transform-box: fill-box; transform-origin: center; animation: ma-glint 3.6s ease-in-out infinite; }
+  .ma-shimmer { animation: ma-shimmer 3s ease-in-out infinite; }
+  .ma-sway { transform-box: fill-box; transform-origin: bottom center; animation: ma-sway 3.8s ease-in-out infinite; }
+  .ma-rise { animation: ma-rise 2.4s ease-in-out infinite; }
+}
+/* Still pictures: steam stays faintly visible and the glints stay hidden. */
+@media (prefers-reduced-motion: reduce) { .ma-steam { opacity: .6; } .ma-glint { opacity: 0; } }
 
 @layer utilities {
   .washed { filter: saturate(0.6) contrast(0.85) brightness(1.1) opacity(0.94); }
