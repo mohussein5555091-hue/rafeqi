@@ -21,6 +21,7 @@ from app.engine.meals import NoMealPlan, Targets, needs_a_dietitian, plan_week
 from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g, is_underweight
 from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
 from app.engine.review import ReviewInput, as_reasons, review_week
+from app.quick_meals import followed_pct
 from app.engine.rules import load_rules, rules_version
 from app.engine.training import Adjustments, build_program, choice_starts
 from app.engine.types import AmountLimits, Health, InjuryInfo, Person, Reason, RecoveryInfo
@@ -156,6 +157,20 @@ CALORIE_ANSWERS = ("sex", "age", "height_cm", "goal", "pace", "daily_activity", 
 def _answer(v):
     """An answer as compared between two plans: empty, "no" and not there yet are the same."""
     return {k: x for k, x in v.items() if x} if isinstance(v, dict) else (v or None)
+
+
+# What an answer counted as in plans made before the question existed.
+OLD_ANSWERS = {"meal_variety": "varied", "daily_activity": "onFeet", "plan_mode": "full"}
+
+
+def answer_changed(was, now, key: str) -> bool:
+    """Whether an answer differs between two plans. A limit of 0 (monthly amounts) is an answer, not an empty box."""
+    if key == "monthly_amounts":
+        keep = lambda v: {k: x for k, x in (v or {}).items() if x is not None}  # noqa: E731
+        return keep(was) != keep(now)
+    default = OLD_ANSWERS.get(key)
+    norm = lambda v: _answer(list(v) if isinstance(v, tuple) else v) or default  # noqa: E731
+    return norm(was) != norm(now)
 
 
 def latest_waist(db: Session, user_id: str, p: Profile) -> float | None:
@@ -405,6 +420,9 @@ def run_weekly_review(db: Session, user_id: str, checkin_id: str) -> WeeklyRevie
     answers = _answers(db, ci)
     person = person_for(db, user_id, ci.weight_kg)
     start = ci.week_start  # the week being reviewed (Saturday to Friday); the new plan starts the week after
+    # Meals logged as something else or skipped: a plan that wasn't followed is no reason to change the calories.
+    if (followed := followed_pct(db, user_id, before, start)) is not None:
+        answers["adherence_pct"] = min(answers.get("adherence_pct") or 0, followed)
 
     since = calories_since(db, user_id, before)
     weigh_ins = tuple(((w.date - since).days, w.weight_kg) for w in db.scalars(

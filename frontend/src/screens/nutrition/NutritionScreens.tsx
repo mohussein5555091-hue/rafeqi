@@ -9,6 +9,7 @@ import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import type { GroceryCategory, GroceryItem, GroceryList, Meal, MealDay, MealWeekDay, Plan } from '@/types';
 import { DayNoteCard, IngredientList } from './Ingredients';
+import { AteLine, AteSheet } from './AteSomethingElse';
 import { NoMealsCard } from './NoMeals';
 
 /** Today's Egyptian meals, or the week; each day of the week opens its own page. */
@@ -101,6 +102,7 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
   // ?swap=<meal id>: the recipe page sent someone here to swap a meal (its essential ingredient can't be removed).
   const [swapFor, setSwapFor] = useState<Meal | null>(() => day.meals.find((m) => m.id === params.get('swap')) ?? null);
   const [open, setOpen] = useState<string[]>([]);
+  const [ateFor, setAteFor] = useState<Meal | null>(null);
   const closeSwap = () => { setSwapFor(null); if (params.has('swap')) { params.delete('swap'); setParams(params, { replace: true }); } };
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -150,6 +152,7 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
                 )}
               </>
             )}
+            <AteLine day={day} meal={m} onOpen={() => setAteFor(m)} onChange={onChange} />
             <div className="mt-auto flex gap-2">
               <Button variant="secondary" size="sm" icon={Repeat} className="flex-1" onClick={() => setSwapFor(m)}>{t('nutrition.swap')}</Button>
               {m.recipeId
@@ -172,11 +175,13 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
             </div>
           ))}
         </div>
+        {day.eaten && <p className="m-0 rounded-lg bg-accent-100 px-3.5 py-2.5 text-[13.5px] text-accent-900" data-testid="day-eaten"><strong className="block">{t('ate.dayTitle', { kcal: num(day.eaten.kcal), p: num(day.eaten.proteinG) })}</strong>{t('ate.dayNote')}</p>}
         <p className="m-0 text-center text-[12.5px] text-neutral-700" data-testid="water-guide">{t('nutrition.waterGuide', { n: num(plan.waterL, 2) })}</p>
         <LinkButton to="/groceries" variant="secondary" icon={ShoppingBasket}>{t('nav.groceries')}</LinkButton>
       </Card>
       <Disclaimer className="order-3 lg:col-span-2" />
       {swapFor && <SwapSheet date={day.date} meal={swapFor} onClose={closeSwap} onSwapped={(d) => { onChange(d); closeSwap(); }} />}
+      {ateFor && <AteSheet day={day} meal={ateFor} onClose={() => setAteFor(null)} onSaved={(d) => { onChange(d); setAteFor(null); }} />}
     </div>
   );
 }

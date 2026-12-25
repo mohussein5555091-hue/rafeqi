@@ -393,11 +393,19 @@ export interface Meal {
   /** Which animated picture to show (the recipe's family in the catalogue); drawn by components/MealArt.tsx. */
   visual?: MealFamily;
   eaten?: boolean;
+  /** Its place among the day's meals of the same time (a second snack is 1). */
+  position: number;
+  /** What was eaten instead ("I ate something else"); id "skipped" when it was skipped. The planned numbers above stay. */
+  ate?: DayMacros & { id: string; size: PortionSize | null; name: LocalizedText | null };
   /** What the meal is made of, after the person's removals and replacements (this meal's grams). */
   ingredients?: MealIngredient[];
   /** The planned grams of the foods the engine moved after an ingredient change ({foodId: grams}). */
   changedFrom?: Record<string, number>;
 }
+
+export type PortionSize = 'small' | 'medium' | 'large';
+/** A common dish in the "I ate something else" list, with estimated numbers for each size. */
+export interface QuickMeal { id: string; name: LocalizedText; sizes: Record<PortionSize, DayMacros> }
 
 export type MealPart =
   | { part: 'protein' | 'carb'; foodId: string; name: LocalizedText; grams: number; amount: LocalizedText }
@@ -450,6 +458,10 @@ export interface MealDay {
   /** The meals added up, and the plan's targets (the day lands within ±50 kcal). */
   totals: DayMacros;
   targets: DayMacros;
+  /** Today or an earlier day of this week: "I ate something else" is offered. */
+  canLog: boolean;
+  /** What the day really came to, once something else was logged. */
+  eaten?: DayMacros;
   note?: DayNote;
   /** A Ramadan day (suhoor and iftar): the water tip, and the warning for people with diabetes. */
   ramadanTip?: LocalizedText;
@@ -638,6 +650,14 @@ export interface CheckInDraft {
 }
 
 // ── Dashboard (aggregated by the data layer) ────────────────────────
+/** One line of Home's "What changed" card. because: the answers that changed (the "Why this plan" answer names). */
+export type PlanChange =
+  | { kind: 'calories' | 'protein'; from: number; to: number; because: string[]; why?: LocalizedText }
+  | { kind: 'training'; to: 'careful' | 'easing' | 'normal'; because: string[] }
+  | { kind: 'meals'; because: string[] };
+/** GET /api/plan/changes: the current plan against the version last seen; no changes = no card. */
+export interface PlanChanges { version: number; changes: PlanChange[] }
+
 export interface Dashboard {
   user: User;
   plan: Plan;

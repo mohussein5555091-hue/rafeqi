@@ -6,7 +6,8 @@ from fastapi import APIRouter, HTTPException
 
 from app.api.deps import CurrentAuth, Db
 from app.api.training import current_week
-from app.schemas.screens import GroceryPatchIn, RemoveIngredientIn, SwapIn
+from app.quick_meals import SKIPPED, dish, logs_on, quick_meals_out, save_log
+from app.schemas.screens import GroceryPatchIn, MealLogIn, RemoveIngredientIn, SwapIn
 from app.views import ingredients as ing
 from app.views import nutrition as v
 from app.week import NoPlan, this_week
@@ -23,12 +24,50 @@ def get_meal_week(auth: CurrentAuth, db: Db):
 def get_meal_day(date: str, auth: CurrentAuth, db: Db):
     """One date of this week (the week runs Saturday to Friday), as 2026-10-02, or `today`."""
     week = current_week(db, auth.user.id)
+    return v.meal_day(db, week, _day(week, date))
+
+
+def _day(week, date: str) -> dt.date:
     try:
         day = week.today if date == "today" else dt.date.fromisoformat(date)
     except ValueError:
         raise HTTPException(404, "not_found") from None
     if not week.in_week(day):
         raise HTTPException(404, "not_found")
+    return day
+
+
+@router.get("/api/meals/quick")
+def get_quick_meals(auth: CurrentAuth, db: Db):
+    """"I ate something else": the common dishes, each with its numbers for a small, medium and large portion."""
+    return quick_meals_out(db)
+
+
+@router.put("/api/meals/log/{date}/{slot}/{position}")
+def log_meal(date: str, slot: str, position: int, body: MealLogIn, auth: CurrentAuth, db: Db):
+    """What was eaten instead of a planned meal of today or an earlier day of this week (`position`: 0, or 1 for a second
+    snack). The plan doesn't change. Returns the day."""
+    week = current_week(db, auth.user.id)
+    day = _day(week, date)
+    if (slot, position) not in v.meal_places(db, week, day):
+        raise HTTPException(404, "not_found")
+    if day > week.today:
+        raise HTTPException(422, "not_yet")
+    if body.ate != SKIPPED and (dish(body.ate) is None or body.size is None):
+        raise HTTPException(422, "unknown_dish" if dish(body.ate) is None else "size_needed")
+    save_log(db, auth.user.id, day, slot, position, body.ate, body.size)
+    db.commit()
+    return v.meal_day(db, week, day)
+
+
+@router.delete("/api/meals/log/{date}/{slot}/{position}")
+def undo_meal_log(date: str, slot: str, position: int, auth: CurrentAuth, db: Db):
+    """Undo: the planned meal counts again. Returns the day."""
+    week = current_week(db, auth.user.id)
+    day = _day(week, date)
+    if row := logs_on(db, auth.user.id, day).get((slot, position)):
+        db.delete(row)
+        db.commit()
     return v.meal_day(db, week, day)
 
 

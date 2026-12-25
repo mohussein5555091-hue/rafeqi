@@ -11,6 +11,7 @@ import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import type { Dashboard as DashboardData, WeightLog } from '@/types';
 import { WhyPlanLink } from '@/screens/plan/WhyPlan';
+import { ChangesCard } from '@/screens/home/ChangesCard';
 import { RecoveryCard } from '@/screens/recovery/RecoveryCard';
 import { FocusCard } from '@/screens/focus/FocusScreens';
 
@@ -64,6 +65,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
         <p className="m-0 text-sm text-neutral-800">{t('dashboard.nextCheckIn', { date: date(d.nextCheckIn.date, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>
       )}
 
+      <ChangesCard />
       <RecoveryCard />
       {!nutritionOnly && <FocusCard />}
 
@@ -98,8 +100,8 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
             {d.mealDay.meals.map((m) => (
               <li key={m.id} className="flex min-h-[52px] items-center gap-3 rounded-pill bg-bg py-1.5 pe-4 ps-1.5">
                 <span className={cn('grid h-10 w-10 place-items-center overflow-hidden rounded-full', m.eaten ? 'bg-sage-600 text-bg' : 'bg-surface p-1')}>{m.eaten ? <Icon as={Check} size={17} /> : <MealArt kind={m.visual} />}</span>
-                <div className="min-w-0 flex-1 leading-tight"><span className="block text-[11.5px] text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.eaten ? t('dashboard.eaten') : m.time}</span><strong className="text-sm">{l(m.name)}</strong></div>
-                <span className="whitespace-nowrap text-[13px] font-semibold">{t('units.kcalN', { n: num(m.kcal) })}</span>
+                <div className="min-w-0 flex-1 leading-tight"><span className="block text-[11.5px] text-neutral-700">{t(`enums.mealSlot.${m.slot}`)} · {m.eaten ? t('dashboard.eaten') : m.time}</span><strong className="text-sm">{m.ate ? (m.ate.id === 'skipped' ? t('ate.skippedShort') : m.ate.name ? l(m.ate.name) : t('ate.other')) : l(m.name)}</strong></div>
+                <span className="whitespace-nowrap text-[13px] font-semibold">{t('units.kcalN', { n: num((m.ate ?? m).kcal) })}</span>
               </li>
             ))}
           </ul>

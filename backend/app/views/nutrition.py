@@ -13,6 +13,7 @@ from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
 from app.meal_changes import changes_by_item, cooked, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import Food, GroceryItem, GroceryList, GroceryListItem, MealIngredientChange, MealPlanItem, PantryItem, Recipe, RecipeStep
+from app.quick_meals import log_out, logs_on, positions
 from app.plans import person_for, regenerate_grocery_list
 from app.views.ingredients import ingredient_rows, recompute_day
 from app.views.training import bi
@@ -120,6 +121,11 @@ def _items(db: Session, week: Week, d: dt.date) -> list[MealPlanItem]:
                                                       MealPlanItem.date == week.meal_date(d)).order_by(MealPlanItem.time)))
 
 
+def meal_places(db: Session, week: Week, d: dt.date) -> set[tuple[str, int]]:
+    """The day's meals as (meal time, place): what "I ate something else" can be logged for."""
+    return set(positions(_items(db, week, d)).values())
+
+
 def _recipes(db: Session) -> dict[str, Recipe]:
     return {r.id: r for r in db.scalars(select(Recipe))}
 
@@ -159,11 +165,15 @@ def meal_day(db: Session, week: Week, d: dt.date) -> dict:
     cook = cook_ahead(db, week, d)
     ctx = MealContext(db, week.plan.user_id, items)
     p = week.plan
-    out = {"date": d.isoformat(), "day": weekday_of(d), "isTrainingDay": week.day_on(d) is not None,
-           "meals": [{**meal_out(i, ctx), **({"cook": cook[i.id]} if i.id in cook else {})} for i in items],
+    at, logged = positions(items), logs_on(db, week.plan.user_id, d)
+    out = {"date": d.isoformat(), "day": weekday_of(d), "isTrainingDay": week.day_on(d) is not None, "canLog": d <= week.today,
+           "meals": [{**meal_out(i, ctx), "position": at[i.id][1], **({"cook": cook[i.id]} if i.id in cook else {}),
+                      **({"ate": log_out(logged[at[i.id]])} if at[i.id] in logged else {})} for i in items],
            "totals": {"kcal": sum(i.kcal for i in items), "proteinG": sum(i.protein_g for i in items),
                       "carbsG": sum(i.carbs_g for i in items), "fatG": sum(i.fat_g for i in items)},
            "targets": {"kcal": p.calories, "proteinG": p.protein_g, "carbsG": p.carbs_g, "fatG": p.fat_g}}
+    if any(at[i.id] in logged for i in items):  # what the day really came to: the planned meals, and what replaced them
+        out["eaten"] = {k: sum((m.get("ate") or m)[k] for m in out["meals"]) for k in ("kcal", "proteinG", "carbsG", "fatG")}
     if note := (week.meal_plan.day_notes or {}).get(week.meal_date(d).isoformat()):
         out["note"] = note  # what the engine changed after an ingredient was removed
     out |= no_meals_notice(week)

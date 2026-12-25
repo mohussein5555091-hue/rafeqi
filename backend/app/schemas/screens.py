@@ -56,6 +56,17 @@ class CardioDoneIn(ApiModel):
     minutes: int = Field(ge=1, le=300)
 
 
+class PlanSeenIn(ApiModel):
+    version: int = Field(ge=1, le=1_000_000)  # the plan version the "What changed" card showed
+
+
+class MealLogIn(ApiModel):
+    """"I ate something else": a dish from data/catalogue/quick_meals.yaml with a size, or "skipped"."""
+
+    ate: str = Field(max_length=40)
+    size: Literal["small", "medium", "large"] | None = None
+
+
 class SwapIn(ApiModel):
     recipe_id: str = Field(max_length=60)
 

@@ -9,8 +9,10 @@ from app.ai import hooks as ai
 from app.api.deps import CurrentAuth, Db
 from app.engine.nutrition import water_litres
 from app.models import (
-    Exercise, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, Plan, ProgramDay, ProgramExercise, TrainingProgram,
+    Exercise, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, Plan, Profile, ProgramDay, ProgramExercise, TrainingProgram,
 )
+from app.schemas.screens import PlanSeenIn
+from app.views.changes import changes_out
 from app.views.why import why_out
 from app.week import keep_plan_current, program_week_number
 
@@ -72,6 +74,35 @@ def get_why(auth: CurrentAuth, db: Db):
     if plan is None:
         raise HTTPException(404, "no_plan_yet")
     return why_out(db, plan)
+
+
+def _plan_and_profile(db: Session, user_id: str) -> tuple[Plan, Profile]:
+    plan = plans.current_plan(db, user_id)
+    if plan is None:
+        raise HTTPException(404, "no_plan_yet")
+    return plan, db.scalar(select(Profile).where(Profile.user_id == user_id))
+
+
+@router.get("/changes")
+def get_changes(auth: CurrentAuth, db: Db):
+    """The "What changed" card on Home: this plan against the last version the person saw (app/views/changes.py).
+    The first time anyone asks, the plan they have now becomes the one they've seen (before it is brought up to date)."""
+    plan, profile = _plan_and_profile(db, auth.user.id)
+    if profile.plan_seen_version is None:
+        profile.plan_seen_version = plan.version
+    keep_plan_current(db, auth.user.id)
+    plan = plans.current_plan(db, auth.user.id)
+    out = changes_out(db, profile, plan)
+    db.commit()
+    return out
+
+
+@router.post("/seen", status_code=204)
+def plan_seen(body: PlanSeenIn, auth: CurrentAuth, db: Db):
+    """"Got it": the version on the card has been seen (never one past the current plan, and never back)."""
+    plan, profile = _plan_and_profile(db, auth.user.id)
+    profile.plan_seen_version = max(profile.plan_seen_version or 0, min(body.version, plan.version))
+    db.commit()
 
 
 @router.post("")

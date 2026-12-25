@@ -1,0 +1,52 @@
+# "I ate something else": common dishes people eat instead of the planned meal. Used only to log what was eaten
+# (app/quick_meals.py), never to plan a meal. The numbers are worked out from the foods table (4/4/9), so they are
+# estimates of a usual medium portion and the app always says "about". The portions are Rafeqi's own estimates, not from
+# a book: listed for the owner in data/REVIEW.md Part V. No prices, no brands, no restaurant names.
+source: "Rafeqi estimate: a usual portion, worked out from the foods table"
+sizes: {small: 0.7, medium: 1, large: 1.4}   # times the medium portion
+quick_meals:
+  - id: koshary
+    name: {en: Koshary, ar: كشري}
+    foods: {rice: 200, pasta: 120, lentils: 60, chickpeas: 40, tomato_sauce: 100, onion: 30, vegetable_oil: 25}
+  - id: taameya_sandwich
+    name: {en: Taameya sandwich, ar: ساندوتش طعمية}
+    foods: {baladi_bread: 90, fava_beans: 60, tomato: 30, tahini: 8, vegetable_oil: 12}
+  - id: ful_sandwich
+    name: {en: Ful sandwich, ar: ساندوتش فول}
+    foods: {baladi_bread: 90, fava_beans: 110, vegetable_oil: 8}
+  - id: chicken_shawarma
+    name: {en: Chicken shawarma sandwich, ar: ساندوتش شاورما فراخ}
+    foods: {tortilla: 90, chicken_breast: 100, vegetable_oil: 15}
+  - id: liver_sandwich
+    name: {en: Liver sandwich, ar: ساندوتش كبدة}
+    foods: {bun: 80, beef_liver: 90, green_pepper: 20, vegetable_oil: 12}
+  - id: hawawshi
+    name: {en: Hawawshi, ar: حواوشي}
+    foods: {baladi_bread: 120, beef_mince: 120, onion: 30, vegetable_oil: 12}
+  - id: burger_fries
+    name: {en: Beef burger with fries, ar: برجر لحمة مع بطاطس محمرة}
+    foods: {bun: 80, beef_mince: 120, light_cheese: 20, potato: 150, vegetable_oil: 25}
+  - id: pizza
+    name: {en: Pizza (half a medium one), ar: بيتزا (نص بيتزا وسط)}
+    foods: {flour: 110, mozzarella: 90, tomato_sauce: 60, olive_oil: 10}
+  - id: fried_chicken
+    name: {en: Fried chicken, ar: فراخ مقلية}
+    foods: {chicken_breast: 180, flour: 30, vegetable_oil: 25}
+  - id: chicken_rice
+    name: {en: Grilled chicken with rice, ar: فراخ مشوية مع رز}
+    foods: {chicken_breast: 180, rice: 250, vegetable_oil: 12}
+  - id: kofta_bread
+    name: {en: Grilled kofta with bread, ar: كفتة مشوية مع عيش}
+    foods: {beef_mince: 180, baladi_bread: 90, tahini: 20}
+  - id: pasta_bechamel
+    name: {en: Pasta with béchamel, ar: مكرونة بشاميل}
+    foods: {pasta: 200, beef_mince: 70, milk: 120, flour: 15, vegetable_oil: 18}
+  - id: fish_rice
+    name: {en: Fish with rice, ar: سمك مع رز}
+    foods: {fish_fillet: 180, rice: 220, vegetable_oil: 18}
+  - id: dessert
+    name: {en: "A dessert (basbousa, konafa…)", ar: "حلويات (بسبوسة، كنافة…)"}
+    foods: {flour: 40, sugar: 35, vegetable_oil: 14}
+  - id: fruit
+    name: {en: Fruit, ar: فاكهة}
+    foods: {banana: 100, apple: 150}

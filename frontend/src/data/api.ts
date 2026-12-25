@@ -2,8 +2,8 @@
 // (the Vite dev server forwards /api to it, so the session cookie stays on one origin).
 // The function names and types are the same ones the screens were designed against.
 import type {
-  CalorieChoice, CalorieOptions, CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
-  MealDay, SwapOption, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
+  CalorieChoice, CalorieOptions, CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText, Meal, PortionSize, QuickMeal,
+  MealDay, SwapOption, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanChanges, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
 
@@ -286,6 +286,9 @@ export const api = {
   async completeOnboarding(): Promise<OnboardingState> { return toState(await send<OnboardingOut>('POST', '/onboarding/complete')); },
 
   // ── Dashboard (put together from the endpoints below) ──
+  /** What a rebuilt plan changed since the version last seen (Home's "What changed" card), and "Got it". */
+  async getPlanChanges(): Promise<PlanChanges> { return get<PlanChanges>('/plan/changes'); },
+  async planSeen(version: number): Promise<void> { await send('POST', '/plan/seen', { version }); },
   async getDashboard(): Promise<Dashboard> {
     const user = await api.getUser();
     const [plan, week, mealDay, injuries, reviews, weights, nextCheckIn] = await Promise.all([
@@ -388,6 +391,12 @@ export const api = {
   // ── Nutrition ──
   /** One date's meals (today when no date). */
   async getMealDay(date?: string): Promise<MealDay> { return get<MealDay>(`/meals/day/${date ?? 'today'}`); },
+  /** "I ate something else": the dishes to pick from, logging one (or "skipped"), and Undo. Each returns the day. */
+  async getQuickMeals(): Promise<QuickMeal[]> { return get<QuickMeal[]>('/meals/quick'); },
+  async logMeal(date: ISODate, m: Pick<Meal, 'slot' | 'position'>, ate: string, size: PortionSize | null): Promise<MealDay> {
+    return send<MealDay>('PUT', `/meals/log/${date}/${m.slot}/${m.position}`, { ate, size });
+  },
+  async undoMealLog(date: ISODate, m: Pick<Meal, 'slot' | 'position'>): Promise<MealDay> { return send<MealDay>('DELETE', `/meals/log/${date}/${m.slot}/${m.position}`); },
   async getMealWeek(): Promise<MealWeekDay[]> { return get<MealWeekDay[]>('/meals/week'); },
   /** Other recipes for this meal, each sized to keep the day on target (backend/app/engine/meals.py swap_options). */
   async getSwapOptions(mealId: string): Promise<SwapOption[]> { return get<SwapOption[]>(`/meals/${encodeURIComponent(mealId)}/swap-options`); },
