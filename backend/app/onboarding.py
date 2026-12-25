@@ -12,13 +12,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.engine.nutrition import bmi
+from app.engine.nutrition import CalorieOptions, bmi, calorie_options
 from app.engine.rules import load_rules
 from app.models import Injury, Profile, Recovery
 from app.schemas.onboarding import (
-    GOALS_BY_MODE, STEPS, AboutIn, ActivityIn, FoodIn, GoalIn, GoalOut, HealthIn, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn,
+    GOALS_BY_MODE, STEPS, AboutIn, ActivityIn, CaloriesIn, FoodIn, GoalIn, GoalOut, HealthIn, HealthOut, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn,
     TrainingOut,
 )
+from app.plans import current_plan, learned_offset, person_for, surgery_step_of
 from app.weights import current_weight
 
 ORDER = (*STEPS, "review")
@@ -28,8 +29,9 @@ FIELDS = {
     "goal": ("goal", "pace"),
     "training": ("experience", "days_per_week", "session_minutes", "location", "daily_activity"),
     "activity": ("daily_activity",),
-    "health": (*HEALTH_FIELDS, "pregnancy_stage"),
-    "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes", "monthly_amounts"),
+    "health": (*HEALTH_FIELDS, "pregnancy_stage", "surgery_date", "surgery_cleared"),
+    "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes", "monthly_amounts", "meal_variety"),
+    "calories": (),  # save_calories
 }
 MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "training": TrainingIn, "activity": ActivityIn,
                                       "health": HealthIn, "food": FoodIn}
@@ -38,8 +40,8 @@ MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "trainin
 REQUIRED = {"about": ("sex", "age", "height_cm", "weight_kg"), "food": ("meals_per_day", "cooking_minutes"),
             "health": HEALTH_FIELDS,  # the pregnancy stage is optional (asked only with pregnancy, added later)
             "training": ("experience", "days_per_week", "session_minutes", "location")}
-OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "goal": GoalOut, "training": TrainingOut}
-NUTRITION_STEPS = ("about", "goal", "training", "health", "food")  # nutrition only: no injuries step
+OUT_MODELS: dict[str, type[BaseModel]] = {**MODELS, "goal": GoalOut, "training": TrainingOut, "health": HealthOut}
+NUTRITION_STEPS = ("about", "goal", "training", "health", "food", "calories")  # nutrition only: no injuries step
 
 
 class GoalNotForMode(ValueError):
@@ -53,6 +55,10 @@ def check_goal(db: Session, p: Profile, plan_mode: str, goal: str) -> None:
     weight = current_weight(db, p.user_id) or p.weight_kg
     if goal == "loseFat" and weight and p.height_cm and bmi(weight, p.height_cm) < load_rules()["safety"]["underweight"]["min_bmi"]:
         raise GoalNotForMode("underweight_no_deficit")
+
+
+class CalorieChoiceRefused(ValueError):
+    """The chosen calories aren't one the person may have: calories_locked, calories_too_low or needs_doctor_ok."""
 
 
 def steps_for(plan_mode: str) -> tuple[str, ...]:
@@ -105,6 +111,10 @@ def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profi
             if value is None:
                 continue  # an older client that doesn't send it: what was saved stays
             value = value.model_dump()
+        if field == "meal_variety" and value is None:
+            continue
+        if field in HEALTH_FIELDS and (getattr(p, field) or False) != value:
+            p.calorie_doctor_ok = False  # the doctor agreed to other answers
         setattr(p, field, value)
     if step == "health":
         p.conservative = any(getattr(answers, f) for f in HEALTH_FIELDS)
@@ -114,6 +124,35 @@ def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profi
         p.onboarding_step = "health"
     db.flush()
     return p
+
+
+def calories_now(db: Session, user_id: str) -> CalorieOptions:
+    """The "Your calories" step's numbers from the answers so far. Incomplete until the earlier steps are answered."""
+    p = _profile(db, user_id)
+    if missing := missing_steps(db, p):
+        raise Incomplete(missing)
+    return calorie_options(person_for(db, user_id, draft=True), clock.today(), learned_offset(current_plan(db, user_id)))
+
+
+def save_calories(db: Session, user_id: str, answers: CaloriesIn) -> bool:
+    """Saves the chosen calories (CalorieChoiceRefused when they aren't allowed). True when the answer changed."""
+    p, offer = _profile(db, user_id), calories_now(db, user_id)
+    choice = answers.calorie_choice
+    if choice is not None and choice >= offer.recommended:
+        choice = None
+    needs_doctor = choice is not None and choice < min(x.calories for x in offer.options if not x.needs_doctor)
+    if choice is not None:
+        if offer.locked:
+            raise CalorieChoiceRefused("calories_locked")
+        if choice < offer.options[-1].calories:
+            raise CalorieChoiceRefused("calories_too_low")
+        if needs_doctor and not answers.doctor_ok:
+            raise CalorieChoiceRefused("needs_doctor_ok")
+    changed = (p.calorie_choice, p.calorie_doctor_ok or False) != (choice, needs_doctor)
+    p.calorie_choice, p.calorie_doctor_ok = choice, needs_doctor
+    _advance(p, "calories")
+    db.flush()
+    return changed
 
 
 def save_injuries(db: Session, user_id: str, answers: InjuriesIn) -> list[Injury]:
@@ -171,6 +210,12 @@ def complete(db: Session, user_id: str) -> Profile:
     return p
 
 
+def _conservative_now(db: Session, p: Profile) -> bool:
+    """Any health answer "yes" that still counts (a surgery stops counting by itself, engine/health.py)."""
+    others = any(getattr(p, f) for f in HEALTH_FIELDS if f != "recent_surgery")
+    return others or bool(p.recent_surgery and surgery_step_of(db, p) != "done")
+
+
 def state(db: Session, user_id: str) -> OnboardingOut:
     p = _profile(db, user_id)
 
@@ -181,7 +226,8 @@ def state(db: Session, user_id: str) -> OnboardingOut:
 
     return OnboardingOut(
         step=p.onboarding_step, completed=p.completed_at is not None, plan_mode=p.plan_mode or "full", missing=missing_steps(db, p),
-        conservative=p.conservative, about=step("about"), goal=step("goal"), training=step("training"), activity=step("activity"),
+        conservative=_conservative_now(db, p), about=step("about"), goal=step("goal"), training=step("training"), activity=step("activity"),
         injuries=[InjuryOut.model_validate(i) for i in injuries(db, user_id)], injuries_answered=_reached(p, "injuries"),
         health=step("health"), food=step("food"),
+        calories=CaloriesIn(calorie_choice=p.calorie_choice, doctor_ok=p.calorie_doctor_ok or False),
     )

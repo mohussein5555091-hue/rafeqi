@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from app.engine.cardio import CardioPlan, build_cardio
 from app.engine.injuries import allowed, load_cuts, paused_by, ruled_out_by
+from app.engine.health import easing_only, health_limits
 from app.engine.rules import deload_in_tables, deload_weeks, explain, load_rules, load_templates
 from app.engine.types import ExerciseInfo, Person, Reason
 from app.engine.warmup import build_cooldown, build_warmup
@@ -467,13 +468,14 @@ def build_program(p: Person, catalogue: dict[str, ExerciseInfo], templates: tupl
             if adjust.deload:
                 sets, rpe = deload_volume(sets, rpe)
             if p.conservative:
-                c = safety["conservative"]["training"]
+                rule = "surgery" if easing_only(p) else "conservative"
+                c = health_limits(p)["training"]
                 factor *= c["load_factor"]
                 rpe, rest = rpe - c["rpe_minus"], rest + c["extra_rest_sec"]
-                reasons.append(Reason("safety.conservative", f"Lighter ({round(c['load_factor'] * 100)}% load), effort RPE {rpe} and "
+                reasons.append(Reason(f"safety.{rule}", f"Lighter ({round(c['load_factor'] * 100)}% load), effort RPE {rpe} and "
                                       f"{rest} s rest because of your health answers.",
                                       f"أخف ({round(c['load_factor'] * 100)}% من الوزن)، ومجهود {rpe} وراحة {rest} ثانية بسبب إجاباتك عن الصحة.",
-                                      safety["conservative"]["source"]))
+                                      safety[rule]["source"]))
             factor = max(tr["injury_load"]["min_load_factor"], round(factor, 3))
             kg = start_weight(ex, p, factor, cap)
             if kg:

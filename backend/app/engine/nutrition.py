@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field, replace
 
 from app import clock
+from app.engine.health import easing_only, health_limits
 from app.engine.rules import explain, load_rules
 from app.engine.types import Person, Reason
 
@@ -127,6 +128,63 @@ def round_to(x: float, step: int) -> int:
     return int(step * round(x / step))
 
 
+def choice_limit_pct(p: Person) -> float:
+    """How far under maintenance the person may choose to eat (nutrition.yaml calorie_choice)."""
+    pct = load_rules()["nutrition"]["calorie_choice"]["max_deficit_pct"]
+    return pct.get(p.goal, pct["other"])
+
+
+def calorie_lock(p: Person, today: dt.date) -> str | None:
+    """Why this person can't choose to eat less: kidney | pregnancy | underweight | recovery, or None."""
+    from app.engine.recovery import maintenance_hold
+
+    if p.health.kidney_disease:
+        return "kidney"
+    if p.health.pregnancy:
+        return "pregnancy"
+    if is_underweight(p):
+        return "underweight"
+    return "recovery" if maintenance_hold(p, today) else None
+
+
+@dataclass(frozen=True)
+class CalorieOption:
+    calories: int
+    protein_g: int
+    carbs_g: int
+    fat_g: int
+    weekly_change_kg: float
+    needs_doctor: bool  # below the health answers' limit: only with "my doctor agreed"
+
+
+@dataclass(frozen=True)
+class CalorieOptions:
+    recommended: int
+    maintenance: int
+    options: list[CalorieOption]  # from the recommended calories down to the lowest allowed
+    locked: str | None  # calorie_lock
+
+
+def calorie_options(p: Person, today: dt.date | None = None, maintenance_offset: int = 0) -> CalorieOptions:
+    """The "Your calories" step: every number the person may choose, each worked out exactly as the plan would be."""
+    today = today or clock.today()
+
+    def targets(choice: int | None, doctor: bool = False) -> NutritionTargets:
+        return compute_targets(replace(p, calorie_choice=choice, calorie_doctor_ok=doctor), today=today, maintenance_offset=maintenance_offset)
+
+    base, lock = targets(None), calorie_lock(p, today)
+    low, low_doctor = (base.calories,) * 2 if lock else (targets(1).calories, targets(1, True).calories)
+    step = load_rules()["nutrition"]["calorie_choice"]["step_kcal"]
+    kcal = [*range(base.calories, low_doctor, -step), low_doctor] if low_doctor < base.calories else [base.calories]
+    per_kg = load_rules()["nutrition"]["goal"]["kcal_per_kg"]
+    out = []
+    for k in kcal:
+        doctor = k < low
+        t = targets(k if k < base.calories else None, doctor)
+        out.append(CalorieOption(t.calories, t.protein_g, t.carbs_g, t.fat_g, round((t.calories - t.maintenance) * 7 / per_kg, 2), doctor))
+    return CalorieOptions(base.calories, base.maintenance, out, lock)
+
+
 def compute_targets(p: Person, calories_override: int | None = None, today: dt.date | None = None,
                     maintenance_offset: int = 0) -> NutritionTargets:
     """`calories_override` is used by the weekly review: the new calories still go through every safety bound.
@@ -142,6 +200,12 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
         p = replace(p, daily_activity=rec["activity_level"])
     n, s = load_rules()["nutrition"], load_rules()["safety"]
     cal_lines: list[Reason] = []
+    # "Your calories": only a number under the recommended one counts, and never where a deficit isn't safe.
+    chosen = p.calorie_choice if calories_override is None and calorie_lock(p, today) is None else None
+    recommended = None
+    if chosen is not None:
+        recommended = compute_targets(replace(p, calorie_choice=None), today=today, maintenance_offset=maintenance_offset).calories
+        chosen = chosen if chosen < recommended else None
 
     bmr = bmr_mifflin(p.sex, p.weight_kg, p.height_cm, p.age)
     cal_lines.append(_reason(n["bmr"], "nutrition.bmr", bmr=round(bmr), sex=SEX[p.sex], age=p.age,
@@ -205,14 +269,26 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
             cal_lines.append(_reason(goal, f"nutrition.goal.{p.goal}", goal["explain"][p.goal], calories=round_to(calories, 10),
                                      pct=pct, surplus=round_to(surplus, 10), level=goal["experience_names"][p.experience]))
 
-    # Health flag: smaller deficit or surplus.
+    if chosen is not None:
+        calories = max(float(chosen), tdee * (1 - choice_limit_pct(p) / 100))
+        cal_lines.append(explain(n["calorie_choice"], "nutrition.calorie_choice", calories=round_to(calories, 10), recommended=recommended))
+
+    # Health flag: smaller deficit or surplus (safety.yaml conservative; after a surgery it eases off, surgery).
     if p.conservative and not healing:
-        c = s["conservative"]
+        c, easing = health_limits(p), easing_only(p)
         lowest, highest = tdee * (1 - c["max_deficit_pct"] / 100), tdee + c["max_surplus_kcal"]
+        doctor_ok = p.calorie_doctor_ok and p.calorie_choice is not None and calorie_lock(p, today) is None and round_to(calories, 10) < round_to(lowest, 10)
+        if doctor_ok:  # the doctor agreed to less than the usual limit, but never to less than the page offers
+            lowest = tdee * (1 - choice_limit_pct(p) / 100)
         bounded = min(max(calories, lowest), highest)
         detail = {"en": f"deficit at most {c['max_deficit_pct']}%, surplus at most {c['max_surplus_kcal']} kcal",
                   "ar": f"النقص {c['max_deficit_pct']}% بالأكتر، والزيادة {c['max_surplus_kcal']} سعرة بالأكتر"}
-        cal_lines.append(_reason(c, "safety.conservative", detail=detail))
+        if doctor_ok:
+            cal_lines.append(_reason(s["conservative"], "safety.conservative", s["conservative"]["explain_doctor_ok"], pct=c["max_deficit_pct"]))
+        elif easing:
+            cal_lines.append(_reason(s["surgery"], "safety.surgery", detail=detail))
+        else:
+            cal_lines.append(_reason(c, "safety.conservative", detail=detail))
         calories = bounded
 
     # Pregnant or gave birth in the last 6 months: no deficit, whatever the goal, plus EFSA's extra for the stage; the

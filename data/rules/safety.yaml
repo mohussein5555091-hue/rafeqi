@@ -94,6 +94,33 @@ conservative:
   explain:
     en: "Kept conservative because of your health answers: {detail}. Please check with your doctor before starting."
     ar: "خلّيناها أهدى بسبب إجاباتك عن الصحة: {detail}. من فضلك اسأل دكتورك قبل ما تبدأ."
+  # The person ticked "My doctor agreed to this" on the Your calories page.
+  explain_doctor_ok:
+    en: "Lower than the usual {pct}% limit for your health answers, because you said your doctor agreed. If you feel dizzy, weak or unwell, go back to the recommended calories and ask your doctor."
+    ar: "أقل من الحد المعتاد {pct}% لإجاباتك عن الصحة، لأنك قلت إن دكتورك وافق. لو حسيت بدوخة أو ضعف أو تعب، ارجع للسعرات المقترحة واسأل دكتورك."
+
+# "Surgery in the last 6 months": the date and "has your surgeon said you can train and diet normally?" decide how much
+# of `conservative` still applies (engine/health.py). Not cleared, no date, or under protect_weeks: all of it. Then, once
+# cleared, `easing`; and nothing after done_weeks, or after end_weeks for everyone (the question is about 6 months).
+# Another "yes" in the health check keeps the full limits. Recovery mode's own limits (recovery.yaml) are separate.
+surgery:
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: after surgery the limits ease off in steps, only after your surgeon has cleared you. The weeks and numbers are Rafeqi's own cautious settings, not from a book."
+  uses: [health]
+  protect_weeks: 6
+  done_weeks: 12
+  end_weeks: 26
+  easing:
+    max_deficit_pct: 20
+    max_surplus_kcal: 250
+    training: {rpe_minus: 1, load_factor: 0.92, extra_rest_sec: 0}
+  summary:
+    en: For 6 weeks after surgery, or until your surgeon clears you, the plan stays fully protective. From week 6 to 12 the limits are lighter, and after that they stop by themselves.
+    ar: لمدة ٦ أسابيع بعد العملية، أو لحد ما الجرّاح يسمحلك، الخطة بتفضل محمية بالكامل. من أسبوع ٦ لـ ١٢ الحدود بتبقى أخف، وبعد كده بتقف لوحدها.
+  explain:
+    en: "Easing back after your surgery: {detail}. Your surgeon said you can train and diet normally."
+    ar: "بنرجّعك بالراحة بعد العملية: {detail}. الجرّاح قال إنك تقدر تتمرن وتعمل دايت عادي."
 
 pregnancy:
   # Pregnant or gave birth in the last 6 months. No calorie deficit, whatever the goal, and the extra energy the EU food

@@ -30,9 +30,12 @@ class Health:
     # With pregnancy: first | second | third (trimester) | breastfeeding | postpartum (gave birth, not breastfeeding);
     # None when not answered (people who answered before the question existed).
     pregnancy_stage: str | None = None
+    # With recent_surgery (engine/health.py surgery_step): None = full protection, "easing", or "done" (no longer counts).
+    surgery_step: str | None = None
 
     def yes(self) -> list[str]:
-        return [k for k, v in self.__dict__.items() if v is True]
+        """The answers that still make the plan conservative (a surgery long enough ago doesn't)."""
+        return [k for k, v in self.__dict__.items() if v is True and not (k == "recent_surgery" and self.surgery_step == "done")]
 
 
 @dataclass(frozen=True)
@@ -64,15 +67,19 @@ class RecoveryInfo:
 
 @dataclass(frozen=True)
 class AmountLimits:
-    """How much the person can get (engine/amounts.py): kg a month as bought, and eggs a day. None = no limit, 0 = none."""
+    """How much the person can get (engine/amounts.py): kg a month as bought, eggs a day, cups of Greek yogurt and scoops
+    of whey a week. None = no limit, 0 = none."""
 
     chicken_kg: float | None = None
     meat_kg: float | None = None
     fish_kg: float | None = None
     eggs_per_day: int | None = None
+    yogurt_cups_per_week: int | None = None
+    whey_scoops_per_week: int | None = None
 
     def __bool__(self) -> bool:
-        return any(v is not None for v in (self.chicken_kg, self.meat_kg, self.fish_kg, self.eggs_per_day))
+        return any(v is not None for v in (self.chicken_kg, self.meat_kg, self.fish_kg, self.eggs_per_day, self.yogurt_cups_per_week,
+                                           self.whey_scoops_per_week))
 
 
 @dataclass(frozen=True)
@@ -108,6 +115,9 @@ class Person:
     plan_mode: str = "full"
     focus_muscle: str | None = None  # the muscle to bring up (training.yaml focus.muscles), None = no focus
     monthly_amounts: AmountLimits | None = None  # how much chicken, meat, fish and eggs they can get
+    calorie_choice: int | None = None  # "Your calories": kcal a day the person chose, under the recommended ones
+    calorie_doctor_ok: bool = False  # …and ticked "my doctor agreed" (needed below the health answers' limit)
+    meal_variety: str = "varied"  # "simple": a few meals, repeated (engine/meals.py blocks) | "varied"
     focus_week: int = 0  # whole weeks of the focus block done when this plan's week starts
 
     @property

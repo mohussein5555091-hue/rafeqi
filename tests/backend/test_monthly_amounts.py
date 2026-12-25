@@ -111,7 +111,7 @@ def test_a_limit_of_zero_means_none():
 
 
 def test_nothing_at_all_still_gives_a_week_and_says_protein_is_low():
-    w = week(limited(AmountLimits(0, 0, 0, 0)))
+    w = week(limited(AmountLimits(0, 0, 0, 0, 0, 0)))
     assert not {g for g, v in bought(w).items() if v}
     assert len(days(w)) == 7
     if any(kcal_of_day(w, d)[1] < 1.6 * 88 - 1 for d in days(w)):
@@ -181,8 +181,8 @@ def test_the_suggested_snack_fits_too():
 
 # ── Saved answers, and every screen that changes meals ──
 
-MINE = {"chickenKg": 5, "meatKg": 1, "fishKg": 1, "eggsPerDay": 4}
-EMPTY = {"chickenKg": None, "meatKg": None, "fishKg": None, "eggsPerDay": None}
+MINE = {"chickenKg": 5, "meatKg": 1, "fishKg": 1, "eggsPerDay": 4, "yogurtCupsPerWeek": None, "wheyScoopsPerWeek": None}
+EMPTY = dict.fromkeys(MINE)
 
 
 def meals_of(db, user_id):
@@ -218,7 +218,7 @@ def test_the_answer_is_saved_and_optional(onboarded):  # noqa: F811
     assert c.put("/api/onboarding/food", json=FOOD | {"monthlyAmounts": {"meatKg": 0.5}}).json()["food"]["monthlyAmounts"] == EMPTY | {"meatKg": 0.5}
 
 
-@pytest.mark.parametrize("bad", [{"chickenKg": -1}, {"fishKg": 31}, {"eggsPerDay": 13}, {"eggsPerDay": 1.5}, {"price": 3}])
+@pytest.mark.parametrize("bad", [{"chickenKg": -1}, {"fishKg": 31}, {"eggsPerDay": 13}, {"eggsPerDay": 1.5}, {"yogurtCupsPerWeek": 31}, {"wheyScoopsPerWeek": -1}, {"price": 3}])
 def test_impossible_amounts_are_refused(onboarded, bad):  # noqa: F811
     assert onboarded.client.put("/api/onboarding/food", json=FOOD | {"monthlyAmounts": bad}).status_code == 422
 
@@ -268,3 +268,33 @@ def test_swapping_and_replacing_stay_inside(planned, db):
             replaced += 1
             assert_inside(db, planned.id)
     assert swapped and replaced
+
+
+# ── Greek yogurt and whey: a number of cups and scoops a week ──
+
+CUTTING = Targets(2080, 176, 160, 81)  # the owner's day: a lot of protein in few calories
+
+
+@pytest.mark.parametrize("cups, scoops", [(0, 8), (3, 0), (2, 4)])
+def test_the_week_never_goes_over_the_yogurt_and_whey(cups, scoops):
+    limits = AmountLimits(chicken_kg=5, meat_kg=1, fish_kg=1, eggs_per_day=4, yogurt_cups_per_week=cups, whey_scoops_per_week=scoops)
+    r = week(limited(limits, weight_kg=100), CUTTING)
+    u = used([dict(m.amounts) for m in r.meals], FOODS)
+    assert u.get("yogurt", 0) <= cups * 180 + 0.5 and u.get("whey", 0) <= scoops * 30 + 0.5
+    assert {m.date for m in r.meals} == {WEEK + dt.timedelta(days=d) for d in range(7)}
+
+
+def test_no_yogurt_is_not_the_same_as_no_limit():
+    share = week_share(AmountLimits(yogurt_cups_per_week=0))
+    assert share == {"yogurt": 0} and week_share(AmountLimits()) == {}
+
+
+def test_groceries_and_why_show_the_yogurt_and_whey(onboarded):  # noqa: F811
+    c = onboarded.client
+    c.put("/api/onboarding/food", json=FOOD | {"monthlyAmounts": MINE | {"yogurtCupsPerWeek": 2, "wheyScoopsPerWeek": 5}})
+    assert c.post("/api/plan").status_code == 200
+    rows = {r["group"]: r for r in c.get("/api/groceries").json()["amounts"]}
+    assert rows["yogurt"]["limit"] == 2 and rows["yogurt"]["used"] <= 2
+    assert rows["whey"]["limit"] == 5 and rows["whey"]["used"] <= 5
+    why = str(c.get("/api/plan/why").json())
+    assert "2 cups of Greek yogurt a week" in why and "5 scoops of whey a week" in why

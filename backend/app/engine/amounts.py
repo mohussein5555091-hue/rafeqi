@@ -1,7 +1,7 @@
-"""How much chicken, meat, fish and eggs a person can get (the food step's "How much can you get?").
+"""How much chicken, meat, fish, eggs, Greek yogurt and whey a person can get (the food step's "How much can you get?").
 
 Chicken, meat and fish are kg a month as bought (before cooking: a food's grams × its grocery ratio); eggs are a number
-a day. Which food counts as what is in data/rules/nutrition.yaml `amount_limits.groups`. Amounts only: no prices.
+a day, Greek yogurt cups and whey scoops a week. Which food counts as what is in data/rules/nutrition.yaml `amount_limits.groups`. Amounts only: no prices.
 """
 
 from dataclasses import asdict
@@ -9,7 +9,7 @@ from dataclasses import asdict
 from app.engine.rules import load_rules
 from app.engine.types import AmountLimits, FoodInfo
 
-__all__ = ["AmountLimits", "day_caps", "fits", "group_of", "left_over", "month_grams", "used", "week_share"]
+__all__ = ["AmountLimits", "day_caps", "fits", "group_of", "left_over", "limited_groups", "month_grams", "used", "week_counts", "week_share"]
 
 EPS = 0.5  # g (and far less than one egg): rounding, never a real portion
 
@@ -19,7 +19,7 @@ def _rules() -> dict:
 
 
 def group_of(food_id: str) -> str | None:
-    """chicken | meat | fish | eggs, or None for a food without a limit."""
+    """chicken | meat | fish | eggs | yogurt | whey, or None for a food without a limit."""
     return next((g for g, foods in _rules()["groups"].items() if food_id in foods), None)
 
 
@@ -45,12 +45,23 @@ def month_grams(limits: AmountLimits) -> dict[str, float]:
     return {k.removesuffix("_kg"): v * 1000 for k, v in asdict(limits).items() if k.endswith("_kg") and v is not None}
 
 
+def week_counts(limits: AmountLimits) -> dict[str, int]:
+    """The limits that are counted by the week: {"yogurt": cups, "whey": scoops}."""
+    return {g: v for g, v in (("yogurt", limits.yogurt_cups_per_week), ("whey", limits.whey_scoops_per_week)) if v is not None}
+
+
+def limited_groups(limits: AmountLimits) -> set[str]:
+    """The groups with a limit in grams (every one but the eggs)."""
+    return set(month_grams(limits)) | set(week_counts(limits))
+
+
 def week_share(limits: AmountLimits | None) -> dict[str, float]:
-    """Grams as bought for one week, for each group with a monthly limit (the grocery list's own weeks per month)."""
+    """Grams as bought for one week, for each group with a limit (the grocery list's own weeks per month)."""
     if limits is None:
         return {}
     factor = load_rules()["nutrition"]["grocery"]["monthly_factor"]
-    return {g: v / factor for g, v in month_grams(limits).items()}
+    units = _rules()["week_units"]
+    return {g: v / factor for g, v in month_grams(limits).items()} | {g: float(n * units[g]) for g, n in week_counts(limits).items()}
 
 
 def fits(amount: dict[str, float], caps: dict[str, float] | None) -> bool:
@@ -77,7 +88,8 @@ def day_caps(limits: AmountLimits | None, left: dict[str, float], days_left: int
     if limits is None:
         return {}
     r = _rules()
-    caps = {g: min(v, max(v / days_left * r["day_spread"], r["one_meal_g"])) for g, v in left.items()}
+    one_meal = r["one_meal_g"]
+    caps = {g: min(v, max(v / days_left * r["day_spread"], one_meal.get(g, one_meal["default"]))) for g, v in left.items()}
     if limits.eggs_per_day is not None:
         caps["eggs"] = float(limits.eggs_per_day)
     return caps

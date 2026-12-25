@@ -28,7 +28,7 @@ test('nutrition-only onboarding through the first plan: no training or injuries 
   await expect(page.getByRole('radio', { name: /Lose fat/ })).toBeVisible();
   await page.getByRole('radio', { name: /Keep my weight/ }).click();
   await expect(page.getByText('Preferred pace')).toHaveCount(0); // keeping the weight has no pace
-  await expect(page.getByText('Step 2 of 6')).toBeVisible(); // no injuries step
+  await expect(page.getByText('Step 2 of 7')).toBeVisible(); // no injuries step
   await page.getByRole('button', { name: 'Next' }).click();
 
   // The training step is only "Your usual day".
@@ -41,7 +41,7 @@ test('nutrition-only onboarding through the first plan: no training or injuries 
   await page.getByRole('button', { name: 'Next' }).click();
 
   // Straight to the health check: the injuries step is skipped.
-  for (const step of ['health', 'food']) {
+  for (const step of ['health', 'food', 'calories']) {
     await expect(page).toHaveURL(new RegExp(`/onboarding/${step}$`));
     await page.getByRole('button', { name: 'Next' }).click();
   }

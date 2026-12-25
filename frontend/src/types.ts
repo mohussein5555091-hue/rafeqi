@@ -40,10 +40,30 @@ export interface HealthAnswers {
   kidneyDisease: boolean;
   /** Only with pregnancy: yes; null when not answered. */
   pregnancyStage: PregnancyStage | null;
+  /** Only with recentSurgery: yes. The limits ease off in steps by them (backend engine/health.py). */
+  surgeryDate: ISODate | null;
+  surgeryCleared: boolean;
 }
 
-/** How much the person can get: kg a month as bought, and eggs a day. null = no limit, 0 = none. Never prices. */
-export interface MonthlyAmounts { chickenKg: number | null; meatKg: number | null; fishKg: number | null; eggsPerDay: number | null }
+/** The "Your calories" step: kcal a day under the recommended ones (null = the recommended calories). */
+export interface CalorieChoice { calorieChoice: number | null; doctorOk: boolean }
+/** One number the person may choose, worked out by the backend. needsDoctor: only with "my doctor agreed". */
+export interface CalorieOption { calories: number; proteinG: number; carbsG: number; fatG: number; weeklyChangeKg: number; needsDoctor: boolean }
+/** Backend: GET /api/onboarding/calories. options[0] is the recommended calories, the last one the lowest allowed. */
+export interface CalorieOptions extends CalorieChoice {
+  recommended: number;
+  maintenance: number;
+  options: CalorieOption[];
+  /** Why the calories can't be lowered at all. */
+  locked: 'kidney' | 'pregnancy' | 'underweight' | 'recovery' | null;
+}
+
+/** How much the person can get: kg a month as bought, eggs a day, cups of Greek yogurt and scoops of whey a week.
+ * null = no limit, 0 = none. Never prices. */
+export interface MonthlyAmounts {
+  chickenKg: number | null; meatKg: number | null; fishKg: number | null; eggsPerDay: number | null;
+  yogurtCupsPerWeek: number | null; wheyScoopsPerWeek: number | null;
+}
 
 export interface FoodPreferences {
   mealsPerDay: 2 | 3 | 4 | 5;
@@ -75,6 +95,9 @@ export interface User {
   dailyActivity?: DailyActivity;
   health: HealthAnswers;
   food: FoodPreferences;
+  calories: CalorieChoice;
+  /** A health answer that still counts keeps the plan careful. */
+  conservative: boolean;
   language: Lang;
   theme: 'light' | 'dark' | 'system';
   memberSince: ISODate;
@@ -87,7 +110,7 @@ export interface User {
 /** What the onboarding questionnaire produces (also used to regenerate). The numbers start empty until typed. */
 export type QuestionnaireAnswers = Pick<User,
   'sex' | 'waistCm' | 'planMode' | 'goal' | 'pace' |
-  'daysPerWeek' | 'sessionMinutes' | 'location' | 'dailyActivity' | 'health' | 'food'> & {
+  'daysPerWeek' | 'sessionMinutes' | 'location' | 'dailyActivity' | 'health' | 'food' | 'calories'> & {
     age?: number; heightCm?: number; weightKg?: number; injuries: InjuryInput[];
     /** Required: nothing is picked until the person chooses (it decides the program and the starting weights). */
     experience?: Experience;
@@ -130,7 +153,7 @@ export interface Plan {
 
 export type PlanGenerationStep = 'calories' | 'program' | 'injuries' | 'meals';
 
-export type OnboardingStep = 'about' | 'goal' | 'training' | 'injuries' | 'health' | 'food' | 'review';
+export type OnboardingStep = 'about' | 'goal' | 'training' | 'injuries' | 'health' | 'food' | 'calories' | 'review';
 /** Backend: GET /api/onboarding. The answers so far, and the step to resume at. */
 export interface OnboardingState { answers: QuestionnaireAnswers; step: OnboardingStep; completed: boolean }
 
@@ -498,8 +521,8 @@ export interface GroceryList {
   end: ISODate;
   changeNote?: LocalizedText; // shown when the plan update changed the list
   items: GroceryItem[];
-  /** What the plan uses of the amounts the person can get: kg a month, and eggs on the day with the most. */
-  amounts?: { group: 'chicken' | 'meat' | 'fish' | 'eggs'; used: number; limit: number }[];
+  /** What the plan uses of the amounts the person can get: kg a month, eggs on the day with the most, cups and scoops a week. */
+  amounts?: { group: 'chicken' | 'meat' | 'fish' | 'eggs' | 'yogurt' | 'whey'; used: number; limit: number }[];
   /** The plan has no meals on purpose, so there is nothing to buy (see MealDay.noMeals). */
   noMeals?: LocalizedText;
 }

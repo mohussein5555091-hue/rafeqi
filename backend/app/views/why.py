@@ -22,7 +22,7 @@ BY_BUCKET = {"calories": "calories", "protein": "protein", "fat": "carbsFat", "c
              "cardio": "cardio", "review": "review"}
 BY_RULE = (  # first match wins
     ("training.template_choice", "program"), ("training.schedule", "schedule"), ("training.session", "schedule"),
-    ("training.volume", "volume"), ("training.focus", "focus"), ("safety.conservative", "volume"), ("training.start_load", "startWeights"),
+    ("training.volume", "volume"), ("training.focus", "focus"), ("safety.conservative", "volume"), ("safety.surgery", "volume"), ("training.start_load", "startWeights"),
     ("progression", "progression"), ("training.deload", "deload"), ("training.review.deload", "deload"),
     ("training.warmup", "warmup"), ("training.cooldown", "cooldown"), ("training.cardio", "cardio"),
     ("nutrition.meals", "meals"),

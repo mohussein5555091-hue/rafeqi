@@ -86,7 +86,7 @@ export const PUBLIC_ROUTES = ['/login', '/signup', '/forgot-password'];
  * by `resolve()`. /onboarding/generating isn't here: opening it builds a new plan (onboarding.spec.ts covers it).
  */
 export const APP_ROUTES = [
-  ...['about', 'goal', 'training', 'injuries', 'health', 'food', 'review'].map((s) => `/onboarding/${s}`),
+  ...['about', 'goal', 'training', 'injuries', 'health', 'food', 'calories', 'review'].map((s) => `/onboarding/${s}`),
   '/plan-ready', '/plan/why',
   '/', '/workouts', '/workouts/:today', '/workouts/:planned', '/workouts/:cardio', '/workouts/:today/log', '/exercises/:exercise',
   '/exercises/ex_cat_cow', '/exercises/ex_quad_stretch', '/exercises/ex_bike',

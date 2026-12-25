@@ -377,7 +377,7 @@ export function Progress() {
 
 /** Edit answers & regenerate, language, theme, password, delete data, log out. */
 export function Profile() {
-  const { t, l, lang, setLang } = useI18n();
+  const { t, l, num, lang, setLang } = useI18n();
   const { theme, setTheme } = useTheme();
   const { logout } = useSession();
   const nav = useNavigate();
@@ -408,7 +408,8 @@ export function Profile() {
                     nutrition ? ['training', Footprints, t(`enums.dailyActivity.${u.dailyActivity ?? 'onFeet'}`), 'onboarding.training.titleNutrition']
                       : ['training', Dumbbell, `${t('common.daysPerWeek', { n: u.daysPerWeek })} · ${t(`enums.location.${u.location}`)}`, 'onboarding.training.title'],
                     ...(nutrition ? [] : [['injuries', Bandage, t('profile.injuriesValue', { n: injuries.filter((i) => i.status !== 'resolved').length }), 'onboarding.injuries.title'] as [string, LucideIcon, string, string]]),
-                    ['health', HeartPulse, t('onboarding.review.healthClear'), 'onboarding.health.title'], ['food', Utensils, t('profile.foodValue', { n: u.food.mealsPerDay }), 'onboarding.food.title'],
+                    ['health', HeartPulse, t(u.conservative ? 'profile.healthCareful' : 'onboarding.review.healthClear'), 'onboarding.health.title'], ['food', Utensils, t('profile.foodValue', { n: u.food.mealsPerDay }), 'onboarding.food.title'],
+                    ['calories', Flame, u.calories.calorieChoice === null ? t('onboarding.review.caloriesRecommended') : t('units.kcalN', { n: num(u.calories.calorieChoice) }), 'onboarding.calories.title'],
                   ] as [string, LucideIcon, string, string][]).map(([step, ic, v, title]) => (
                     <li key={step}><Link to={`/onboarding/${step}`} className="flex min-h-14 items-center gap-3 border-b border-divider px-4 text-ink no-underline hover:bg-neutral-300 hover:text-ink">
                       <Icon as={ic} size={19} /><span className="flex-1 text-[14.5px]">{t(title)}</span><span className="text-[12.5px] text-neutral-700">{v}</span><Icon as={ChevronRight} size={18} flip />

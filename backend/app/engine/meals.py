@@ -28,7 +28,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint
 
-from app.engine.amounts import bought, day_caps, fits as within, left_over, month_grams, used as amounts_used, week_share
+from app.engine.amounts import bought, day_caps, fits as within, left_over, month_grams, used as amounts_used, week_counts, week_share
 from app.engine.energy import kcal_of
 from app.engine.parts import Dials, amounts, dial_part, dial_range, lead, limit_for, macros
 from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
@@ -515,7 +515,8 @@ def amount_reasons(limits: AmountLimits, meals: list[MealChoice], target: int, f
     eggs = limits.eggs_per_day
     parts = {lang: [r["kg_a_month" if g else "none_of"][lang].format(kg=f"{g / 1000:g}", name=r["names"][k][lang])
                     for k, g in month_grams(limits).items()]
-             + ([r["eggs_a_day"][lang][min(eggs, 2)].format(n=eggs)] if eggs is not None else []) for lang in ("en", "ar")}
+             + ([r["eggs_a_day"][lang][min(eggs, 2)].format(n=eggs)] if eggs is not None else [])
+             + [r["a_week"][g][lang][min(n, 2)].format(n=n) for g, n in week_counts(limits).items()] for lang in ("en", "ar")}
     out = [Reason("nutrition.amount_limits", r["explain"]["en"].format(list=", ".join(parts["en"])),
                   r["explain"]["ar"].format(list="، ".join(parts["ar"])), r["source"])]
     protein: dict[dt.date, float] = {}

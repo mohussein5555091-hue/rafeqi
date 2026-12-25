@@ -1,14 +1,16 @@
 """The onboarding questionnaire, one model per step. Ranges match the frontend's pickers.
 Food and allergy ids must match frontend/src/constants.ts (FOODS, ALLERGIES); tests/backend/test_onboarding.py checks."""
 
+import datetime as dt
 from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
+from app import clock
 from app.schemas.base import ApiModel
 from app.schemas.injuries import BodyRegion, InjuryIn
 
-STEPS = ("about", "goal", "training", "injuries", "health", "food")  # then "review" (frontend only)
+STEPS = ("about", "goal", "training", "injuries", "health", "food", "calories")  # then "review" (frontend only)
 FOODS = ("liver", "eggplant", "okra", "fish", "mushrooms", "lentils", "beef", "dairy")
 ALLERGIES = ("none", "nuts", "lactose", "gluten", "eggs", "shellfish", "sesame")
 
@@ -92,7 +94,7 @@ class InjuriesIn(ApiModel):
         return v
 
 
-class HealthIn(ApiModel):
+class HealthOut(ApiModel):
     heart_condition: bool
     diabetes: bool
     pregnancy: bool
@@ -100,21 +102,39 @@ class HealthIn(ApiModel):
     exercise_medication: bool
     kidney_disease: bool = False  # added 2026-11-30 (data/REVIEW.md S5): older clients leave it out
     pregnancy_stage: PregnancyStage | None = None  # only kept with pregnancy: yes
+    # Only kept with recent_surgery: yes. How far the limits have eased depends on them (engine/health.py).
+    surgery_date: dt.date | None = None
+    surgery_cleared: bool = False
 
+
+class HealthIn(HealthOut):
     @model_validator(mode="after")
-    def _stage_only_with_pregnancy(self) -> "HealthIn":
+    def _follow_ups_only_with_their_yes(self) -> "HealthIn":
         if not self.pregnancy:
             self.pregnancy_stage = None
+        if not self.recent_surgery:
+            self.surgery_date, self.surgery_cleared = None, False
         return self
+
+    @field_validator("surgery_date")
+    @classmethod
+    def _in_the_last_year(cls, v: dt.date | None) -> dt.date | None:
+        """(One day of grace: the phone can already be on tomorrow's date.)"""
+        if v is not None and not dt.timedelta(days=-1) <= clock.today() - v <= dt.timedelta(days=365):
+            raise ValueError("surgery_date_out_of_range")
+        return v
 
 
 class MonthlyAmounts(ApiModel):
-    """How much the person can get: kg a month as bought, and eggs a day. None = no limit, 0 = none."""
+    """How much the person can get: kg a month as bought, eggs a day, cups of Greek yogurt and scoops of whey a week.
+    None = no limit, 0 = none."""
 
     chicken_kg: float | None = Field(default=None, ge=0, le=30)
     meat_kg: float | None = Field(default=None, ge=0, le=30)
     fish_kg: float | None = Field(default=None, ge=0, le=30)
     eggs_per_day: int | None = Field(default=None, ge=0, le=12)
+    yogurt_cups_per_week: int | None = Field(default=None, ge=0, le=30)
+    whey_scoops_per_week: int | None = Field(default=None, ge=0, le=30)
 
 
 class FoodIn(ApiModel):
@@ -124,6 +144,7 @@ class FoodIn(ApiModel):
     fasting: list[Literal["ramadan", "intermittent"]] = Field(default_factory=list, max_length=2)
     cooking_minutes: Literal[15, 30, 60]
     monthly_amounts: MonthlyAmounts | None = None  # added 2026-12-25: left out = the saved amounts stay
+    meal_variety: Literal["simple", "varied"] | None = None  # added 2026-12-25: left out = the saved answer stays
 
     @field_validator("dislikes")
     @classmethod
@@ -145,6 +166,33 @@ class FoodIn(ApiModel):
     @classmethod
     def _unique(cls, v: list[str]) -> list[str]:
         return list(dict.fromkeys(v))
+
+
+class CaloriesIn(ApiModel):
+    """The "Your calories" step: kcal a day under the recommended ones, or None for the recommended calories."""
+
+    calorie_choice: int | None = Field(default=None, ge=0, le=10_000)
+    doctor_ok: bool = False
+
+
+class CalorieOptionOut(ApiModel):
+    calories: int
+    protein_g: int
+    carbs_g: int
+    fat_g: int
+    weekly_change_kg: float
+    needs_doctor: bool
+
+
+class CalorieOptionsOut(ApiModel):
+    """Every number the step may offer, from the recommended calories down to the lowest allowed, worked out by the engine."""
+
+    recommended: int
+    maintenance: int
+    options: list[CalorieOptionOut]
+    locked: Literal["kidney", "pregnancy", "underweight", "recovery"] | None
+    choice: int | None  # what is saved now (None = the recommended calories)
+    doctor_ok: bool
 
 
 class InjuryOut(ApiModel):
@@ -172,8 +220,9 @@ class OnboardingOut(ApiModel):
     activity: ActivityIn | None  # the daily-activity answer on its own (all a nutrition-only person answers there)
     injuries: list[InjuryOut]
     injuries_answered: bool
-    health: HealthIn | None
+    health: HealthOut | None
     food: FoodIn | None
+    calories: CaloriesIn
 
 
 class PlanModeIn(ApiModel):

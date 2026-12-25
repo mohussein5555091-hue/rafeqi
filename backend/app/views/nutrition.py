@@ -6,7 +6,7 @@ import datetime as dt
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.engine.amounts import month_grams, used
+from app.engine.amounts import month_grams, used, week_counts
 from app.engine.catalogue import foods_from_db, recipes_from_db
 from app.engine.meals import MealChoice, Targets, swap_options
 from app.engine.nutrition import healing_fibre_min_g
@@ -256,8 +256,8 @@ def rebuild_grocery_list(db: Session, week: Week, note: dict | None) -> GroceryL
 
 
 def amounts_out(db: Session, week: Week) -> list[dict]:
-    """What the plan uses of the amounts the person can get: kg a month for chicken, meat and fish, and the eggs of the
-    day that has the most. Empty without limits."""
+    """What the plan uses of the amounts the person can get: kg a month for chicken, meat and fish, the eggs of the
+    day that has the most, and cups of Greek yogurt and scoops of whey a week. Empty without limits."""
     limits = person_for(db, week.plan.user_id).monthly_amounts
     if limits is None:
         return []
@@ -267,6 +267,8 @@ def amounts_out(db: Session, week: Week) -> list[dict]:
     if limits.eggs_per_day is not None:
         per_day = [used([g for i, g in meals if i.date == d], foods).get("eggs", 0) for d in {i.date for i, _ in meals}]
         out.append({"group": "eggs", "used": round(max(per_day, default=0), 1), "limit": limits.eggs_per_day})
+    units = load_rules()["nutrition"]["amount_limits"]["week_units"]
+    out += [{"group": g, "used": round(took.get(g, 0) / units[g], 1), "limit": n} for g, n in week_counts(limits).items()]
     return out
 
 

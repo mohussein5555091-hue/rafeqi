@@ -51,7 +51,7 @@ test('sign up, then the questionnaire: saved step by step, survives a reload, re
   await page.getByRole('radio', { name: /Mostly sitting/ }).click();
   await expect(page.getByText('Pick one to continue: it sets your daily calories')).toBeHidden();
   await page.getByRole('button', { name: 'Next' }).click();
-  for (const step of ['injuries', 'health', 'food']) {
+  for (const step of ['injuries', 'health', 'food', 'calories']) {
     await expect(page).toHaveURL(new RegExp(`/onboarding/${step}$`));
     await page.getByRole('button', { name: 'Next' }).click();
   }

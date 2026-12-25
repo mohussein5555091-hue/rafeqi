@@ -379,7 +379,7 @@ export function Groceries() {
                     <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13.5px]">
                       {list.amounts.map((a) => (
                         <li key={a.group} className="flex items-baseline justify-between gap-3"><span>{t(`groceries.amountGroup.${a.group}`)}</span>
-                          <strong>{t(a.group === 'eggs' ? 'groceries.eggsOf' : 'groceries.kgOf', { used: num(a.used, 1), limit: num(a.limit, 1) })}</strong></li>
+                          <strong>{t(`groceries.${{ eggs: 'eggsOf', yogurt: 'cupsOf', whey: 'scoopsOf' }[a.group as string] ?? 'kgOf'}`, { used: num(a.used, 1), limit: num(a.limit, 1) })}</strong></li>
                       ))}
                     </ul>
                     <Link to="/onboarding/food" className="flex min-h-8 items-end text-[13px] font-semibold">{t('groceries.changeAmounts')}</Link>

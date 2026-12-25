@@ -6,16 +6,18 @@ import {
   User as UserIcon, Target, Bandage, HeartPulse, Utensils, Lock, MoonStar, Armchair, Footprints, HardHat, Scale, Salad,
 } from 'lucide-react';
 import {
-  BodyMap, Button, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, cn, inRange, useToast, type RegionState,
+  BodyMap, Button, Card, ChipGroup, Field, FlowShell, Icon, NumberStepper, QueryView, ScalePicker, Segmented, TextInput, cn, inRange, useToast, type RegionState,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import type { BodyRegion, Experience, InjuryInput, PlanMode, QuestionnaireAnswers } from '@/types';
+import { CaloriesStep } from '@/screens/onboarding/CaloriesStep';
+import { todayIso } from '@/screens/workouts/SessionExtras';
 import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MIN_BMI_TO_LOSE, MOVEMENTS, PACES, PREGNANCY_STAGES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
 
-export const ONBOARDING_STEPS = ['about', 'goal', 'training', 'injuries', 'health', 'food', 'review'] as const;
+export const ONBOARDING_STEPS = ['about', 'goal', 'training', 'injuries', 'health', 'food', 'calories', 'review'] as const;
 type StepId = (typeof ONBOARDING_STEPS)[number];
 /** Nutrition only skips the injuries step (and its training step is just the daily-activity question). */
 export const stepsFor = (mode: PlanMode): readonly StepId[] => (mode === 'nutrition' ? ONBOARDING_STEPS.filter((s) => s !== 'injuries') : ONBOARDING_STEPS);
@@ -30,7 +32,7 @@ export function OnboardingStart() {
   return q.data ? <Navigate to={`/onboarding/${q.data.step}`} replace /> : <QueryView query={q}>{() => null}</QueryView>;
 }
 
-/** Onboarding questionnaire: 7 steps. Each step is saved when you tap Next, so you can stop and come back. */
+/** Onboarding questionnaire: 8 steps. Each step is saved when you tap Next, so you can stop and come back. */
 export function Onboarding() {
   const q = useQuery(() => api.getOnboarding());
   return q.data ? <OnboardingFlow initial={q.data.answers} /> : <div className="p-5"><QueryView query={q}>{() => null}</QueryView></div>;
@@ -61,7 +63,7 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
   const go = (i: number) => nav(`${base}/${steps[i]}`);
   const isLast = idx === steps.length - 1;
   const nutritionTraining = step === 'training' && a.planMode === 'nutrition';
-  const Step = { about: AboutStep, goal: GoalStep, training: TrainingStep, injuries: InjuriesStep, health: HealthStep, food: FoodStep, review: ReviewStep }[step as StepId];
+  const Step = { about: AboutStep, goal: GoalStep, training: TrainingStep, injuries: InjuriesStep, health: HealthStep, food: FoodStep, calories: CaloriesPage, review: ReviewStep }[step as StepId];
   const next = async () => {
     setSaving(true);
     try {
@@ -77,6 +79,13 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
         if (step === 'health' && user?.onboardingComplete && JSON.stringify(a.health) !== JSON.stringify(initial.health)) {
           toast({ message: t('onboarding.health.planUpdated'), tone: 'success' });
         }
+        // Other calories chosen from Profile: the backend has just built the new plan, so there is nothing left to review.
+        if (step === 'calories' && user?.hasPlan && JSON.stringify(a.calories) !== JSON.stringify(initial.calories)) {
+          await refresh();
+          toast({ message: t('onboarding.calories.saved'), tone: 'success' });
+          nav('/');
+          return;
+        }
         // Editing from Profile with a lower back "after surgery" and no recovery yet: go straight to the surgery setup
         // (it lives on the injury's own page, which was too hard to find). First-time onboarding has no plan yet, so
         // the Home card's set-up link takes over there.
@@ -90,7 +99,8 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
     } catch (e) {
       // 409 recovery_exists: the injuries step left out an injury that has a recovery plan (removed only from its own page)
       const recovery = e instanceof ApiError && e.status === 409 && e.detail === 'recovery_exists';
-      toast({ message: t(recovery ? 'onboarding.recoveryExists' : isUnderweightError(e) ? 'onboarding.goal.underweight' : 'onboarding.saveFailed'), tone: 'error' });
+      const calories = step === 'calories' && e instanceof ApiError ? CALORIE_ERRORS[String(e.detail)] : undefined;
+      toast({ message: t(calories ? `onboarding.calories.error.${calories}` : recovery ? 'onboarding.recoveryExists' : isUnderweightError(e) ? 'onboarding.goal.underweight' : 'onboarding.saveFailed'), tone: 'error' });
     } finally {
       setSaving(false);
     }
@@ -105,7 +115,7 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
       onNext={next}
       nextLabel={switching && isLast ? t('profile.modeBuild') : isLast ? t('onboarding.review.build') : undefined}
       nextDisabled={saving || (step === 'about' && !aboutValid(a)) || (step === 'goal' && a.goal === 'loseFat' && underweight(a))
-        || (step === 'food' && !amountsValid(a)) || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
+        || (step === 'food' && !amountsValid(a)) || (step === 'health' && !surgeryDateValid(a)) || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
       footerNote={isLast && !switching ? t('onboarding.review.buildNote') : undefined}
     >
       <Step a={a} set={set} switching={switching} />
@@ -120,14 +130,20 @@ const aboutValid = (a: QuestionnaireAnswers) =>
   inRange(a.age, ...ABOUT_RANGES.age) && inRange(a.heightCm, ...ABOUT_RANGES.heightCm) && inRange(a.weightKg, ...ABOUT_RANGES.weightKg)
   && (a.waistCm === undefined || inRange(a.waistCm, ...ABOUT_RANGES.waistCm));
 
+/** What the backend answers when it can't save the chosen calories (api/onboarding.py save_calories). */
+const CALORIE_ERRORS: Record<string, string> = {
+  needs_doctor_ok: 'doctor', calories_locked: 'changed', calories_too_low: 'changed', onboarding_incomplete: 'incomplete', no_meals_fit: 'meals',
+};
+
 /** The amounts question: every box may be empty (no limit). The same ranges as the backend (schemas/onboarding.py MonthlyAmounts). */
 const AMOUNTS = [
   { key: 'chickenKg', max: 30, step: 0.5, eg: 5 }, { key: 'meatKg', max: 30, step: 0.5, eg: 1 },
   { key: 'fishKg', max: 30, step: 0.5, eg: 1 }, { key: 'eggsPerDay', max: 12, step: 1, eg: 4 },
+  { key: 'yogurtCupsPerWeek', max: 30, step: 1, eg: 3 }, { key: 'wheyScoopsPerWeek', max: 30, step: 1, eg: 7 },
 ] as const;
-const amountsValid = (a: QuestionnaireAnswers) => AMOUNTS.every(({ key, max }) => {
+const amountsValid = (a: QuestionnaireAnswers) => AMOUNTS.every(({ key, max, step }) => {
   const v = a.food.monthlyAmounts[key];
-  return v === null || (inRange(v, 0, max) && (key !== 'eggsPerDay' || Number.isInteger(v)));
+  return v === null || (inRange(v, 0, max) && (step < 1 || Number.isInteger(v)));
 });
 
 /** A BMI under 18.5: "lose fat" can't be chosen (the backend refuses it too). */
@@ -349,6 +365,12 @@ function InjuriesStep({ a, set }: StepProps) {
   );
 }
 
+/** Empty, or a day in the last year (the backend checks it too). */
+const surgeryDateValid = (a: QuestionnaireAnswers) => {
+  const d = a.health.surgeryDate;
+  return !d || (d <= todayIso() && Date.parse(todayIso()) - Date.parse(d) <= 365 * 86_400_000);
+};
+
 function HealthStep({ a, set }: StepProps) {
   const { t } = useI18n();
   const anyYes = HEALTH_KEYS.some((k) => a.health[k]);
@@ -358,7 +380,7 @@ function HealthStep({ a, set }: StepProps) {
         <div key={k} className="flex items-center gap-3 rounded-lg bg-surface py-2.5 pe-2.5 ps-4">
           <span className="flex-1 text-[14.5px] leading-snug">{t(`onboarding.health.q.${k}`)}</span>
           <Segmented className="min-h-tap shrink-0" label={t(`onboarding.health.q.${k}`)} value={a.health[k] ? 'yes' : 'no'}
-            onChange={(v) => set({ health: { ...a.health, [k]: v === 'yes', ...(k === 'pregnancy' && v === 'no' ? { pregnancyStage: null } : {}) } })}
+            onChange={(v) => set({ health: { ...a.health, [k]: v === 'yes', ...(k === 'pregnancy' && v === 'no' ? { pregnancyStage: null } : {}), ...(k === 'recentSurgery' && v === 'no' ? { surgeryDate: null, surgeryCleared: false } : {}) } })}
             options={[{ id: 'no', label: t('common.no') }, { id: 'yes', label: t('common.yes') }]} />
         </div>
       ))}
@@ -374,6 +396,20 @@ function HealthStep({ a, set }: StepProps) {
             ))}
           </div>
           <span className="text-xs text-neutral-700">{t('onboarding.health.stageNote')}</span>
+        </div>
+      )}
+      {a.health.recentSurgery && (
+        <div data-testid="surgery-follow-up" className="flex flex-col gap-3 rounded-lg bg-surface px-4 py-3">
+          <Field label={t('onboarding.health.surgery.date')} htmlFor="health-surgery-date" error={surgeryDateValid(a) ? undefined : t('onboarding.health.surgery.dateRange')}>
+            <TextInput id="health-surgery-date" type="date" dir="ltr" className="text-start" max={todayIso()} value={a.health.surgeryDate ?? ''}
+              onChange={(e) => set({ health: { ...a.health, surgeryDate: e.target.value || null } })} />
+          </Field>
+          <div className="flex items-center gap-3">
+            <span className="flex-1 text-[14.5px] leading-snug">{t('onboarding.health.surgery.cleared')}</span>
+            <Segmented className="min-h-tap shrink-0" label={t('onboarding.health.surgery.cleared')} value={a.health.surgeryCleared ? 'yes' : 'no'}
+              onChange={(v) => set({ health: { ...a.health, surgeryCleared: v === 'yes' } })} options={[{ id: 'no', label: t('common.no') }, { id: 'yes', label: t('common.yes') }]} />
+          </div>
+          <span className="text-xs text-neutral-700">{t('onboarding.health.surgery.note')}</span>
         </div>
       )}
       {anyYes && (
@@ -431,6 +467,8 @@ export function goalText(t: ReturnType<typeof useI18n>['t'], a: Pick<Questionnai
   return a.planMode === 'nutrition' ? t('onboarding.review.goalValueNutrition', { goal }) : goal;
 }
 
+const CaloriesPage = ({ a, set }: StepProps) => <CaloriesStep value={a.calories} onChange={(calories) => set({ calories })} />;
+
 function ReviewStep({ a }: StepProps) {
   const { t, num } = useI18n();
   const nav = useNavigate();
@@ -444,6 +482,7 @@ function ReviewStep({ a }: StepProps) {
     { step: 'injuries', icon: Bandage, value: a.injuries.length ? a.injuries.map((i) => `${t(`body.${i.region}`)} · ${t(`enums.injuryType.${i.type}`)} · ${i.severity}/5`).join(' — ') : t('onboarding.review.noInjuries') },
     { step: 'health', icon: HeartPulse, value: t(anyYes ? 'onboarding.review.healthFlag' : 'onboarding.review.healthClear') },
     { step: 'food', icon: Utensils, value: t('onboarding.review.foodValue', { meals: a.food.mealsPerDay }) },
+    { step: 'calories', icon: Flame, value: a.calories.calorieChoice === null ? t('onboarding.review.caloriesRecommended') : t('onboarding.review.caloriesValue', { n: num(a.calories.calorieChoice) }) },
   ];
   const rows = nutrition ? all.filter((r) => r.step !== 'injuries') : all;
   return (

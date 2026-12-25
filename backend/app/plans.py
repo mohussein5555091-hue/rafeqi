@@ -13,9 +13,10 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app import clock
-from app.engine.amounts import group_of, month_grams
+from app.engine.amounts import group_of, limited_groups
 from app.engine.catalogue import exercises_from_db, foods_from_db, grocery_from_db, recipes_from_db
 from app.engine.grocery import build_grocery_list
+from app.engine.health import surgery_step
 from app.engine.meals import NoMealPlan, Targets, needs_a_dietitian, plan_week
 from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g, is_underweight
 from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
@@ -76,12 +77,13 @@ def program_origin(db: Session, user_id: str, start: dt.date) -> dt.date | None:
     return db.scalar(select(func.min(TrainingProgram.start_date)).where(TrainingProgram.user_id == user_id))
 
 
-def person_for(db: Session, user_id: str, weight_kg: float | None = None, start: dt.date | None = None) -> Person:
+def person_for(db: Session, user_id: str, weight_kg: float | None = None, start: dt.date | None = None, *, draft: bool = False) -> Person:
     """The engine's view of the person. `start` is the week being planned: a program they chose is passed to the
     engine only once it is in force for that week (default: this week). The weight is the newest one logged (the
-    questionnaire's is only the first), unless `weight_kg` says otherwise."""
+    questionnaire's is only the first), unless `weight_kg` says otherwise. `draft`: during the questionnaire, before it
+    is completed (the "Your calories" step); the caller checks that the earlier steps are answered."""
     p = db.get(Profile, user_id)
-    if p is None or p.completed_at is None:
+    if p is None or (p.completed_at is None and not draft):
         raise NotReady
     # Nutrition only: no program, so the training answers (kept for switching back) and the injuries (they only change
     # exercises) aren't the engine's inputs. A recovery still is: its nutrition rules apply (recovery.yaml nutrition).
@@ -95,19 +97,30 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None, start:
         meals_per_day=p.meals_per_day, cooking_minutes=p.cooking_minutes,
         health=Health(p.heart_condition or False, p.diabetes or False, p.pregnancy or False, p.recent_surgery or False,
                       p.exercise_medication or False, kidney_disease=p.kidney_disease or False,
-                      pregnancy_stage=p.pregnancy_stage if p.pregnancy else None),
+                      pregnancy_stage=p.pregnancy_stage if p.pregnancy else None,
+                      surgery_step=surgery_step_of(db, p)),
         dislikes=tuple(p.dislikes or ()), allergies=tuple(p.allergies or ()), fasting=tuple(p.fasting or ()),
         injuries=tuple(InjuryInfo(id=i.id, region=i.region, status=i.status, severity=i.severity,
                                   painful_movements=tuple(i.painful_movements), restrictions=tuple(i.restrictions),
                                   paused=i.paused_at is not None) for i in injuries),
         missing_equipment=tuple(p.missing_equipment or ()), disliked_foods=tuple(p.disliked_foods or ()),
         monthly_amounts=AmountLimits(**(p.monthly_amounts or {})) or None,
+        calorie_choice=p.calorie_choice, calorie_doctor_ok=p.calorie_doctor_ok or False, meal_variety=p.meal_variety or "varied",
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
         recovery=recovery_info(unfinished_recovery(db, user_id)),
         **dict(zip(("program_choice", "program_choice_on"), choice_in_force(p, start or week_start(clock.today())))),
         focus_muscle=p.focus_muscle,
         focus_week=max(0, ((start or week_start(clock.today())) - p.focus_since).days // 7) if p.focus_muscle and p.focus_since else 0,
     )
+
+
+def surgery_step_of(db: Session, p: Profile) -> str | None:
+    """How far the limits after a surgery have eased today (engine/health.py). Without a date in the health step, the
+    surgery date of the recovery plan is used."""
+    if not p.recent_surgery:
+        return None
+    r = unfinished_recovery(db, p.user_id)
+    return surgery_step(p.surgery_date or (r.start_date if r is not None and r.path == "A" else None), p.surgery_cleared or False, clock.today())
 
 
 def weeks_done(db: Session, user_id: str, start: dt.date) -> int:
@@ -136,7 +149,13 @@ def learned_offset(plan: Plan | None) -> int:
 
 
 # The answers the calories come from: while they stay the same, "Regenerate my plan" keeps the reviewed calories.
-CALORIE_ANSWERS = ("sex", "age", "height_cm", "goal", "pace", "daily_activity", "experience", "days_per_week", "plan_mode", "health")
+CALORIE_ANSWERS = ("sex", "age", "height_cm", "goal", "pace", "daily_activity", "experience", "days_per_week", "plan_mode", "health", "calorie_choice",
+                   "calorie_doctor_ok")
+
+
+def _answer(v):
+    """An answer as compared between two plans: empty, "no" and not there yet are the same."""
+    return {k: x for k, x in v.items() if x} if isinstance(v, dict) else (v or None)
 
 
 def latest_waist(db: Session, user_id: str, p: Profile) -> float | None:
@@ -364,7 +383,7 @@ def regenerate_grocery_list(db: Session, user_id: str, meal_plan: MealPlan, chan
     db.add(gl)
     db.flush()
     prof = db.get(Profile, user_id)
-    capped = month_grams(AmountLimits(**((prof.monthly_amounts if prof else None) or {})))
+    capped = limited_groups(AmountLimits(**((prof.monthly_amounts if prof else None) or {})))
     limited = frozenset(item for food, (item, _) in food_map.items() if group_of(food) in capped)
     for line in build_grocery_list(week_meals, food_map, items, pantry, limited):
         db.add(GroceryListItem(user_id=user_id, grocery_list_id=gl.id, grocery_item_id=line.item_id, period=line.period,
@@ -472,7 +491,7 @@ def regenerate_plan(db: Session, user_id: str, trigger: str) -> Plan:
         return generate_plan(db, user_id, trigger)
     inputs, offset = before.inputs or {}, learned_offset(before)
     prev, was, now = inputs.get("adjustments") or {}, inputs.get("person") or {}, _person_inputs(person_for(db, user_id))
-    same = all((was.get(k) or None) == (now.get(k) or None) for k in CALORIE_ANSWERS)
+    same = all(_answer(was.get(k)) == _answer(now.get(k)) for k in CALORIE_ANSWERS)
     adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
     return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories") if offset and same else None,
                          maintenance_offset=offset, banned=frozenset(prev.get("banned_recipes") or ()))

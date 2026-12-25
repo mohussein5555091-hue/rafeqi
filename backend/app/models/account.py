@@ -80,13 +80,26 @@ class Profile(Base, UserOwned):
     dislikes: Mapped[list] = mapped_column(default=list)
     allergies: Mapped[list] = mapped_column(default=list)
     fasting: Mapped[list] = mapped_column(default=list)
-    # "How much can you get?": chicken_kg, meat_kg, fish_kg a month as bought, eggs_per_day (engine/amounts.py). A missing
+    # "How many different meals?": "simple" (a few, repeated: cook once for 2-3 days) or "varied".
+    meal_variety: Mapped[str] = mapped_column(String(8), default="varied", server_default="varied")
+    # "Your calories": kcal a day the person chose under the recommended ones (None = the recommended), and whether they
+    # ticked "my doctor agreed" (needed below the health answers' limit; cleared when a health answer changes).
+    calorie_choice: Mapped[int | None]
+    calorie_doctor_ok: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # The plan version whose changes the person has seen on Home ("What changed").
+    plan_seen_version: Mapped[int | None]
+    # "How much can you get?": chicken_kg, meat_kg, fish_kg a month as bought, eggs_per_day, yogurt_cups_per_week,
+    # whey_scoops_per_week (engine/amounts.py). A missing
     # or null value = no limit. Amounts only, never prices.
     monthly_amounts: Mapped[dict] = mapped_column(default=dict, server_default="{}")
     heart_condition: Mapped[bool | None]
     diabetes: Mapped[bool | None]
     pregnancy: Mapped[bool | None]
     recent_surgery: Mapped[bool | None]
+    # With recent_surgery: its date, and "my surgeon said I can train and diet normally". They decide how far the limits
+    # have eased (engine/health.py surgery_step).
+    surgery_date: Mapped[dt.date | None]
+    surgery_cleared: Mapped[bool] = mapped_column(default=False, server_default=false())
     exercise_medication: Mapped[bool | None]
     kidney_disease: Mapped[bool] = mapped_column(default=False, server_default=false())
     # With pregnancy: first | second | third (trimester) | breastfeeding | postpartum. Empty for people who answered

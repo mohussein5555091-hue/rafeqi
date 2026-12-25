@@ -31,9 +31,11 @@ function useAnswerText() {
       case 'meals_per_day': return t('why.value.perDay', { n: value as number });
       case 'monthly_amounts': {
         const v = (value ?? {}) as Record<string, number | null>;
-        return list(([['chicken_kg', 'chickenKg'], ['meat_kg', 'meatKg'], ['fish_kg', 'fishKg'], ['eggs_per_day', 'eggsPerDay']] as const)
+        return list(([['chicken_kg', 'chickenKg'], ['meat_kg', 'meatKg'], ['fish_kg', 'fishKg'], ['eggs_per_day', 'eggsPerDay'],
+          ['yogurt_cups_per_week', 'yogurtCupsPerWeek'], ['whey_scoops_per_week', 'wheyScoopsPerWeek']] as const)
           .filter(([k]) => v[k] != null), ([k, name]) => `${t(`onboarding.food.amount.${name}`)}: ${num(v[k] ?? 0, 1)}`);
       }
+      case 'calorie_choice': return value == null ? t('onboarding.calories.recommended') : t('units.kcalN', { n: num(value as number) });
       case 'dislikes': return list(value as string[], (x) => t(`enums.food.${x}`));
       case 'allergies': return list((value as string[]).filter((x) => x !== 'none'), (x) => t(`enums.allergy.${x}`));
       case 'fasting': return list(value as string[], (x) => t(`enums.fasting.${x}`));

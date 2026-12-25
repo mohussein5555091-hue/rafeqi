@@ -46,12 +46,12 @@ def test_answers_are_saved_step_by_step_and_resume_where_you_left_off(make_user)
 def test_full_questionnaire_then_complete(make_user):
     u = make_user()
     s = answer_all(u.client)
-    assert s["step"] == "review" and s["missing"] == [] and not s["completed"]
+    assert s["step"] == "calories" and s["missing"] == [] and not s["completed"]  # optional: it only needs a look
     assert u.client.get("/api/me").json()["onboardingComplete"] is False
     done = u.client.post("/api/onboarding/complete").json()
     assert done["completed"] is True
     assert u.client.get("/api/me").json()["onboardingComplete"] is True
-    assert done["food"] == FOOD | {"monthlyAmounts": dict.fromkeys(("chickenKg", "meatKg", "fishKg", "eggsPerDay"))} and done["training"] == TRAINING and done["health"] == HEALTH | {"kidneyDisease": False, "pregnancyStage": None}
+    assert done["food"] == FOOD | {"monthlyAmounts": dict.fromkeys(("chickenKg", "meatKg", "fishKg", "eggsPerDay", "yogurtCupsPerWeek", "wheyScoopsPerWeek")), "mealVariety": "varied"} and done["training"] == TRAINING and done["health"] == HEALTH | {"kidneyDisease": False, "pregnancyStage": None, "surgeryDate": None, "surgeryCleared": False}
     [inj] = done["injuries"]
     assert (inj["region"], inj["status"], inj["painfulMovements"]) == ("shoulderL", "active", ["overheadPress", "benchPress"])
 
@@ -205,7 +205,7 @@ def test_nutrition_only_skips_training_and_injuries(make_user):
     assert s["step"] == "health" and s["activity"] == ACTIVITY and s["training"] is None
     assert s["missing"] == ["health", "food"]
     s = answer_nutrition_only(c)
-    assert s["step"] == "review" and s["missing"] == []
+    assert s["step"] == "calories" and s["missing"] == []
     done = c.post("/api/onboarding/complete").json()
     assert done["completed"] is True and done["planMode"] == "nutrition" and done["injuries"] == []
 

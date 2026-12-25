@@ -139,6 +139,28 @@ class MealPlanItem(Base, UserOwned):
     reason: Mapped[dict | None]
 
 
+class MealLog(Base, UserOwned):
+    """What the person ate instead of a planned meal ("I ate something else"), or that they skipped it. Kept by its real
+    date, meal time and place among that time's meals (two snacks: 0 and 1), not by the plan's row: the plan is rebuilt
+    and its week repeats, the log stays. The numbers are saved as they were when it was logged."""
+
+    __tablename__ = "meal_logs"
+    __table_args__ = (UniqueConstraint("user_id", "date", "slot", "position"),)
+
+    id: Mapped[str] = uuid_pk()
+    user_id: Mapped[str] = owner()
+    date: Mapped[dt.date]
+    slot: Mapped[str] = mapped_column(String(10))
+    position: Mapped[int] = mapped_column(default=0)
+    ate: Mapped[str] = mapped_column(String(40))  # data/catalogue/quick_meals.yaml id, or "skipped"
+    size: Mapped[str | None] = mapped_column(String(6))  # small | medium | large
+    kcal: Mapped[int]
+    protein_g: Mapped[int]
+    carbs_g: Mapped[int]
+    fat_g: Mapped[int]
+    logged_at: Mapped[datetime] = timestamp()
+
+
 class MealIngredientChange(Base, UserOwned):
     """The person removed (or replaced) an ingredient of one meal. Rows made by one action share `group_id`
     ("Always" changes every meal of the week that has it). Undo deletes the group."""

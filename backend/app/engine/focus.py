@@ -10,6 +10,7 @@ a beginner, for an injured area (reason shown), and paused in the recovery stage
 """
 
 from app.engine.injuries import allowed, load_cuts, paused_by
+from app.engine.health import health_limits
 from app.engine.rules import explain, load_rules
 from app.engine.training import (
     LEVELS, PlannedDay, PlannedExercise, _reason, deload_volume, fits_cap, fits_equipment, lifting_minutes, refresh_day,
@@ -88,7 +89,7 @@ def _build(ex: ExerciseInfo, sets: int, spec: dict, p: Person, deload: bool, max
     for cut in load_cuts(ex, p.injuries, get_vocab()):
         factor *= cut.factor
     if p.conservative:
-        c = load_rules()["safety"]["conservative"]["training"]
+        c = health_limits(p)["training"]
         factor *= c["load_factor"]
         rpe, rest = rpe - c["rpe_minus"], rest + c["extra_rest_sec"]
     factor = max(tr["injury_load"]["min_load_factor"], round(factor, 3))

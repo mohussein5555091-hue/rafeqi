@@ -105,7 +105,7 @@ def test_the_health_step_saves_kidney_disease_and_the_pregnancy_stage(make_user)
     body = HEALTH | {"pregnancy": True, "pregnancyStage": "second", "kidneyDisease": True}
     out = c.put("/api/onboarding/health", json=body).json()
     assert out["conservative"] is True
-    assert out["health"] == body
+    assert out["health"] == body | {"surgeryDate": None, "surgeryCleared": False}
     # The stage is only kept with pregnancy: yes.
     out = c.put("/api/onboarding/health", json=HEALTH | {"pregnancyStage": "third"}).json()
     assert out["health"]["pregnancyStage"] is None and out["conservative"] is False
@@ -119,7 +119,7 @@ def test_kidney_disease_alone_makes_the_plan_conservative(make_user):
 def test_older_clients_without_the_new_answers_still_work(make_user):
     c = make_user().client
     out = c.put("/api/onboarding/health", json=HEALTH)
-    assert out.status_code == 200 and out.json()["health"] == HEALTH | {"kidneyDisease": False, "pregnancyStage": None}
+    assert out.status_code == 200 and out.json()["health"] == HEALTH | {"kidneyDisease": False, "pregnancyStage": None, "surgeryDate": None, "surgeryCleared": False}
 
 
 def test_an_unknown_pregnancy_stage_is_refused(make_user):

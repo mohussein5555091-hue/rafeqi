@@ -2,7 +2,7 @@
 // (the Vite dev server forwards /api to it, so the session cookie stays on one origin).
 // The function names and types are the same ones the screens were designed against.
 import type {
-  CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
+  CalorieChoice, CalorieOptions, CheckIn, CheckInDraft, CheckInQuestions, Dashboard, ISODate, EquipmentState, Exercise, FocusMuscle, FocusState, ExerciseResult, GroceryItem, GroceryList, Injury, InjuryInput, ProgramChoiceState, InjuryStatus, LocalizedText,
   MealDay, SwapOption, Recovery, RecoveryClearedBy, RecoveryLimits, RecoveryStage, RecoveryStartInput, SymptomResult, MealWeekDay, MoveOption, OnboardingState, OnboardingStep, PantryItem, Plan, PlanGenerationStep, PlanMode, Progress, QuestionnaireAnswers,
   Recipe, RemoveReason, RemoveScope, ReplacementOptions, User, Weekday, ActiveSwap, ExerciseAlternative, SwapReason, WeeklyReview, WeightLog, WhyPlan, Workout, WorkoutLog, WorkoutWeek,
 } from '@/types';
@@ -55,6 +55,7 @@ interface OnboardingOut {
   injuriesAnswered: boolean;
   health: QuestionnaireAnswers['health'] | null;
   food: QuestionnaireAnswers['food'] | null;
+  calories: CalorieChoice;
 }
 interface ReasonOut { rule: string; en: string; ar: string; source: string }
 interface PlanOut {
@@ -77,8 +78,9 @@ const CARDIO = 'cardio-';
 const DEFAULT_ANSWERS: QuestionnaireAnswers = {
   sex: 'male', planMode: 'full', goal: 'loseFat', pace: 'steady', experience: undefined, daysPerWeek: 4,
   sessionMinutes: 60, location: 'gym', injuries: [],
-  health: { heartCondition: false, diabetes: false, pregnancy: false, recentSurgery: false, exerciseMedication: false, kidneyDisease: false, pregnancyStage: null },
-  food: { mealsPerDay: 4, dislikes: [], allergies: ['none'], fasting: [], cookingMinutes: 30, monthlyAmounts: { chickenKg: null, meatKg: null, fishKg: null, eggsPerDay: null } },
+  health: { heartCondition: false, diabetes: false, pregnancy: false, recentSurgery: false, exerciseMedication: false, kidneyDisease: false, pregnancyStage: null, surgeryDate: null, surgeryCleared: false },
+  food: { mealsPerDay: 4, dislikes: [], allergies: ['none'], fasting: [], cookingMinutes: 30, monthlyAmounts: { chickenKg: null, meatKg: null, fishKg: null, eggsPerDay: null, yogurtCupsPerWeek: null, wheyScoopsPerWeek: null } },
+  calories: { calorieChoice: null, doctorOk: false },
 };
 
 function toAnswers(o: OnboardingOut): QuestionnaireAnswers {
@@ -90,6 +92,7 @@ function toAnswers(o: OnboardingOut): QuestionnaireAnswers {
     injuries: o.injuries.map(({ region, side, type, severity, painfulMovements, restrictions }) => ({ region, side, type, severity, painfulMovements, restrictions })),
     health: o.health ?? d.health,
     food: o.food ?? d.food,
+    calories: o.calories ?? d.calories,
   } as QuestionnaireAnswers;
 }
 
@@ -102,6 +105,7 @@ function toUser(me: MeOut, o: OnboardingOut): User {
     experience: a.experience ?? 'beginner', // only shown once the questionnaire is finished, when it's always answered
     id: me.id, email: me.email, firstName: { en: me.firstName, ar: me.firstName }, lastName: { en: me.lastName, ar: me.lastName },
     language: me.language, theme: me.theme, memberSince: me.memberSince, onboardingComplete: me.onboardingComplete, hasPlan: me.hasPlan,
+    conservative: o.conservative,
   };
 }
 
@@ -142,6 +146,7 @@ const ONBOARDING_BODY: Record<Exclude<OnboardingStep, 'review'>, (a: Questionnai
   injuries: (a) => ({ injuries: a.injuries.map(injuryBody) }),
   health: (a) => a.health,
   food: (a) => a.food,
+  calories: (a) => a.calories,
 };
 
 function injuryBody(i: InjuryInput) {
@@ -255,6 +260,8 @@ export const api = {
 
   // ── Onboarding questionnaire (backend: /api/onboarding) ──
   async getOnboarding(): Promise<OnboardingState> { return toState(await get<OnboardingOut>('/onboarding')); },
+  /** The recommended calories and every lower number this person may choose. 409 until the earlier steps are answered. */
+  async getCalorieOptions(): Promise<CalorieOptions> { return get<CalorieOptions>('/onboarding/calories'); },
   /** Saves one step (PUT /api/onboarding/{step}); the backend checks every answer again. */
   async saveOnboardingStep(step: Exclude<OnboardingStep, 'review'>, answers: QuestionnaireAnswers): Promise<OnboardingState> {
     if (step === 'about' && (answers.age === undefined || answers.age < 18)) throw new Error('must_be_adult');

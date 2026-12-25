@@ -811,6 +811,29 @@ ingredients:
       en: "This day is now {short} g protein under your target; tomorrow's meals are unchanged."
       ar: "اليوم ده بقى أقل من هدفك بـ {short} جم بروتين؛ وجبات بكرة زي ما هي."
 
+# The "Your calories" step: the person may eat less than the recommended calories, never more, and only this far under
+# maintenance (engine/nutrition.py calorie_options). Every other limit still applies: the health answers' smaller deficit
+# (safety.yaml conservative and surgery) can only be passed with the "my doctor agreed" tick.
+calorie_choice:
+  placeholder: false
+  source: "The Ultimate Guide to Body Recomposition, ch. 5, pp. 65–67 (Table 5A); the steps on the page: Rafeqi settings"
+  uses: [calorie_choice, goal]
+  max_deficit_pct: {loseFat: 25, other: 10}
+  step_kcal: 50
+  summary:
+    en: You can choose to eat less than the calories recommended for you. The lowest choice is 25% under maintenance when your goal is losing fat and 10% for other goals, and every safety limit still applies.
+    ar: تقدر تختار تاكل أقل من السعرات المقترحة ليك. أقل اختيار هو ٢٥٪ تحت سعرات الثبات لو هدفك تخسيس و١٠٪ للأهداف التانية، وكل حدود الأمان لسه شغالة.
+  explain:
+    en: "You chose {calories} kcal. Rafeqi recommended {recommended} kcal."
+    ar: "انت اخترت {calories} سعرة. رفيقي كان مقترح {recommended} سعرة."
+  ref:
+    book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
+    chapter: "Chapter 5: Setting up the diet: calorie intake"
+    page: 65–67
+    quote:
+      en: A deficit of about 20% suits most people who want to lose fat, up to 20–30% with a lot of body fat, and 5–10% is a small one.
+      ar: نقص حوالي ٢٠٪ مناسب لأغلب اللي عايزين يخسّوا، ولحد ٢٠–٣٠٪ مع دهون كتير، و٥–١٠٪ نقص بسيط.
+
 # How much chicken, meat, fish and eggs the person can get (engine/amounts.py; the food step's optional question).
 # Amounts only, as bought: never prices. Spec: docs/superpowers/specs/2026-12-25-monthly-amounts-design.md.
 amount_limits:
@@ -818,17 +841,20 @@ amount_limits:
   source: "PLACEHOLDER: app settings for keeping meals inside the amounts you can get (no book gives these); protein minimum: Morton et al. 2018"
   uses: [monthly_amounts, weight_kg]
   summary:
-    en: Your meals never use more chicken, meat, fish or eggs than you said you can get. Eggs, cheese, yogurt, ful, lentils and chickpeas fill the gap. If that isn't enough, protein may drop a little, down to 1.6 g per kg of your weight, and the plan tells you.
-    ar: وجباتك عمرها ما بتستخدم فراخ أو لحمة أو سمك أو بيض أكتر من اللي قلت إنك تقدر توفره. البيض والجبنة والزبادي والفول والعدس والحمص بيكمّلوا الباقي. ولو ده مش كفاية، البروتين ممكن يقل شوية لحد ١٫٦ جم لكل كيلو من وزنك، والخطة بتقولك.
+    en: Your meals never use more chicken, meat, fish, eggs, Greek yogurt or whey than you said you can get. The foods you left without a limit, like cheese, ful, lentils and chickpeas, fill the gap. If that isn't enough, protein may drop a little, down to 1.6 g per kg of your weight, and the plan tells you.
+    ar: وجباتك عمرها ما بتستخدم فراخ أو لحمة أو سمك أو بيض أو زبادي يوناني أو واي بروتين أكتر من اللي قلت إنك تقدر توفره. الأكل اللي سبته من غير حد، زي الجبنة والفول والعدس والحمص، بيكمّل الباقي. ولو ده مش كفاية، البروتين ممكن يقل شوية لحد ١٫٦ جم لكل كيلو من وزنك، والخطة بتقولك.
   # Turkey and pigeon count as chicken and liver as meat, or the planner would just switch to those.
   groups:
     chicken: [chicken_breast, turkey_breast, pigeon]
     meat: [beef_lean, beef_mince, beef_liver]
     fish: [fish_fillet, tuna, sardines, salmon, mullet, shrimp]
     eggs: [egg, egg_white]
+    yogurt: [greek_yogurt]
+    whey: [whey_protein]
+  week_units: {yogurt: 180, whey: 30}   # g in one cup of Greek yogurt and one scoop of whey (limits are per week)
   egg_grams: {egg: 50, egg_white: 33}   # one egg
   day_spread: 1.2                       # a day may take at most this many times an even share of what's left of the week
-  one_meal_g: 180                       # but always enough for one meal (g as bought)
+  one_meal_g: {default: 180, yogurt: 250, whey: 30}   # but always enough for one meal (g as bought)
   protein_min_g_per_kg: 1.6
   shortfall_weight: 1.5                 # cost per 1% of protein under the target (meals.weights are the others)
   time_limit_s: 3                       # the solver keeps the best day it found by then
@@ -836,6 +862,9 @@ amount_limits:
     chicken: {en: chicken, ar: فراخ}
     meat: {en: meat, ar: لحمة}
     fish: {en: fish, ar: سمك}
+  a_week:
+    yogurt: {en: ["no Greek yogurt", "1 cup of Greek yogurt a week", "{n} cups of Greek yogurt a week"], ar: ["من غير زبادي يوناني", "علبة زبادي يوناني في الأسبوع", "زبادي يوناني {n} علب في الأسبوع"]}
+    whey: {en: ["no whey", "1 scoop of whey a week", "{n} scoops of whey a week"], ar: ["من غير واي بروتين", "سكوب واي واحد في الأسبوع", "واي بروتين {n} سكوب في الأسبوع"]}
   explain:
     en: "Your meals stay within what you can get: {list}."
     ar: "وجباتك في حدود اللي تقدر توفره: {list}."

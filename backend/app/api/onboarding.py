@@ -5,8 +5,10 @@ from sqlalchemy import select
 
 from app import clock, onboarding
 from app.api.deps import CurrentAuth, Db
+from app.engine.meals import NoMealPlan
 from app.models import Profile, WeightLog
-from app.schemas.onboarding import AboutIn, ActivityIn, FoodIn, GoalIn, HealthIn, InjuriesIn, OnboardingOut, TrainingIn
+from app.plans import current_plan, regenerate_plan
+from app.schemas.onboarding import AboutIn, ActivityIn, CalorieOptionsOut, CaloriesIn, FoodIn, GoalIn, HealthIn, InjuriesIn, OnboardingOut, TrainingIn
 from app.week import keep_plan_current
 from app.weights import record_weight
 
@@ -76,6 +78,40 @@ def save_health(body: HealthIn, auth: CurrentAuth, db: Db):
 @router.put("/food", response_model=OnboardingOut)
 def save_food(body: FoodIn, auth: CurrentAuth, db: Db):
     return _save(db, auth.user.id, "food", body)
+
+
+@router.get("/calories", response_model=CalorieOptionsOut)
+def get_calories(auth: CurrentAuth, db: Db):
+    """The "Your calories" step: the recommended calories and every lower number the person may choose, each with its
+    macros and expected weekly change. 409 until the earlier steps are answered."""
+    try:
+        o = onboarding.calories_now(db, auth.user.id)
+    except onboarding.Incomplete as e:
+        raise HTTPException(409, "onboarding_incomplete") from e
+    saved = onboarding.state(db, auth.user.id).calories
+    return CalorieOptionsOut(recommended=o.recommended, maintenance=o.maintenance, options=o.options, locked=o.locked,
+                             choice=saved.calorie_choice, doctor_ok=saved.doctor_ok)
+
+
+@router.put("/calories", response_model=OnboardingOut)
+def save_calories(body: CaloriesIn, auth: CurrentAuth, db: Db):
+    """Saves the chosen calories: 422 calories_locked, calories_too_low or needs_doctor_ok when they aren't allowed.
+    Changed after the plan exists, the plan is rebuilt at once (409 no_meals_fit, nothing saved, when no meals fit)."""
+    uid = auth.user.id
+    try:
+        changed = onboarding.save_calories(db, uid, body)
+        if changed and current_plan(db, uid) is not None:
+            regenerate_plan(db, uid, "calories")
+    except onboarding.CalorieChoiceRefused as e:
+        db.rollback()
+        raise HTTPException(422, str(e)) from e
+    except onboarding.Incomplete as e:
+        raise HTTPException(409, "onboarding_incomplete") from e
+    except NoMealPlan as e:
+        db.rollback()
+        raise HTTPException(409, "no_meals_fit") from e
+    db.commit()
+    return onboarding.state(db, uid)
 
 
 @router.post("/complete", response_model=OnboardingOut)
