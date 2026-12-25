@@ -72,6 +72,8 @@ export interface FoodPreferences {
   fasting: FastingHabit[];
   cookingMinutes: 15 | 30 | 60;
   monthlyAmounts: MonthlyAmounts;
+  /** simple: a few meals, repeated for 2-3 days, so lunch and dinner are cooked once. */
+  mealVariety: 'simple' | 'varied';
 }
 
 export interface User {
@@ -379,6 +381,8 @@ export interface Meal {
   slot: MealSlot;
   time: string; // "08:30"
   name: LocalizedText;
+  /** A simple week's lunch or dinner: cook it today for that many days, or it was cooked on an earlier day. */
+  cook?: { days: number } | { cookedOn: Weekday };
   /** The protein and carb foods with their amounts ("175 g cooked", "75 g raw", "2 eggs"), then one line naming the fibre foods. */
   parts: MealPart[];
   kcal: number;

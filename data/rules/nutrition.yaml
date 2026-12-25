@@ -834,6 +834,21 @@ calorie_choice:
       en: A deficit of about 20% suits most people who want to lose fat, up to 20–30% with a lot of body fat, and 5–10% is a small one.
       ar: نقص حوالي ٢٠٪ مناسب لأغلب اللي عايزين يخسّوا، ولحد ٢٠–٣٠٪ مع دهون كتير، و٥–١٠٪ نقص بسيط.
 
+# "A few meals, repeated" (the food step's "How many different meals?"): the week is planned in blocks of days that eat
+# the same, so lunch and dinner are cooked once per block (engine/meals.py meal_blocks).
+simple_week:
+  placeholder: true
+  source: "PLACEHOLDER: app settings for cooking once and eating it for 2-3 days (no book gives these); how long each dish keeps comes from its recipe"
+  uses: [meal_variety]
+  blocks: [[sat, sun], [mon, tue], [wed, thu, fri]]
+  repeat_weight: 4      # cost of a breakfast or snack not used yet this week (meals.weights are the others)
+  summary:
+    en: You asked for a few meals, repeated. The week is planned as Saturday and Sunday, Monday and Tuesday, then Wednesday to Friday, and the days of each part eat the same. Lunch and dinner are dishes that keep long enough in the fridge.
+    ar: انت طلبت وجبات قليلة تتكرر. الأسبوع متقسم السبت والأحد، وبعدين الاتنين والتلات، وبعدين من الأربع للجمعة، وأيام كل جزء بتاكل نفس الأكل. الغدا والعشا أكلات بتستحمل المدة دي في التلاجة.
+  explain:
+    en: "{n} different meals this week. Cook lunch and dinner once for 2 to 3 days."
+    ar: "{n} وجبات مختلفة الأسبوع ده. اطبخ الغدا والعشا مرة واحدة لـ ٢ أو ٣ أيام."
+
 # How much chicken, meat, fish and eggs the person can get (engine/amounts.py; the food step's optional question).
 # Amounts only, as bought: never prices. Spec: docs/superpowers/specs/2026-12-25-monthly-amounts-design.md.
 amount_limits:

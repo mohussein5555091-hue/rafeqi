@@ -133,6 +133,8 @@ function MealDayView({ day, plan, onChange }: { day: MealDay; plan: Plan; onChan
             <div className="flex flex-wrap gap-1.5 text-xs">
               <span className="rounded-pill bg-bg px-2.5 py-1 font-bold" data-testid="meal-kcal">{t('units.kcalN', { n: num(m.kcal) })}</span>
               {([['p', m.proteinG], ['c', m.carbsG], ['f', m.fatG]] as const).map(([k, v]) => <span key={k} data-testid={`meal-${k}`} className="rounded-pill bg-neutral-100 px-2.5 py-1">{t(`macros.${k}Short`, { n: v })}</span>)}
+              {m.cook && <span className="inline-flex items-center gap-1 rounded-pill bg-sage-100 px-2.5 py-1 font-semibold text-sage-800" data-testid="cook-ahead"><Icon as={ChefHat} size={13} />
+                {'days' in m.cook ? t(`nutrition.cookFor.${m.cook.days}`) : t('nutrition.cookedOn', { day: t(`enums.weekday.${m.cook.cookedOn}`) })}</span>}
               {m.changedFrom && <span className="inline-flex items-center gap-1 rounded-pill bg-sage-100 px-2.5 py-1 font-semibold text-sage-800" data-testid="amounts-changed"><Icon as={Scale} size={13} />{t('ingredients.adjusted')}</span>}
             </div>
             {m.ingredients && m.ingredients.length > 0 && (

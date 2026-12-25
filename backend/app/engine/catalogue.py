@@ -37,7 +37,7 @@ def recipes_from_catalogue(data: dict) -> list[RecipeInfo]:
                               per100=tuple(_per100(foods[f]) for f, _ in ings),
                               fiber=recipe_fiber(list(ings), {k: f.get("fiber") for k, f in foods.items()}),
                               fiber100=tuple(foods[f].get("fiber") or 0 for f, _ in ings), kind=r.get("kind", "meal"),
-                              parts=tuple(i.get("part", "fixed") for i in r["ingredients"]), family=r.get("family", "plate")))
+                              parts=tuple(i.get("part", "fixed") for i in r["ingredients"]), family=r.get("family", "plate"), fridge_days=r["fridge_days"]))
     return [with_leads_essential(r) for r in out]
 
 
@@ -93,7 +93,7 @@ def recipes_from_db(db) -> list[RecipeInfo]:
                               ingredients=tuple(lst), **mac, essential=frozenset(essential.get(r.id, ())),
                               per100=tuple(_per100(foods[f]) for f, _ in lst),
                               fiber=recipe_fiber(lst, fibre), fiber100=tuple(fibre.get(f) or 0 for f, _ in lst), kind=r.kind,
-                              parts=tuple(parts.get(r.id, ())), family=r.visual or "plate"))
+                              parts=tuple(parts.get(r.id, ())), family=r.visual or "plate", fridge_days=r.fridge_days))
     return out
 
 

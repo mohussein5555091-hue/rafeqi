@@ -443,6 +443,9 @@ function FoodStep({ a, set }: StepProps) {
       <Field label={t('onboarding.food.cooking')}>
         <Segmented label={t('onboarding.food.cooking')} value={f.cookingMinutes} onChange={(cookingMinutes) => setFood({ cookingMinutes })} options={([15, 30, 60] as const).map((m) => ({ id: m, label: t(`onboarding.food.cook.${m}`) }))} />
       </Field>
+      <Field label={t('onboarding.food.variety')} hint={t(`onboarding.food.varietyHint.${f.mealVariety}`)}>
+        <Segmented label={t('onboarding.food.variety')} value={f.mealVariety} onChange={(mealVariety) => setFood({ mealVariety })} options={(['simple', 'varied'] as const).map((x) => ({ id: x, label: t(`enums.mealVariety.${x}`) }))} />
+      </Field>
       <Field label={<>{t('onboarding.food.amounts')} <span className="text-neutral-700">· {t('common.optional')}</span></>} hint={t('onboarding.food.amountsHint')}>
         <div className="grid grid-cols-2 gap-3" data-testid="monthly-amounts">
           {AMOUNTS.map(({ key, max, step, eg }) => {

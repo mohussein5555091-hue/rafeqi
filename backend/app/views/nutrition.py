@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.engine.amounts import month_grams, used, week_counts
 from app.engine.catalogue import foods_from_db, recipes_from_db
-from app.engine.meals import MealChoice, Targets, swap_options
+from app.engine.meals import COOKED, MealChoice, Targets, meal_blocks, slot_list, swap_options
 from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
 from app.meal_changes import changes_by_item, cooked, item_ingredients, leave_out_disliked, recipe_ingredients
@@ -131,12 +131,36 @@ def no_meals_notice(week: Week) -> dict:
     return {}
 
 
+def cook_ahead(db: Session, week: Week, d: dt.date) -> dict[str, dict]:
+    """With "a few meals, repeated": {meal id: {"days": 3}} for a lunch or dinner to cook today for that many days, or
+    {"cookedOn": "sat"} for one cooked earlier. Read from the meals as they are now, so a swapped meal is left out."""
+    if (((week.plan.inputs or {}).get("person") or {}).get("meal_variety")) != "simple":
+        return {}
+    on = week.meal_date(d)
+    block = next((b for b in meal_blocks(week.meal_plan.week_start, person_for(db, week.plan.user_id)) if on in b), [on])
+    recipes, out = _recipes(db), {}
+    rows = list(db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == week.meal_plan.id, MealPlanItem.user_id == week.plan.user_id,
+                                                      MealPlanItem.date.in_(block))))
+    for item in (i for i in rows if i.date == on and slot_list(i.slot) in COOKED):
+        same = {i.date for i in rows if i.slot == item.slot and i.recipe_id == item.recipe_id}
+        first = last = on
+        while first - dt.timedelta(days=1) in same:
+            first -= dt.timedelta(days=1)
+        while last + dt.timedelta(days=1) in same:
+            last += dt.timedelta(days=1)
+        days = (last - first).days + 1
+        if days > 1 and recipes[item.recipe_id].fridge_days >= days - 1:
+            out[item.id] = {"days": days} if first == on else {"cookedOn": weekday_of(first)}
+    return out
+
+
 def meal_day(db: Session, week: Week, d: dt.date) -> dict:
     items = _items(db, week, d)
+    cook = cook_ahead(db, week, d)
     ctx = MealContext(db, week.plan.user_id, items)
     p = week.plan
     out = {"date": d.isoformat(), "day": weekday_of(d), "isTrainingDay": week.day_on(d) is not None,
-           "meals": [meal_out(i, ctx) for i in items],
+           "meals": [{**meal_out(i, ctx), **({"cook": cook[i.id]} if i.id in cook else {})} for i in items],
            "totals": {"kcal": sum(i.kcal for i in items), "proteinG": sum(i.protein_g for i in items),
                       "carbsG": sum(i.carbs_g for i in items), "fatG": sum(i.fat_g for i in items)},
            "targets": {"kcal": p.calories, "proteinG": p.protein_g, "carbsG": p.carbs_g, "fatG": p.fat_g}}

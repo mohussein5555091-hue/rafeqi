@@ -164,6 +164,7 @@ class RecipeInfo:
     kind: str = "meal"  # meal | treat | retired: only a meal is ever put on a plan
     parts: tuple[str, ...] = ()  # each ingredient's part (protein, carb, fibre, fixed), same order as ingredients
     family: str = "plate"  # the meal illustration's dish family
+    fridge_days: int = 1  # cooked today, it can still be eaten this many days later
 
 
 @dataclass(frozen=True)

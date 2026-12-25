@@ -126,6 +126,28 @@ def day_slots(d: dt.date, p: Person) -> list[tuple[str, str]]:
     return [(s, times[s]) for s in m["slots_by_meals_per_day"][p.meals_per_day]]
 
 
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+ALL_WEEK = ("breakfast", "snack")  # quick meals: a simple week prefers the same ones on every day
+COOKED = ("lunch", "dinner")  # cooked once per block of a simple week
+
+
+def meal_blocks(week_start: dt.date, p: Person) -> list[list[dt.date]]:
+    """The week's dates in groups that eat the same meals: one day each, or with "a few meals, repeated" the blocks of
+    nutrition.yaml simple_week, split where the meal times change (the first or last day of Ramadan)."""
+    dates = week_dates(week_start)
+    if p.meal_variety != "simple":
+        return [[d] for d in dates]
+    of = {day: i for i, days in enumerate(load_rules()["nutrition"]["simple_week"]["blocks"]) for day in days}
+    out: list[list[dt.date]] = []
+    for d in dates:
+        last = out[-1][-1] if out else None
+        if last and of[WEEKDAYS[last.weekday()]] == of[WEEKDAYS[d.weekday()]] and day_slots(last, p) == day_slots(d, p):
+            out[-1].append(d)
+        else:
+            out.append([d])
+    return out
+
+
 def eligible_recipes(recipes: list[RecipeInfo], p: Person, banned: frozenset[str] = frozenset()) -> list[RecipeInfo]:
     """Recipes the planner may use: never a treat (the book's cheat desserts), and none with disliked or allergy foods.
     A food the person removed with "I don't like it" / "Always" (p.disliked_foods) is left out of every recipe that has
@@ -201,14 +223,19 @@ def _takes(r: RecipeInfo, foods: dict[str, FoodInfo]) -> dict[str, tuple[float, 
 
 def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targets, p: Person, used: dict[str, int], *,
                aim: float, protein_pct: float, cooking: bool, max_uses: int, any_slot: bool = False,
-               fibre: bool = True, limits: DayLimits | None = None) -> list[tuple[int, RecipeInfo, Dials]] | None:
+               fibre: bool = True, limits: DayLimits | None = None, days: int = 1) -> list[tuple[int, RecipeInfo, Dials]] | None:
     """One day: [(slot index, recipe, dials)], or None if nothing fits these limits. Calories within ±aim kcal.
-    With `limits` the day takes at most their caps, and protein may be under its target down to their floor (at a cost)."""
+    With `limits` the day takes at most their caps, and protein may be under its target down to their floor (at a cost).
+    `days`: how many days will eat it (a block of a simple week): its cooked meals keep that long."""
     m = load_rules()["nutrition"]["meals"]
     w = m["weights"]
     snack_max = max(max_uses, m["max_uses_per_week_snack"])
+    simple = p.meal_variety == "simple"
+    often = ALL_WEEK if simple else ("snack",)
     cells = [(j, r) for j, (slot, _) in enumerate(slots) for r in recipes
-             if (any_slot or suits(slot, r, limits is not None)) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
+             if (any_slot or suits(slot, r, limits is not None))
+             and used.get(r.id, 0) + days <= (snack_max if slot_list(slot) in often else max_uses)
+             and (slot_list(slot) not in COOKED or r.fridge_days >= days - 1)]
     nc = len(cells)
     lin = [_linear(r) for _, r in cells]
     # Variables: x (choose) | kp (protein steps) | kc (carb steps) | deviations kcal± carbs± fat± | protein over target |
@@ -272,8 +299,11 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
         add({X + c: (r.prep_min + r.cook_min) / r.batch for c, (_, r) in enumerate(cells)}, -np.inf, p.cooking_minutes)
 
     cost = np.zeros(n)
-    for c, (_, r) in enumerate(cells):
-        cost[X + c] = w["variety"] * used.get(r.id, 0)  # prefer recipes not eaten yet this week
+    for c, (j, r) in enumerate(cells):
+        if simple and slot_list(slots[j][0]) in ALL_WEEK:
+            cost[X + c] = 0 if r.id in used else load_rules()["nutrition"]["simple_week"]["repeat_weight"]
+        else:
+            cost[X + c] = w["variety"] * used.get(r.id, 0)  # prefer recipes not eaten yet this week
     for kind, target, weight in ((0, t.calories, w["kcal"]), (1, t.carbs, w["carbs"]), (2, t.fat, w["fat"])):
         cost[DEV + 2 * kind] = cost[DEV + 2 * kind + 1] = weight * 100 / max(target, 1)
     cost[OVER] = w["protein_over"] * 100 / max(t.protein, 1)  # without it, spare calories went to protein (+100 g a day)
@@ -366,7 +396,7 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     rules = load_rules()["nutrition"]
     m = rules["meals"]
     dates = week_dates(week_start)
-    slots_by_day = [day_slots(d, p) for d in dates]
+    blocks = meal_blocks(week_start, p)
     pool = eligible_recipes(recipes, p, banned)
     tol, aim, wide = m["calorie_tolerance_kcal"], m["aim_tolerance_kcal"], m["relax_calorie_kcal"]
     uses = m["max_uses_per_week"]
@@ -415,14 +445,15 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         return (abs(kcal - t.calories) <= allowed and tot["protein"] >= least(protein_pct) - 0.5
                 and within(amounts_used([x.amounts_dict for x in day], foods), caps))
 
-    def search(d: dt.date, slots: list[tuple[str, str]]) -> tuple[list[MealChoice], str, bool] | None:
-        """The day at the first step of the ladder that fits, or None."""
+    def search(d: dt.date, slots: list[tuple[str, str]], days: int) -> tuple[list[MealChoice], str, bool] | None:
+        """The day at the first step of the ladder that fits, or None. `days`: how many days in a row will eat it."""
         caps = day_caps(lim, left, 7 - dates.index(d))
+        caps = {g: v if g == "eggs" else min(v, left[g] / days) for g, v in caps.items()}
         for with_fibre, steps in attempts:
             for step, kwargs, allowed in steps:
                 floor = least(kwargs["protein_pct"])
                 limits = DayLimits(caps, floor, foods) if lim else None
-                chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre, limits=limits)
+                chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre, limits=limits, days=days)
                 if chosen is None:
                     continue
                 day = day_of(d, slots, _repair(chosen, t, floor, kwargs["aim"], foods, caps))
@@ -435,7 +466,7 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
                         over = amounts_used([x.amounts_dict for x in day], foods)
                         limits = replace(limits, caps={g: max(0.0, c - max(0.0, over.get(g, 0.0) - caps[g])) for g, c in limits.caps.items()})
                     tt = replace(t, protein=t.protein + 3 * tighter)
-                    again = _solve_day(slots, pool, tt, p, used, **{**kwargs, "aim": max(5, kwargs["aim"] - 10 * tighter)}, fibre=with_fibre, limits=limits)
+                    again = _solve_day(slots, pool, tt, p, used, **{**kwargs, "aim": max(5, kwargs["aim"] - 10 * tighter)}, fibre=with_fibre, limits=limits, days=days)
                     if again is not None:
                         day = day_of(d, slots, _repair(again, t, floor, kwargs["aim"], foods, caps))
                 if not within(amounts_used([x.amounts_dict for x in day], foods), caps):
@@ -446,8 +477,11 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         return None
 
     snack_days: list[dt.date] = []
-    for d, slots in zip(dates, slots_by_day):
-        found = search(d, slots)
+    while blocks:
+        block = blocks.pop(0)
+        d, n = block[0], len(block)
+        slots = day_slots(d, p)
+        found = search(d, slots, n)
         snack_time = (m["ramadan_times"] if any(s == "suhoor" for s, _ in slots) else
                       m["intermittent_times"] if "intermittent" in p.fasting else m["times"])["snack"]
         # Too few meals to hold the day within each food's portion limits (2 meals for a big target): add a snack, then two.
@@ -455,9 +489,12 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
             if found is not None:
                 break
             more = sorted(slots + [("snack", snack_time)] * extra, key=lambda st: st[1])
-            found = search(d, more)
+            found = search(d, more, n)
             if found is not None:
-                snack_days.append(d)
+                snack_days += block
+        if found is None and n > 1:  # nothing fits for all these days together: plan them one by one
+            blocks[:0] = [[each] for each in block]
+            continue
         if found is None:
             raise NoMealPlan(f"no combination of the available recipes fits these targets on {d}")
         day, step, with_fibre = found
@@ -467,14 +504,16 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
             if name not in relaxed:
                 relaxed.append(name)
         for x in day:
-            used[x.recipe_id] = used.get(x.recipe_id, 0) + 1
-        meals += day
+            used[x.recipe_id] = used.get(x.recipe_id, 0) + n
+        meals += [replace(x, date=each) for each in block for x in day]
         gone = amounts_used([x.amounts_dict for x in day], foods)
-        left = {g: max(0.0, v - gone.get(g, 0.0)) for g, v in left.items()}
+        left = {g: max(0.0, v - n * gone.get(g, 0.0)) for g, v in left.items()}
     relaxed.sort(key=names.index)
     src = m["source"]
     v = dict(meals=p.meals_per_day, tol=tol, calories=t.calories, protein=t.protein)
     reasons = [Reason("nutrition.meals", m["explain"]["en"].format(**v), m["explain"]["ar"].format(**v), src)]
+    if p.meal_variety == "simple":
+        reasons.append(explain(rules["simple_week"], "nutrition.simple_week", n=len({x.recipe_id for x in meals})))
     if snack_days:
         sa = m["snack_added"]
         v2 = dict(meals=p.meals_per_day, calories=t.calories, days=len(snack_days))

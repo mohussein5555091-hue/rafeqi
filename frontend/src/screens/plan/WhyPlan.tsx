@@ -8,7 +8,7 @@ import { useSession } from '@/data/session';
 import type { LocalizedText, WhyAnswer, WhyCheck, WhyDecision } from '@/types';
 
 type Injury = { region: string; status: string; severity: number; painful_movements?: string[]; restrictions?: string[] };
-const ENUM_KEYS: Record<string, string> = { sex: 'sex', goal: 'goal', pace: 'pace', experience: 'experience', location: 'location', daily_activity: 'dailyActivity' };
+const ENUM_KEYS: Record<string, string> = { sex: 'sex', goal: 'goal', pace: 'pace', experience: 'experience', location: 'location', daily_activity: 'dailyActivity', meal_variety: 'mealVariety' };
 const HEALTH: Record<string, string> = {
   heart_condition: 'heartCondition', diabetes: 'diabetes', pregnancy: 'pregnancy', recent_surgery: 'recentSurgery', exercise_medication: 'exerciseMedication',
   kidney_disease: 'kidneyDisease',
