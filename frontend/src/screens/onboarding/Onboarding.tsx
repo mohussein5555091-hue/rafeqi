@@ -105,7 +105,7 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
       onNext={next}
       nextLabel={switching && isLast ? t('profile.modeBuild') : isLast ? t('onboarding.review.build') : undefined}
       nextDisabled={saving || (step === 'about' && !aboutValid(a)) || (step === 'goal' && a.goal === 'loseFat' && underweight(a))
-        || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
+        || (step === 'food' && !amountsValid(a)) || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
       footerNote={isLast && !switching ? t('onboarding.review.buildNote') : undefined}
     >
       <Step a={a} set={set} switching={switching} />
@@ -119,6 +119,16 @@ export const ABOUT_RANGES = { age: [18, 90], heightCm: [130, 220], weightKg: [35
 const aboutValid = (a: QuestionnaireAnswers) =>
   inRange(a.age, ...ABOUT_RANGES.age) && inRange(a.heightCm, ...ABOUT_RANGES.heightCm) && inRange(a.weightKg, ...ABOUT_RANGES.weightKg)
   && (a.waistCm === undefined || inRange(a.waistCm, ...ABOUT_RANGES.waistCm));
+
+/** The amounts question: every box may be empty (no limit). The same ranges as the backend (schemas/onboarding.py MonthlyAmounts). */
+const AMOUNTS = [
+  { key: 'chickenKg', max: 30, step: 0.5, eg: 5 }, { key: 'meatKg', max: 30, step: 0.5, eg: 1 },
+  { key: 'fishKg', max: 30, step: 0.5, eg: 1 }, { key: 'eggsPerDay', max: 12, step: 1, eg: 4 },
+] as const;
+const amountsValid = (a: QuestionnaireAnswers) => AMOUNTS.every(({ key, max }) => {
+  const v = a.food.monthlyAmounts[key];
+  return v === null || (inRange(v, 0, max) && (key !== 'eggsPerDay' || Number.isInteger(v)));
+});
 
 /** A BMI under 18.5: "lose fat" can't be chosen (the backend refuses it too). */
 export const underweight = (a: QuestionnaireAnswers) =>
@@ -396,6 +406,20 @@ function FoodStep({ a, set }: StepProps) {
       </Field>
       <Field label={t('onboarding.food.cooking')}>
         <Segmented label={t('onboarding.food.cooking')} value={f.cookingMinutes} onChange={(cookingMinutes) => setFood({ cookingMinutes })} options={([15, 30, 60] as const).map((m) => ({ id: m, label: t(`onboarding.food.cook.${m}`) }))} />
+      </Field>
+      <Field label={<>{t('onboarding.food.amounts')} <span className="text-neutral-700">· {t('common.optional')}</span></>} hint={t('onboarding.food.amountsHint')}>
+        <div className="grid grid-cols-2 gap-3" data-testid="monthly-amounts">
+          {AMOUNTS.map(({ key, max, step, eg }) => {
+            const label = t(`onboarding.food.amount.${key}`);
+            return (
+              <div key={key} className="flex min-w-0 flex-col gap-1">
+                <span className="text-[13px] text-neutral-800">{label}</span>
+                <NumberStepper label={label} value={f.monthlyAmounts[key] ?? undefined} min={0} max={max} step={step} digits={step < 1 ? 1 : 0} placeholder={eg}
+                  onChange={(v) => setFood({ monthlyAmounts: { ...f.monthlyAmounts, [key]: v ?? null } })} />
+              </div>
+            );
+          })}
+        </div>
       </Field>
     </>
   );

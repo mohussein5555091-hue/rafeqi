@@ -212,3 +212,8 @@ the screens say to see a kidney dietitian. BMI under 18.5: never a calorie defic
 health answer rebuilds the plan at once (`week.keep_plan_current`). The weekly review follows the trend of all weigh-ins
 since the calories last changed and acts only when it is clear; a change also corrects the maintenance estimate, which
 "Regenerate my plan" keeps. Plans use the newest logged weight.
+
+**Monthly amounts (2026-12-25, `data/REVIEW.md` Part U, spec `docs/superpowers/specs/2026-12-25-monthly-amounts-design.md`).**
+The food step asks how much chicken, meat and fish (kg a month) and eggs (a day) the person can get; all optional, never
+prices. The week's meals, swaps, replacements, rebalancing and snacks stay inside it, eggs and dairy fill the gap, and
+protein may drop to 1.6 g/kg only when it must (the plan says so). Groceries shows what the plan uses of each amount.

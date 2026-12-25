@@ -49,14 +49,17 @@ def item_grams(meals: list[dict[str, float]], food_map: dict[str, tuple[str, flo
     return totals
 
 
-def to_buying_units(grams: float, item: GroceryItemInfo) -> float:
-    units = grams / item.grams_per_unit
-    packs = math.ceil(round(units / item.pack_size, 6))
-    return round(packs * item.pack_size, 3)
+def to_buying_units(grams: float, item: GroceryItemInfo, limited: bool = False) -> float:
+    """Rounded up to whole packs; a `limited` food sold by weight only to the next 50 g, so the list never asks for more
+    than the person can get."""
+    pack = load_rules()["nutrition"]["grocery"]["limited_step_kg"] if limited and item.unit == "kg" else item.pack_size
+    packs = math.ceil(round(grams / item.grams_per_unit / pack, 6))
+    return round(packs * pack, 3)
 
 
 def build_grocery_list(meals: list[dict[str, float]], food_map: dict[str, tuple[str, float]], items: dict[str, GroceryItemInfo],
-                       pantry: dict[str, str] | None = None) -> list[GroceryLine]:
+                       pantry: dict[str, str] | None = None, limited: frozenset[str] = frozenset()) -> list[GroceryLine]:
+    """`limited`: the grocery items the person has a monthly amount for (engine/amounts.py)."""
     factor = load_rules()["nutrition"]["grocery"]["monthly_factor"]
     pantry = pantry or {}
     lines = []
@@ -64,7 +67,7 @@ def build_grocery_list(meals: list[dict[str, float]], food_map: dict[str, tuple[
         item = items[item_id]
         period = "week" if item.shelf_life == "weekly" else "month"
         need = grams if period == "week" else grams * factor
-        lines.append(GroceryLine(item_id=item_id, period=period, grams_needed=round(need, 1), qty=to_buying_units(need, item),
+        lines.append(GroceryLine(item_id=item_id, period=period, grams_needed=round(need, 1), qty=to_buying_units(need, item, item_id in limited),
                                  unit=item.unit, have_it=pantry.get(item_id) == "plenty"))
     order = {c: i for i, c in enumerate(CATEGORY_ORDER)}
     return sorted(lines, key=lambda line: (line.period, order[items[line.item_id].category], items[line.item_id].name["en"]))

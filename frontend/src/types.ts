@@ -42,12 +42,16 @@ export interface HealthAnswers {
   pregnancyStage: PregnancyStage | null;
 }
 
+/** How much the person can get: kg a month as bought, and eggs a day. null = no limit, 0 = none. Never prices. */
+export interface MonthlyAmounts { chickenKg: number | null; meatKg: number | null; fishKg: number | null; eggsPerDay: number | null }
+
 export interface FoodPreferences {
   mealsPerDay: 2 | 3 | 4 | 5;
   dislikes: string[]; // food ids, see FOOD_OPTIONS
   allergies: string[];
   fasting: FastingHabit[];
   cookingMinutes: 15 | 30 | 60;
+  monthlyAmounts: MonthlyAmounts;
 }
 
 export interface User {
@@ -494,6 +498,8 @@ export interface GroceryList {
   end: ISODate;
   changeNote?: LocalizedText; // shown when the plan update changed the list
   items: GroceryItem[];
+  /** What the plan uses of the amounts the person can get: kg a month, and eggs on the day with the most. */
+  amounts?: { group: 'chicken' | 'meat' | 'fish' | 'eggs'; used: number; limit: number }[];
   /** The plan has no meals on purpose, so there is nothing to buy (see MealDay.noMeals). */
   noMeals?: LocalizedText;
 }

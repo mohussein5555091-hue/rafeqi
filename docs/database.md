@@ -67,6 +67,7 @@ erDiagram
     json dislikes
     json allergies
     json fasting "ramadan, intermittent"
+    json monthly_amounts "chicken, meat, fish kg a month, eggs a day; empty = no limit"
     bool heart_condition
     bool diabetes
     bool pregnancy

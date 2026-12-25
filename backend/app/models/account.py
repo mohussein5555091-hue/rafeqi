@@ -80,6 +80,9 @@ class Profile(Base, UserOwned):
     dislikes: Mapped[list] = mapped_column(default=list)
     allergies: Mapped[list] = mapped_column(default=list)
     fasting: Mapped[list] = mapped_column(default=list)
+    # "How much can you get?": chicken_kg, meat_kg, fish_kg a month as bought, eggs_per_day (engine/amounts.py). A missing
+    # or null value = no limit. Amounts only, never prices.
+    monthly_amounts: Mapped[dict] = mapped_column(default=dict, server_default="{}")
     heart_condition: Mapped[bool | None]
     diabetes: Mapped[bool | None]
     pregnancy: Mapped[bool | None]

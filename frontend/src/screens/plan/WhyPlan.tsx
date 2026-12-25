@@ -17,7 +17,7 @@ const HEALTH: Record<string, string> = {
 /** One answer, in the words the questionnaire used. */
 function useAnswerText() {
   const { t, l, num } = useI18n();
-  const list = (xs: string[], label: (x: string) => string) => (xs.length ? xs.map(label).join(', ') : t('why.value.none'));
+  const list = <T,>(xs: readonly T[], label: (x: T) => string) => (xs.length ? xs.map(label).join(', ') : t('why.value.none'));
   return ({ key, value }: WhyAnswer): string => {
     if (key === 'daily_activity' && value == null) return t('why.value.notAnswered');
     if (key in ENUM_KEYS) return t(`enums.${ENUM_KEYS[key]}.${value}`);
@@ -29,6 +29,11 @@ function useAnswerText() {
       case 'days_per_week': return t('common.daysPerWeek', { n: value as number });
       case 'session_minutes': case 'cooking_minutes': return t('units.minutesShort', { n: value as number });
       case 'meals_per_day': return t('why.value.perDay', { n: value as number });
+      case 'monthly_amounts': {
+        const v = (value ?? {}) as Record<string, number | null>;
+        return list(([['chicken_kg', 'chickenKg'], ['meat_kg', 'meatKg'], ['fish_kg', 'fishKg'], ['eggs_per_day', 'eggsPerDay']] as const)
+          .filter(([k]) => v[k] != null), ([k, name]) => `${t(`onboarding.food.amount.${name}`)}: ${num(v[k] ?? 0, 1)}`);
+      }
       case 'dislikes': return list(value as string[], (x) => t(`enums.food.${x}`));
       case 'allergies': return list((value as string[]).filter((x) => x !== 'none'), (x) => t(`enums.allergy.${x}`));
       case 'fasting': return list(value as string[], (x) => t(`enums.fasting.${x}`));

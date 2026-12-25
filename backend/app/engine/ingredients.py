@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint
 
+from app.engine.amounts import fits, used
 from app.engine.energy import kcal_of
 from app.engine.parts import Dials, amounts, dial_part, dial_ranges, lead, limit_for, macros
 from app.engine.rules import load_rules
@@ -59,8 +60,9 @@ def _distance(removed: FoodInfo, grams: float, cand: FoodInfo, cand_grams: float
 
 
 def replacements(food_id: str, grams: float, recipe_foods: set[str], foods: dict[str, FoodInfo],
-                 avoid_tags: set[str], disliked: set[str]) -> list[tuple[FoodInfo, float]]:
-    """Up to `max_replacements` (food, grams per serving) with the same role, closest first."""
+                 avoid_tags: set[str], disliked: set[str], left: dict[str, float] | None = None) -> list[tuple[FoodInfo, float]]:
+    """Up to `max_replacements` (food, grams per serving) with the same role, closest first. `left`: what is left of the
+    monthly amounts (engine/amounts.py) without the removed food; a replacement that doesn't fit isn't offered."""
     removed = foods[food_id]
     if _rules()["match_by_role"].get(removed.role, "none") == "none":
         return []
@@ -70,6 +72,8 @@ def replacements(food_id: str, grams: float, recipe_foods: set[str], foods: dict
                 or c.tags & avoid_tags):
             continue
         g = sized_replacement(removed, grams, c)
+        if not fits(used([{c.id: g}], foods), left):
+            continue
         out.append((_distance(removed, grams, c, g), c.id, c, g))
     return [(c, g) for _, _, c, g in sorted(out)][: _rules()["max_replacements"]]
 
@@ -164,10 +168,12 @@ def _ok(t: dict[str, float], floor_protein: float, band: tuple[float, float]) ->
 
 
 def rebalance_day(meals: list[DayMeal], calories: int, protein: int, before: dict[str, float],
-                  snacks: list[RecipeInfo] = (), foods: dict[str, FoodInfo] = {}) -> Rebalance:  # noqa: B006 (never mutated)
+                  snacks: list[RecipeInfo] = (), foods: dict[str, FoodInfo] = {},  # noqa: B006 (never mutated)
+                  caps: dict[str, float] | None = None) -> Rebalance:
     """Dials for the day after an ingredient change. `before`: the day's totals as planned (the original recipes), so the
     day is never asked for more than it had (a plan that was already a little off stays as it was). Returns the planned
-    dials when the day is still on target."""
+    dials when the day is still on target. `caps`: the most chicken, meat, fish (g as bought) and eggs this day may take
+    (monthly amounts); a day that already takes more is only kept from growing."""
     m = load_rules()["nutrition"]["meals"]
     tol, wide = m["calorie_tolerance_kcal"], m["relax_calorie_kcal"]
     floor_protein = min(protein, before["protein"])
@@ -175,18 +181,20 @@ def rebalance_day(meals: list[DayMeal], calories: int, protein: int, before: dic
     planned = {x.id: x.planned for x in meals}
     t = _rules()["explain"]
     now = totals(meals, planned, foods)
+    taken = used([_merge(x.grams(x.planned)) for x in meals], foods)
+    caps = {g: max(c, taken.get(g, 0.0)) for g, c in (caps or {}).items()}
     if _ok(now, floor_protein, band):
         v = {"kcal": round(now["kcal"]), "protein": round(now["protein"])}
         return Rebalance(planned, [Reason("nutrition.ingredients.on_target", t["on_target"]["en"].format(**v),
                                           t["on_target"]["ar"].format(**v), _source())])
-    dials = _solve(meals, calories, floor_protein, band, foods)
+    dials = _solve(meals, calories, floor_protein, band, foods, caps)
     if dials is None:  # as the meal planner does: calories may then be within relax_calorie_kcal (protein never gives)
         band = (min(calories - wide, before["kcal"]), max(calories + wide, before["kcal"]))
-        dials = _solve(meals, calories, floor_protein, band, foods)
+        dials = _solve(meals, calories, floor_protein, band, foods, caps)
     if dials is not None:
         return Rebalance(dials, _moved(meals, dials, foods, t))
     short = max(0, round(floor_protein - now["protein"]))
-    snack = snack_for(snacks, now, floor_protein, band, foods)
+    snack = snack_for(snacks, now, floor_protein, band, foods, {g: c - taken.get(g, 0.0) for g, c in caps.items()})
     if snack:
         v = {"short": short, "grams": snack["grams"], "kcal": snack["kcal"], "protein": snack["protein"]}
         reason = Reason("nutrition.ingredients.snack",
@@ -225,7 +233,7 @@ def _settings(x: DayMeal, most: int) -> list[Dials]:
 
 
 def _solve(meals: list[DayMeal], calories: int, floor_protein: float, band: tuple[float, float],
-           foods: dict[str, FoodInfo]) -> dict[str, Dials] | None:
+           foods: dict[str, FoodInfo], caps: dict[str, float] | None = None) -> dict[str, Dials] | None:
     """One dial setting per meal (each dial within ±max_dial_change steps of the plan) that meets the protein floor and
     the calorie band, moving as few steps as possible, then staying close to the calorie target. Every setting's numbers
     are worked out exactly (4/4/9 of its grams), so the solver only chooses."""
@@ -253,6 +261,10 @@ def _solve(meals: list[DayMeal], calories: int, floor_protein: float, band: tupl
     # The day's kcal is 4/4/9 of the summed macros, which is the sum of each meal's 4/4/9.
     add({j: num[j]["kcal"] for j in range(n_o)}, band[0], band[1])
     add({**{j: num[j]["kcal"] for j in range(n_o)}, n_o: -1, n_o + 1: 1}, calories, calories)
+    if caps:
+        takes = [used([_merge(meals[i].grams(d))], foods) for i, d in options]
+        for g, c in caps.items():
+            add({j: tk[g] for j, tk in enumerate(takes) if g in tk}, -np.inf, c + 0.01)
     cost = np.zeros(n)
     for j, (i, d) in enumerate(options):
         cost[j] = 100 * (abs(d.protein - meals[i].planned.protein) + abs(d.carb - meals[i].planned.carb))
@@ -271,15 +283,17 @@ def _solve(meals: list[DayMeal], calories: int, floor_protein: float, band: tupl
 
 
 def snack_for(snacks: list[RecipeInfo], now: dict[str, float], floor_protein: float, band: tuple[float, float],
-              foods: dict[str, FoodInfo]) -> dict | None:
+              foods: dict[str, FoodInfo], left: dict[str, float] | None = None) -> dict | None:
     """The snack (sized with its one dial, smallest first) that brings protein up to the floor without going over the
-    calorie band; fewest calories first."""
+    calorie band, or over what is `left` of the monthly amounts; fewest calories first."""
     best = None
     for r in snacks:
         (lo_, hi_), _ = dial_ranges(r)
         fid = lead(r, dial_part(r)[0]) if dial_part(r)[0] else None
         for k in range(lo_, hi_ + 1):
             a = amounts(r, Dials(k, 0)) if fid else dict(r.ingredients)
+            if not fits(used([a], foods), left):
+                break  # a bigger size won't fit either
             mac = macros(a, foods)
             if now["protein"] + mac["protein"] >= floor_protein - 0.5 and now["kcal"] + mac["kcal"] <= band[1] + 0.5:
                 cand = {"recipeId": r.id, "name": r.name, "food": foods[fid].name if fid else r.name,

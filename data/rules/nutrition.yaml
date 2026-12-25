@@ -811,10 +811,58 @@ ingredients:
       en: "This day is now {short} g protein under your target; tomorrow's meals are unchanged."
       ar: "اليوم ده بقى أقل من هدفك بـ {short} جم بروتين؛ وجبات بكرة زي ما هي."
 
+# How much chicken, meat, fish and eggs the person can get (engine/amounts.py; the food step's optional question).
+# Amounts only, as bought: never prices. Spec: docs/superpowers/specs/2026-12-25-monthly-amounts-design.md.
+amount_limits:
+  placeholder: true
+  source: "PLACEHOLDER: app settings for keeping meals inside the amounts you can get (no book gives these); protein minimum: Morton et al. 2018"
+  uses: [monthly_amounts, weight_kg]
+  summary:
+    en: Your meals never use more chicken, meat, fish or eggs than you said you can get. Eggs, cheese, yogurt, ful, lentils and chickpeas fill the gap. If that isn't enough, protein may drop a little, down to 1.6 g per kg of your weight, and the plan tells you.
+    ar: وجباتك عمرها ما بتستخدم فراخ أو لحمة أو سمك أو بيض أكتر من اللي قلت إنك تقدر توفره. البيض والجبنة والزبادي والفول والعدس والحمص بيكمّلوا الباقي. ولو ده مش كفاية، البروتين ممكن يقل شوية لحد ١٫٦ جم لكل كيلو من وزنك، والخطة بتقولك.
+  # Turkey and pigeon count as chicken and liver as meat, or the planner would just switch to those.
+  groups:
+    chicken: [chicken_breast, turkey_breast, pigeon]
+    meat: [beef_lean, beef_mince, beef_liver]
+    fish: [fish_fillet, tuna, sardines, salmon, mullet, shrimp]
+    eggs: [egg, egg_white]
+  egg_grams: {egg: 50, egg_white: 33}   # one egg
+  day_spread: 1.2                       # a day may take at most this many times an even share of what's left of the week
+  one_meal_g: 180                       # but always enough for one meal (g as bought)
+  protein_min_g_per_kg: 1.6
+  shortfall_weight: 1.5                 # cost per 1% of protein under the target (meals.weights are the others)
+  time_limit_s: 3                       # the solver keeps the best day it found by then
+  names:
+    chicken: {en: chicken, ar: فراخ}
+    meat: {en: meat, ar: لحمة}
+    fish: {en: fish, ar: سمك}
+  explain:
+    en: "Your meals stay within what you can get: {list}."
+    ar: "وجباتك في حدود اللي تقدر توفره: {list}."
+  kg_a_month: {en: "{kg} kg of {name} a month", ar: "{kg} كجم {name} في الشهر"}
+  none_of: {en: "no {name}", ar: "من غير {name}"}
+  eggs_a_day: {en: ["no eggs", "1 egg a day", "{n} eggs a day"], ar: ["من غير بيض", "بيضة واحدة في اليوم", "البيض {n} في اليوم"]}
+  explain_protein:
+    en: "On {days} day(s) protein is under your {target} g target (lowest {low} g), because of the amounts you can get. It stays above {floor} g ({per_kg} g per kg), where research finds most of the benefit."
+    ar: "في {days} يوم البروتين أقل من هدفك {target} جم (أقل يوم {low} جم)، بسبب الكميات اللي تقدر توفرها. بس فاضل فوق {floor} جم ({per_kg} جم لكل كيلو)، وده اللي الأبحاث لقت عنده معظم الفايدة."
+  explain_protein_low:
+    en: "On {days} day(s) protein is low (lowest {low} g, your target is {target} g): the amounts you can get don't allow more. More eggs, gebna areesh, yogurt or ful would help."
+    ar: "في {days} يوم البروتين قليل (أقل يوم {low} جم، وهدفك {target} جم): الكميات اللي تقدر توفرها مش بتسمح بأكتر. بيض أو جبنة قريش أو زبادي أو فول زيادة هيساعد."
+  sources:
+    - title: "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults"
+      org: "Morton RW et al. (Br J Sports Med)"
+      year: 2018
+      doi: "10.1136/bjsports-2017-097608"
+      quote:
+        en: "Above about 1.6 g of protein per kg a day, extra protein gave no further muscle gain from training."
+        ar: "فوق حوالي ١٫٦ جم بروتين لكل كيلو في اليوم، البروتين الزيادة ماادّاش عضل أكتر من التمرين."
+      supports: range
+
 grocery:
   placeholder: true
   source: "PLACEHOLDER: weeks in a month for the monthly staples list (arithmetic, not a book rule)"
   monthly_factor: 4.3
+  limited_step_kg: 0.05  # a food with a monthly amount is listed to the next 50 g, not a whole pack (amount_limits)
 
 review:
   # The recomposition guide's self-coaching (ch. 6, pp. 78-80): calories are reviewed at most every 2 weeks. Not losing

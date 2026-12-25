@@ -48,6 +48,19 @@ def item_ingredients(item: MealPlanItem, rows: list[MealIngredientChange]) -> li
     return effective(tuple((f, float(g)) for f, g in (item.amounts or {}).items()), as_changes(rows))
 
 
+def cooked(db: Session, user_id: str, meal_plan_id: str) -> list[tuple[MealPlanItem, dict[str, float]]]:
+    """Every meal of the week with what it's really made of ({food: grams}, after the person's changes)."""
+    items = list(db.scalars(select(MealPlanItem).where(MealPlanItem.meal_plan_id == meal_plan_id, MealPlanItem.user_id == user_id)))
+    changes = changes_by_item(db, user_id, [i.id for i in items])
+    out = []
+    for i in items:
+        grams: dict[str, float] = {}
+        for f, g in item_ingredients(i, changes.get(i.id, [])):
+            grams[f] = grams.get(f, 0.0) + g
+        out.append((i, grams))
+    return out
+
+
 def leave_out_disliked(db: Session, user_id: str, items: list[MealPlanItem], disliked: tuple[str, ...],
                        recipes: dict[str, list[RecipeIngredient]] | None = None) -> None:
     """New meals with a food the person removed for good: it's marked removed (the optimizer already planned the

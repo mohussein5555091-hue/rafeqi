@@ -12,6 +12,9 @@ Hard limits (data/rules/nutrition.yaml `meals`):
   a day that cannot reach it comes as close as it can and the plan says so (recovery.nutrition.fibre_relaxed);
 - only kind: meal, in any pass, even when meal times are eased (never a treat or a retired recipe);
 - each day's cooking time within the cooking minutes answered (a batch-cooked recipe counts its time once per batch);
+- with monthly amounts (Person.monthly_amounts, engine/amounts.py): never more chicken, meat, fish or eggs than the person
+  can get. Protein then aims for its target but may fall short, as little as possible, down to protein_min_g_per_kg, and
+  lunch and dinner recipes can stand in for each other;
 - a recipe at most max_uses_per_week times a week (snacks: max_uses_per_week_snack) and once a day.
 Minimised: distance from the carb and fat targets (and calories inside the band), plus recipes already eaten this week.
 Solved one day at a time (each day is a small model), so a week takes well under a second.
@@ -25,11 +28,12 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint
 
+from app.engine.amounts import bought, day_caps, fits as within, left_over, month_grams, used as amounts_used, week_share
 from app.engine.energy import kcal_of
 from app.engine.parts import Dials, amounts, dial_part, dial_range, lead, limit_for, macros
 from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
 from app.engine.rules import explain, load_rules
-from app.engine.types import FoodInfo, Person, Reason, RecipeInfo, week_dates
+from app.engine.types import AmountLimits, FoodInfo, Person, Reason, RecipeInfo, week_dates
 
 
 OBJECTIVE_OFFSET = 100.0  # see _solve_day: makes the solver's relative gap an absolute one (about 2 cost units)
@@ -94,6 +98,21 @@ def slot_list(slot: str) -> str:
     return load_rules()["nutrition"]["meals"]["slot_lists"].get(slot, slot)
 
 
+def suits(slot: str, r: RecipeInfo, shared: bool = False) -> bool:
+    """Whether a recipe is for this meal time. `shared` (monthly amounts): lunches and dinners are interchangeable,
+    because nearly every lunch is chicken, meat or fish."""
+    main = {"lunch", "dinner"}
+    return slot_list(slot) in r.slots or (shared and slot_list(slot) in main and bool(main & set(r.slots)))
+
+
+def protein_floor(p: Person, t: "Targets") -> float:
+    """The least protein a day aims for when the monthly amounts can't give the target: protein_min_g_per_kg. Healing
+    after surgery and pregnancy keep the full target for as long as any other limit can give."""
+    if t.fiber_min_g or p.health.pregnancy:
+        return t.protein
+    return min(t.protein, load_rules()["nutrition"]["amount_limits"]["protein_min_g_per_kg"] * p.weight_kg)
+
+
 def is_ramadan(d: dt.date) -> bool:
     return any(r["start"] <= d <= r["end"] for r in load_rules()["nutrition"]["meals"]["ramadan"])
 
@@ -152,23 +171,52 @@ def _linear(r: RecipeInfo) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple[in
     return const, per_p, per_c, rp, rc
 
 
+@dataclass(frozen=True)
+class DayLimits:
+    """One day's share of the monthly amounts: what it may take from each group, and the least protein it may have."""
+
+    caps: dict[str, float]
+    protein_floor: float
+    foods: dict[str, FoodInfo]
+
+
+def _takes(r: RecipeInfo, foods: dict[str, FoodInfo]) -> dict[str, tuple[float, float, float]]:
+    """What a meal takes from each limited group (chicken, meat, fish, eggs), as const + per protein step + per carb
+    step, like _linear."""
+    pd, cd = dial_part(r)
+    grams, out = dict(r.ingredients), {}
+    for (fid, g), part in zip(r.ingredients, r.parts or ("fixed",) * len(r.ingredients)):
+        if (b := bought(fid, g, foods)) is None:
+            continue
+        group, amount = b
+        v = list(out.get(group, (0.0, 0.0, 0.0)))
+        if part in (pd, cd) and part:
+            lead_id = lead(r, part)
+            v[1 if part == pd else 2] += amount / grams[lead_id] * limit_for(lead_id).step
+        else:
+            v[0] += amount
+        out[group] = tuple(v)
+    return out
+
+
 def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targets, p: Person, used: dict[str, int], *,
                aim: float, protein_pct: float, cooking: bool, max_uses: int, any_slot: bool = False,
-               fibre: bool = True) -> list[tuple[int, RecipeInfo, Dials]] | None:
-    """One day: [(slot index, recipe, dials)], or None if nothing fits these limits. Calories within ±aim kcal."""
+               fibre: bool = True, limits: DayLimits | None = None) -> list[tuple[int, RecipeInfo, Dials]] | None:
+    """One day: [(slot index, recipe, dials)], or None if nothing fits these limits. Calories within ±aim kcal.
+    With `limits` the day takes at most their caps, and protein may be under its target down to their floor (at a cost)."""
     m = load_rules()["nutrition"]["meals"]
     w = m["weights"]
     snack_max = max(max_uses, m["max_uses_per_week_snack"])
     cells = [(j, r) for j, (slot, _) in enumerate(slots) for r in recipes
-             if (any_slot or slot_list(slot) in r.slots) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
+             if (any_slot or suits(slot, r, limits is not None)) and used.get(r.id, 0) < (snack_max if slot == "snack" else max_uses)]
     nc = len(cells)
     lin = [_linear(r) for _, r in cells]
     # Variables: x (choose) | kp (protein steps) | kc (carb steps) | deviations kcal± carbs± fat± | protein over target |
     # a constant 1 (see below)
     hard = bool(fibre and t.fiber_min_g)
-    n = 3 * nc + 8
+    n = 3 * nc + 8 + (limits is not None)
     X, KP, KC, DEV = 0, nc, 2 * nc, 3 * nc
-    OVER = DEV + 6
+    OVER, SHORT = DEV + 6, DEV + 7  # SHORT: protein under target, only with limits
     rows, lo, hi = [], [], []
 
     def add(coefs: dict[int, float], low: float, high: float) -> None:
@@ -196,7 +244,18 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
             add({var: 1, X + c: -kmin}, 0, np.inf)   # k ≥ kmin·x
             add({var: 1, X + c: -kmax}, -np.inf, 0)  # k ≤ kmax·x
     add(value(0), t.calories - aim, t.calories + aim)
-    add(value(1), t.protein * protein_pct / 100, np.inf)
+    if limits is None:
+        add(value(1), t.protein * protein_pct / 100, np.inf)
+    else:
+        add({**value(1), SHORT: 1}, t.protein, np.inf)
+        takes = [_takes(r, limits.foods) for _, r in cells]
+        for group, cap in limits.caps.items():
+            coefs = {}
+            for c, tk in enumerate(takes):
+                if group in tk:
+                    coefs[X + c], coefs[KP + c], coefs[KC + c] = tk[group]
+            if coefs:
+                add(coefs, -np.inf, cap)
     add({**value(1), OVER: -1}, -np.inf, t.protein)  # over ≥ protein − target: protein above target costs (soft)
     for kind, macro, target in ((0, 0, t.calories), (1, 2, t.carbs), (2, 3, t.fat)):
         coefs = value(macro)
@@ -218,6 +277,8 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     for kind, target, weight in ((0, t.calories, w["kcal"]), (1, t.carbs, w["carbs"]), (2, t.fat, w["fat"])):
         cost[DEV + 2 * kind] = cost[DEV + 2 * kind + 1] = weight * 100 / max(target, 1)
     cost[OVER] = w["protein_over"] * 100 / max(t.protein, 1)  # without it, spare calories went to protein (+100 g a day)
+    if limits is not None:
+        cost[SHORT] = load_rules()["nutrition"]["amount_limits"]["shortfall_weight"] * 100 / max(t.protein, 1)
     # The constant: a variable fixed at 1 that adds OBJECTIVE_OFFSET to every plan's cost. HiGHS stops at a relative gap
     # (mip_rel_gap), and a near-perfect day has a cost close to 0, where a relative gap never closes: it then searched
     # until its time limit (10 s for one day, and a result that depends on the machine's speed). With the offset the gap
@@ -234,22 +295,26 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     for c, (_, _, _, rp, rc) in enumerate(lin):
         upper[KP + c], upper[KC + c] = rp[1], rc[1]
     upper[n - 1] = lower[n - 1] = 1
+    seconds = FIBRE_TIME_LIMIT if hard else 10
+    if limits is not None:
+        upper[SHORT] = max(0.0, t.protein - limits.protein_floor)
+        seconds = min(seconds, load_rules()["nutrition"]["amount_limits"]["time_limit_s"])
     # Proving that no day fits with a fibre minimum can take the solver many seconds (the dials give it a lot to rule
     # out), while a day that fits is found at once. The fibre minimum is the first limit dropped anyway, so a fibre step
     # gets FIBRE_TIME_LIMIT: no day found by then counts as "doesn't fit" and the ladder moves on.
     res = milp(cost, constraints=LinearConstraint(np.array(rows), lo, hi), integrality=integrality,
-               bounds=Bounds(lower, upper), options={"time_limit": FIBRE_TIME_LIMIT if hard else 10, "mip_rel_gap": MIP_REL_GAP})
+               bounds=Bounds(lower, upper), options={"time_limit": seconds, "mip_rel_gap": MIP_REL_GAP})
     if res.x is None:
         return None
     return [(j, r, Dials(round(res.x[KP + c]), round(res.x[KC + c]))) for c, (j, r) in enumerate(cells) if res.x[X + c] > 0.5]
 
 
 def _repair(chosen: list[tuple[int, RecipeInfo, Dials]], t: Targets, protein_floor: float, aim: float,
-            foods: dict[str, FoodInfo]) -> list[tuple[int, RecipeInfo, Dials]]:
+            foods: dict[str, FoodInfo], caps: dict[str, float] | None = None) -> list[tuple[int, RecipeInfo, Dials]]:
     """The solver treats a part's second food as exactly proportional to its lead, but it is rounded to its own step (an
     egg is 50 g), so the real day can land a little off. Move one dial by one step at a time, always the move that
     brings the day's real 4/4/9 calories closest to the target while keeping its protein, until it is within ±aim
-    (at most 12 moves). Deterministic: ties go to the earlier meal and the protein dial."""
+    (at most 12 moves), never over `caps` (monthly amounts). Deterministic: ties go to the earlier meal and the protein dial."""
     cur = list(chosen)
 
     def totals(day: list[tuple[int, RecipeInfo, Dials]]) -> tuple[float, float]:
@@ -275,6 +340,8 @@ def _repair(chosen: list[tuple[int, RecipeInfo, Dials]], t: Targets, protein_flo
                     if not lo <= (nd.protein if which == 0 else nd.carb) <= hi:
                         continue
                     trial = cur[:i] + [(j, r, nd)] + cur[i + 1:]
+                    if caps and not within(amounts_used([amounts(r_, d_) for _, r_, d_ in trial], foods), caps):
+                        continue
                     k, pr = totals(trial)
                     score = (max(0.0, protein_floor - pr), abs(k - t.calories))
                     if best is None or score < best[0]:
@@ -303,6 +370,9 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     pool = eligible_recipes(recipes, p, banned)
     tol, aim, wide = m["calorie_tolerance_kcal"], m["aim_tolerance_kcal"], m["relax_calorie_kcal"]
     uses = m["max_uses_per_week"]
+    lim = p.monthly_amounts or None  # an empty answer is no limit
+    left = week_share(lim)
+    low = protein_floor(p, t)  # a day that can't even reach this is planned last, and the plan says so
     ladder = [  # eased one at a time, in this order; calories and protein last. (step, solver limits, allowed kcal off)
         ("", dict(aim=aim, protein_pct=100, cooking=True, max_uses=uses), tol),
         ("cooking", dict(aim=aim, protein_pct=100, cooking=False, max_uses=uses), tol),
@@ -329,34 +399,48 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     def day_of(d: dt.date, slots, chosen) -> list[MealChoice]:
         return [choice(d, slots[j][0], slots[j][1], r, amounts(r, dials), foods) for j, r, dials in sorted(chosen, key=lambda x: x[0])]
 
-    def fits(day: list[MealChoice], allowed: float, protein_pct: float) -> bool:
+    def least(protein_pct: float) -> float:
+        """The least protein a day may have at this step of the ladder."""
+        if lim is None:
+            return t.protein * protein_pct / 100
+        return low if protein_pct == 100 else 0.0
+
+    def fits(day: list[MealChoice], allowed: float, protein_pct: float, caps: dict[str, float]) -> bool:
         tot = {"protein": 0.0, "carbs": 0.0, "fat": 0.0}
         for x in day:
             for k, v in macros(x.amounts_dict, foods).items():
                 if k in tot:
                     tot[k] += v
         kcal = 4 * tot["protein"] + 4 * tot["carbs"] + 9 * tot["fat"]
-        return abs(kcal - t.calories) <= allowed and tot["protein"] >= t.protein * protein_pct / 100 - 0.5
+        return (abs(kcal - t.calories) <= allowed and tot["protein"] >= least(protein_pct) - 0.5
+                and within(amounts_used([x.amounts_dict for x in day], foods), caps))
 
     def search(d: dt.date, slots: list[tuple[str, str]]) -> tuple[list[MealChoice], str, bool] | None:
         """The day at the first step of the ladder that fits, or None."""
+        caps = day_caps(lim, left, 7 - dates.index(d))
         for with_fibre, steps in attempts:
             for step, kwargs, allowed in steps:
-                chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre)
+                floor = least(kwargs["protein_pct"])
+                limits = DayLimits(caps, floor, foods) if lim else None
+                chosen = _solve_day(slots, pool, t, p, used, **kwargs, fibre=with_fibre, limits=limits)
                 if chosen is None:
                     continue
-                floor = t.protein * kwargs["protein_pct"] / 100
-                day = day_of(d, slots, _repair(chosen, t, floor, kwargs["aim"], foods))
+                day = day_of(d, slots, _repair(chosen, t, floor, kwargs["aim"], foods, caps))
                 # Rounding the second food of a part can move a day a few kcal: aim tighter (and a little more protein)
                 # and solve again, at most twice; then keep the closest and say the calories were eased.
                 for tighter in (1, 2):
-                    if fits(day, allowed, kwargs["protein_pct"]):
+                    if fits(day, allowed, kwargs["protein_pct"], caps):
                         break
+                    if lim:  # rounding a second food can also pass an amount: leave it that much more room
+                        over = amounts_used([x.amounts_dict for x in day], foods)
+                        limits = replace(limits, caps={g: max(0.0, c - max(0.0, over.get(g, 0.0) - caps[g])) for g, c in limits.caps.items()})
                     tt = replace(t, protein=t.protein + 3 * tighter)
-                    again = _solve_day(slots, pool, tt, p, used, **{**kwargs, "aim": max(5, kwargs["aim"] - 10 * tighter)}, fibre=with_fibre)
+                    again = _solve_day(slots, pool, tt, p, used, **{**kwargs, "aim": max(5, kwargs["aim"] - 10 * tighter)}, fibre=with_fibre, limits=limits)
                     if again is not None:
-                        day = day_of(d, slots, _repair(again, t, floor, kwargs["aim"], foods))
-                if not fits(day, allowed, kwargs["protein_pct"]) and "calories" not in relaxed:
+                        day = day_of(d, slots, _repair(again, t, floor, kwargs["aim"], foods, caps))
+                if not within(amounts_used([x.amounts_dict for x in day], foods), caps):
+                    continue  # the amounts are never eased
+                if not fits(day, allowed, kwargs["protein_pct"], caps) and "calories" not in relaxed:
                     relaxed.append("calories")
                 return day, step, with_fibre
         return None
@@ -385,6 +469,8 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         for x in day:
             used[x.recipe_id] = used.get(x.recipe_id, 0) + 1
         meals += day
+        gone = amounts_used([x.amounts_dict for x in day], foods)
+        left = {g: max(0.0, v - gone.get(g, 0.0)) for g, v in left.items()}
     relaxed.sort(key=names.index)
     src = m["source"]
     v = dict(meals=p.meals_per_day, tol=tol, calories=t.calories, protein=t.protein)
@@ -405,7 +491,11 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
         v = {"fibre_g": f"{t.fiber_min_g:g}"}
         reasons.append(Reason("recovery.nutrition.fibre_relaxed", rec["explain_fibre_relaxed"]["en"].format(**v),
                               rec["explain_fibre_relaxed"]["ar"].format(**v), rec["source"]))
+    if lim:
+        reasons += amount_reasons(lim, meals, t.protein, low, foods)
     for step in relaxed:
+        if lim and step == "protein":
+            continue  # amount_reasons says by how much, and why
         text = m["relaxed"][step]
         v = {"protein": {"pct": m["relax_protein_pct"]}, "calories": {"wide": wide, "tol": tol}}.get(step, {})
         reasons.append(Reason(f"nutrition.meals.relaxed.{step}", text["en"].format(**v), text["ar"].format(**v), src))
@@ -416,6 +506,27 @@ def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeIn
     by_id = {r.id: r for r in pool}
     reasons += portion_reasons(meals, by_id, foods, t.calories)
     return WeekMeals(meals=meals, relaxed=relaxed, reasons=reasons)
+
+
+def amount_reasons(limits: AmountLimits, meals: list[MealChoice], target: int, floor: float,
+                   foods: dict[str, FoodInfo]) -> list[Reason]:
+    """The amounts the week was planned with, and the days whose protein is lower because of them."""
+    r = load_rules()["nutrition"]["amount_limits"]
+    eggs = limits.eggs_per_day
+    parts = {lang: [r["kg_a_month" if g else "none_of"][lang].format(kg=f"{g / 1000:g}", name=r["names"][k][lang])
+                    for k, g in month_grams(limits).items()]
+             + ([r["eggs_a_day"][lang][min(eggs, 2)].format(n=eggs)] if eggs is not None else []) for lang in ("en", "ar")}
+    out = [Reason("nutrition.amount_limits", r["explain"]["en"].format(list=", ".join(parts["en"])),
+                  r["explain"]["ar"].format(list="، ".join(parts["ar"])), r["source"])]
+    protein: dict[dt.date, float] = {}
+    for m in meals:
+        protein[m.date] = protein.get(m.date, 0.0) + macros(m.amounts_dict, foods)["protein"]
+    short = [v for v in protein.values() if v < target - 3]  # 3 g: rounding, not worth a line
+    if short:
+        key = "explain_protein" if min(short) >= floor - 0.5 else "explain_protein_low"
+        v = dict(days=len(short), target=target, low=round(min(short)), floor=round(floor), per_kg=r["protein_min_g_per_kg"])
+        out.append(Reason("nutrition.amount_limits." + key.removeprefix("explain_"), r[key]["en"].format(**v), r[key]["ar"].format(**v), r["source"]))
+    return out
 
 
 def portion_reasons(meals: list[MealChoice], recipes: dict[str, RecipeInfo], foods: dict[str, FoodInfo],
@@ -450,7 +561,8 @@ def portion_reasons(meals: list[MealChoice], recipes: dict[str, RecipeInfo], foo
 
 
 def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recipes: list[RecipeInfo],
-                 foods: dict[str, FoodInfo], banned: frozenset[str] = frozenset(), limit: int = 4) -> list[MealChoice]:
+                 foods: dict[str, FoodInfo], banned: frozenset[str] = frozenset(), limit: int = 4, *,
+                 week_meals: list[dict[str, float]] = ()) -> list[MealChoice]:
     """Other recipes for one meal of a day (the "Swap" sheet), each sized with its protein and carb dials.
 
     For each recipe the planner could use at that meal time (same slot list, no disliked foods or allergens, not
@@ -458,6 +570,8 @@ def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recip
     ±calorie_tolerance_kcal of the calories with at least the protein target, closest to the replaced meal's calories;
     when no size can, the size closest to the calories, if within ±relax_calorie_kcal (protein still met). Options that
     keep the day within ±calorie_tolerance_kcal come first, closest to the replaced meal first.
+    With monthly amounts, only sizes inside what is left are offered (`week_meals`: the grams of every other meal of the
+    week, this day's too), and protein may go down to protein_floor, the closest to the target first.
     """
     m = load_rules()["nutrition"]["meals"]
     tol, wide = m["calorie_tolerance_kcal"], m["relax_calorie_kcal"]
@@ -468,10 +582,13 @@ def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recip
             for k, v in macros(x.amounts_dict, foods).items():
                 if k in rest:
                     rest[k] += v
-    taken, wanted = {x.recipe_id for x in day}, slot_list(current.slot)
+    taken = {x.recipe_id for x in day}
+    lim = p.monthly_amounts or None
+    left = left_over(lim, list(week_meals), [x.amounts_dict for i, x in enumerate(day) if i != index], foods)
+    floor = protein_floor(p, t) if lim else t.protein
     found: list[tuple[tuple, MealChoice]] = []
     for r in eligible_recipes(recipes, p, banned):
-        if r.id in taken or wanted not in r.slots or (r.prep_min + r.cook_min) / r.batch > p.cooking_minutes:
+        if r.id in taken or not suits(current.slot, r, lim is not None) or (r.prep_min + r.cook_min) / r.batch > p.cooking_minutes:
             continue
         _, _, _, rp, rc = _linear(r)
         best: tuple[tuple, dict[str, float]] | None = None
@@ -481,9 +598,10 @@ def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recip
                 mac = macros(a, foods)
                 protein = rest["protein"] + mac["protein"]
                 off = abs(kcal_of(protein, rest["carbs"] + mac["carbs"], rest["fat"] + mac["fat"]) - t.calories)
-                if protein < t.protein - 0.5 or off > wide:
+                if protein < floor - 0.5 or off > wide or not within(amounts_used([a], foods), left):
                     continue
-                key = (0, abs(mac["kcal"] - current.kcal)) if off <= tol else (1, off)
+                short = max(0, t.protein - protein) // 10  # only with monthly amounts: whole 10 g under the target
+                key = (0, short, abs(mac["kcal"] - current.kcal)) if off <= tol else (1, short, off)
                 if best is None or key < best[0]:
                     best = (key, a)
         if best is not None:

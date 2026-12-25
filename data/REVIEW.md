@@ -657,3 +657,18 @@ Open, for the owner:
 - [ ] **T9. Recomposition** plans expect no weight change, and the review still never adjusts them, whatever the weight does.
 - [ ] **T10. Numbers to confirm:** 1 kg of weigh-in noise, twice the uncertainty, 8 weeks at most, ±25 % at most learned. They
   come from the simulation, not from a book.
+
+## Part U: monthly amounts (2026-12-25)
+
+The owner can get 5 kg of chicken, 1 kg of meat and 1 kg of fish a month and is happy with 4 eggs a day, so the food step
+asks "How much can you get?" (`nutrition.yaml` `amount_limits`, `engine/amounts.py`; spec
+`docs/superpowers/specs/2026-12-25-monthly-amounts-design.md`). Amounts only, no prices.
+
+| # | What | Value | Source / status |
+|---|---|---|---|
+| U1 | Protein may drop to | 1.6 g per kg of body weight | Morton 2018 (checked for S4); that study is not about dieting, where more may help. **Owner to confirm** |
+| U2 | What counts as what | turkey, pigeon → chicken; liver → meat; tuna, shrimp, sardines → fish | Rafeqi's choice |
+| U3 | Spread over the week | at most 1.2 × an even day's share, always enough for one meal (180 g as bought) | App setting |
+| U4 | Lunch and dinner recipes can stand in for each other | only for people with amounts | App setting: nearly every lunch is chicken, meat or fish |
+| U5 | Groceries list limited foods to the next 50 g | instead of 0.5 kg packs | App setting |
+| U6 | Whey protein and Greek yogurt | not limited, so they fill part of the gap | Open: ask for them too? |

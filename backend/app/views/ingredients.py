@@ -18,13 +18,14 @@ import uuid
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.engine.amounts import fits, left_over, used
 from app.engine.catalogue import foods_from_db, recipes_from_db
 from app.engine.ingredients import DayMeal, effective, rebalance_day, replacements, sized_replacement
 from app.engine.parts import amounts as recipe_amounts, dials_of, macros
 from app.engine.meals import eligible_recipes
 from app.engine.rules import load_rules
-from app.engine.types import FoodInfo
-from app.meal_changes import as_changes, by_person, changes_by_item, item_ingredients, recipe_ingredients
+from app.engine.types import AmountLimits, FoodInfo
+from app.meal_changes import as_changes, by_person, changes_by_item, cooked, item_ingredients, recipe_ingredients
 from app.models import MealIngredientChange, MealPlanItem, Profile, Recipe
 from app.plans import person_for
 from app.week import Week
@@ -80,6 +81,17 @@ def _base(recipes: dict, item: MealPlanItem) -> dict:
     return {i.food_id: i for i in recipes.get(item.recipe_id, [])}
 
 
+def amounts_left(db: Session, week: Week, limits: AmountLimits | None, item: MealPlanItem, food_id: str,
+                 foods: dict[str, FoodInfo]) -> dict[str, float]:
+    """What a replacement for `food_id` in this meal may still take of the monthly amounts: everything else in the week
+    stays (engine/amounts.py). Empty without limits."""
+    if limits is None:
+        return {}
+    meals = [(i, {f: g for f, g in grams.items() if i.id != item.id or f != food_id})
+             for i, grams in cooked(db, week.plan.user_id, week.meal_plan.id)]
+    return left_over(limits, [g for _, g in meals], [g for i, g in meals if i.date == item.date], foods)
+
+
 def replacement_options(db: Session, week: Week, item: MealPlanItem, food_id: str) -> dict:
     """What the Remove sheet offers: whether it's essential, and 1–3 same-role replacements (grams for this meal)."""
     recipes = recipe_ingredients(db)
@@ -92,7 +104,8 @@ def replacement_options(db: Session, week: Week, item: MealPlanItem, food_id: st
     if base[food_id].essential and not _replaceable(base[food_id]):
         return out
     here = (item.amounts or {}).get(food_id, base[food_id].grams)
-    for f, grams in replacements(food_id, here, set(base), foods, p.avoided_food_tags, set(p.disliked_foods)):
+    for f, grams in replacements(food_id, here, set(base), foods, p.avoided_food_tags, set(p.disliked_foods),
+                                 amounts_left(db, week, p.monthly_amounts, item, food_id, foods)):
         g = round(grams)
         mac = {k: round(getattr(f, k) * grams / 100) for k in ("kcal", "protein", "carbs", "fat")}
         out["options"].append({"foodId": f.id, "name": f.name, "grams": g, "kcal": mac["kcal"], "proteinG": mac["protein"],
@@ -142,6 +155,7 @@ def remove_ingredient(db: Session, week: Week, item: MealPlanItem, food_id: str,
     added = (reason == "dislike" or scope == "always") and _set_dislike(db, user_id, food_id, True)
     group = str(uuid.uuid4())
     existing = changes_by_item(db, user_id, [t.id for t in targets])
+    limits = person_for(db, user_id).monthly_amounts
     for t in targets:
         if any(c.food_id == food_id for c in existing.get(t.id, [])):
             if t is not item:
@@ -153,9 +167,11 @@ def remove_ingredient(db: Session, week: Week, item: MealPlanItem, food_id: str,
                 repl = None  # that meal already has it: just leave the food out
             else:
                 grams = sized_replacement(foods[food_id], (t.amounts or {}).get(food_id, _base(recipes, t)[food_id].grams), foods[repl])
+                if t is not item and not fits(used([{repl: grams}], foods), amounts_left(db, week, limits, t, food_id, foods)):
+                    repl, grams = None, None  # no more of it to get this month: just leave the food out
         db.add(MealIngredientChange(user_id=user_id, meal_plan_item_id=t.id, group_id=group, food_id=food_id, replacement_food_id=repl,
                                     replacement_grams=grams, reason=reason, scope=scope, added_dislike=added))
-    db.flush()
+        db.flush()
     dates = sorted({t.date for t in targets})
     for d in dates:
         recompute_day(db, week, d)
@@ -229,7 +245,8 @@ def recompute_day(db: Session, week: Week, d: dt.date) -> None:
         p = person_for(db, user_id)
         day_recipes = {i.recipe_id for i in items}
         snacks = [r for r in eligible_recipes(list(recipes.values()), p) if "snack" in r.slots and r.id not in day_recipes]
-        rb = rebalance_day(meals, plan.calories, plan.protein_g, before, snacks, foods)
+        others = [g for i, g in cooked(db, user_id, mp.id) if i.date != d] if p.monthly_amounts else []
+        rb = rebalance_day(meals, plan.calories, plan.protein_g, before, snacks, foods, caps=left_over(p.monthly_amounts, others, [], foods))
         dials = rb.dials
         lines = [_change_line(c, items, names, foods) for c in mine] + [{"en": r.en, "ar": r.ar} for r in rb.reasons]
         notes[d.isoformat()] = {"lines": lines, "snack": rb.snack, "onTarget": rb.on_target}

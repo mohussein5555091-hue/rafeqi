@@ -29,7 +29,7 @@ FIELDS = {
     "training": ("experience", "days_per_week", "session_minutes", "location", "daily_activity"),
     "activity": ("daily_activity",),
     "health": (*HEALTH_FIELDS, "pregnancy_stage"),
-    "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes"),
+    "food": ("meals_per_day", "dislikes", "allergies", "fasting", "cooking_minutes", "monthly_amounts"),
 }
 MODELS: dict[str, type[BaseModel]] = {"about": AboutIn, "goal": GoalIn, "training": TrainingIn, "activity": ActivityIn,
                                       "health": HealthIn, "food": FoodIn}
@@ -100,7 +100,12 @@ def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profi
         check_goal(db, p, mode, answers.goal)
         p.plan_mode = mode
     for field in FIELDS[step]:
-        setattr(p, field, getattr(answers, field))
+        value = getattr(answers, field)
+        if field == "monthly_amounts":
+            if value is None:
+                continue  # an older client that doesn't send it: what was saved stays
+            value = value.model_dump()
+        setattr(p, field, value)
     if step == "health":
         p.conservative = any(getattr(answers, f) for f in HEALTH_FIELDS)
     # The activity step is the nutrition-only training step: it also skips the injuries step.

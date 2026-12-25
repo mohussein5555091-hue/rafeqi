@@ -310,4 +310,6 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
       underweight, health answers rebuild the plan at once; activity never under the no-training level, calories follow a
       weigh-in trend, meals closer to the protein and fat targets, honest pace labels, "Regenerate" keeps what the
       reviews learned (`data/REVIEW.md` Part T)
+- [x] 2026-12-25: "How much can you get?" in the food questions: chicken, meat, fish (kg a month) and eggs (a day). Meals,
+  swaps and groceries stay inside it (`data/REVIEW.md` Part U). Change it in Profile, then build the plan again.
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

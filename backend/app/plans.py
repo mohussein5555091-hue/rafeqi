@@ -13,6 +13,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app import clock
+from app.engine.amounts import group_of, month_grams
 from app.engine.catalogue import exercises_from_db, foods_from_db, grocery_from_db, recipes_from_db
 from app.engine.grocery import build_grocery_list
 from app.engine.meals import NoMealPlan, Targets, needs_a_dietitian, plan_week
@@ -21,7 +22,7 @@ from app.engine.recovery import effective_limits, is_active, recovery_program, s
 from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
 from app.engine.training import Adjustments, build_program, choice_starts
-from app.engine.types import Health, InjuryInfo, Person, Reason, RecoveryInfo
+from app.engine.types import AmountLimits, Health, InjuryInfo, Person, Reason, RecoveryInfo
 from app.meal_changes import changes_by_item, copy_changes, item_ingredients, leave_out_disliked
 from app.models import (
     CheckIn, CheckInAnswer, ExerciseSwap, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, PainLog, PantryItem, Plan, Profile, Recovery,
@@ -100,6 +101,7 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None, start:
                                   painful_movements=tuple(i.painful_movements), restrictions=tuple(i.restrictions),
                                   paused=i.paused_at is not None) for i in injuries),
         missing_equipment=tuple(p.missing_equipment or ()), disliked_foods=tuple(p.disliked_foods or ()),
+        monthly_amounts=AmountLimits(**(p.monthly_amounts or {})) or None,
         daily_activity=p.daily_activity, waist_cm=latest_waist(db, user_id, p),
         recovery=recovery_info(unfinished_recovery(db, user_id)),
         **dict(zip(("program_choice", "program_choice_on"), choice_in_force(p, start or week_start(clock.today())))),
@@ -361,7 +363,10 @@ def regenerate_grocery_list(db: Session, user_id: str, meal_plan: MealPlan, chan
     gl = GroceryList(user_id=user_id, meal_plan_id=meal_plan.id, week_start=meal_plan.week_start, change_note=change_note, created_at=clock.now())
     db.add(gl)
     db.flush()
-    for line in build_grocery_list(week_meals, food_map, items, pantry):
+    prof = db.get(Profile, user_id)
+    capped = month_grams(AmountLimits(**((prof.monthly_amounts if prof else None) or {})))
+    limited = frozenset(item for food, (item, _) in food_map.items() if group_of(food) in capped)
+    for line in build_grocery_list(week_meals, food_map, items, pantry, limited):
         db.add(GroceryListItem(user_id=user_id, grocery_list_id=gl.id, grocery_item_id=line.item_id, period=line.period,
                                grams_needed=line.grams_needed, qty=line.qty, unit=line.unit, have_it=line.have_it))
     db.flush()

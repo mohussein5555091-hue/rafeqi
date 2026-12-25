@@ -108,12 +108,22 @@ class HealthIn(ApiModel):
         return self
 
 
+class MonthlyAmounts(ApiModel):
+    """How much the person can get: kg a month as bought, and eggs a day. None = no limit, 0 = none."""
+
+    chicken_kg: float | None = Field(default=None, ge=0, le=30)
+    meat_kg: float | None = Field(default=None, ge=0, le=30)
+    fish_kg: float | None = Field(default=None, ge=0, le=30)
+    eggs_per_day: int | None = Field(default=None, ge=0, le=12)
+
+
 class FoodIn(ApiModel):
     meals_per_day: int = Field(ge=2, le=5)
     dislikes: list[str] = Field(default_factory=list, max_length=len(FOODS))
     allergies: list[str] = Field(default_factory=list, max_length=len(ALLERGIES))
     fasting: list[Literal["ramadan", "intermittent"]] = Field(default_factory=list, max_length=2)
     cooking_minutes: Literal[15, 30, 60]
+    monthly_amounts: MonthlyAmounts | None = None  # added 2026-12-25: left out = the saved amounts stay
 
     @field_validator("dislikes")
     @classmethod

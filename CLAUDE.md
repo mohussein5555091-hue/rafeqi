@@ -50,6 +50,10 @@ database notes, the engine's rule table).
   (`engine/meals.needs_a_dietitian`), no deficit under BMI 18.5, `week.keep_plan_current` rebuilds the plan when health
   answers change; the review uses a weigh-in trend (`engine/review.weight_trend`) and corrects the maintenance estimate
   (`adjustments.maintenance_offset`), which `plans.regenerate_plan` keeps. Plans use the newest logged weight.
+  Done 2026-12-25 (branch `feat/monthly-amounts`; spec `docs/superpowers/specs/2026-12-25-monthly-amounts-design.md`;
+  `data/REVIEW.md` Part U): "How much can you get?" (`profiles.monthly_amounts`: chicken/meat/fish kg a month, eggs a day;
+  amounts only, never prices). `engine/amounts.py` caps the planner, swaps, replacements, rebalancing and the snack; a new
+  meat, fish or egg food must be put in `nutrition.yaml` `amount_limits.groups` (a test checks).
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
   Still open: recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 

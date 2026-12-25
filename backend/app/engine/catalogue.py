@@ -52,16 +52,19 @@ def with_leads_essential(r: RecipeInfo) -> RecipeInfo:
 
 def foods_from_catalogue(data: dict) -> dict[str, FoodInfo]:
     return {f["id"]: FoodInfo(id=f["id"], name={"en": f["en"], "ar": f["ar"]}, role=f["role"], tags=frozenset(f.get("tags") or ()),
-                              kcal=kcal_of(f["protein"], f["carbs"], f["fat"]), protein=f["protein"], carbs=f["carbs"], fat=f["fat"], base=f.get("base")) for f in data["foods"]}
+                              kcal=kcal_of(f["protein"], f["carbs"], f["fat"]), protein=f["protein"], carbs=f["carbs"], fat=f["fat"], base=f.get("base"),
+                              buy_ratio=(f.get("grocery") or {}).get("ratio", 1.0)) for f in data["foods"]}
 
 
 def foods_from_db(db) -> dict[str, FoodInfo]:
     from sqlalchemy import select
 
-    from app.models import Food
+    from app.models import Food, FoodGroceryItem
 
+    ratio = {m.food_id: m.raw_grams_per_gram for m in db.scalars(select(FoodGroceryItem))}
     return {f.id: FoodInfo(id=f.id, name={"en": f.name_en, "ar": f.name_ar}, role=f.role, tags=frozenset(f.tags or ()),
-                           kcal=kcal_of(f.protein_100g, f.carbs_100g, f.fat_100g), protein=f.protein_100g, carbs=f.carbs_100g, fat=f.fat_100g, base=f.base)
+                           kcal=kcal_of(f.protein_100g, f.carbs_100g, f.fat_100g), protein=f.protein_100g, carbs=f.carbs_100g, fat=f.fat_100g, base=f.base,
+                           buy_ratio=ratio.get(f.id, 1.0))
             for f in db.scalars(select(Food))}
 
 

@@ -6,11 +6,12 @@ import datetime as dt
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.engine.amounts import month_grams, used
 from app.engine.catalogue import foods_from_db, recipes_from_db
 from app.engine.meals import MealChoice, Targets, swap_options
 from app.engine.nutrition import healing_fibre_min_g
 from app.engine.rules import load_rules
-from app.meal_changes import changes_by_item, item_ingredients, leave_out_disliked, recipe_ingredients
+from app.meal_changes import changes_by_item, cooked, item_ingredients, leave_out_disliked, recipe_ingredients
 from app.models import Food, GroceryItem, GroceryList, GroceryListItem, MealIngredientChange, MealPlanItem, PantryItem, Recipe, RecipeStep
 from app.plans import person_for, regenerate_grocery_list
 from app.views.ingredients import ingredient_rows, recompute_day
@@ -177,7 +178,9 @@ def _options(db: Session, week: Week, item: MealPlanItem) -> list[MealChoice]:
     banned = frozenset(((p.inputs or {}).get("adjustments") or {}).get("banned_recipes") or ())
     person = person_for(db, p.user_id)
     targets = Targets(p.calories, p.protein_g, p.carbs_g, p.fat_g, healing_fibre_min_g(person, week.today))
-    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), targets, person, recipes_from_db(db), foods_from_db(db), banned)
+    others = [g for i, g in cooked(db, p.user_id, item.meal_plan_id) if i.id != item.id] if person.monthly_amounts else []
+    return swap_options([_choice(i) for i in day], [i.id for i in day].index(item.id), targets, person, recipes_from_db(db), foods_from_db(db), banned,
+                        week_meals=others)
 
 
 def meal_item(db: Session, week: Week, item_id: str) -> MealPlanItem | None:
@@ -252,6 +255,21 @@ def rebuild_grocery_list(db: Session, week: Week, note: dict | None) -> GroceryL
     return gl
 
 
+def amounts_out(db: Session, week: Week) -> list[dict]:
+    """What the plan uses of the amounts the person can get: kg a month for chicken, meat and fish, and the eggs of the
+    day that has the most. Empty without limits."""
+    limits = person_for(db, week.plan.user_id).monthly_amounts
+    if limits is None:
+        return []
+    foods, meals = foods_from_db(db), cooked(db, week.plan.user_id, week.meal_plan.id)
+    took, factor = used([g for _, g in meals], foods), load_rules()["nutrition"]["grocery"]["monthly_factor"]
+    out = [{"group": g, "used": round(took.get(g, 0) * factor / 1000, 1), "limit": v / 1000} for g, v in month_grams(limits).items()]
+    if limits.eggs_per_day is not None:
+        per_day = [used([g for i, g in meals if i.date == d], foods).get("eggs", 0) for d in {i.date for i, _ in meals}]
+        out.append({"group": "eggs", "used": round(max(per_day, default=0), 1), "limit": limits.eggs_per_day})
+    return out
+
+
 def grocery_out(db: Session, week: Week) -> dict:
     gl = latest_grocery_list(db, week)
     out = {"weekNumber": week.number, "start": week.start.isoformat(), "end": week.end.isoformat(), "items": [], **no_meals_notice(week)}
@@ -259,6 +277,8 @@ def grocery_out(db: Session, week: Week) -> dict:
         return out
     if gl.change_note:
         out["changeNote"] = gl.change_note
+    if amounts := amounts_out(db, week):
+        out["amounts"] = amounts
     items = {g.id: g for g in db.scalars(select(GroceryItem))}
     for i in db.scalars(select(GroceryListItem).where(GroceryListItem.grocery_list_id == gl.id)):
         g = items[i.grocery_item_id]

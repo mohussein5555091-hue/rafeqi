@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse, Moon } from 'lucide-react';
 import {
-  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
+  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, Kicker, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
@@ -373,6 +373,18 @@ export function Groceries() {
                     toast({ message: t('groceries.copied'), tone: 'success' });
                   }}>{t('groceries.copy')}</Button>
                 </Card>
+                {list.amounts && (
+                  <Card data-testid="amounts" className="gap-2">
+                    <Kicker>{t('groceries.amounts')}</Kicker>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13.5px]">
+                      {list.amounts.map((a) => (
+                        <li key={a.group} className="flex items-baseline justify-between gap-3"><span>{t(`groceries.amountGroup.${a.group}`)}</span>
+                          <strong>{t(a.group === 'eggs' ? 'groceries.eggsOf' : 'groceries.kgOf', { used: num(a.used, 1), limit: num(a.limit, 1) })}</strong></li>
+                      ))}
+                    </ul>
+                    <Link to="/onboarding/food" className="flex min-h-8 items-end text-[13px] font-semibold">{t('groceries.changeAmounts')}</Link>
+                  </Card>
+                )}
                 <LinkButton to="/groceries/pantry" variant="secondary" className="lg:hidden">{t('groceries.pantry')}</LinkButton>
                 <p className="m-0 text-xs text-neutral-700">{t('groceries.packNote')}</p>
               </div>

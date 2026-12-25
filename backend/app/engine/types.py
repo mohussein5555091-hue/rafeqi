@@ -63,6 +63,19 @@ class RecoveryInfo:
 
 
 @dataclass(frozen=True)
+class AmountLimits:
+    """How much the person can get (engine/amounts.py): kg a month as bought, and eggs a day. None = no limit, 0 = none."""
+
+    chicken_kg: float | None = None
+    meat_kg: float | None = None
+    fish_kg: float | None = None
+    eggs_per_day: int | None = None
+
+    def __bool__(self) -> bool:
+        return any(v is not None for v in (self.chicken_kg, self.meat_kg, self.fish_kg, self.eggs_per_day))
+
+
+@dataclass(frozen=True)
 class Person:
     """The questionnaire answers the engine needs."""
 
@@ -94,6 +107,7 @@ class Person:
     # session_minutes and location are None and the activity factor comes from daily_activity alone)
     plan_mode: str = "full"
     focus_muscle: str | None = None  # the muscle to bring up (training.yaml focus.muscles), None = no focus
+    monthly_amounts: AmountLimits | None = None  # how much chicken, meat, fish and eggs they can get
     focus_week: int = 0  # whole weeks of the focus block done when this plan's week starts
 
     @property
@@ -155,6 +169,7 @@ class FoodInfo:
     protein: float
     carbs: float
     fat: float
+    buy_ratio: float = 1.0  # grams bought per gram in the recipe (cooked chicken → raw), from the grocery mapping
     base: str | None = None  # the same food in another form (oat flour → oats): never offered as its replacement
 
     @property
