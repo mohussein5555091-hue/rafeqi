@@ -54,6 +54,10 @@ database notes, the engine's rule table).
   `data/REVIEW.md` Part U): "How much can you get?" (`profiles.monthly_amounts`: chicken/meat/fish kg a month, eggs a day;
   amounts only, never prices). `engine/amounts.py` caps the planner, swaps, replacements, rebalancing and the snack; a new
   meat, fish or egg food must be put in `nutrition.yaml` `amount_limits.groups` (a test checks).
+  Done 2026-12-25 (branch `feat/five-enhancements`; spec `docs/superpowers/specs/2026-12-25-five-enhancements-design.md`; `data/REVIEW.md`
+  Part V): "Your calories" step (`profiles.calorie_choice`), surgery date + cleared with limits that ease off
+  (`engine/health.py` `surgery_step`), simple week (`meal_variety`, `meals.meal_blocks`), "What changed" on Home
+  (`views/changes.py`), "I ate something else" (`meal_logs`, `app/quick_meals.py`; logged by date and slot, never changes the plan).
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
   Still open: recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 

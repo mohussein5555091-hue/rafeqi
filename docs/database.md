@@ -67,7 +67,13 @@ erDiagram
     json dislikes
     json allergies
     json fasting "ramadan, intermittent"
-    json monthly_amounts "chicken, meat, fish kg a month, eggs a day; empty = no limit"
+    json monthly_amounts "chicken, meat, fish kg a month, eggs a day, yogurt cups and whey scoops a week; empty = no limit"
+    text meal_variety "simple or varied"
+    int calorie_choice "calories the person chose; empty = the recommended ones"
+    bool calorie_doctor_ok "their doctor agreed to go lower"
+    int plan_seen_version "the plan version 'What changed' was last closed on"
+    date surgery_date
+    bool surgery_cleared "the surgeon said they can train and diet normally"
     bool heart_condition
     bool diabetes
     bool pregnancy
@@ -334,6 +340,7 @@ erDiagram
   foods ||--o{ food_grocery_items : "bought as"
   grocery_items ||--o{ food_grocery_items : "covers"
   users ||--o{ meal_plans : "has"
+  users ||--o{ meal_logs : "ate something else"
   meal_plans ||--o{ meal_plan_items : "meals"
   recipes ||--o{ meal_plan_items : "chosen for"
   meal_plan_items ||--o{ meal_ingredient_changes : "removed / replaced"
@@ -435,6 +442,20 @@ erDiagram
     bool eaten
     text replaced_recipe_id FK
     json reason
+  }
+  meal_logs {
+    uuid id PK
+    uuid user_id FK
+    date date
+    text slot
+    int position "which of that slot's meals (two snacks: 0 and 1)"
+    text ate "quick_meals.yaml id, or skipped"
+    text size "small, medium, large"
+    int kcal
+    int protein_g
+    int carbs_g
+    int fat_g
+    datetime logged_at
   }
   grocery_lists {
     uuid id PK

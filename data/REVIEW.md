@@ -671,4 +671,28 @@ asks "How much can you get?" (`nutrition.yaml` `amount_limits`, `engine/amounts.
 | U3 | Spread over the week | at most 1.2 × an even day's share, always enough for one meal (180 g as bought) | App setting |
 | U4 | Lunch and dinner recipes can stand in for each other | only for people with amounts | App setting: nearly every lunch is chicken, meat or fish |
 | U5 | Groceries list limited foods to the next 50 g | instead of 0.5 kg packs | App setting |
-| U6 | Whey protein and Greek yogurt | not limited, so they fill part of the gap | Open: ask for them too? |
+| U6 | Whey protein and Greek yogurt | asked for since the five enhancements (cups and scoops a week) | Done, see Part V |
+| U7 | Fat and carbs with amounts set | measured with 5 kg chicken, 1 kg meat, 1 kg fish, 4 eggs, 2 yogurt cups and 8 scoops: calories and protein are on target, but carbs are about 35–45% over their target and fat about 30–45% under (about 20–24% of calories; the guideline is 20–35%). Without amounts both are close. | Open: the foods that fill the gap (lentils, beans, bread) are lean. **Owner to decide**: accept, or let the planner add nuts, tahini or olive oil |
+
+## Part V: five enhancements (2026-12-25)
+
+Your calories page, surgery limits that ease off, a simple week, "What changed" and "I ate something else" (spec
+`docs/superpowers/specs/2026-12-25-five-enhancements-design.md`). These settings are Rafeqi's own unless a source is named, so the owner should
+check them. Tests: `tests/backend/test_calorie_choice.py`, `test_surgery_steps.py`, `test_simple_week.py`,
+`test_plan_changes.py`, `test_ate_something_else.py`.
+
+| # | What | Value | Source / status |
+|---|---|---|---|
+| V1 | The lowest calories a person can choose | 25% under maintenance to lose fat, 10% for other goals; never under the safety floor; steps of 50 kcal (`nutrition.yaml` `calorie_choice`) | 25%: Table 5A of the recomposition guide. 10% and the steps: Rafeqi |
+| V2 | Going under the recommended calories with a health answer | needs "My doctor agreed to this"; not possible at all with kidney disease, pregnancy, a low BMI, or in an early recovery stage | Rafeqi safety rule |
+| V3 | Surgery: fully protective | until week 6, or until the surgeon clears the person, whichever is later (`safety.yaml` `surgery`) | Rafeqi's own cautious choice, not from a book. **Owner to confirm** |
+| V4 | Surgery: easing back, weeks 6–12 | deficit at most 20%, surplus at most 250 kcal, effort 1 RPE lower, loads × 0.92 | Same. **Owner to confirm** |
+| V5 | Surgery: question no longer applies | after 26 weeks | Same |
+| V6 | One cup of Greek yogurt, one scoop of whey | 180 g, 30 g (`amount_limits.week_units`) | The owner's cup; a usual scoop |
+| V7 | Simple week | Sat–Sun, Mon–Tue, Wed–Fri have the same meals (`simple_week.blocks`); a dish is cooked ahead only if its recipe says it keeps | App setting, `placeholder: true` |
+| V8 | "What changed" ignores small moves | protein is listed only from 5 g | App setting |
+| V9 | "I ate something else" | 15 dishes with estimated portions; small × 0.7, large × 1.4 (`data/catalogue/quick_meals.yaml`) | Portions are Rafeqi's estimates, numbers from the foods table. **Owner to check the portions** |
+| V10 | Logged meals and the weekly review | the review uses the lower of the person's own answer and the share of planned meals not logged as something else | Rafeqi: a week eaten off the plan says little about whether its calories are right |
+
+Known limits: in a simple week, swapping a meal changes that one day only. Logging something else never changes the next
+meals, on purpose: there's nothing to "make up for".

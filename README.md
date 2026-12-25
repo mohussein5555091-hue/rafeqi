@@ -193,6 +193,12 @@ only writes the explanations and the weekly-review text. Each number keeps a one
   grams, and the card says which. Eggs, bread loaves, rice cakes and scoops are counted in pieces.
 - **The art:** each meal shows one of 23 animated dish drawings (`components/MealArt.tsx`); there are no photos. While
   developing, `/dev/meal-art` shows all 23.
+- **Fewer calories:** "Your calories" (the last-but-one onboarding step, and in Profile) shows the daily total and lets the
+  person go lower, down to a safe limit (`nutrition.yaml` `calorie_choice`).
+- **A few meals, repeated:** the food step's "How many different meals?" plans the week in three blocks with the same
+  meals, and the cards say "Cook for 2 days" or "Already cooked" (`nutrition.yaml` `simple_week`).
+- **"I ate something else":** on a meal of today or earlier this week, pick a common dish and a size, or "I skipped it"
+  (`data/catalogue/quick_meals.yaml`, `app/quick_meals.py`). The plan stays the same; the weekly review takes it into account.
 - **After the meals change** (a new catalogue or planner), `npm run backup`, then `npm run meals:replan` plans everyone's
   meals again from today on. Past days and meals marked eaten stay as they were and the targets don't change. It prints
   only how many meals and people changed.
@@ -312,4 +318,7 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
       reviews learned (`data/REVIEW.md` Part T)
 - [x] 2026-12-25: "How much can you get?" in the food questions: chicken, meat, fish (kg a month) and eggs (a day). Meals,
   swaps and groceries stay inside it (`data/REVIEW.md` Part U). Change it in Profile, then build the plan again.
+- [x] 2026-12-25: five enhancements (`docs/superpowers/specs/2026-12-25-five-enhancements-design.md`, `data/REVIEW.md` Part V): see
+      and lower your calories, surgery limits that ease off by date, a simple week (cook once for 2–3 days), "What changed
+      in your plan" on Home, and "I ate something else". Also Greek yogurt and whey limits per week
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

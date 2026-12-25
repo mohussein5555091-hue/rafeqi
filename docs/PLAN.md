@@ -217,3 +217,10 @@ since the calories last changed and acts only when it is clear; a change also co
 The food step asks how much chicken, meat and fish (kg a month) and eggs (a day) the person can get; all optional, never
 prices. The week's meals, swaps, replacements, rebalancing and snacks stay inside it, eggs and dairy fill the gap, and
 protein may drop to 1.6 g/kg only when it must (the plan says so). Groceries shows what the plan uses of each amount.
+
+**Five enhancements (2026-12-25, `data/REVIEW.md` Part V, spec `docs/superpowers/specs/2026-12-25-five-enhancements-design.md`).**
+(1) "Your calories": the person sees the daily calories and can choose fewer, down to a safe limit; with a health answer a
+doctor has to agree. Greek yogurt cups and whey scoops a week joined the monthly amounts. (2) Surgery asks for the date and
+whether the surgeon cleared the person; the limits ease off in steps. (3) A simple week: three blocks of days with the same
+meals, cooked once. (4) "What changed in your plan" on Home after a rebuild, until "Got it". (5) "I ate something else" or
+"I skipped it" on past and today's meals, from a short list; the weekly review counts it.

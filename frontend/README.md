@@ -47,15 +47,15 @@ src/
 | 1 | Log in | `Login` (auth/AuthScreens) | `/login` | `login()` |
 | 1 | Sign up | `SignUp` (auth/AuthScreens) | `/signup` | `signup()` |
 | 1 | Forgot password | `ForgotPassword` (auth/AuthScreens) | `/forgot-password` | `requestPasswordReset()` |
-| 2a–g | Onboarding questionnaire | `Onboarding` (onboarding/Onboarding) | `/onboarding/:step` (`about, goal, training, injuries, health, food, review`) | `getOnboarding`, `saveOnboardingStep` (each step saved on Next), `completeOnboarding` |
+| 2a–h | Onboarding questionnaire | `Onboarding` (onboarding/Onboarding) | `/onboarding/:step` (`about, goal, training, injuries, health, food, calories, review`) | `getOnboarding`, `saveOnboardingStep` (each step saved on Next), `completeOnboarding` |
 | 3 | Plan generation wait | `PlanGenerating` (onboarding/PlanScreens) | `/onboarding/generating` | `generatePlan(onStep)` |
 | 4 | Your plan is ready | `PlanReady` (onboarding/PlanScreens) | `/plan-ready` | `getPlan()`, `getUser()`, `getExercises()` |
-| 5 | Dashboard | `Dashboard` (home/Dashboard) | `/` | `getDashboard()` |
+| 5 | Dashboard | `Dashboard` (home/Dashboard) | `/` | `getDashboard()`, `getPlanChanges()`, `planSeen()` ("What changed": home/ChangesCard) |
 | 6 | Workout plan (week) | `WorkoutPlan` (workouts/WorkoutScreens) | `/workouts` | `getWorkoutWeek()`, `getExercises()` |
 | 6 | Workout day (any day of the week; prev/next arrows; what was logged on past days; Start only today) | `Session` (workouts/WorkoutScreens) | `/workouts/:id` | `getWorkout(id)`, `getWorkoutWeek()`, `getInjuries()` |
 | 7 | Exercise detail | `ExerciseDetail` (workouts/WorkoutScreens) | `/exercises/:id` | `getExercise(id)`, `getPlan()` |
 | 8 | Workout logger (one page, one result per exercise) + effort rating + pain check | `WorkoutLogger` (workouts/WorkoutScreens) | `/workouts/:id/log` | `getWorkout`, `getExercises`, `getInjuries`, `logExercise`, `finishWorkout` |
-| 9 | Nutrition plan (day / week, swap) | `NutritionPlan` (nutrition/NutritionScreens) | `/nutrition`, `/nutrition?view=week` | `getMealDay`, `getPlan`, `getMealWeek`, `getSwapOptions`, `swapMeal` |
+| 9 | Nutrition plan (day / week, swap) | `NutritionPlan` (nutrition/NutritionScreens) | `/nutrition`, `/nutrition?view=week` | `getMealDay`, `getPlan`, `getMealWeek`, `getSwapOptions`, `swapMeal`; "I ate something else" (nutrition/AteSomethingElse): `getQuickMeals`, `logMeal`, `undoMealLog` |
 | 9 | Nutrition day (one date, prev/next arrows) | `NutritionDay` (nutrition/NutritionScreens) | `/nutrition/day/:date` | `getMealDay(date)`, `getPlan`, `getMealWeek`, `swapMeal` |
 | 10 | Recipe detail | `RecipeDetail` (nutrition/NutritionScreens) | `/nutrition/recipes/:id` | `getRecipe(id)` |
 | 11 | Grocery list | `Groceries` (nutrition/NutritionScreens) | `/groceries` | `getGroceryList`, `updateGroceryItem` |
