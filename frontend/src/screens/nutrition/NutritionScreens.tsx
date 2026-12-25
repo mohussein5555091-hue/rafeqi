@@ -9,6 +9,7 @@ import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import type { GroceryCategory, GroceryItem, GroceryList, Meal, MealDay, MealWeekDay, Plan } from '@/types';
 import { DayNoteCard, IngredientList } from './Ingredients';
+import { NoMealsCard } from './NoMeals';
 
 /** Today's Egyptian meals, or the week; each day of the week opens its own page. */
 export function NutritionPlan() {
@@ -28,7 +29,7 @@ export function NutritionPlan() {
           <p className="m-0 text-[14px]">{l(recQ.data.nutritionTip)}</p>
         </Card>
       )}
-      {view === 'day' ? (
+      {dayQ.data?.[0].noMeals ? <NoMealsCard why={dayQ.data[0].noMeals} /> : view === 'day' ? (
         <QueryView query={dayQ}>
           {([day, plan]) => <MealDayView day={day} plan={plan} onChange={(d) => dayQ.setData([d, plan])} />}
         </QueryView>
@@ -67,7 +68,7 @@ export function NutritionDay() {
     <AppShell back title={d ? date(d.date, { weekday: 'long', day: 'numeric', month: 'long' }) : t('nav.nutrition')}
       sub={d ? `${t(d.isTrainingDay ? 'nutrition.trainingDay' : 'nutrition.restDay')}${isToday ? ` · ${t('nutrition.today')}` : ''}` : undefined}>
       <QueryView query={q}>
-        {([day, plan, week, today]) => (
+        {([day, plan, week, today]) => (day.noMeals ? <NoMealsCard why={day.noMeals} /> :
           <>
             <MealDayNav date={day.date} week={week} />
             <MealDayView key={day.date} day={day} plan={plan} onChange={(nd) => q.setData([nd, plan, week, today])} />
@@ -328,7 +329,8 @@ export function Groceries() {
     <AppShell title={t('nav.groceries')} sub={q.data ? t('groceries.sub', { week: q.data.weekNumber, start: date(q.data.start), end: date(q.data.end) }) : undefined}
       actions={<LinkButton to="/groceries/pantry" variant="secondary" size="sm" className="hidden lg:inline-flex">{t('groceries.pantry')}</LinkButton>}>
       <div className="lg:max-w-sm"><Tabs label={t('groceries.period')} value={period} onChange={setPeriod} tabs={[{ id: 'week', label: t('groceries.week') }, { id: 'month', label: t('groceries.month') }]} /></div>
-      <QueryView query={q} isEmpty={(d) => d.items.filter((i) => i.period === period && !i.haveIt).length === 0}
+      {q.data?.noMeals && <NoMealsCard why={q.data.noMeals} />}
+      {!q.data?.noMeals && <QueryView query={q} isEmpty={(d) => d.items.filter((i) => i.period === period && !i.haveIt).length === 0}
         empty={<EmptyState icon={ShoppingBasket} title={t('groceries.emptyTitle')} body={t('groceries.emptyBody')} action={<LinkButton to="/groceries/pantry" variant="secondary">{t('groceries.pantry')}</LinkButton>} />}>
         {(list) => {
           const items = list.items.filter((i) => i.period === period);
@@ -377,7 +379,7 @@ export function Groceries() {
             </div>
           );
         }}
-      </QueryView>
+      </QueryView>}
     </AppShell>
   );
 }

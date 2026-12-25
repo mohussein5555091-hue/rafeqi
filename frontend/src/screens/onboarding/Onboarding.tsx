@@ -13,7 +13,7 @@ import { api, ApiError } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import type { BodyRegion, Experience, InjuryInput, PlanMode, QuestionnaireAnswers } from '@/types';
-import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MOVEMENTS, PACES, PREGNANCY_STAGES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
+import { ALLERGIES, DAILY_ACTIVITY, EXPERIENCE, FOODS, GOALS_BY_MODE, HEALTH_KEYS, PLAN_MODES, INJURY_TYPES, LOCATIONS, MIN_BMI_TO_LOSE, MOVEMENTS, PACES, PREGNANCY_STAGES, REGION_LIST, RESTRICTIONS, sideOf } from '@/constants';
 
 export const ONBOARDING_STEPS = ['about', 'goal', 'training', 'injuries', 'health', 'food', 'review'] as const;
 type StepId = (typeof ONBOARDING_STEPS)[number];
@@ -73,6 +73,10 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
       else if (isLast) { await api.completeOnboarding(); await refresh(); nav('/onboarding/generating'); }
       else {
         await api.saveOnboardingStep(step as Exclude<StepId, 'review'>, a);
+        // Health answers changed from Profile: the backend has just rebuilt the plan (kidney disease, pregnancy…).
+        if (step === 'health' && user?.onboardingComplete && JSON.stringify(a.health) !== JSON.stringify(initial.health)) {
+          toast({ message: t('onboarding.health.planUpdated'), tone: 'success' });
+        }
         // Editing from Profile with a lower back "after surgery" and no recovery yet: go straight to the surgery setup
         // (it lives on the injury's own page, which was too hard to find). First-time onboarding has no plan yet, so
         // the Home card's set-up link takes over there.
@@ -86,7 +90,7 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
     } catch (e) {
       // 409 recovery_exists: the injuries step left out an injury that has a recovery plan (removed only from its own page)
       const recovery = e instanceof ApiError && e.status === 409 && e.detail === 'recovery_exists';
-      toast({ message: t(recovery ? 'onboarding.recoveryExists' : 'onboarding.saveFailed'), tone: 'error' });
+      toast({ message: t(recovery ? 'onboarding.recoveryExists' : isUnderweightError(e) ? 'onboarding.goal.underweight' : 'onboarding.saveFailed'), tone: 'error' });
     } finally {
       setSaving(false);
     }
@@ -100,7 +104,7 @@ function OnboardingFlow({ initial, switching = false }: { initial: Questionnaire
       onBack={idx > 0 ? () => go(idx - 1) : switching ? () => nav('/profile/plan-mode') : undefined}
       onNext={next}
       nextLabel={switching && isLast ? t('profile.modeBuild') : isLast ? t('onboarding.review.build') : undefined}
-      nextDisabled={saving || (step === 'about' && !aboutValid(a))
+      nextDisabled={saving || (step === 'about' && !aboutValid(a)) || (step === 'goal' && a.goal === 'loseFat' && underweight(a))
         || (step === 'training' && (!a.dailyActivity || (a.planMode === 'full' && !a.experience)))}
       footerNote={isLast && !switching ? t('onboarding.review.buildNote') : undefined}
     >
@@ -115,6 +119,12 @@ export const ABOUT_RANGES = { age: [18, 90], heightCm: [130, 220], weightKg: [35
 const aboutValid = (a: QuestionnaireAnswers) =>
   inRange(a.age, ...ABOUT_RANGES.age) && inRange(a.heightCm, ...ABOUT_RANGES.heightCm) && inRange(a.weightKg, ...ABOUT_RANGES.weightKg)
   && (a.waistCm === undefined || inRange(a.waistCm, ...ABOUT_RANGES.waistCm));
+
+/** A BMI under 18.5: "lose fat" can't be chosen (the backend refuses it too). */
+export const underweight = (a: QuestionnaireAnswers) =>
+  a.weightKg !== undefined && a.heightCm !== undefined && a.weightKg / (a.heightCm / 100) ** 2 < MIN_BMI_TO_LOSE;
+/** The backend's refusal, e.g. when newer logged weights are under the limit. */
+export const isUnderweightError = (e: unknown) => e instanceof ApiError && e.detail === 'underweight_no_deficit';
 
 /** Every number starts empty with an "e.g." placeholder: type it, or use − and +. */
 function AboutStep({ a, set }: StepProps) {
@@ -140,10 +150,10 @@ function AboutStep({ a, set }: StepProps) {
   );
 }
 
-function OptionCard({ selected, onClick, icon, title, sub }: { selected: boolean; onClick: () => void; icon: LucideIcon; title: string; sub?: string }) {
+function OptionCard({ selected, onClick, icon, title, sub, disabled }: { selected: boolean; onClick: () => void; icon: LucideIcon; title: string; sub?: string; disabled?: boolean }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} onClick={onClick}
-      className={cn('flex min-h-[68px] items-center gap-3.5 rounded-lg border-2 px-4 py-2.5 text-start', selected ? 'border-accent-700 bg-accent-100' : 'border-transparent bg-surface hover:bg-neutral-300')}>
+    <button type="button" role="radio" aria-checked={selected} onClick={onClick} disabled={disabled}
+      className={cn('flex min-h-[68px] items-center gap-3.5 rounded-lg border-2 px-4 py-2.5 text-start', selected ? 'border-accent-700 bg-accent-100' : 'border-transparent bg-surface', !selected && !disabled && 'hover:bg-neutral-300', disabled && 'cursor-not-allowed opacity-60')}>
       <span className={cn('grid h-tap w-tap shrink-0 place-items-center rounded-full', selected ? 'bg-accent text-on-accent' : 'bg-bg')}><Icon as={icon} /></span>
       <span className="flex-1"><strong className="block text-base">{title}</strong>{sub && <span className="text-[13px] text-neutral-800">{sub}</span>}</span>
       {selected && <Icon as={CircleCheck} className="text-accent-700" />}
@@ -168,6 +178,7 @@ export function GoalStep({ a, set, switching }: StepProps) {
   const { user } = useSession();
   const icons: Record<string, LucideIcon> = { loseFat: Flame, buildMuscle: BicepsFlexed, recomp: RefreshCw, strength: Dumbbell, maintain: Scale };
   const modeShown = !switching && !user?.onboardingComplete;
+  const noLoss = underweight(a);
   const setMode = (planMode: PlanMode) => set({ planMode, ...(GOALS_BY_MODE[planMode].includes(a.goal) ? {} : { goal: 'loseFat' as const }) });
   return (
     <>
@@ -179,8 +190,12 @@ export function GoalStep({ a, set, switching }: StepProps) {
         </>
       )}
       <div role="radiogroup" aria-label={t('onboarding.goal.title')} className="flex flex-col gap-2.5">
-        {GOALS_BY_MODE[a.planMode].map((g) => <OptionCard key={g} selected={a.goal === g} onClick={() => set({ goal: g })} icon={icons[g]} title={t(`enums.goal.${g}`)} sub={t(`onboarding.goal.sub.${g}`)} />)}
+        {GOALS_BY_MODE[a.planMode].map((g) => {
+          const off = noLoss && g === 'loseFat';
+          return <OptionCard key={g} selected={a.goal === g && !off} disabled={off} onClick={() => set({ goal: g })} icon={icons[g]} title={t(`enums.goal.${g}`)} sub={t(`onboarding.goal.sub.${g}`)} />;
+        })}
       </div>
+      {noLoss && <p role="note" data-testid="underweight-note" className="m-0 rounded-lg bg-accent-100 px-4 py-3 text-[13.5px] text-accent-900">{t('onboarding.goal.underweight')}</p>}
       {a.goal !== 'maintain' && <PaceChoice a={a} set={set} />}
     </>
   );

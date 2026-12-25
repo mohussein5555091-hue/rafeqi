@@ -8,7 +8,7 @@ import { useQuery } from '@/data/useQuery';
 import { useSession } from '@/data/session';
 import { GOALS_BY_MODE } from '@/constants';
 import type { PlanMode, QuestionnaireAnswers } from '@/types';
-import { DailyActivityField, GoalStep, PlanModeChoice } from '@/screens/onboarding/Onboarding';
+import { DailyActivityField, GoalStep, PlanModeChoice, isUnderweightError, underweight } from '@/screens/onboarding/Onboarding';
 
 /**
  * Profile → "What you want from Rafeqi": a full plan or nutrition only.
@@ -42,8 +42,8 @@ function PlanModeForm({ initial }: { initial: QuestionnaireAnswers }) {
       await refresh();
       toast({ message: t('profile.modeSaved'), tone: 'success' });
       nav('/plan-ready', { replace: true });
-    } catch {
-      toast({ message: t('common.saveFailed'), tone: 'error' });
+    } catch (e) {
+      toast({ message: t(isUnderweightError(e) ? 'onboarding.goal.underweight' : 'common.saveFailed'), tone: 'error' });
     } finally {
       setSaving(false);
     }
@@ -58,7 +58,7 @@ function PlanModeForm({ initial }: { initial: QuestionnaireAnswers }) {
           <GoalStep a={a} set={set} switching />
           <DailyActivityField a={a} set={set} />
           <span className="text-[13px] text-neutral-700">{t('profile.modeToNutritionNote')}</span>
-          <Button size="lg" disabled={saving || !a.dailyActivity} onClick={toNutrition}>{t('profile.modeToNutrition')}</Button>
+          <Button size="lg" disabled={saving || !a.dailyActivity || (a.goal === 'loseFat' && underweight(a))} onClick={toNutrition}>{t('profile.modeToNutrition')}</Button>
         </>
       )}
       {a.planMode !== current && a.planMode === 'full' && (

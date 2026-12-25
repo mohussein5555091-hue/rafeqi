@@ -23,6 +23,11 @@ def record_weight(db: Session, user_id: str, day: dt.date, weight_kg: float, sou
     return row
 
 
+def current_weight(db: Session, user_id: str) -> float | None:
+    """The newest logged weight (a daily log, a check-in, or the questionnaire's, which is the first log)."""
+    return db.scalar(select(WeightLog.weight_kg).where(WeightLog.user_id == user_id).order_by(WeightLog.date.desc()).limit(1))
+
+
 def weights_between(db: Session, user_id: str, start: dt.date | None = None, end: dt.date | None = None) -> list[WeightLog]:
     q = select(WeightLog).where(WeightLog.user_id == user_id)
     if start:

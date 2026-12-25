@@ -12,11 +12,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import clock
+from app.engine.nutrition import bmi
+from app.engine.rules import load_rules
 from app.models import Injury, Profile, Recovery
 from app.schemas.onboarding import (
     GOALS_BY_MODE, STEPS, AboutIn, ActivityIn, FoodIn, GoalIn, GoalOut, HealthIn, InjuriesIn, InjuryOut, OnboardingOut, TrainingIn,
     TrainingOut,
 )
+from app.weights import current_weight
 
 ORDER = (*STEPS, "review")
 HEALTH_FIELDS = ("heart_condition", "diabetes", "pregnancy", "recent_surgery", "exercise_medication", "kidney_disease")
@@ -41,12 +44,15 @@ NUTRITION_STEPS = ("about", "goal", "training", "health", "food")  # nutrition o
 
 class GoalNotForMode(ValueError):
     """The goal doesn't suit the plan mode: goal_needs_training (buildMuscle, recomp or strength with nutrition only)
-    or maintain_is_nutrition_only."""
+    or maintain_is_nutrition_only. Or it doesn't suit the person: underweight_no_deficit (lose fat, BMI under 18.5)."""
 
 
-def check_goal(plan_mode: str, goal: str) -> None:
+def check_goal(db: Session, p: Profile, plan_mode: str, goal: str) -> None:
     if goal not in GOALS_BY_MODE[plan_mode]:
         raise GoalNotForMode("goal_needs_training" if plan_mode == "nutrition" else "maintain_is_nutrition_only")
+    weight = current_weight(db, p.user_id) or p.weight_kg
+    if goal == "loseFat" and weight and p.height_cm and bmi(weight, p.height_cm) < load_rules()["safety"]["underweight"]["min_bmi"]:
+        raise GoalNotForMode("underweight_no_deficit")
 
 
 def steps_for(plan_mode: str) -> tuple[str, ...]:
@@ -87,11 +93,11 @@ def _advance(p: Profile, step: str) -> None:
 
 def save_step(db: Session, user_id: str, step: str, answers: BaseModel) -> Profile:
     """Saves one step's answers (about, goal, training, activity, health or food). GoalNotForMode (nothing saved)
-    when the goal doesn't suit the plan mode."""
+    when the goal doesn't suit the plan mode or the person's weight."""
     p = _profile(db, user_id)
     if step == "goal":
         mode = answers.plan_mode or p.plan_mode or "full"
-        check_goal(mode, answers.goal)
+        check_goal(db, p, mode, answers.goal)
         p.plan_mode = mode
     for field in FIELDS[step]:
         setattr(p, field, getattr(answers, field))

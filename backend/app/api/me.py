@@ -51,7 +51,7 @@ def delete_me(auth: CurrentAuth, response: Response, db: Db):
 def switch_plan_mode(body: PlanModeIn, auth: CurrentAuth, db: Db, background: BackgroundTasks):
     """Switches between a full plan and nutrition only, then builds a new plan version (trigger "mode").
     Switching to full needs the training answers and the injuries list (training_and_injuries_needed otherwise); the
-    goal must suit the mode (goal_needs_training / maintain_is_nutrition_only). Nothing is saved when anything fails.
+    goal must suit the mode and the person (goal_needs_training / maintain_is_nutrition_only / underweight_no_deficit). Nothing is saved when anything fails.
     409 onboarding_incomplete before the questionnaire is finished; 409 recovery_exists when the injuries list leaves
     out an injury with an unfinished recovery."""
     uid = auth.user.id
@@ -59,7 +59,7 @@ def switch_plan_mode(body: PlanModeIn, auth: CurrentAuth, db: Db, background: Ba
     if profile is None or profile.completed_at is None:
         raise HTTPException(409, "onboarding_incomplete")
     try:
-        onboarding.check_goal(body.plan_mode, body.goal)
+        onboarding.check_goal(db, profile, body.plan_mode, body.goal)
     except onboarding.GoalNotForMode as e:
         raise HTTPException(422, str(e)) from e
     if body.plan_mode == "full":

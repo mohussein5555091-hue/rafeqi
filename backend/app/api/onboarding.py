@@ -7,6 +7,7 @@ from app import clock, onboarding
 from app.api.deps import CurrentAuth, Db
 from app.models import Profile, WeightLog
 from app.schemas.onboarding import AboutIn, ActivityIn, FoodIn, GoalIn, HealthIn, InjuriesIn, OnboardingOut, TrainingIn
+from app.week import keep_plan_current
 from app.weights import record_weight
 
 router = APIRouter(prefix="/api/onboarding", tags=["onboarding"])
@@ -61,7 +62,11 @@ def save_injuries(body: InjuriesIn, auth: CurrentAuth, db: Db):
 
 @router.put("/health", response_model=OnboardingOut)
 def save_health(body: HealthIn, auth: CurrentAuth, db: Db):
-    return _save(db, auth.user.id, "health", body)
+    """Changed after onboarding, the health answers rebuild the plan at once (kidney disease and pregnancy change what
+    is safe to eat), not at the next "Regenerate my plan"."""
+    out = _save(db, auth.user.id, "health", body)
+    keep_plan_current(db, auth.user.id)
+    return out
 
 
 @router.put("/food", response_model=OnboardingOut)

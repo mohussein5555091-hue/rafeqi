@@ -53,7 +53,7 @@
     },
     "goal": {
       "title": "Your goal", "intro": "Pick the one that matters most right now.", "pace": "Preferred pace",
-      "paceHint": "Steady is easiest to stick with — about 8 kg over 4 months.",
+      "underweight": "Your weight is already low for your height, so \"Lose fat\" isn't available. Pick another goal, and talk to a doctor or dietitian about your weight.", "paceHint": "Steady is easiest to stick with — about 8 kg over 4 months.",
       "sub": { "loseFat": "Drop weight, keep muscle", "buildMuscle": "Gain size with a small surplus", "recomp": "Lose fat and build muscle slowly", "strength": "Lift more on the main lifts", "maintain": "Keep your weight and eat well" },
       "mode": "What do you want from Rafeqi?", "modeSub": { "full": "Workouts and meals, built together", "nutrition": "Meals and groceries, no workout plan" },
       "goalFor": "Your goal",
@@ -80,7 +80,7 @@
       "stage": "Which stage are you at?",
       "stages": { "first": "1st trimester", "second": "2nd trimester", "third": "3rd trimester", "breastfeeding": "Breastfeeding", "postpartum": "Gave birth, not breastfeeding" },
       "stageNote": "Your calories go up by what the EU food safety agency advises for your stage. Your doctor or midwife's advice comes first.",
-      "yesTitle": "Thanks for telling us",
+      "planUpdated": "Saved. Your plan was updated for your health answers.", "yesTitle": "Thanks for telling us",
       "yesBody": "Please check with your doctor before starting. Until then we'll keep your plan more conservative — lighter loads, lower effort targets and more rest.",
       "private": "Your answers stay private."
     },
@@ -173,7 +173,7 @@
   "redFlags": { "sharpPain": "Sharp pain", "swelling": "Swelling", "numbness": "Numbness", "none": "None" },
   "nutrition": {
     "sub": "{date} · {kind}", "trainingDay": "training day", "restDay": "rest day", "view": "View", "day": "Day", "week": "Week",
-    "swap": "Swap", "recipe": "Recipe", "dailyTotal": "Daily total", "target": "target {n} g", "ramadanTipTitle": "Ramadan tip", "ramadanWarningTitle": "Diabetes and fasting", "waterGuide": "Water guide: about {n} L a day (advice)",
+    "swap": "Swap", "recipe": "Recipe", "dailyTotal": "Daily total", "target": "target {n} g", "noMealsTitle": "Your meals need a kidney dietitian", "ramadanTipTitle": "Ramadan tip", "ramadanWarningTitle": "Diabetes and fasting", "waterGuide": "Water guide: about {n} L a day (advice)",
     "swapTitle": "Swap {slot}", "now": "Now", "swapHint": "Within 10% of this meal's calories and protein",
     "noSwaps": "No similar meals right now.", "macroLine": "{kcal} kcal · P{p} C{c} F{f}", "delta": "{kcal} kcal · {p} g protein",
     "swapTo": "Swap to {name}", "groceryUpdates": "Your grocery list updates automatically.",

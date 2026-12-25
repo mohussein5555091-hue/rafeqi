@@ -24,7 +24,7 @@ from app.engine.rules import load_rules
 from app.models import Injury, Recovery, RecoveryStageChange, SymptomCheck
 from app.plans import ensure_recovery_current, rebuild_plan, recovery_info, unfinished_recovery
 from app.schemas.recovery import ClearIn, HoldResolveIn, RecoveryStartIn, RecoveryUpdateIn, SymptomsIn
-from app.week import keep_recovery_current
+from app.week import keep_plan_current
 
 router = APIRouter(prefix="/api/recovery", tags=["recovery"])
 
@@ -98,7 +98,7 @@ def recovery_out(db: Session, r: Recovery, today: dt.date) -> dict:
 def get_recovery(auth: CurrentAuth, db: Db):
     """The person's recovery that isn't finished (planned or active), or null."""
     uid = auth.user.id
-    keep_recovery_current(db, uid)
+    keep_plan_current(db, uid)
     r = unfinished_recovery(db, uid)
     return {"recovery": recovery_out(db, r, clock.today()) if r else None}
 

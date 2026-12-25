@@ -8,12 +8,14 @@ The real programs change every week (data/programs/*.json `weeks`): when a new p
 plan was built for an earlier one, the first screen that asks for "this week" builds the new week's sessions as a new
 plan version, keeping the meals, calories and the weekly reviews' changes (plans.rebuild_plan, trigger "newWeek").
 Recovery mode works the same way: on the surgery date, or when the plan was built for another recovery stage or hold,
-the first screen that asks rebuilds the current week (plans.ensure_recovery_current, trigger "recovery").
+the first screen that asks rebuilds the current week (plans.ensure_recovery_current, trigger "recovery"), and so do
+changed health answers or a safety limit the plan breaks (plans.ensure_safety_current, trigger "health").
 Nutrition only: the plan has no program, so `Week.program` is None, there are no sessions, and the week number counts
 the weeks since the first plan.
 """
 
 import datetime as dt
+import logging
 from dataclasses import dataclass, field
 
 from sqlalchemy import func, select
@@ -23,8 +25,11 @@ from app import clock
 from app.models import MealPlan, Plan, ProgramDay, Profile, TrainingProgram, WorkoutMove
 from sqlalchemy.exc import IntegrityError
 
+from app.engine.meals import NoMealPlan
 from app.engine.rules import deload_in_tables, template_by_id
-from app.plans import choice_in_force, choice_pending, current_plan, ensure_recovery_current, program_origin, rebuild_plan, week_start
+from app.plans import choice_in_force, choice_pending, current_plan, ensure_recovery_current, ensure_safety_current, program_origin, rebuild_plan, week_start
+
+log = logging.getLogger(__name__)
 
 WEEKDAYS = ("sat", "sun", "mon", "tue", "wed", "thu", "fri")
 # The weekly check-in opens this many days before the week ends (Friday): Thursday and Friday.
@@ -104,19 +109,24 @@ def _needs_new_week(db: Session, user_id: str, plan: Plan, tp: TrainingProgram, 
     return built_for != number
 
 
-def keep_recovery_current(db: Session, user_id: str) -> None:
-    """Recovery mode: on the surgery date (or whenever the stage or hold no longer matches the plan) the current week is
-    rebuilt before anything is shown or logged (plans.ensure_recovery_current)."""
-    try:
-        if ensure_recovery_current(db, user_id, clock.today()):
-            db.commit()
-    except IntegrityError:  # another request just built it: use that version
-        db.rollback()
+def keep_plan_current(db: Session, user_id: str) -> None:
+    """Rebuilds the current week before anything is shown or logged when it no longer fits the person: recovery mode's
+    surgery date, stage or hold (plans.ensure_recovery_current), or their health answers and safety limits
+    (plans.ensure_safety_current)."""
+    for ensure in (lambda: ensure_recovery_current(db, user_id, clock.today()), lambda: ensure_safety_current(db, user_id)):
+        try:
+            if ensure():
+                db.commit()
+        except IntegrityError:  # another request just built it: use that version
+            db.rollback()
+        except NoMealPlan:  # nothing fits the new targets: keep the old plan on screen rather than no app at all
+            db.rollback()
+            log.warning("a plan could not be rebuilt for changed answers: no meals fit")
 
 
 def this_week(db: Session, user_id: str, _rebuilt: bool = False) -> Week:
     if not _rebuilt:
-        keep_recovery_current(db, user_id)
+        keep_plan_current(db, user_id)
     plan = current_plan(db, user_id)
     if plan is None:
         raise NoPlan

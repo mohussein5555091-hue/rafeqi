@@ -123,6 +123,13 @@ def _recipes(db: Session) -> dict[str, Recipe]:
     return {r.id: r for r in db.scalars(select(Recipe))}
 
 
+def no_meals_notice(week: Week) -> dict:
+    """{"noMeals": why} when this plan has no meals on purpose (kidney disease: see a dietitian), else {}."""
+    if ((week.plan.inputs or {}).get("safety") or {}).get("no_meals"):
+        return {"noMeals": load_rules()["safety"]["kidney"]["explain_no_meals"]}
+    return {}
+
+
 def meal_day(db: Session, week: Week, d: dt.date) -> dict:
     items = _items(db, week, d)
     ctx = MealContext(db, week.plan.user_id, items)
@@ -134,6 +141,7 @@ def meal_day(db: Session, week: Week, d: dt.date) -> dict:
            "targets": {"kcal": p.calories, "proteinG": p.protein_g, "carbsG": p.carbs_g, "fatG": p.fat_g}}
     if note := (week.meal_plan.day_notes or {}).get(week.meal_date(d).isoformat()):
         out["note"] = note  # what the engine changed after an ingredient was removed
+    out |= no_meals_notice(week)
     if any(i.slot in ("suhoor", "iftar") for i in items):  # a Ramadan day: the water tip, and the diabetes warning
         rr = load_rules()["nutrition"]["ramadan"]
         health = (((week.plan.inputs or {}).get("person") or {}).get("health") or {})
@@ -246,7 +254,7 @@ def rebuild_grocery_list(db: Session, week: Week, note: dict | None) -> GroceryL
 
 def grocery_out(db: Session, week: Week) -> dict:
     gl = latest_grocery_list(db, week)
-    out = {"weekNumber": week.number, "start": week.start.isoformat(), "end": week.end.isoformat(), "items": []}
+    out = {"weekNumber": week.number, "start": week.start.isoformat(), "end": week.end.isoformat(), "items": [], **no_meals_notice(week)}
     if gl is None:
         return out
     if gl.change_note:

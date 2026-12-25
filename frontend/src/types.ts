@@ -423,6 +423,8 @@ export interface MealDay {
   /** A Ramadan day (suhoor and iftar): the water tip, and the warning for people with diabetes. */
   ramadanTip?: LocalizedText;
   ramadanWarning?: LocalizedText;
+  /** This plan has no meals on purpose (kidney disease): why, and who to ask instead. */
+  noMeals?: LocalizedText;
 }
 
 export interface MealWeekDay {
@@ -492,6 +494,8 @@ export interface GroceryList {
   end: ISODate;
   changeNote?: LocalizedText; // shown when the plan update changed the list
   items: GroceryItem[];
+  /** The plan has no meals on purpose, so there is nothing to buy (see MealDay.noMeals). */
+  noMeals?: LocalizedText;
 }
 
 export interface PantryItem {

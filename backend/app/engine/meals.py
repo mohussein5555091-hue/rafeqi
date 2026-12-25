@@ -28,7 +28,7 @@ from scipy.optimize import Bounds, LinearConstraint
 from app.engine.energy import kcal_of
 from app.engine.parts import Dials, amounts, dial_part, dial_range, lead, limit_for, macros
 from app.engine.solver import milp  # one solve at a time (HiGHS isn't safe across threads)
-from app.engine.rules import load_rules
+from app.engine.rules import explain, load_rules
 from app.engine.types import FoodInfo, Person, Reason, RecipeInfo, week_dates
 
 
@@ -285,8 +285,17 @@ def _repair(chosen: list[tuple[int, RecipeInfo, Dials]], t: Targets, protein_flo
     return cur
 
 
+def needs_a_dietitian(p: Person) -> bool:
+    """Kidney disease: the recipes can't go as low in protein as a kidney diet needs, so no meals are planned
+    (safety.yaml kidney)."""
+    return p.health.kidney_disease
+
+
 def plan_week(week_start: dt.date, p: Person, t: Targets, recipes: list[RecipeInfo], banned: frozenset[str] = frozenset(), *,
               foods: dict[str, FoodInfo]) -> WeekMeals:
+    if needs_a_dietitian(p):  # no meals at all: the plan says who to ask instead
+        kidney = load_rules()["safety"]["kidney"]
+        return WeekMeals(meals=[], reasons=[explain(kidney, "safety.kidney", kidney["explain_no_meals"])])
     rules = load_rules()["nutrition"]
     m = rules["meals"]
     dates = week_dates(week_start)

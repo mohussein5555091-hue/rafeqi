@@ -20,6 +20,8 @@ export const HEALTH_KEYS = ['heartCondition', 'diabetes', 'pregnancy', 'recentSu
 export const PREGNANCY_STAGES = ['first', 'second', 'third', 'breastfeeding', 'postpartum'] as const;
 export const WEEKDAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'] as const;
 export const NOTE_MAX = 300;
+/** Under this BMI (underweight) "lose fat" can't be chosen (data/rules/safety.yaml underweight; a backend test keeps them equal). */
+export const MIN_BMI_TO_LOSE = 18.5;
 
 /** Regions offered as a chip list next to the body map (for precise 44px targets). */
 export const REGION_LIST: BodyRegion[] = [

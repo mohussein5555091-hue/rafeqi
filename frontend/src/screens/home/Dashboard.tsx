@@ -6,6 +6,7 @@ import {
   TextInput, cn, parseNumber, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
+import { NoMealsCard } from '@/screens/nutrition/NoMeals';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
 import type { Dashboard as DashboardData, WeightLog } from '@/types';
@@ -84,6 +85,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
 
         <Card>
           <div className="flex items-center justify-between"><Kicker>{t('dashboard.todayMeals')}</Kicker><Link to="/nutrition" className="text-[13px] font-semibold">{t('nav.mealPlan')}</Link></div>
+          {d.mealDay.noMeals ? <NoMealsCard why={d.mealDay.noMeals} /> : <>
           <div className="flex items-center gap-4">
             <MacroRing eaten={sum('kcal')} target={d.plan.calories} label={t('dashboard.kcalLeft')} />
             <MacroBars rows={[
@@ -101,6 +103,7 @@ function DashboardBody({ d, offline }: { d: DashboardData; offline: boolean }) {
               </li>
             ))}
           </ul>
+          </>}
         </Card>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">

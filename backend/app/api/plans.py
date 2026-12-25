@@ -12,7 +12,7 @@ from app.models import (
     Exercise, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, Plan, ProgramDay, ProgramExercise, TrainingProgram,
 )
 from app.views.why import why_out
-from app.week import keep_recovery_current, program_week_number
+from app.week import keep_plan_current, program_week_number
 
 router = APIRouter(prefix="/api/plan", tags=["plan"])
 
@@ -56,7 +56,7 @@ def plan_out(db: Session, plan: Plan) -> dict:
 
 @router.get("")
 def get_plan(auth: CurrentAuth, db: Db):
-    keep_recovery_current(db, auth.user.id)  # recovery mode: the surgery date, a new stage or hold rebuilds the week first
+    keep_plan_current(db, auth.user.id)  # a new recovery stage or a changed health answer rebuilds the week first
     plan = plans.current_plan(db, auth.user.id)
     if plan is None:
         raise HTTPException(404, "no_plan_yet")
@@ -67,6 +67,7 @@ def get_plan(auth: CurrentAuth, db: Db):
 def get_why(auth: CurrentAuth, db: Db):
     """The "Why this plan" page: every decision in the current plan with the answers used, the rule, its source and
     the result (app/views/why.py)."""
+    keep_plan_current(db, auth.user.id)
     plan = plans.current_plan(db, auth.user.id)
     if plan is None:
         raise HTTPException(404, "no_plan_yet")

@@ -1,7 +1,7 @@
 """Daily calories and macros (data/rules/nutrition.yaml, bounded by data/rules/safety.yaml).
 
 Order: resting burn (Mifflin-St Jeor) → maintenance (× activity) → goal adjustment (a % of maintenance) →
-health-flag limits → pregnancy (maintenance + the stage's extra) → maximum weekly loss → calorie floor (never above
+health-flag limits → pregnancy (maintenance + the stage's extra) → underweight (no deficit) → maximum weekly loss → calorie floor (never above
 maintenance) → estimated body fat → protein (from lean mass; at most 2.2 g/kg outside a deficit; at most 0.8 g/kg with
 kidney disease) → fat (a % of calories) → carbs from the remainder (at least 130 g: fat, then protein, make room).
 The external checks behind S1-S11 are in data/REVIEW.md Part S and docs/research/2026-11-30-nutrition-sources.md.
@@ -53,9 +53,17 @@ def body_fat_pct(sex: str, weight_kg: float, height_cm: float, age: int, waist_c
     if waist_cm:
         bf = 64 - 20 * height_cm / waist_cm + (12 if sex == "female" else 0)
     else:
-        bmi = weight_kg / (height_cm / 100) ** 2
-        bf = 1.20 * bmi + 0.23 * age - 10.8 * (1 if sex == "male" else 0) - 5.4
+        bf = 1.20 * bmi(weight_kg, height_cm) + 0.23 * age - 10.8 * (1 if sex == "male" else 0) - 5.4
     return min(max(bf, r["min_pct"]), r["max_pct"])
+
+
+def bmi(weight_kg: float, height_cm: float) -> float:
+    return weight_kg / (height_cm / 100) ** 2
+
+
+def is_underweight(p: Person) -> bool:
+    """A BMI under the limit (safety.yaml underweight): never a calorie deficit."""
+    return bmi(p.weight_kg, p.height_cm) < load_rules()["safety"]["underweight"]["min_bmi"]
 
 
 def water_litres(calories: int, sex: str | None = None) -> float:
@@ -204,6 +212,12 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
             cal_lines.append(_reason(pg, "safety.pregnancy", pg["explain"] if extra else pg["explain_no_extra"],
                                      calories=round_to(calories, 10), extra=extra, stage=pg["stage_names"][stage]))
 
+    # Already underweight: no deficit, whatever the goal or the weekly review asks for.
+    if is_underweight(p) and calories < tdee:
+        uw = s["underweight"]
+        calories = tdee
+        cal_lines.append(explain(uw, "safety.underweight", calories=round_to(calories, 10), bmi=round(bmi(p.weight_kg, p.height_cm), 1), limit=uw["min_bmi"]))
+
     # Never lose faster than the maximum weekly rate.
     mx = s["max_weekly_loss"]
     max_kg = round(min(mx["max_kg_per_week"], mx["max_pct_of_body_weight"] / 100 * p.weight_kg), 2)
@@ -230,11 +244,10 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
         cal_lines.append(explain(goal, "nutrition.goal.final", goal["explain"]["final"], calories=calories_i))
 
     # Estimated body fat → protein from lean mass (Figure 8B) and fat as a share of calories (Figure 8E).
-    bmi = p.weight_kg / (p.height_cm / 100) ** 2
     if p.waist_cm:
         bf_line = explain(n["body_fat"], "nutrition.body_fat", bf=round(bf), waist=round(p.waist_cm), height=round(p.height_cm))
     else:
-        bf_line = explain(n["body_fat_bmi"], "nutrition.body_fat_bmi", bf=round(bf), bmi=round(bmi, 1))
+        bf_line = explain(n["body_fat_bmi"], "nutrition.body_fat_bmi", bf=round(bf), bmi=round(bmi(p.weight_kg, p.height_cm), 1))
 
     pr = n["protein"]
     g = pr["g_per_lb_lean_mass"]

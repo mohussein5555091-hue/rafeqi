@@ -153,9 +153,38 @@ kidney:
     quote:
       en: Adults with chronic kidney disease stages 3 to 5 are advised to keep protein at 0.8 g per kg of body weight a day.
       ar: الكبار اللي عندهم مرض الكلى المزمن من المرحلة التالتة للخامسة بيتنصحوا يخلّوا البروتين ٠٫٨ جم لكل كيلو من الوزن في اليوم.
+  # The book recipes can't go this low (their smallest portions still add up to about 140 g of protein a day), so no
+  # meals are planned at all (engine/meals.plan_week). December 2026 review, data/REVIEW.md T1.
+  explain_no_meals:
+    en: "We don't plan meals for you, because you said you have kidney disease. Our recipes have more protein than kidney guidelines suggest, and the right amounts of protein, salt and potassium depend on your blood tests. Please ask your doctor or a kidney dietitian for a meal plan."
+    ar: "مش بنعملك خطة وجبات، لأنك قلت إن عندك مرض في الكلى. وصفاتنا فيها بروتين أكتر من اللي إرشادات الكلى بتقترحه، والكميات المناسبة من البروتين والملح والبوتاسيوم بتتحدد حسب تحاليلك. من فضلك اطلب خطة أكل من دكتورك أو أخصائي تغذية الكلى."
   explain:
     en: "Protein kept at {protein} g ({per_kg} g per kg of your weight) because you said you have kidney disease. Please see your doctor or a kidney dietitian before following this plan."
     ar: "البروتين {protein} جم ({per_kg} جم لكل كيلو من وزنك) لأنك قلت إن عندك مرض في الكلى. من فضلك اكشف عند دكتورك أو أخصائي تغذية الكلى قبل ما تمشي على الخطة دي."
+
+underweight:
+  # Under a BMI of 18.5 (the CDC's "underweight" category) there is never a calorie deficit, whatever the goal or the
+  # weekly review says, and "lose fat" can't be chosen (app/onboarding.py, constants.ts MIN_BMI_TO_LOSE). The limit is
+  # the CDC's; refusing the deficit is Rafeqi's own safety rule. December 2026 review, data/REVIEW.md T2.
+  kind: safety
+  placeholder: false
+  source: "Rafeqi safety rule: no calorie deficit when your BMI is under 18.5 (underweight); see a doctor or dietitian."
+  uses: [height_cm, weight_kg]
+  summary:
+    en: When your weight is already low for your height (a BMI under 18.5), we never take calories off, because losing more weight could harm your health.
+    ar: لو وزنك أصلًا قليل بالنسبة لطولك (مؤشر كتلة الجسم أقل من ١٨٫٥)، عمرنا ما بنقلّل السعرات، لأن نزول الوزن أكتر ممكن يضر صحتك.
+  min_bmi: 18.5
+  ref:
+    org: "CDC (US Centers for Disease Control and Prevention)"
+    title: "Adult BMI Categories"
+    url: "https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html"
+    date: "2024-03-19"
+    quote:
+      en: In adults, a BMI of less than 18.5 is in the underweight category.
+      ar: في الكبار، مؤشر كتلة الجسم الأقل من ١٨٫٥ بيتصنّف نقص في الوزن.
+  explain:
+    en: "Kept at your maintenance, {calories} kcal: your BMI is {bmi}, under {limit}, which is underweight, so we don't take calories off. Please talk to a doctor or dietitian about your weight."
+    ar: "على سعرات الثبات بتاعتك، {calories} سعرة: مؤشر كتلة جسمك {bmi}، أقل من {limit}، وده نقص في الوزن، فمش هنقلّل سعرات. من فضلك اتكلم مع دكتور أو أخصائي تغذية عن وزنك."
 
 red_flags:
   # Pain logs (after workouts and in the check-in). Any of these pauses the body area. We never diagnose.

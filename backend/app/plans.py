@@ -15,8 +15,8 @@ from sqlalchemy.orm import Session
 from app import clock
 from app.engine.catalogue import exercises_from_db, foods_from_db, grocery_from_db, recipes_from_db
 from app.engine.grocery import build_grocery_list
-from app.engine.meals import NoMealPlan, Targets, plan_week
-from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g
+from app.engine.meals import NoMealPlan, Targets, needs_a_dietitian, plan_week
+from app.engine.nutrition import add_cardio_reason, compute_targets, healing_fibre_min_g, is_underweight
 from app.engine.recovery import effective_limits, is_active, recovery_program, stage_for, walking_minutes
 from app.engine.review import ReviewInput, as_reasons, review_week
 from app.engine.rules import load_rules, rules_version
@@ -27,6 +27,7 @@ from app.models import (
     CheckIn, CheckInAnswer, ExerciseSwap, GroceryList, GroceryListItem, Injury, MealPlan, MealPlanItem, PainLog, PantryItem, Plan, Profile, Recovery,
     ProgramDay, ProgramExercise, TrainingProgram, WeeklyReview, WeightLog, WorkoutLog,
 )
+from app.weights import current_weight
 
 
 class NotReady(Exception):
@@ -76,7 +77,8 @@ def program_origin(db: Session, user_id: str, start: dt.date) -> dt.date | None:
 
 def person_for(db: Session, user_id: str, weight_kg: float | None = None, start: dt.date | None = None) -> Person:
     """The engine's view of the person. `start` is the week being planned: a program they chose is passed to the
-    engine only once it is in force for that week (default: this week)."""
+    engine only once it is in force for that week (default: this week). The weight is the newest one logged (the
+    questionnaire's is only the first), unless `weight_kg` says otherwise."""
     p = db.get(Profile, user_id)
     if p is None or p.completed_at is None:
         raise NotReady
@@ -85,7 +87,7 @@ def person_for(db: Session, user_id: str, weight_kg: float | None = None, start:
     nutrition = p.plan_mode == "nutrition"
     injuries = [] if nutrition else db.scalars(select(Injury).where(Injury.user_id == user_id, Injury.status != "resolved").order_by(Injury.created_at))
     return Person(
-        sex=p.sex, age=p.age, height_cm=p.height_cm, weight_kg=weight_kg or p.weight_kg, goal=p.goal, pace=p.pace,
+        sex=p.sex, age=p.age, height_cm=p.height_cm, weight_kg=weight_kg or current_weight(db, user_id) or p.weight_kg, goal=p.goal, pace=p.pace,
         experience=None if nutrition else p.experience, days_per_week=None if nutrition else p.days_per_week,
         session_minutes=None if nutrition else p.session_minutes, location=None if nutrition else p.location,
         plan_mode=p.plan_mode or "full",
@@ -163,6 +165,11 @@ def _recovery_inputs(person: Person, day: dt.date, fiber_min_g: float | None) ->
             "max_load_kg": effective_limits(r)["max_lift_kg"] if on else None, "fiber_min_g": fiber_min_g}
 
 
+def _safety_inputs(person: Person) -> dict:
+    """Which safety limits the plan was built with, saved in plans.inputs (ensure_safety_current compares them)."""
+    return {"safety": {"no_meals": needs_a_dietitian(person), "underweight": is_underweight(person)}}
+
+
 def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, today: dt.date | None = None,
                   adjust: Adjustments = Adjustments(), calories: int | None = None, banned: frozenset[str] = frozenset(),
                   weight_kg: float | None = None, extra_reasons: list[Reason] | None = None, keep_meals: bool = False) -> Plan:
@@ -194,10 +201,12 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
     if program and program.cardio and program.cardio.sessions:
         add_cardio_reason(targets, person, len(program.cardio.sessions), program.cardio.sessions[0].minutes)
     before = current_plan(db, user_id) if keep_meals else None
-    same_targets = before is not None and (before.calories, before.protein_g, before.carbs_g, before.fat_g,
+    # (Never carry meals over to someone who must not have any: a plan made before that rule.)
+    kept_ok = before is not None and needs_a_dietitian(person) == bool(((before.inputs or {}).get("safety") or {}).get("no_meals"))
+    same_targets = kept_ok and (before.calories, before.protein_g, before.carbs_g, before.fat_g,
                                            (before.inputs or {}).get("fiber_min_g")) == (
         targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g, fiber)
-    rec_inputs = _recovery_inputs(person, day, fiber)
+    rec_inputs = {**_recovery_inputs(person, day, fiber), **_safety_inputs(person)}
     if same_targets:
         return _new_version_keeping_meals(db, user_id, trigger, person, targets, program, adjust, calories, banned, extra_reasons, before,
                                           rec_inputs)
@@ -430,8 +439,34 @@ def rebuild_plan(db: Session, user_id: str, trigger: str) -> Plan | None:
         return None
     prev = (before.inputs or {}).get("adjustments") or {}
     adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
+    # The weight the plan was built with, not today's: a swap must not move the calories (and so change every meal).
+    weight = ((before.inputs or {}).get("person") or {}).get("weight_kg")
     return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories"),
-                         banned=frozenset(prev.get("banned_recipes") or ()), keep_meals=True)
+                         banned=frozenset(prev.get("banned_recipes") or ()), weight_kg=weight, keep_meals=True)
+
+
+def ensure_safety_current(db: Session, user_id: str) -> bool:
+    """Rebuilds the plan (trigger "health") when it no longer fits the person's health: a health answer changed since it
+    was built, it has meals although they need a kidney dietitian, or it takes calories off an underweight person (their
+    logged weight dropped, or the plan is older than that rule). The calories are worked out again from the answers; the
+    exercises and meals the reviews changed stay changed. True when a new version was made (the caller commits)."""
+    plan = current_plan(db, user_id)
+    inputs = (plan.inputs or {}) if plan is not None else {}
+    if "person" not in inputs:
+        return False
+    person = person_for(db, user_id)
+    was, built = inputs["person"].get("health") or {}, inputs.get("safety") or {}
+    changed = {k for k, v in asdict(person.health).items() if (was.get(k) or None) != (v or None)}
+    meals_to_drop = needs_a_dietitian(person) and not built.get("no_meals")
+    deficit_to_stop = is_underweight(person) and not built.get("underweight") and plan.calories < plan.maintenance_calories
+    if not (changed or meals_to_drop or deficit_to_stop):
+        return False
+    prev = inputs.get("adjustments") or {}
+    adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
+    # Diabetes adds its own warning to the meals, so they are planned again; other answers keep them if the targets stay.
+    generate_plan(db, user_id, "health", adjust=adjust, banned=frozenset(prev.get("banned_recipes") or ()),
+                  keep_meals="diabetes" not in changed)
+    return True
 
 
 def open_hold(db: Session, user_id: str) -> str | None:
