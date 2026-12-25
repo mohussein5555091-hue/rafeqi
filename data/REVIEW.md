@@ -615,3 +615,45 @@ was built unless noted:
 - S11: every rule in research doc section 6.2 has its `sources` (checked by the rule loader). "Why this plan" shows a
   folded "Checked against N published sources" list with a **Matches** / **Within range** badge, a link and the quote.
   Sources marked `conflicts` (Hall 2008 for 7,700 kcal per kg) stay in the file and are never shown.
+
+---
+
+## Part T: safety and accuracy review (December 2026)
+
+Found by checking the running app and the engine, not the rule values. The owner asked for the three safety problems and
+the five accuracy ones to be fixed (branch `fix/nutrition-safety-accuracy`, 2026-12-25). Tests:
+`tests/backend/test_nutrition_safety.py`, `test_nutrition_accuracy.py`, `test_engine_review.py`.
+
+Safety:
+- [x] **T1. Kidney disease.** "Why this plan" said protein was kept at 72 g while the meals had 137–191 g a day: the
+  planner treats protein as a minimum, and the recipes can't go under about 140 g. **Now** no meals or groceries are
+  planned; Home, Nutrition and Groceries say to see a kidney dietitian (`safety.kidney.explain_no_meals`).
+- [x] **T2. Underweight.** A woman of 45 kg and 170 cm (BMI 15.6) got a fat-loss deficit with no warning. **Now** there is
+  never a deficit under a BMI of 18.5, and "Lose fat" can't be chosen (`safety.underweight`; the limit is the CDC's
+  "underweight" category, refusing the deficit is Rafeqi's own rule).
+- [x] **T3. Health answers.** A pregnancy or kidney answer saved in Profile changed nothing until "Regenerate". **Now** the
+  plan is rebuilt at once. Plans made before T1–T3 are fixed the next time the person opens the app.
+
+Accuracy:
+- [x] **T4. Activity factor.** With training, the book's low ends (1.2 and 1.5) were under the no-training levels (1.4 and
+  1.6), so training 4 days a week gave *fewer* calories. **Now** it's never under the no-training level. Side effect: with
+  a sitting day the factor is the same (1.4) for 2–5 training days.
+- [x] **T5. The weekly review reacted to noise.** It compared two weekly averages, even of one weigh-in each. **Now** it fits
+  a trend to all weigh-ins since the calories last changed and acts only when the gap is at least twice the trend's
+  uncertainty: about 4 weeks with daily weigh-ins, 6 with weekly ones. In a 20-week simulation of someone whose plan is
+  right, the old rule changed the calories 7–8 times and the new one 0–0.7 times. The price: a wrong plan is also
+  corrected more slowly.
+- [x] **T6. Meals and macros.** New weights in `nutrition.yaml` `meals.weights`. Average of 8 people: protein over its target
+  +31 % → about +15 %, fat under its target −27 % → about −21 %, with fewer different meals (about 16 of 25 instead of
+  23). The rest comes from the book recipes, which are lean and high in protein.
+- [x] **T7. Pace labels.** "0.25 / 0.5 / 0.75 kg/wk" and "8 kg over 4 months" were fixed texts. **Now** 10 % / 20 % / 20–25 %
+  less, a test keeps them equal to the rules, and only "Lose fat" asks for a pace (it did nothing for the other goals).
+- [x] **T8. "Regenerate my plan"** went back to the formula's calories and the sign-up weight. **Now** a review also corrects the
+  maintenance estimate (`plans.inputs.adjustments.maintenance_offset`), and Regenerate keeps it, along with the replaced
+  meals and avoided exercises, and uses the newest logged weight. Calorie changes made by reviews *before* this version
+  aren't kept (they came from the noisy rule).
+
+Open, for the owner:
+- [ ] **T9. Recomposition** plans expect no weight change, and the review still never adjusts them, whatever the weight does.
+- [ ] **T10. Numbers to confirm:** 1 kg of weigh-in noise, twice the uncertainty, 8 weeks at most, ±25 % at most learned. They
+  come from the simulation, not from a book.

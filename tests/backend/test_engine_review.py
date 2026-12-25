@@ -20,12 +20,17 @@ def ask(**answers):
     return GOOD | answers
 
 
-def review(answers=None, *, this=(87.5, 87.4), last=(88.0, 88.0), expected=-0.5, effort=7.0, previous_pain=None, recipes=(),
-           days_since=30, person_recovery=None):
+def trend(rate, *, days=35, every=1, start=88.0, wobble=0.0):
+    """Weigh-ins since the calories started, as (day, kg): `rate` kg a week, up and down by `wobble` kg."""
+    return tuple((d, start + rate * d / 7 + (wobble if i % 2 else -wobble)) for i, d in enumerate(range(0, days + 1, every)))
+
+
+def review(answers=None, *, weigh_ins=trend(-0.5), expected=-0.5, effort=7.0, previous_pain=None, recipes=(),
+           days_since=35, person_recovery=None):
     p = Person(sex="male", age=29, height_cm=180, weight_kg=88, goal="loseFat", pace="steady", experience="intermediate",
                days_per_week=4, session_minutes=60, location="gym", meals_per_day=4, cooking_minutes=30, injuries=(SHOULDER,), recovery=person_recovery)
     return review_week(ReviewInput(person=p, calories=2250, maintenance=2800, expected_weekly_change_kg=expected,
-                                   weights_this_week=this, weights_last_week=last, answers=answers or GOOD, avg_effort=effort,
+                                   weigh_ins=weigh_ins, answers=answers or GOOD, avg_effort=effort,
                                    program_exercise_ids=PROGRAM, previous_pain=previous_pain or {}, plan_recipe_ids=frozenset(recipes),
                                    sessions_planned=4, days_since_calorie_change=days_since), CAT)
 
@@ -91,36 +96,69 @@ def test_worsening_pain_is_a_red_flag():
 # planned and actual weekly change (1 kg a week ≈ 7,700 / 7 = 1,100 kcal a day).
 
 def test_losing_too_fast_adds_calories():
-    r = review(this=(86.6,), last=(88.0,))  # −1.4 kg vs −0.5 planned: 0.9 kg gap = 990 kcal → the book's maximum, +500
+    r = review(weigh_ins=trend(-1.4))  # −1.4 kg vs −0.5 planned: 0.9 kg gap = 990 kcal → the book's maximum, +500
     assert r.calories == 2750 and r.changes[0].kind == "calories"
 
 
 def test_losing_too_slowly_removes_calories_when_meals_were_followed():
-    r = review(this=(88.0,), last=(88.0,))  # 0 vs −0.5 planned: 550 kcal → the book's maximum, −250
+    r = review(weigh_ins=trend(0))  # 0 vs −0.5 planned: 550 kcal → the book's maximum, −250
     assert r.calories == 2000
 
 
-def test_a_small_gap_still_moves_at_least_100_kcal():
-    r = review(this=(87.82,), last=(88.0,), expected=-0.1)  # −0.18 vs −0.1: not "too fast" (1.5 × 0.1 + 0.2 noise)
-    assert r.calories is None
-    r = review(this=(88.0,), last=(88.0,), expected=-0.06)  # 0 vs −0.06: 66 kcal → the book's minimum, −100
-    assert r.calories == 2150
+def test_a_small_gap_still_moves_at_least_100_kcal(monkeypatch):
+    from app.engine.rules import load_rules
+
+    close = dict(weigh_ins=trend(0, days=56), expected=-0.06, days_since=56)  # 0 vs −0.06: 66 kcal
+    assert review(**close).calories is None  # too close to call with real scales
+    monkeypatch.setitem(load_rules()["nutrition"]["review"], "weigh_in_noise_kg", 0.1)
+    assert review(**close).calories == 2150  # the book's minimum, −100
 
 
 def test_calories_wait_two_weeks_between_changes():
-    r = review(this=(88.0,), last=(88.0,), days_since=7)
+    r = review(weigh_ins=trend(0, days=7), days_since=7)
     assert r.calories is None and r.status == "onTrack"
-    assert "every 2 weeks" in r.changes[0].why["en"] and "7 days" in r.changes[0].why["en"]
-    assert review(this=(88.0,), last=(88.0,), days_since=14).calories == 2000
+    assert "2 weeks" in r.changes[0].why["en"] and "7 days" in r.changes[0].why["en"]
+
+
+# The trend (December 2026 review, data/REVIEW.md T5): one odd weigh-in must never move the calories.
+
+def test_one_weigh_in_a_week_that_is_a_little_up_changes_nothing():
+    r = review(weigh_ins=((0, 88.0), (7, 87.6), (14, 88.2)), days_since=14)  # it used to take 250 kcal off
+    assert r.calories is None and "weigh-ins" in r.changes[0].why["en"] and "ميزان" in r.changes[0].why["ar"]
+
+
+def test_no_weigh_ins_changes_nothing():
+    for few in ((), ((0, 88.0),), ((0, 88.0), (30, 88.0))):
+        assert review(weigh_ins=few).calories is None
+
+
+def test_daily_weigh_ins_are_sure_sooner_than_weekly_ones():
+    def first_day(every):
+        return next(d for d in range(14, 90) if review(weigh_ins=trend(0, days=d, every=every), days_since=d).calories)
+    assert 21 <= first_day(1) <= 30 < first_day(7) <= 49
+
+
+def test_a_wobbly_weight_that_follows_the_plan_changes_nothing():
+    assert review(weigh_ins=trend(-0.5, wobble=0.9)).calories is None
+
+
+def test_the_first_week_s_water_loss_is_not_counted():
+    water = tuple((d, kg + (1.5 - 1.5 * d / 7 if d < 7 else 0)) for d, kg in trend(-0.5))
+    assert review(weigh_ins=water).calories is None and review(weigh_ins=water).changes == []
+
+
+def test_only_the_last_eight_weeks_count():
+    old_gain = tuple((d, 90.0) for d in range(0, 60)) + tuple((d, 90 - 0.5 * (d - 60) / 7) for d in range(60, 121))
+    assert review(weigh_ins=old_gain, days_since=120).calories is None
 
 
 def test_low_adherence_keeps_calories():
-    r = review(ask(adherence_pct=50), this=(88.0,), last=(88.0,))
+    r = review(ask(adherence_pct=50), weigh_ins=trend(0))
     assert r.calories is None and r.status == "attention" and "50%" in r.changes[0].why["en"]
 
 
 def test_gaining_goal_works_the_other_way():
-    r = review(this=(70.0,), last=(70.0,), expected=0.25)  # 0 vs +0.25 planned: 275 kcal → +280
+    r = review(weigh_ins=trend(0, days=49, start=70), expected=0.25, days_since=49)  # 0 vs +0.25 planned: 275 kcal → +280
     assert r.calories == 2530
 
 
@@ -178,7 +216,7 @@ def test_review_never_moves_calories_in_r0_r1():
     from app.engine.types import RecoveryInfo
 
     # weight is falling far faster than planned: outside recovery that moves the calories up
-    fast = dict(this=(86.0, 86.0), last=(88.0, 88.0), expected=-0.5)
+    fast = dict(weigh_ins=trend(-2), expected=-0.5)
     assert review(**fast).calories is not None
     for stage in ("R0", "R1"):
         rec = RecoveryInfo(id="r1", injury_id="inj1", protocol="lumbar_microdiscectomy", path="A", stage=stage,
@@ -194,12 +232,12 @@ def test_maintain_moves_calories_back_against_a_clear_drift():
     """Nutrition only, goal "maintain": the plan expects no change, so a clear weekly drift moves calories back."""
     from dataclasses import replace as _replace
     base = _maintain_input()
-    gaining = review_week(_replace(base, weights_this_week=(81.0,), weights_last_week=(80.0,)), {})
+    gaining = review_week(_replace(base, weigh_ins=trend(0.8, start=80)), {})
     assert gaining.calories is not None and gaining.calories < base.calories
     assert "keep your weight" in gaining.changes[0].why["en"] and gaining.changes[0].why["ar"]
-    losing = review_week(_replace(base, weights_this_week=(79.0,), weights_last_week=(80.0,)), {})
+    losing = review_week(_replace(base, weigh_ins=trend(-0.8, start=80)), {})
     assert losing.calories is not None and losing.calories > base.calories
-    steady = review_week(_replace(base, weights_this_week=(80.2,), weights_last_week=(80.0,)), {})
+    steady = review_week(_replace(base, weigh_ins=trend(0.2, start=80)), {})
     assert steady.calories is None
 
 
@@ -207,6 +245,6 @@ def _maintain_input():
     from app.engine.types import Person
     p = Person(sex="male", age=30, height_cm=178, weight_kg=80, goal="maintain", pace="steady", experience=None, days_per_week=None,
                session_minutes=None, location=None, meals_per_day=4, cooking_minutes=30, plan_mode="nutrition")
-    return ReviewInput(person=p, calories=2400, maintenance=2400, expected_weekly_change_kg=0.0, weights_this_week=(80.0,),
-                       weights_last_week=(80.0,), answers={"adherence_pct": 90}, avg_effort=None, program_exercise_ids=(),
+    return ReviewInput(person=p, calories=2400, maintenance=2400, expected_weekly_change_kg=0.0, weigh_ins=trend(0, start=80),
+                       answers={"adherence_pct": 90}, avg_effort=None, program_exercise_ids=(),
                        previous_pain={})

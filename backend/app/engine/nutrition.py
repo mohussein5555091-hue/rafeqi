@@ -91,10 +91,13 @@ def nutrition_only(p: Person) -> bool:
 
 def activity_factor(p: Person) -> float:
     """The recomposition guide's Table 5B: the person's lifestyle row, from its low end at 3 training days a week to its
-    high end at 6 (2 days use the low end). Nutrition only (no training): the standard factor for the day alone
-    (nutrition.yaml activity_standard)."""
-    if nutrition_only(p):
-        return load_rules()["nutrition"]["activity_standard"]["levels"][activity_level(p)]
+    high end at 6 (2 days use the low end), but never under the standard factor for the day alone, which is also the one
+    without training (nutrition.yaml activity_standard): training never lowers what someone burns."""
+    alone = load_rules()["nutrition"]["activity_standard"]["levels"][activity_level(p)]
+    return alone if nutrition_only(p) else max(alone, book_activity_factor(p))
+
+
+def book_activity_factor(p: Person) -> float:
     a = load_rules()["nutrition"]["activity"]
     low, high = a["levels"][activity_level(p)]
     d0, d1 = a["days_range"]
@@ -124,8 +127,10 @@ def round_to(x: float, step: int) -> int:
     return int(step * round(x / step))
 
 
-def compute_targets(p: Person, calories_override: int | None = None, today: dt.date | None = None) -> NutritionTargets:
+def compute_targets(p: Person, calories_override: int | None = None, today: dt.date | None = None,
+                    maintenance_offset: int = 0) -> NutritionTargets:
     """`calories_override` is used by the weekly review: the new calories still go through every safety bound.
+    `maintenance_offset` is what the reviews learned from the weigh-ins: kcal to add to the formula's maintenance.
     `today` (default: the app's date) decides whether a recovery is under way (recovery.yaml nutrition): then calories
     stay at maintenance for a mostly sitting day (stages R0-R1 or an open warning sign) and protein is at least the floor."""
     from app.engine.recovery import is_active, maintenance_hold
@@ -147,8 +152,19 @@ def compute_targets(p: Person, calories_override: int | None = None, today: dt.d
     level = activity_level(p)
     section, rule = (n["activity_standard"], "nutrition.activity_standard") if nutrition_only(p) else (n["activity"], "nutrition.activity")
     template = section["explain"] if p.daily_activity else section["explain_default"]
+    if p.daily_activity and not nutrition_only(p) and factor > book_activity_factor(p):
+        template = section["explain_floor"]
     cal_lines.append(_reason(section, rule, template, tdee=maintenance, factor=f"{factor:g}", days=p.days_per_week,
                              level=n["activity"]["level_names"][level]))
+
+    if maintenance_offset:
+        rv = n["review"]
+        most = rv["max_learned_pct"] / 100 * tdee
+        learned = min(max(maintenance_offset, -most), most)
+        tdee += learned
+        maintenance = round_to(tdee, 10)
+        cal_lines.append(_reason(rv, "nutrition.review", rv["explain"]["learned_lower" if learned < 0 else "learned_higher"],
+                                 tdee=maintenance, diff=round_to(abs(learned), 10)))
 
     goal = n["goal"]
     bf = body_fat_pct(p.sex, p.weight_kg, p.height_cm, p.age, p.waist_cm)

@@ -3,10 +3,10 @@
 Order:
 1. Red flags (sharp pain, swelling, numbness, pain getting worse, or pain at the pause level) → skip the normal review:
    pause those areas and show "see a doctor or physiotherapist".
-2. Calories (at most every 2 weeks, nutrition.yaml review): this week's average weight against last week's; when the
-   change is clearly faster or slower than planned and meals were followed well enough, calories move 100-250 kcal down
-   or 100-500 kcal up, sized by how far off the trend is. The new number still goes through every safety bound
-   (nutrition.compute_targets).
+2. Calories (at most every 2 weeks, nutrition.yaml review): the trend of the weigh-ins since the calories last changed;
+   when it is clearly faster or slower than planned (by more than the weigh-ins' own ups and downs could explain) and
+   meals were followed well enough, calories move 100-250 kcal down or 100-500 kcal up, sized by how far off the trend
+   is. The new number still goes through every safety bound (nutrition.compute_targets).
 3. Lifts: a deload week (one set less, lower effort) when sessions felt too hard; "too easy" / "too hard" exercises
    move one weight step for their next session; "uncomfortable" ones are swapped for the closest alternative.
 4. Pain went up (without a red flag): that area's exercises get lighter (training.yaml review.pain_up_load_step).
@@ -29,8 +29,7 @@ class ReviewInput:
     calories: int
     maintenance: int
     expected_weekly_change_kg: float
-    weights_this_week: tuple[float, ...]   # daily weights, this week (7-day window)
-    weights_last_week: tuple[float, ...]   # daily weights, the week before
+    weigh_ins: tuple[tuple[int, float], ...]  # (days since the current calories started, kg)
     answers: dict
     avg_effort: float | None               # workout_logs.effort this week (1-10)
     program_exercise_ids: tuple[str, ...]
@@ -66,8 +65,27 @@ class ReviewResult:
     ban_recipes: set[str] = field(default_factory=set)
 
 
-def _mean(xs: tuple[float, ...]) -> float | None:
-    return sum(xs) / len(xs) if xs else None
+@dataclass(frozen=True)
+class Trend:
+    kg_per_week: float
+    uncertainty: float  # kg a week: how far off the trend could be from the weigh-ins' normal ups and downs alone
+    days: int           # from the first weigh-in used to the last
+
+
+def weight_trend(weigh_ins: tuple[tuple[int, float], ...]) -> Trend | None:
+    """The straight line through the weigh-ins (least squares), or None with too few of them. The first week of a
+    calorie target isn't counted (water), nor anything older than trend_max_days (nutrition.yaml review)."""
+    r = load_rules()["nutrition"]["review"]
+    last = max((d for d, _ in weigh_ins), default=0)
+    pts = [(d, kg) for d, kg in weigh_ins if d >= r["settle_days"] and d >= last - r["trend_max_days"]]
+    if len(pts) < r["min_weigh_ins"]:
+        return None
+    mid, avg = sum(d for d, _ in pts) / len(pts), sum(kg for _, kg in pts) / len(pts)
+    spread = sum((d - mid) ** 2 for d, _ in pts)
+    if spread == 0:
+        return None
+    return Trend(kg_per_week=7 * sum((d - mid) * (kg - avg) for d, kg in pts) / spread,
+                 uncertainty=7 * r["weigh_in_noise_kg"] / spread ** 0.5, days=last - min(d for d, _ in pts))
 
 
 def _bi(en: str, ar: str) -> dict:
@@ -104,7 +122,6 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
 
     # 2. Calories from the weight trend.
     adherence = a.get("adherence_pct", 0)
-    now, before = _mean(inp.weights_this_week), _mean(inp.weights_last_week)
     expected = inp.expected_weekly_change_kg
     if maintenance_hold(inp.person, clock.today()):
         # Healing after surgery: calories stay at maintenance (recovery.yaml nutrition), whatever the weight does.
@@ -113,8 +130,9 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
         res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),
                                   _bi(t["en"].format(calories=inp.calories), t["ar"].format(calories=inp.calories)),
                                   "recovery.nutrition.review", rec["source"]))
-    elif now is not None and before is not None and (abs(expected) > 0.01 or inp.person.goal == "maintain"):
-        actual = round(now - before, 2)
+    elif abs(expected) > 0.01 or inp.person.goal == "maintain":
+        trend = weight_trend(inp.weigh_ins)
+        actual = round(trend.kg_per_week, 2) if trend else expected  # no trend yet: nothing to act on
         maintain = abs(expected) <= 0.01  # nutrition only, "maintain": the weight should stay about the same
         if maintain:
             # A clear drift either way counts as "too fast" in that direction, so calories move back against it.
@@ -122,15 +140,20 @@ def review_week(inp: ReviewInput, catalogue: dict[str, ExerciseInfo]) -> ReviewR
             too_fast, too_slow = abs(actual) > nut["maintain_drift_kg"], False
         else:
             direction = 1 if expected > 0 else -1  # +1 gaining, −1 losing
-            too_fast = direction * actual > direction * expected * nut["too_fast_factor"] + nut["slack_kg"]
+            too_fast = direction * actual > direction * expected * nut["too_fast_factor"]
             too_slow = direction * actual < direction * expected * nut["too_slow_factor"]
-        vals = dict(before=inp.calories, actual=f"{actual:+.2f}", expected=f"{expected:+.2f}", adherence=adherence)
+        sure = trend is not None and abs(actual - expected) >= nut["sure_factor"] * trend.uncertainty
+        vals = dict(before=inp.calories, days=trend.days if trend else 0, actual=f"{actual:+.2f}", expected=f"{expected:+.2f}", adherence=adherence)
         waiting = nut["min_days_between_changes"] - inp.days_since_calorie_change
-        if waiting > 0 and (too_fast or too_slow):
+        if waiting > 0:
             t = nut["explain"]["wait"]
             res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),
                                       _bi(t["en"].format(calories=inp.calories, days=waiting), t["ar"].format(calories=inp.calories, days=waiting)),
                                       "nutrition.review", nut["source"]))
+        elif trend is None or ((too_fast or too_slow) and not sure):
+            t = nut["explain"]["unsure"]
+            res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),
+                                      _bi(t["en"].format(calories=inp.calories), t["ar"].format(calories=inp.calories)), "nutrition.review", nut["source"]))
         elif adherence < nut["min_adherence_pct"] and (too_fast or too_slow):
             t = nut["explain"]["low_adherence"]
             res.changes.append(Change("calories", _bi(f"Calories stay at {inp.calories} kcal", f"السعرات تفضل {inp.calories} سعرة"),

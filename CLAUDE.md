@@ -46,6 +46,10 @@ database notes, the engine's rule table).
   grams (`meal_plan_items.amounts`, no portion factor); days within ±50 kcal; calories always 4/4/9; 23 animated dish
   families (`MealArt.tsx`, `/dev/meal-art` in development). **No meal photos at all** (the owner's decision: the book
   photos and their settings are removed). `npm run meals:replan` re-plans everyone's meals from today after a meals change.
+  Done 2026-12-25 (branch `fix/nutrition-safety-accuracy`; `data/REVIEW.md` Part T): kidney disease = no meals
+  (`engine/meals.needs_a_dietitian`), no deficit under BMI 18.5, `week.keep_plan_current` rebuilds the plan when health
+  answers change; the review uses a weigh-in trend (`engine/review.weight_trend`) and corrects the maintenance estimate
+  (`adjustments.maintenance_offset`), which `plans.regenerate_plan` keeps. Plans use the newest logged weight.
   **Now: the owner uses the app daily for about a month. No AI work (PLAN-AI Phase C onward) until then.**
   Still open: recovery slice 2, e2e runs 2 workers by default (`E2E_WORKERS` to change; more overloads this PC).
 

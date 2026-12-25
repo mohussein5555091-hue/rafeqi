@@ -306,4 +306,8 @@ Rafeqi never shows prices, costs or budgets, because people shop at different st
       every day within ±50 kcal, calories always 4/4/9, meal cards that add up, raw/cooked amounts, recipe ingredients
       grouped by part, ingredient rows that fit a phone, 23 animated dish drawings, the book photos removed,
       `npm run meals:replan` (`docs/superpowers/specs/2026-12-08-nutrition-rebuild-design.md`)
+- [x] 2026-12-25: nutrition safety and accuracy. No meal plan with kidney disease (see a dietitian), no deficit when
+      underweight, health answers rebuild the plan at once; activity never under the no-training level, calories follow a
+      weigh-in trend, meals closer to the protein and fat targets, honest pace labels, "Regenerate" keeps what the
+      reviews learned (`data/REVIEW.md` Part T)
 - [ ] Then: about a month of daily use by the owner, and only after that Phase C (book search, RAG)

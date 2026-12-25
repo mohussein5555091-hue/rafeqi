@@ -30,7 +30,10 @@ test('sign up, then the questionnaire: saved step by step, survives a reload, re
   await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page).toHaveURL(/\/onboarding\/goal$/);
+  // Only fat loss has a pace, with the engine's real numbers.
+  await expect(page.getByRole('radio', { name: /Steady/ })).toContainText('20% less');
   await page.getByRole('radio', { name: /Build muscle/ }).click();
+  await expect(page.getByRole('radio', { name: /Steady/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(/\/onboarding\/training$/);
 

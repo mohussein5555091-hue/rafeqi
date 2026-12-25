@@ -30,6 +30,10 @@ def _save(db, user_id: str, step: str, body) -> OnboardingOut:
 
 @router.put("/about", response_model=OnboardingOut)
 def save_about(body: AboutIn, auth: CurrentAuth, db: Db):
+    """A new weight given in Profile, after onboarding, is also today's weigh-in: plans use the newest logged weight."""
+    p = db.get(Profile, auth.user.id)
+    if p is not None and p.completed_at is not None and p.weight_kg != body.weight_kg:
+        record_weight(db, auth.user.id, clock.today(), body.weight_kg, "daily")
     return _save(db, auth.user.id, "about", body)
 
 

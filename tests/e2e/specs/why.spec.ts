@@ -100,6 +100,15 @@ test('in Arabic too', async ({ page }) => {
   for (const r of reasons) expect(shown, r.rule).toContain(r.ar);
 });
 
+test('a long book reference wraps: Home never scrolls sideways', async ({ page }) => {
+  await page.goto('/');
+  await waitForContent(page);
+  await expect(page.getByText('The Ultimate Guide to Body Recomposition').first()).toBeVisible();
+  // clientWidth, not innerWidth: on a phone innerWidth grows with the page, so it would hide the problem.
+  const size = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, screen: document.documentElement.clientWidth }));
+  expect(size.page).toBeLessThanOrEqual(size.screen);
+});
+
 test('linked from "Your plan is ready", the dashboard and Profile', async ({ page }) => {
   for (const from of ['/plan-ready', '/', '/profile']) {
     await page.goto(from);

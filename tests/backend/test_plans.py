@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app import clock
+from app.clock import today as clock_today
 from app.catalogue import read_exercises, seed_exercises
 from app.config import get_settings
 from app.food_catalogue import read_food_catalogue, seed_food_catalogue
@@ -14,6 +15,7 @@ from app.engine.energy import kcal_of
 from app.models import MealPlanItem, CheckIn, CheckInAnswer, GroceryListItem, Injury, PantryItem, Plan, WeeklyReview, WeightLog
 from app.plans import current_plan, person_for, regenerate_grocery_list, run_weekly_review, week_start
 from app.vocab import get_vocab
+from app.weights import current_weight
 from test_onboarding import ALL, answer_all
 
 SHOULDER_EXERCISES = {"ex_bb_bench_press", "ex_ohp", "ex_db_shoulder_press", "ex_pull_up", "ex_db_bench_press"}
@@ -93,11 +95,13 @@ def test_pantry_changes_the_grocery_list(onboarded, db):
     plan = current_plan(db, onboarded.id)
     from app.models import MealPlan
     mp = db.scalar(select(MealPlan).where(MealPlan.plan_id == plan.id))
-    db.add(PantryItem(user_id=onboarded.id, grocery_item_id="gi_rice", level="plenty", updated_at=clock.now()))
+    item = db.scalar(select(GroceryListItem.grocery_item_id).where(GroceryListItem.user_id == onboarded.id, GroceryListItem.have_it.is_(False))
+                     .order_by(GroceryListItem.grocery_item_id))
+    db.add(PantryItem(user_id=onboarded.id, grocery_item_id=item, level="plenty", updated_at=clock.now()))
     gl = regenerate_grocery_list(db, onboarded.id, mp)
     db.commit()
-    rice = db.scalar(select(GroceryListItem).where(GroceryListItem.grocery_list_id == gl.id, GroceryListItem.grocery_item_id == "gi_rice"))
-    assert rice is not None and rice.have_it
+    line = db.scalar(select(GroceryListItem).where(GroceryListItem.grocery_list_id == gl.id, GroceryListItem.grocery_item_id == item))
+    assert line is not None and line.have_it
 
 
 def checkin(db, user_id, answers: dict, *, weights_last=(88.0, 88.0), weights_this=(88.0, 88.0), start=None) -> CheckIn:
@@ -106,7 +110,7 @@ def checkin(db, user_id, answers: dict, *, weights_last=(88.0, 88.0), weights_th
         db.add(WeightLog(user_id=user_id, date=start - dt.timedelta(days=7 - i), weight_kg=kg, source="daily", created_at=clock.now(), updated_at=clock.now()))
     for i, kg in enumerate(weights_this):
         db.add(WeightLog(user_id=user_id, date=start + dt.timedelta(days=i), weight_kg=kg, source="daily", created_at=clock.now(), updated_at=clock.now()))
-    ci = CheckIn(user_id=user_id, week_number=1, week_start=start, status="submitted", submitted_at=clock.now(), weight_kg=weights_this[-1])
+    ci = CheckIn(user_id=user_id, week_number=1, week_start=start, status="submitted", submitted_at=clock.now(), weight_kg=weights_this[-1] if weights_this else current_weight(db, user_id))
     db.add(ci)
     db.flush()
     for qid, value in answers.items():
@@ -131,18 +135,21 @@ def test_weekly_review_makes_a_new_version_with_its_changes(onboarded, db):
     kinds = [c["kind"] for c in review.changes]
     # The plan is days old: calories wait for the 2-week review (the weekly check-in still changed the exercise).
     assert "calories" in kinds and after.calories == before.calories
-    assert any("every 2 weeks" in c["why"]["en"] for c in review.changes if c["kind"] == "calories")
+    assert any("2 weeks" in c["why"]["en"] for c in review.changes if c["kind"] == "calories")
     plan = onboarded.client.get("/api/plan").json()
     assert "ex_cs_row" not in {e["exerciseId"] for d in plan["program"]["days"] for e in d["exercises"]}
     assert plan["reasons"]["review"]
     assert db.scalar(select(WeeklyReview).where(WeeklyReview.user_id == onboarded.id)).state == "ready"
 
 
-def test_calories_change_once_two_weeks_have_passed(onboarded, db, clock):
+def test_calories_change_once_the_trend_is_clear(onboarded, db, clock):
     onboarded.client.post("/api/plan")
     before = current_plan(db, onboarded.id)
-    clock.advance(days=15)
-    ci = checkin(db, onboarded.id, BASE)  # the same weight both weeks on a fat-loss plan: too slow
+    clock.advance(days=35)
+    for back in range(8, 28):  # with the check-in's two weeks: the same weight for a month on a fat-loss plan, too slow
+        db.add(WeightLog(user_id=onboarded.id, date=clock_today() - dt.timedelta(days=back), weight_kg=88.0, source="daily",
+                         created_at=clock.at, updated_at=clock.at))
+    ci = checkin(db, onboarded.id, BASE, weights_last=())
     run_weekly_review(db, onboarded.id, ci.id)
     db.commit()
     after = current_plan(db, onboarded.id)

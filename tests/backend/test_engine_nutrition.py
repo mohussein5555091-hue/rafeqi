@@ -23,10 +23,10 @@ def test_mifflin_st_jeor():
 
 
 @pytest.mark.parametrize("activity, factors", [
-    ("sitting", {2: 1.2, 3: 1.2, 4: 1.3, 5: 1.4, 6: 1.5}),     # Table 5B sedentary + training: 1.2-1.5
-    ("onFeet", {2: 1.5, 3: 1.5, 4: 1.6, 5: 1.7, 6: 1.8}),      # lightly active: 1.5-1.8
+    ("sitting", {2: 1.4, 3: 1.4, 4: 1.4, 5: 1.4, 6: 1.5}),     # Table 5B sedentary + training: 1.2-1.5, never under EFSA's 1.4
+    ("onFeet", {2: 1.6, 3: 1.6, 4: 1.6, 5: 1.7, 6: 1.8}),      # lightly active: 1.5-1.8, never under EFSA's 1.6
     ("active", {2: 1.8, 3: 1.8, 4: 1.87, 5: 1.93, 6: 2.0}),    # moderately active: 1.8-2.0
-    (None, {2: 1.5, 3: 1.5, 4: 1.6, 5: 1.7, 6: 1.8}),          # not answered yet: counted as on their feet
+    (None, {2: 1.6, 3: 1.6, 4: 1.6, 5: 1.7, 6: 1.8}),          # not answered yet: counted as on their feet
 ])
 def test_maintenance_is_bmr_times_the_activity_factor(activity, factors):
     for days, factor in factors.items():

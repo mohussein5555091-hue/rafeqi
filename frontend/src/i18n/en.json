@@ -53,11 +53,11 @@
     },
     "goal": {
       "title": "Your goal", "intro": "Pick the one that matters most right now.", "pace": "Preferred pace",
-      "underweight": "Your weight is already low for your height, so \"Lose fat\" isn't available. Pick another goal, and talk to a doctor or dietitian about your weight.", "paceHint": "Steady is easiest to stick with — about 8 kg over 4 months.",
+      "underweight": "Your weight is already low for your height, so \"Lose fat\" isn't available. Pick another goal, and talk to a doctor or dietitian about your weight.", "paceHint": "How far under the calories that keep your weight. Steady is easiest to stick with; Faster goes past 20% only if your body fat is high. Your plan shows the kilos a week to expect.",
       "sub": { "loseFat": "Drop weight, keep muscle", "buildMuscle": "Gain size with a small surplus", "recomp": "Lose fat and build muscle slowly", "strength": "Lift more on the main lifts", "maintain": "Keep your weight and eat well" },
       "mode": "What do you want from Rafeqi?", "modeSub": { "full": "Workouts and meals, built together", "nutrition": "Meals and groceries, no workout plan" },
       "goalFor": "Your goal",
-      "paceRate": { "gentle": "0.25 kg/wk", "steady": "0.5 kg/wk", "faster": "0.75 kg/wk" }
+      "paceRate": { "gentle": "10% less", "steady": "20% less", "faster": "20–25% less" }
     },
     "training": {
       "title": "Your training", "intro": "So your program fits your week and your gym.", "experience": "Experience", "days": "Days per week", "length": "Session length", "location": "Where do you train?",
@@ -285,7 +285,7 @@
   },
   "profile": {
     "plan": "Plan", "aboutValue": "{age} · {h} cm", "injuriesValue": "{n} active", "foodValue": "{n} meals a day",
-    "regenerate": "Regenerate my plan", "regenerateNote": "Uses your current answers. Your history and progress are kept.",
+    "regenerate": "Regenerate my plan", "regenerateNote": "Uses your current answers and newest weight, and keeps what your weekly reviews learned.",
     "preferences": "Preferences", "language": "Language", "theme": "Theme",
     "themes": { "light": "Light", "dark": "Dark", "system": "System" },
     "account": "Account", "changePassword": "Change password", "currentPassword": "Current password", "newPassword": "New password", "wrongPassword": "That isn't your current password.", "saveFailed": "Couldn't save. Please try again.", "logout": "Log out",

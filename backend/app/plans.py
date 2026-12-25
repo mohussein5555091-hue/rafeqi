@@ -116,13 +116,25 @@ def weeks_done(db: Session, user_id: str, start: dt.date) -> int:
 
 def calories_since(db: Session, user_id: str, plan: Plan) -> dt.date:
     """The day the current calorie target started: the oldest of the newest plan versions that all have these calories
-    (the weekly review changes calories at most every 2 weeks, nutrition.yaml review)."""
+    and the same learned maintenance (the weekly review changes calories at most every 2 weeks, nutrition.yaml review)."""
+    def key(p: Plan) -> tuple[int, int]:
+        return p.calories, learned_offset(p)
+
     since = plan.created_at
     for older in db.scalars(select(Plan).where(Plan.user_id == user_id, Plan.version < plan.version).order_by(Plan.version.desc())):
-        if older.calories != plan.calories:
+        if key(older) != key(plan):
             break
         since = older.created_at
     return since.date()
+
+
+def learned_offset(plan: Plan | None) -> int:
+    """What the weekly reviews learned from the weigh-ins: kcal to add to the formula's maintenance (0 = nothing yet)."""
+    return (((plan.inputs or {}) if plan else {}).get("adjustments") or {}).get("maintenance_offset") or 0
+
+
+# The answers the calories come from: while they stay the same, "Regenerate my plan" keeps the reviewed calories.
+CALORIE_ANSWERS = ("sex", "age", "height_cm", "goal", "pace", "daily_activity", "experience", "days_per_week", "plan_mode", "health")
 
 
 def latest_waist(db: Session, user_id: str, p: Profile) -> float | None:
@@ -171,7 +183,7 @@ def _safety_inputs(person: Person) -> dict:
 
 
 def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, today: dt.date | None = None,
-                  adjust: Adjustments = Adjustments(), calories: int | None = None, banned: frozenset[str] = frozenset(),
+                  adjust: Adjustments = Adjustments(), calories: int | None = None, maintenance_offset: int = 0, banned: frozenset[str] = frozenset(),
                   weight_kg: float | None = None, extra_reasons: list[Reason] | None = None, keep_meals: bool = False) -> Plan:
     """Builds and saves a new plan version from the saved questionnaire answers (plus any weekly-review changes).
     `keep_meals`: when only the training changed (a swap, an injury), the week's meals and grocery list (with its ticks)
@@ -187,7 +199,7 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
         person = replace(person, days_per_week=was.get("days_per_week") or person.days_per_week, program_choice=was.get("program_choice"),
                          program_choice_on=dt.date.fromisoformat(on) if on else None)
     day = clock.today()  # whether a recovery is under way is decided by the real date (ensure_recovery_current)
-    targets = compute_targets(person, calories_override=calories, today=day)
+    targets = compute_targets(person, calories_override=calories, today=day, maintenance_offset=maintenance_offset)
     fiber = healing_fibre_min_g(person, day)
     # The person's own "from now on" swaps are kept by every version (and what they took out never comes back).
     swaps = active_swaps(db, user_id)
@@ -207,9 +219,11 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
                                            (before.inputs or {}).get("fiber_min_g")) == (
         targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g, fiber)
     rec_inputs = {**_recovery_inputs(person, day, fiber), **_safety_inputs(person)}
+    adjustments = {"avoid": sorted(adjust.avoid), "injury_factors": dict(adjust.injury_factors), "deload": adjust.deload,
+                   "weight_offsets": dict(adjust.weight_offsets), "calories": calories, "maintenance_offset": maintenance_offset,
+                   "banned_recipes": sorted(banned)}
     if same_targets:
-        return _new_version_keeping_meals(db, user_id, trigger, person, targets, program, adjust, calories, banned, extra_reasons, before,
-                                          rec_inputs)
+        return _new_version_keeping_meals(db, user_id, trigger, person, targets, program, adjustments, extra_reasons, before, rec_inputs)
     meal_targets = Targets(targets.calories, targets.protein_g, targets.carbs_g, targets.fat_g, fiber)
     recipes = recipes_from_db(db)
     meal_reasons: list[Reason] = []
@@ -235,9 +249,7 @@ def generate_plan(db: Session, user_id: str, trigger: str = "onboarding", *, tod
         inputs={"person": _person_inputs(person),
                 "injuries": [asdict(i) for i in person.injuries], "week_start": start.isoformat(),
                 "program_week": program.week if program else None,
-                "adjustments": {"avoid": sorted(adjust.avoid), "injury_factors": dict(adjust.injury_factors), "deload": adjust.deload,
-                                "weight_offsets": dict(adjust.weight_offsets), "calories": calories, "banned_recipes": sorted(banned)},
-                **rec_inputs},
+                "adjustments": adjustments, **rec_inputs},
     )
     db.add(plan)
     db.flush()
@@ -286,8 +298,8 @@ def _save_program(db: Session, user_id: str, plan: Plan, program, start: dt.date
                 injury_id=e.injury_id, swap_kind=e.swap_kind, user_reason=e.user_reason, swap_reason={"reasons": _r(e.reasons)}))
 
 
-def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, targets, program, adjust: Adjustments, calories,
-                               banned, extra_reasons, before: Plan, rec_inputs: dict) -> Plan:
+def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, targets, program, adjustments: dict,
+                               extra_reasons, before: Plan, rec_inputs: dict) -> Plan:
     """A new version with the new program, and the previous version's meals and grocery list copied as they are."""
     now = clock.now()
     old_mp = db.scalar(select(MealPlan).where(MealPlan.plan_id == before.id))
@@ -303,8 +315,7 @@ def _new_version_keeping_meals(db: Session, user_id: str, trigger: str, person, 
     inputs.update(rec_inputs)
     inputs["injuries"] = [asdict(i) for i in person.injuries]
     inputs["program_week"] = program.week if program else None
-    inputs["adjustments"] = {"avoid": sorted(adjust.avoid), "injury_factors": dict(adjust.injury_factors), "deload": adjust.deload,
-                             "weight_offsets": dict(adjust.weight_offsets), "calories": calories, "banned_recipes": sorted(banned)}
+    inputs["adjustments"] = adjustments
     plan = Plan(user_id=user_id, version=version, status="active", trigger=trigger, calories=before.calories,
                 maintenance_calories=targets.maintenance, protein_g=before.protein_g, carbs_g=before.carbs_g, fat_g=before.fat_g,
                 conservative=person.conservative, rules_version=rules_version(), created_at=now, reasons=reasons, inputs=inputs)
@@ -371,9 +382,9 @@ def run_weekly_review(db: Session, user_id: str, checkin_id: str) -> WeeklyRevie
     person = person_for(db, user_id, ci.weight_kg)
     start = ci.week_start  # the week being reviewed (Saturday to Friday); the new plan starts the week after
 
-    def weights(a: dt.date, b: dt.date) -> tuple[float, ...]:
-        return tuple(w.weight_kg for w in db.scalars(select(WeightLog).where(WeightLog.user_id == user_id, WeightLog.date >= a,
-                                                                             WeightLog.date <= b).order_by(WeightLog.date)))
+    since = calories_since(db, user_id, before)
+    weigh_ins = tuple(((w.date - since).days, w.weight_kg) for w in db.scalars(
+        select(WeightLog).where(WeightLog.user_id == user_id, WeightLog.date >= since).order_by(WeightLog.date)))
 
     tp = db.scalar(select(TrainingProgram).where(TrainingProgram.plan_id == before.id))
     # Nutrition only (no program): no effort, sessions or exercise feedback to weigh; calories and meals still change.
@@ -394,11 +405,9 @@ def run_weekly_review(db: Session, user_id: str, checkin_id: str) -> WeeklyRevie
     exp = round((before.calories - before.maintenance_calories) * 7 / load_rules()["nutrition"]["goal"]["kcal_per_kg"], 2)
     result = review_week(ReviewInput(
         person=person, calories=before.calories, maintenance=before.maintenance_calories, expected_weekly_change_kg=exp,
-        weights_this_week=weights(start, start + dt.timedelta(days=6)),
-        weights_last_week=weights(start - dt.timedelta(days=7), start - dt.timedelta(days=1)),
-        answers=answers, avg_effort=sum(efforts) / len(efforts) if efforts else None, program_exercise_ids=pe_ids,
+        weigh_ins=weigh_ins, answers=answers, avg_effort=sum(efforts) / len(efforts) if efforts else None, program_exercise_ids=pe_ids,
         previous_pain=previous_pain, plan_recipe_ids=recipe_ids, sessions_planned=tp.days_per_week if tp else 0,
-        days_since_calorie_change=(clock.today() - calories_since(db, user_id, before)).days), exercises_from_db(db))
+        days_since_calorie_change=(clock.today() - since).days), exercises_from_db(db))
 
     now = clock.now()
     for iid in result.pause_injuries:
@@ -419,7 +428,10 @@ def run_weekly_review(db: Session, user_id: str, checkin_id: str) -> WeeklyRevie
                          injury_factors=tuple(sorted(factors.items())), deload=result.deload,
                          weight_offsets=tuple(sorted(result.weight_offsets.items())))
     calories = result.calories if result.calories is not None else before.calories
-    after = generate_plan(db, user_id, "checkin", today=start + dt.timedelta(days=7), adjust=adjust, calories=calories,
+    # The weigh-ins showed the maintenance estimate is off by as much as the calories moved: correct it too, so the plan
+    # keeps expecting the pace the person chose (else every change would expect a faster one, and change again).
+    offset = learned_offset(before) + calories - before.calories
+    after = generate_plan(db, user_id, "checkin", today=start + dt.timedelta(days=7), adjust=adjust, calories=calories, maintenance_offset=offset,
                           banned=frozenset(prev.get("banned_recipes") or ()) | frozenset(result.ban_recipes),
                           weight_kg=ci.weight_kg, extra_reasons=as_reasons(result.changes))
     review = WeeklyReview(user_id=user_id, checkin_id=ci.id, plan_before_id=before.id, plan_after_id=after.id, week_number=ci.week_number,
@@ -441,15 +453,31 @@ def rebuild_plan(db: Session, user_id: str, trigger: str) -> Plan | None:
     adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
     # The weight the plan was built with, not today's: a swap must not move the calories (and so change every meal).
     weight = ((before.inputs or {}).get("person") or {}).get("weight_kg")
-    return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories"),
+    return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories"), maintenance_offset=learned_offset(before),
                          banned=frozenset(prev.get("banned_recipes") or ()), weight_kg=weight, keep_meals=True)
+
+
+def regenerate_plan(db: Session, user_id: str, trigger: str) -> Plan:
+    """"Regenerate my plan" and switching the plan mode: a new plan from the current answers and the newest weight, that
+    keeps what the weekly reviews learned: the corrected maintenance, exercises marked uncomfortable, lighter loads and
+    replaced meals. The reviewed calories themselves are kept while the answers they come from (CALORIE_ANSWERS) are the
+    same; with a new goal, say, they are worked out again from the corrected maintenance."""
+    before = current_plan(db, user_id)
+    if before is None:
+        return generate_plan(db, user_id, trigger)
+    inputs, offset = before.inputs or {}, learned_offset(before)
+    prev, was, now = inputs.get("adjustments") or {}, inputs.get("person") or {}, _person_inputs(person_for(db, user_id))
+    same = all((was.get(k) or None) == (now.get(k) or None) for k in CALORIE_ANSWERS)
+    adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
+    return generate_plan(db, user_id, trigger, adjust=adjust, calories=prev.get("calories") if offset and same else None,
+                         maintenance_offset=offset, banned=frozenset(prev.get("banned_recipes") or ()))
 
 
 def ensure_safety_current(db: Session, user_id: str) -> bool:
     """Rebuilds the plan (trigger "health") when it no longer fits the person's health: a health answer changed since it
     was built, it has meals although they need a kidney dietitian, or it takes calories off an underweight person (their
-    logged weight dropped, or the plan is older than that rule). The calories are worked out again from the answers; the
-    exercises and meals the reviews changed stay changed. True when a new version was made (the caller commits)."""
+    logged weight dropped, or the plan is older than that rule). The calories are worked out again from the answers (and
+    the maintenance the reviews learned); the exercises and meals the reviews changed stay changed. True when a new version was made (the caller commits)."""
     plan = current_plan(db, user_id)
     inputs = (plan.inputs or {}) if plan is not None else {}
     if "person" not in inputs:
@@ -464,7 +492,7 @@ def ensure_safety_current(db: Session, user_id: str) -> bool:
     prev = inputs.get("adjustments") or {}
     adjust = Adjustments(avoid=frozenset(prev.get("avoid") or ()), injury_factors=tuple(sorted((prev.get("injury_factors") or {}).items())))
     # Diabetes adds its own warning to the meals, so they are planned again; other answers keep them if the targets stay.
-    generate_plan(db, user_id, "health", adjust=adjust, banned=frozenset(prev.get("banned_recipes") or ()),
+    generate_plan(db, user_id, "health", adjust=adjust, maintenance_offset=learned_offset(plan), banned=frozenset(prev.get("banned_recipes") or ()),
                   keep_meals="diabetes" not in changed)
     return True
 

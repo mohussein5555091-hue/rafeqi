@@ -79,7 +79,7 @@ def build_plan(auth: CurrentAuth, db: Db, background: BackgroundTasks):
     """Builds a new plan version from the saved questionnaire answers (409 until onboarding is complete)."""
     try:
         first = plans.current_plan(db, auth.user.id) is None
-        plan = plans.generate_plan(db, auth.user.id, "onboarding" if first else "regenerate")
+        plan = plans.regenerate_plan(db, auth.user.id, "onboarding" if first else "regenerate")
     except plans.NotReady as e:
         raise HTTPException(409, "onboarding_incomplete") from e
     db.commit()

@@ -196,11 +196,12 @@ export function GoalStep({ a, set, switching }: StepProps) {
         })}
       </div>
       {noLoss && <p role="note" data-testid="underweight-note" className="m-0 rounded-lg bg-accent-100 px-4 py-3 text-[13.5px] text-accent-900">{t('onboarding.goal.underweight')}</p>}
-      {a.goal !== 'maintain' && <PaceChoice a={a} set={set} />}
+      {a.goal === 'loseFat' && !noLoss && <PaceChoice a={a} set={set} />}
     </>
   );
 }
 
+/** Only fat loss has a pace: the other goals' calories don't depend on it (nutrition.yaml goal). */
 function PaceChoice({ a, set }: StepProps) {
   const { t } = useI18n();
   return (
@@ -400,9 +401,9 @@ function FoodStep({ a, set }: StepProps) {
   );
 }
 
-/** "Lose fat · Steady", "Nutrition only · Keep my weight" (maintain has no pace). */
+/** "Lose fat · Steady", "Build muscle", "Nutrition only · Keep my weight" (only fat loss has a pace). */
 export function goalText(t: ReturnType<typeof useI18n>['t'], a: Pick<QuestionnaireAnswers, 'planMode' | 'goal' | 'pace'>): string {
-  const goal = a.goal === 'maintain' ? t('enums.goal.maintain') : `${t(`enums.goal.${a.goal}`)} · ${t(`enums.pace.${a.pace}`)}`;
+  const goal = a.goal !== 'loseFat' ? t(`enums.goal.${a.goal}`) : `${t(`enums.goal.${a.goal}`)} · ${t(`enums.pace.${a.pace}`)}`;
   return a.planMode === 'nutrition' ? t('onboarding.review.goalValueNutrition', { goal }) : goal;
 }
 

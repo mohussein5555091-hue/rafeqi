@@ -33,7 +33,7 @@ from app.engine.types import FoodInfo, Person, Reason, RecipeInfo, week_dates
 
 
 OBJECTIVE_OFFSET = 100.0  # see _solve_day: makes the solver's relative gap an absolute one (about 2 cost units)
-FIBRE_OBJECTIVE_OFFSET = 200.0
+FIBRE_OBJECTIVE_OFFSET = 400.0
 FIBRE_TIME_LIMIT = 2.0  # s: a fibre step that finds no day in this time counts as "doesn't fit" (see _solve_day)
 MIP_REL_GAP = 0.02
 
@@ -221,8 +221,8 @@ def _solve_day(slots: list[tuple[str, str]], recipes: list[RecipeInfo], t: Targe
     # The constant: a variable fixed at 1 that adds OBJECTIVE_OFFSET to every plan's cost. HiGHS stops at a relative gap
     # (mip_rel_gap), and a near-perfect day has a cost close to 0, where a relative gap never closes: it then searched
     # until its time limit (10 s for one day, and a result that depends on the machine's speed). With the offset the gap
-    # works as an absolute tolerance of about MIP_REL_GAP × OBJECTIVE_OFFSET (2 cost units: about 10 g of carbs or 3 g of
-    # fat from their soft targets; calories and protein are hard limits), so every day ends in well under a second. The
+    # works as an absolute tolerance of about MIP_REL_GAP × OBJECTIVE_OFFSET (2 cost units: with the weights in nutrition.yaml
+    # about 6 g of fat or 9 g of protein from their soft targets; calories and protein are hard limits), so every day ends in well under a second. The
     # two dials per meal give many near-equal days, so a smaller offset made each day take seconds to prove optimal.
     # With a fibre minimum the day is harder still, so the offset is larger.
     cost[n - 1] = FIBRE_OBJECTIVE_OFFSET if hard else OBJECTIVE_OFFSET

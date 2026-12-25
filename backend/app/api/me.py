@@ -9,7 +9,7 @@ from app.api.deps import CurrentAuth, Db, clear_session_cookie
 from app.engine.catalogue import exercises_from_db
 from app.engine.rules import load_rules
 from app.models import Feedback, Profile, User
-from app.plans import active_swaps, current_plan, generate_plan, rebuild_plan
+from app.plans import active_swaps, current_plan, regenerate_plan, rebuild_plan
 from app.schemas.account import EquipmentIn, FeedbackIn, MeOut, MePatch
 from app.schemas.onboarding import ActivityIn, GoalIn, InjuriesIn, OnboardingOut, PlanModeIn
 from app.vocab import get_vocab
@@ -74,7 +74,7 @@ def switch_plan_mode(body: PlanModeIn, auth: CurrentAuth, db: Db, background: Ba
     elif body.daily_activity is not None:
         onboarding.save_step(db, uid, "activity", ActivityIn(daily_activity=body.daily_activity))
     onboarding.save_step(db, uid, "goal", GoalIn(plan_mode=body.plan_mode, goal=body.goal, pace=body.pace))
-    plan = generate_plan(db, uid, "mode")
+    plan = regenerate_plan(db, uid, "mode")
     db.commit()
     if ai.enabled():  # the new plan's summary for "Why this plan"
         background.add_task(ai.after_plan, db.get_bind(), plan.id)

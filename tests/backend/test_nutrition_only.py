@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from app import clock
 from app.models import Plan, ProgramDay, TrainingProgram
 from app.plans import current_plan, person_for, rebuild_plan, run_weekly_review
+from test_nutrition_accuracy import weigh
 from test_onboarding import ALL, INJURIES, TRAINING, answer_all, answer_nutrition_only
 from test_plans import catalogue, checkin  # noqa: F401  (fixture)
 from test_recovery_api import BACK, body as recovery_body
@@ -94,8 +95,9 @@ def before_recipe(u) -> str:
 
 def test_calories_still_follow_the_weight_trend(planned, db, clock):
     before = current_plan(db, planned.id)
-    clock.advance(days=15)
-    ci = checkin(db, planned.id, NUTRITION_BASE, weights_last=(88.0, 88.0), weights_this=(86.5, 86.5))  # losing on maintain
+    clock.advance(days=35)
+    weigh(db, planned.id, -0.9, 35)  # losing on maintain
+    ci = checkin(db, planned.id, NUTRITION_BASE, weights_last=(), weights_this=())
     review = run_weekly_review(db, planned.id, ci.id)
     db.commit()
     assert any(c["kind"] == "calories" for c in review.changes)

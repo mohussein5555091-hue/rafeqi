@@ -110,12 +110,15 @@ activity:
   # (highly active 2.0-2.2 isn't offered). The questionnaire's daily-activity answer picks the row; the factor goes from
   # the row's low end at 3 training days to its high end at 6 (2 days: the low end). People who answered before the
   # question existed count as "on my feet part of the day" (lightly active) until they answer.
+  # Never under the level for the same day without training (activity_standard below, 1.4 / 1.6 / 1.8): the book's low
+  # ends (1.2 and 1.5) are under it, so someone training 4 days a week got fewer calories than someone who doesn't train.
+  # December 2026 review, data/REVIEW.md T4.
   placeholder: false
   source: "The Ultimate Guide to Body Recomposition, ch. 5, p. 69 (Table 5B: activity multipliers)"
   uses: [days_per_week, daily_activity]
   summary:
-    en: Your resting burn is multiplied by an activity factor from your day outside training (mostly sitting, on your feet part of the day, or a physically active job) and your training days.
-    ar: الحرق وقت الراحة بيتضرب في معامل نشاط حسب يومك برّه التمرين (قاعد أغلب الوقت، واقف جزء من اليوم، أو شغل فيه مجهود بدني) وعدد أيام تمرينك.
+    en: Your resting burn is multiplied by an activity factor from your day outside training (mostly sitting, on your feet part of the day, or a physically active job) and your training days. Training never makes it lower than the standard level for your day without training.
+    ar: الحرق وقت الراحة بيتضرب في معامل نشاط حسب يومك برّه التمرين (قاعد أغلب الوقت، واقف جزء من اليوم، أو شغل فيه مجهود بدني) وعدد أيام تمرينك. والتمرين عمره ما بيخلّيه أقل من المستوى العادي ليومك من غير تمرين.
   levels: {sitting: [1.2, 1.5], onFeet: [1.5, 1.8], active: [1.8, 2.0]}
   default_level: onFeet
   days_range: [3, 6]
@@ -139,10 +142,13 @@ activity:
         en: "Daily burn is resting burn times 1.40–1.69 for a sedentary or light lifestyle, 1.70–1.99 for an active one and 2.00–2.40 for a vigorous one."
         ar: "الحرق اليومي = الحرق وقت الراحة × ١٫٤٠–١٫٦٩ لحياة قليلة الحركة، و١٫٧٠–١٫٩٩ لحياة نشيطة، و٢٫٠٠–٢٫٤٠ لحياة نشاطها عالي."
       supports: range
-      note: {en: "The lowest end of the book's range (1.2) is under this; the two-weekly review corrects it.", ar: "أقل رقم في مدى الكتاب (١٫٢) أقل من ده؛ والمراجعة كل أسبوعين بتصلّحه."}
+      note: {en: "The lowest end of the book's range (1.2) is under this, so we never go below the level for your day without training.", ar: "أقل رقم في مدى الكتاب (١٫٢) أقل من ده، فعمرنا ما بننزل عن مستوى يومك من غير تمرين."}
   explain:
     en: "Maintenance about {tdee} kcal: resting burn × {factor} for lifting {days} days a week, {level}."
     ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor} لـ {days} أيام حديد في الأسبوع، و{level}."
+  explain_floor:
+    en: "Maintenance about {tdee} kcal: resting burn × {factor}, the standard level for your day without training ({level}). The book's range for lifting {days} days a week starts lower, and training never lowers what you burn."
+    ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor}، المستوى العادي ليومك من غير تمرين ({level}). مدى الكتاب لـ {days} أيام حديد في الأسبوع بيبدأ أقل، والتمرين عمره ما بيقلّل حرقك."
   explain_default:
     en: "Maintenance about {tdee} kcal: resting burn × {factor} for lifting {days} days a week. Until you answer the daily-activity question in your profile, we count you as {level}."
     ar: "سعرات الثبات حوالي {tdee} سعرة: الحرق وقت الراحة × {factor} لـ {days} أيام حديد في الأسبوع. لحد ما تجاوب على سؤال نشاطك اليومي في ملفك، بنحسبك {level}."
@@ -588,8 +594,12 @@ meals:
   max_uses_per_week: 4           # the same recipe at most this many times a week
   max_uses_per_week_snack: 7     # snacks (zabadi, a sandwich…) can be the same every day
   # Weights for "close to the carb and fat targets" in the optimizer (calories and the protein minimum are hard limits;
-  # protein above its target costs like a carb or fat miss, so spare calories don't all go to protein).
-  weights: {kcal: 1.0, carbs: 0.5, fat: 0.5, protein_over: 0.5, variety: 20}
+  # protein above its target costs too, so spare calories don't all go to protein). Measured on 8 people (December 2026,
+  # data/REVIEW.md T6): protein over its target went from +31% to +15% and fat under its target from -27% to -21%, for
+  # fewer different meals in the week (about 16 of 25 instead of 23). The book recipes are lean and
+  # high in protein, so no weights reach the targets exactly.
+  # Only their ratios matter for the choice; small numbers keep the solver fast (engine/meals.py OBJECTIVE_OFFSET).
+  weights: {kcal: 0.2, carbs: 0.1, fat: 0.3, protein_over: 0.4, variety: 2}
   explain:
     en: "Meals: {meals} a day from the books, each day within {tol} kcal of {calories} kcal with at least {protein} g protein (calories worked out as 4 per gram of protein and carbs and 9 per gram of fat)."
     ar: "الوجبات: {meals} في اليوم من الكتب، كل يوم في حدود {tol} سعرة من {calories} سعرة وفيه {protein} جم بروتين على الأقل (السعرات محسوبة ٤ لكل جرام بروتين ونشويات و٩ لكل جرام دهون)."
@@ -807,26 +817,37 @@ grocery:
   monthly_factor: 4.3
 
 review:
-  # The recomposition guide's self-coaching (ch. 6, pp. 78-80): calories are reviewed at most every 2 weeks, from the
-  # average weight of the last week compared with the week before (its two-week "guess-and-check", p. 69). Not losing
+  # The recomposition guide's self-coaching (ch. 6, pp. 78-80): calories are reviewed at most every 2 weeks. Not losing
   # (or gaining) as planned: 100-250 kcal down (from carbs and fat, never protein; fat stays ≥ 20%) or 100-500 kcal up,
   # sized by how far off the trend is. The weekly check-in still adjusts training, pain and meals every week.
-  # The thresholds below (adherence 70%, 1.5× / 0.5× the expected change, 0.2 kg daily noise) are app settings.
+  # The trend is a straight line through every weigh-in since the calories last changed (at most trend_max_days back,
+  # without the first settle_days: a new calorie target moves 1-2 kg of water first). Calories move only when the trend
+  # is off by more than sure_factor × its own uncertainty, which gets smaller with more weigh-ins over more days: about
+  # 4 weeks of daily weigh-ins, or 6 weeks of weekly ones. It used to compare this week's average with last week's, so
+  # one odd weigh-in took 250 kcal off. December 2026 review with the simulation: data/REVIEW.md T5.
+  # A change also corrects the maintenance estimate by the same amount (it is what the weigh-ins showed), so the plan
+  # keeps expecting the pace you chose, and "Regenerate my plan" keeps it (at most max_learned_pct of the formula).
+  # The thresholds below (adherence 70%, 1.5× / 0.5× the expected change, the trend's numbers) are app settings.
   # backend/app/engine/review.py
   placeholder: false
-  source: "The Ultimate Guide to Body Recomposition, ch. 6 (The art of self-coaching), pp. 78–80; two-week comparison: ch. 5, pp. 69–70"
+  source: "The Ultimate Guide to Body Recomposition, ch. 6 (The art of self-coaching), pp. 78–80; trend and its limits: Rafeqi settings"
   uses: [checkin]
   summary:
-    en: Calories are reviewed every 2 weeks, not every week, from your average weight this week compared with the week before. If the change is clearly slower or faster than planned while you follow most meals, they move 100–250 kcal down or 100–500 kcal up; protein never drops.
-    ar: السعرات بتتراجع كل أسبوعين، مش كل أسبوع، من متوسط وزنك الأسبوع ده مقارنة بالأسبوع اللي قبله. لو التغيير أبطأ أو أسرع من المخطط بوضوح وأنت ملتزم بأغلب الوجبات، بتنزل ١٠٠–٢٥٠ سعرة أو تزيد ١٠٠–٥٠٠؛ والبروتين عمره ما بيقل.
+    en: Calories follow the trend of all your weigh-ins, never one odd day. They can change after 2 weeks at the earliest, and only when the trend is clearly slower or faster than planned while you follow most meals, 100–250 kcal down or 100–500 kcal up; protein never drops. The more mornings you weigh yourself, the sooner the trend is clear.
+    ar: السعرات بتمشي مع اتجاه كل قياسات وزنك، مش يوم واحد غريب. ممكن تتغيّر بعد أسبوعين على الأقل، وبس لو الاتجاه أبطأ أو أسرع من المخطط بوضوح وأنت ملتزم بأغلب الوجبات، بتنزل ١٠٠–٢٥٠ سعرة أو تزيد ١٠٠–٥٠٠؛ والبروتين عمره ما بيقل. كل ما توزن نفسك أيام أكتر الصبح، الاتجاه بيبان أسرع.
   min_days_between_changes: 14
   step_down: [100, 250]
   step_up: [100, 500]
   min_adherence_pct: 70          # app setting: below this, calories stay the same (follow the plan first)
-  too_fast_factor: 1.5           # app setting: changing more than 1.5 × expected (plus noise) → move back
+  too_fast_factor: 1.5           # app setting: changing more than 1.5 × expected → move back
   too_slow_factor: 0.5           # app setting: changing less than half of expected → move on
-  slack_kg: 0.2                  # app setting: daily weight noise
   maintain_drift_kg: 0.3         # app setting (nutrition only, goal "maintain"): a weekly change beyond this moves calories back
+  settle_days: 7                 # app setting: weigh-ins in the first week of a calorie target aren't counted (water)
+  trend_max_days: 56             # app setting: only the last 8 weeks count
+  min_weigh_ins: 3               # app setting: a trend needs at least this many
+  weigh_in_noise_kg: 1.0         # app setting: one weigh-in can be this far off (water, salt, food), for the trend's uncertainty
+  sure_factor: 2                 # app setting: the gap must be at least twice the uncertainty
+  max_learned_pct: 25            # app setting: the learned maintenance stays within ±25% of the formula
   ref:
     book: The Ultimate Guide to Body Recomposition (Jeff Nippard, Chris Barakat)
     chapter: "Chapter 6: The art of self-coaching"
@@ -836,20 +857,29 @@ review:
       ar: راجع تقدمك مرة أو مرتين في الشهر وغيّر السعرات بس لو التقدم وقف، شيل ١٠٠–٢٥٠ سعرة من النشويات أو الدهون (مش البروتين أبدًا) عشان تخس، أو زوّد ١٠٠–٥٠٠ سعرة عشان تبني عضل.
   explain:
     too_fast:
-      en: "{before} → {after} kcal: your weekly average changed {actual} kg, faster than the {expected} kg planned."
-      ar: "{before} ← {after} سعرة: متوسط وزنك الأسبوعي اتغيّر {actual} كجم، أسرع من الـ {expected} كجم المخططين."
+      en: "{before} → {after} kcal: your weigh-ins over the last {days} days show {actual} kg a week, faster than the {expected} kg planned."
+      ar: "{before} ← {after} سعرة: قياسات وزنك في آخر {days} يوم بتقول {actual} كجم في الأسبوع، أسرع من الـ {expected} كجم المخططين."
     too_slow:
-      en: "{before} → {after} kcal: your weekly average changed {actual} kg, slower than the {expected} kg planned, while following {adherence}% of meals."
-      ar: "{before} ← {after} سعرة: متوسط وزنك الأسبوعي اتغيّر {actual} كجم، أبطأ من الـ {expected} كجم المخططين، وأنت ملتزم بـ {adherence}% من الوجبات."
+      en: "{before} → {after} kcal: your weigh-ins over the last {days} days show {actual} kg a week, slower than the {expected} kg planned, while following {adherence}% of meals."
+      ar: "{before} ← {after} سعرة: قياسات وزنك في آخر {days} يوم بتقول {actual} كجم في الأسبوع، أبطأ من الـ {expected} كجم المخططين، وأنت ملتزم بـ {adherence}% من الوجبات."
     low_adherence:
       en: "Calories stay at {calories} kcal: you followed {adherence}% of meals, so let's get closer to the plan first."
       ar: "السعرات تفضل {calories} سعرة: التزمت بـ {adherence}% من الوجبات، فخلّينا نقرّب من الخطة الأول."
     maintain:
-      en: "{before} → {after} kcal: your weekly average changed {actual} kg, and to keep your weight it should stay about the same."
-      ar: "{before} ← {after} سعرة: متوسط وزنك الأسبوعي اتغيّر {actual} كجم، وعشان تحافظ على وزنك المفروض يفضل زي ما هو تقريبًا."
+      en: "{before} → {after} kcal: your weigh-ins over the last {days} days show {actual} kg a week, and to keep your weight it should stay about the same."
+      ar: "{before} ← {after} سعرة: قياسات وزنك في آخر {days} يوم بتقول {actual} كجم في الأسبوع، وعشان تحافظ على وزنك المفروض يفضل زي ما هو تقريبًا."
     wait:
-      en: "Calories stay at {calories} kcal for now: they're reviewed every 2 weeks, so the next check is in about {days} days."
-      ar: "السعرات تفضل {calories} سعرة دلوقتي: بتتراجع كل أسبوعين، فالمراجعة الجاية بعد حوالي {days} أيام."
+      en: "Calories stay at {calories} kcal for now: a new target needs at least 2 weeks of weigh-ins, so the next check is in about {days} days."
+      ar: "السعرات تفضل {calories} سعرة دلوقتي: أي هدف جديد محتاج أسبوعين على الأقل من قياسات الوزن، فالمراجعة الجاية بعد حوالي {days} أيام."
+    unsure:
+      en: "Calories stay at {calories} kcal: there aren't enough weigh-ins yet to tell a real trend from the normal ups and downs of water and food. Weigh yourself most mornings and it will be clear sooner."
+      ar: "السعرات تفضل {calories} سعرة: لسه مفيش قياسات كفاية على الميزان تفرّق بين اتجاه حقيقي والطلوع والنزول العادي بسبب المية والأكل. اوزن نفسك أغلب الأيام الصبح والاتجاه هيبان أسرع."
+    learned_lower:
+      en: "Your weigh-ins show you burn less than the formula says: your maintenance is about {tdee} kcal, {diff} kcal under its estimate."
+      ar: "قياسات وزنك بتقول إنك بتحرق أقل من حساب المعادلة: سعرات الثبات بتاعتك حوالي {tdee} سعرة، أقل من تقديرها بـ {diff} سعرة."
+    learned_higher:
+      en: "Your weigh-ins show you burn more than the formula says: your maintenance is about {tdee} kcal, {diff} kcal over its estimate."
+      ar: "قياسات وزنك بتقول إنك بتحرق أكتر من حساب المعادلة: سعرات الثبات بتاعتك حوالي {tdee} سعرة، أكتر من تقديرها بـ {diff} سعرة."
 
 # Cardio and calories: the activity factor above already counts the training days and the weekly cardio, so cardio
 # calories are never added on top (that would count them twice). The plan says so in the calorie reasons.

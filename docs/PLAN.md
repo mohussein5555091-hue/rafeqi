@@ -206,3 +206,9 @@ groups its ingredients by part. The art is 23 animated dish families (`recipes.y
 there are no photos at all: the private book photos, their API route, script and settings are removed. Existing plans
 were converted by a migration (grams = recipe grams × the old portion), and `npm run meals:replan` plans everyone's
 meals again from today with the new catalogue.
+
+**Nutrition safety and accuracy (2026-12-25, `data/REVIEW.md` Part T).** Kidney disease: no meals or groceries are planned,
+the screens say to see a kidney dietitian. BMI under 18.5: never a calorie deficit, and "Lose fat" is refused. A changed
+health answer rebuilds the plan at once (`week.keep_plan_current`). The weekly review follows the trend of all weigh-ins
+since the calories last changed and acts only when it is clear; a change also corrects the maintenance estimate, which
+"Regenerate my plan" keeps. Plans use the newest logged weight.

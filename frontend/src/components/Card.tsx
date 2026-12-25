@@ -75,8 +75,13 @@ export function SwapBadge({ label }: { label: string }) {
   return <Badge className="bg-warn-100 text-warn-800" icon={Shield}>{label}</Badge>;
 }
 
+/** A book reference. It can be long, so it wraps (a Badge never does, and would push a phone screen wide). */
 export function CitationChip({ source }: { source: string }) {
-  return <Badge className="bg-bg font-normal text-neutral-800" icon={BookOpen}>{source}</Badge>;
+  return (
+    <span className="inline-flex max-w-full items-start gap-1.5 self-start rounded-lg bg-bg px-3 py-1 text-xs text-neutral-800">
+      <Icon as={BookOpen} size={13} className="mt-0.5" /><span className="min-w-0 break-words">{source}</span>
+    </span>
+  );
 }
 
 // ── Progress ─────────────────────────────────────────────────────────
