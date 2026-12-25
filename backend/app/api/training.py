@@ -251,7 +251,7 @@ def main_equipment(ex: ExerciseInfo) -> tuple[str, ...]:
 
 @router.get("/api/workouts/{day_id}/exercises/{exercise_id}/alternatives")
 def get_alternatives(day_id: str, exercise_id: str, auth: CurrentAuth, db: Db, reason: str = "cantDo"):
-    """2–4 exercises with the same movement and muscles that fit the equipment and every active injury, each with
+    """Every exercise with the same movement and muscles that fit the equipment and every active injury, each with
     the target it would start at ("find your weight" when there's no history)."""
     uid = auth.user.id
     week = training_week(db, uid)
@@ -260,11 +260,12 @@ def get_alternatives(day_id: str, exercise_id: str, auth: CurrentAuth, db: Db, r
     rows = _names_for(db, [a.id for a in _alternatives(db, uid, week, day, se, reason)])
     person = person_for(db, uid)
     cat = exercises_from_db(db)
+    log = v.session_log(db, uid, week.date_of(day))
     out = []
     for e in rows:
         trial = v.SessionExercise(se.pe, e.id, se.sets, se.reps, se.rest_sec, se.target_rpe, weight_step(cat[e.id]),
                                   recovery_start_weight(cat[e.id], person, week.today, se.load_factor), se.load_factor, 0.0, None, True)
-        t, last = v.target_for(db, uid, week, trial, v.session_log(db, uid, week.date_of(day)))
+        t, last = v.target_for(db, uid, week, trial, log)
         out.append(v.no_nones({"exerciseId": e.id, "name": v.bi(e.name_en, e.name_ar), "imageUrl": e.image_url,
                                "muscleNames": v.bi(e.muscle_names_en, e.muscle_names_ar),
                                "target": {"sets": t.sets, "reps": t.reps, "weightKg": t.weight_kg, "reason": t.reason}}))

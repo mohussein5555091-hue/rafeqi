@@ -224,3 +224,6 @@ doctor has to agree. Greek yogurt cups and whey scoops a week joined the monthly
 whether the surgeon cleared the person; the limits ease off in steps. (3) A simple week: three blocks of days with the same
 meals, cooked once. (4) "What changed in your plan" on Home after a rebuild, until "Got it". (5) "I ate something else" or
 "I skipped it" on past and today's meals, from a short list; the weekly review counts it.
+
+**Other swap options (2026-12-25).** The Swap sheets for meals and exercises have "Show other options": the engine returns every
+option that fits (same limits as before), best first, and the sheet turns through them four at a time.

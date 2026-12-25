@@ -511,7 +511,6 @@ swaps:
   summary:
     en: An exercise you swapped is replaced by one with the same movement and muscles that fits your equipment and injuries, and the weekly review never puts the old one back.
     ar: التمرين اللي بدّلته بيتحط مكانه تمرين بنفس الحركة والعضلات ومناسب لأدواتك وإصاباتك، والمراجعة الأسبوعية عمرها ما ترجّع القديم.
-  max_alternatives: 4
   # When too few exercises share the movement pattern, others for the same main muscles are offered, but only in the
   # same direction: a push stays a push (a curl is never swapped for a triceps pushdown), a knee-bending leg exercise
   # stays one (a leg extension is never swapped for a deadlift).

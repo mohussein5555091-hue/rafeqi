@@ -481,18 +481,16 @@ def test_swap_options_keep_the_day_within_50_kcal():
     m = load_rules()["nutrition"]["meals"]
     p = person()
     t, week = week_for(p)
-    found = within = 0
     offs: dict = {}  # (date, meal) → each option's kcal off, in the order offered
     for day, i, o in _swaps(p, t, week):
-        found += 1
         kcal, protein = _day_with(day, i, o)
         assert abs(kcal - t.calories) <= m["relax_calorie_kcal"] + 0.5
         assert protein >= t.protein_g - 0.5
-        within += abs(kcal - t.calories) <= m["calorie_tolerance_kcal"] + 0.5
         offs.setdefault((day[0].date, i), []).append(abs(kcal - t.calories))
         assert o.slot == day[i].slot and o.recipe_id not in {x.recipe_id for x in day}
-    assert found > 0 and within >= found * 0.9
     ok = m["calorie_tolerance_kcal"] + 0.5
+    first = [x for o in offs.values() for x in o[:4]]  # the list the Swap sheet opens with
+    assert first and sum(x <= ok for x in first) >= len(first) * 0.9
     for key, o in offs.items():  # the options within ±50 come first; the closest ±100 ones only after them
         assert o == sorted(o, key=lambda x: x > ok) or all(x > ok for x in o), (key, o)
     # Almost every meal has a swap within ±50 (with protein kept at target, a day with no spare protein may not).
@@ -514,6 +512,19 @@ def test_swap_options_are_within_limits_and_add_up():
         mac = macros(o.amounts_dict, FOODS)
         assert (o.protein, o.carbs, o.fat) == (round(mac["protein"]), round(mac["carbs"]), round(mac["fat"]))
         assert o.kcal == round(kcal_of(mac["protein"], mac["carbs"], mac["fat"]))
+
+
+def test_swap_options_are_every_meal_that_fits():
+    """The Swap sheet shows four at a time and "Show other options" the next four, so all of them are returned."""
+    from app.engine.meals import swap_options
+
+    p = person()
+    t, week = week_for(p)
+    day = week.day(WEEK)
+    targets = Targets(t.calories, t.protein_g, t.carbs_g, t.fat_g)
+    lists = [[o.recipe_id for o in swap_options(day, i, targets, p, RECIPES, FOODS)] for i in range(len(day))]
+    assert max(map(len, lists)) > 8
+    assert all(len(ids) == len(set(ids)) for ids in lists)
 
 
 def test_swap_options_respect_dislikes_and_bans():

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bandage, Check, Flame, HeartPulse, Info, Repeat, Snowflake, X } from 'lucide-react';
-import { Button, Card, ExerciseThumb, Icon, Kicker, NumberStepper, QueryView, Segmented, Toggle, cn, inRange, useToast } from '@/components';
+import { Button, Card, ExerciseThumb, Icon, Kicker, NumberStepper, QueryView, Segmented, Toggle, cn, inRange, useOptionPages, useToast } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
 import { useQuery } from '@/data/useQuery';
@@ -257,17 +257,18 @@ export function SwapSheet({ w, e, exMap, injuries, onClose, onSwapped }: {
 }
 
 function Alternatives({ w, e, reason, pick, setPick, target }: {
-  w: Workout; e: SessionExercise; reason: SwapReason; pick?: ExerciseAlternative; setPick: (a: ExerciseAlternative) => void; target: ReturnType<typeof useTargetText>;
+  w: Workout; e: SessionExercise; reason: SwapReason; pick?: ExerciseAlternative; setPick: (a?: ExerciseAlternative) => void; target: ReturnType<typeof useTargetText>;
 }) {
   const { t, l } = useI18n();
   const q = useQuery(() => api.getAlternatives(w.id, e.exerciseId, reason), [reason]);
+  const { shown, more } = useOptionPages(q.data, () => setPick(undefined));
   return (
     <>
       <span className="text-[13.5px] text-neutral-800">{t('swap.pick')}</span>
       <QueryView query={q} isEmpty={(d) => d.length === 0} empty={<p className="m-0 text-sm">{t('swap.none')}</p>}>
-        {(alts) => (
+        {() => (
           <div role="radiogroup" aria-label={t('swap.pick')} className="flex flex-col gap-2">
-            {alts.map((a) => {
+            {shown.map((a) => {
               const on = a.exerciseId === pick?.exerciseId;
               return (
                 <div key={a.exerciseId} className={cn('flex items-center gap-2 rounded-lg pe-1 ps-3', on ? 'bg-accent-100 ring-2 ring-inset ring-accent-700' : 'bg-surface')}>
@@ -286,6 +287,7 @@ function Alternatives({ w, e, reason, pick, setPick, target }: {
           </div>
         )}
       </QueryView>
+      {more}
     </>
   );
 }

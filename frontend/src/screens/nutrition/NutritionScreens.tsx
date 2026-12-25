@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Repeat, ChefHat, Timer, Flame, Refrigerator, Zap, X, RefreshCw, Copy, Plus, ShoppingBasket, ChevronLeft, ChevronRight, ChevronDown, Scale, HeartPulse, Moon } from 'lucide-react';
 import {
-  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, Kicker, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useToast,
+  AppShell, Button, MealArt, Card, Checkbox, Disclaimer, EmptyState, Icon, Kicker, LinkButton, QueryView, Segmented, Tabs, Toggle, cn, useOptionPages, useToast,
 } from '@/components';
 import { useI18n } from '@/i18n';
 import { api } from '@/data/api';
@@ -191,7 +191,8 @@ function SwapSheet({ date, meal, onClose, onSwapped }: { date: string; meal: Mea
   const toast = useToast();
   const q = useQuery(() => api.getSwapOptions(meal.id), [meal.id]);
   const [pick, setPick] = useState<string>();
-  const chosen = q.data?.find((m) => m.id === pick) ?? q.data?.[0];
+  const { shown, more } = useOptionPages(q.data);
+  const chosen = shown.find((m) => m.id === pick) ?? shown[0];
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-900/50 lg:items-center" role="dialog" aria-modal="true" aria-label={t('nutrition.swapTitle', { slot: t(`enums.mealSlot.${meal.slot}`) })} onClick={onClose}>
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col gap-3 overflow-auto rounded-t-[36px] bg-bg px-4 pb-7 pt-3 shadow-lg lg:rounded-card" onClick={(e) => e.stopPropagation()}>
@@ -200,9 +201,9 @@ function SwapSheet({ date, meal, onClose, onSwapped }: { date: string; meal: Mea
         <div className="flex items-center gap-3 rounded-lg bg-surface px-4 py-3 text-[13px]"><span className="text-neutral-700">{t('nutrition.now')}</span><strong className="flex-1">{l(meal.name)}</strong><span>{t('units.kcalN', { n: num(meal.kcal) })}</span></div>
         <span className="text-[13px] text-neutral-700">{t('nutrition.swapHint')}</span>
         <QueryView query={q} isEmpty={(d) => d.length === 0} empty={<p className="m-0 text-sm">{t('nutrition.noSwaps')}</p>}>
-          {(opts) => (
+          {() => (
             <div role="radiogroup" className="flex flex-col gap-2">
-              {opts.map((o) => {
+              {shown.map((o) => {
                 const on = o.id === chosen?.id;
                 return (
                   <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setPick(o.id)}
@@ -219,6 +220,7 @@ function SwapSheet({ date, meal, onClose, onSwapped }: { date: string; meal: Mea
             </div>
           )}
         </QueryView>
+        {more}
         <Button size="lg" disabled={!chosen} aria-label={chosen ? t('nutrition.swapTo', { name: l(chosen.name) }) : undefined} onClick={async () => { if (chosen) await api.swapMeal(date, meal.id, chosen).then(onSwapped, () => toast({ message: t('common.saveFailed'), tone: 'error' })); }}>{t('nutrition.swap')}</Button>
         <span className="text-center text-xs text-neutral-700">{t('nutrition.groceryUpdates')}</span>
       </div>

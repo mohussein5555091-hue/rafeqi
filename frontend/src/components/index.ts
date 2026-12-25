@@ -7,3 +7,4 @@ export * from './Feedback';
 export * from './Layout';
 export * from './ExerciseMedia';
 export * from './MealArt';
+export * from './OptionPages';

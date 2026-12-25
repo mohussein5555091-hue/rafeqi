@@ -204,6 +204,19 @@ def test_swap_keeps_the_day_inside_the_limits_and_updates_groceries(planned):
     assert c.get("/api/groceries").json()["changeNote"]["en"].startswith("Updated")
 
 
+def test_a_meal_from_a_later_list_can_be_picked(planned):
+    c = planned.client
+    plan = c.get("/api/plan").json()
+    day = c.get("/api/meals/day/2026-09-28").json()
+    meal, later = next((m, o[4:]) for m in day["meals"] if len(o := c.get(f"/api/meals/{m['id']}/swap-options").json()) > 4)
+    r = c.post(f"/api/meals/{meal['id']}/swap", json={"recipeId": later[-1]["recipeId"]})
+    assert r.status_code == 200, r.text
+    after = r.json()
+    assert next(m for m in after["meals"] if m["id"] == meal["id"])["recipeId"] == later[-1]["recipeId"]
+    assert abs(after["totals"]["kcal"] - plan["calories"]) <= 101  # the planner's widest step, and rounding
+    assert after["totals"]["proteinG"] >= plan["proteinG"] - 1
+
+
 def test_swapping_a_meal_stores_its_amounts(planned, db):
     c = planned.client
     plan = c.get("/api/plan").json()

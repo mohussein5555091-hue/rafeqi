@@ -601,9 +601,10 @@ def portion_reasons(meals: list[MealChoice], recipes: dict[str, RecipeInfo], foo
 
 
 def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recipes: list[RecipeInfo],
-                 foods: dict[str, FoodInfo], banned: frozenset[str] = frozenset(), limit: int = 4, *,
+                 foods: dict[str, FoodInfo], banned: frozenset[str] = frozenset(), *,
                  week_meals: list[dict[str, float]] = ()) -> list[MealChoice]:
-    """Other recipes for one meal of a day (the "Swap" sheet), each sized with its protein and carb dials.
+    """Every other recipe that fits one meal of a day, best first, each sized with its protein and carb dials. The
+    "Swap" sheet shows four at a time ("Show other options" is the next four).
 
     For each recipe the planner could use at that meal time (same slot list, no disliked foods or allergens, not
     already on that day, within the cooking minutes) every dial setting is tried. The kept size puts the day within
@@ -646,4 +647,4 @@ def swap_options(day: list[MealChoice], index: int, t: Targets, p: Person, recip
                     best = (key, a)
         if best is not None:
             found.append((best[0], choice(current.date, current.slot, current.time, r, best[1], foods)))
-    return [c for _, c in sorted(found, key=lambda x: (x[0], x[1].recipe_id))[:limit]]
+    return [c for _, c in sorted(found, key=lambda x: (x[0], x[1].recipe_id))]

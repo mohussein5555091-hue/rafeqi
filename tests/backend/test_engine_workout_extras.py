@@ -320,11 +320,23 @@ def test_alternatives_never_conflict_with_an_active_injury(injuries):
 def test_alternatives_keep_the_movement_and_respect_missing_equipment():
     p = person()
     alts = alternatives(CAT["ex_lat_pulldown"], p, CAT, taken={"ex_cs_row"})
-    assert 2 <= len(alts) <= TR["swaps"]["max_alternatives"]
+    assert len(alts) >= 2 and len({a.id for a in alts}) == len(alts)
     assert CAT[alts[0].id].pattern == "verticalPull"
     no_cable = alternatives(CAT["ex_face_pull"], p, CAT, reason="equipment", missing=("cable",))
     assert no_cable and all("cable" not in a.equipment for a in no_cable)
     assert all(a.id != "ex_cs_row" for a in alternatives(CAT["ex_one_arm_db_row"], p, CAT, taken={"ex_cs_row"}))
+
+
+def test_alternatives_are_every_exercise_that_fits():
+    """The Swap sheet shows four at a time and "Show other options" the next four, so all of them are returned."""
+    p = person()
+    found = {e.id: alternatives(e, p, CAT) for e in CAT.values() if e.type == "strength"}
+    assert max(map(len, found.values())) > 8
+    for ex_id, alts in found.items():
+        same = [a.pattern == CAT[ex_id].pattern for a in alts]
+        assert same == sorted(same, reverse=True), ex_id  # the same movement first
+        if sum(same) >= 2:
+            assert all(same), ex_id  # other movements only when there's almost nothing with the same one
 
 
 def test_a_from_now_on_swap_replaces_the_exercise_and_never_puts_it_back():

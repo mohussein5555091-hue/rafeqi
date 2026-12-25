@@ -678,14 +678,14 @@ def _trained(exercises: list[PlannedExercise], catalogue: dict[str, ExerciseInfo
 def alternatives(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo], *, preferred: list[str] = (),
                  taken: set[str] = frozenset(), reason: str = "cantDo", missing: tuple[str, ...] = (),
                  today: dt.date | None = None) -> list[ExerciseInfo]:
-    """2–4 exercises to swap `ex` for: the same movement pattern first (then the same muscles), that fit the equipment
-    (minus anything missing) and every active injury, and aren't already in the session. The catalogue's own
+    """Every exercise to swap `ex` for, best first (the sheet shows four at a time): the same movement pattern first
+    (then the same muscles), that fit the equipment (minus anything missing) and every active injury, and aren't
+    already in the session. The catalogue's own
     substitutions (`preferred`) come first. "Machine is busy" prefers other equipment.
     During a recovery (`p.recovery` active on `today`, engine/recovery.py swap_limits): in R0/R1 or under a hold only
     the stage's gentle moves; in R2 the stage's back limits and the lifting limit apply too."""
     vocab = get_vocab()
     gone = tuple(p.missing_equipment) + tuple(missing)
-    limit = load_rules()["training"]["swaps"]["max_alternatives"]
     pen = load_rules()["training"]["injuries"]["substitute_penalty"]
     cap = None
     if p.recovery is not None:
@@ -694,7 +694,7 @@ def alternatives(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo]
         p, cap, only = swap_limits(p, today)
         if only is not None:
             return [catalogue[i] for i in only if i in catalogue and i != ex.id and i not in taken
-                    and fits_equipment(catalogue[i], p.location, gone) and allowed(catalogue[i], p.injuries, vocab)][:limit]
+                    and fits_equipment(catalogue[i], p.location, gone) and allowed(catalogue[i], p.injuries, vocab)]
 
     def usable(c: ExerciseInfo) -> bool:
         return (c.id != ex.id and c.id not in taken and c.type == "strength" and fits_equipment(c, p.location, gone)
@@ -709,13 +709,12 @@ def alternatives(ex: ExerciseInfo, p: Person, catalogue: dict[str, ExerciseInfo]
                 c.id)
 
     same = sorted((c for c in catalogue.values() if c.pattern == ex.pattern and usable(c)), key=score)
-    out = same[:limit]
-    if len(out) < 2:  # few with the same movement: add exercises for the same main muscles, in the same direction
+    if len(same) < 2:  # few with the same movement: add exercises for the same main muscles, in the same direction
         way = direction(ex.pattern)
         more = sorted((c for c in catalogue.values() if c.pattern != ex.pattern and way is not None and direction(c.pattern) == way
                        and set(c.muscles) & set(ex.muscles) and usable(c)), key=score)
-        out += more[: limit - len(out)]
-    return out
+        return same + more
+    return same
 
 
 def direction(pattern: str) -> str | None:

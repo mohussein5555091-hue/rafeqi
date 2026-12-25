@@ -107,7 +107,7 @@ def test_alternatives_fit_the_movement_and_the_injury(planned):  # noqa: F811
         in_session = {e["exerciseId"] for e in s["exercises"]}
         for e in s["exercises"]:
             alts = alt(c, s, e["exerciseId"], "cantDo")
-            assert len(alts) <= 4
+            assert len(alts) == len({a['exerciseId'] for a in alts})
             for a in alts:
                 x = EXERCISES[a["exerciseId"]]
                 info = ExerciseInfo(x["id"], x["name"], x["movement_pattern"], tuple(x["joints_loaded"]), x["range_of_motion"],
@@ -115,6 +115,15 @@ def test_alternatives_fit_the_movement_and_the_injury(planned):  # noqa: F811
                 assert allowed(info, (inj,), vocab), (e["exerciseId"], a["exerciseId"])
                 assert a["exerciseId"] not in in_session and a["target"]["sets"] > 0
                 assert a.get("imageUrl") or not x.get("image_url")  # a photo whenever the catalogue has one
+
+
+def test_an_exercise_from_a_later_list_can_be_picked(planned):  # noqa: F811
+    c = planned.client
+    s = today_session(c)
+    e, later = next((e["exerciseId"], a[4:]) for e in s["exercises"] if len(a := alt(c, s, e["exerciseId"])) > 4)
+    r = c.post(f"/api/workouts/{s['id']}/exercises/{e}/swap", json={"toExerciseId": later[-1]["exerciseId"], "reason": "cantDo", "scope": "today"})
+    assert r.status_code == 200, r.text
+    assert later[-1]["exerciseId"] in {x["exerciseId"] for x in today_session(c)["exercises"]}
 
 
 def test_swap_just_today_changes_only_this_session(planned, clock):  # noqa: F811

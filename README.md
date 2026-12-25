@@ -197,6 +197,8 @@ only writes the explanations and the weekly-review text. Each number keeps a one
   person go lower, down to a safe limit (`nutrition.yaml` `calorie_choice`).
 - **A few meals, repeated:** the food step's "How many different meals?" plans the week in three blocks with the same
   meals, and the cards say "Cook for 2 days" or "Already cooked" (`nutrition.yaml` `simple_week`).
+- **Swapping:** the Swap sheet (meals and exercises) shows four options at a time; "Show other options" gives the next four,
+  none repeated, until everything that fits has been shown (`components/OptionPages.tsx`).
 - **"I ate something else":** on a meal of today or earlier this week, pick a common dish and a size, or "I skipped it"
   (`data/catalogue/quick_meals.yaml`, `app/quick_meals.py`). The plan stays the same; the weekly review takes it into account.
 - **After the meals change** (a new catalogue or planner), `npm run backup`, then `npm run meals:replan` plans everyone's
